@@ -1,0 +1,137 @@
+---
+import Section from '../layout/Section.astro';
+import SectionHeader from '../ui/SectionHeader.astro';
+import { process } from '../../data/home';
+import { site } from '../../data/site';
+---
+
+<Section id="process" tone="light" notch="both" aria-labelledby="process-title">
+  <div class="container">
+    <SectionHeader
+      id="process-title"
+      eyebrow={process.eyebrow}
+      title={process.title}
+      description={process.description}
+      display
+    />
+
+    <ol class="process" role="list" data-reveal>
+      {process.steps.map((step, index) => (
+        <li class="process__step">
+          <p class="process__number eyebrow">Step {String(index + 1).padStart(2, '0')}</p>
+          <h3 class="process__title">{step.title}</h3>
+          <p class="process__text">{step.text}</p>
+        </li>
+      ))}
+    </ol>
+
+    <p class="process__talk" data-reveal>
+      {process.talk.label}
+      <a href={site.contact.phoneHref}>{site.contact.phone}</a>
+    </p>
+  </div>
+</Section>
+
+<style>
+  .process {
+    --process-step-min-height: 19rem;
+
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    margin: 0;
+    border: var(--border-thin);
+    border-radius: var(--radius-lg);
+    background-color: var(--color-surface);
+    box-shadow: var(--shadow-ledge);
+    overflow: hidden;
+  }
+
+  .process__step {
+    display: flex;
+    flex-direction: column;
+    min-height: var(--process-step-min-height);
+    padding: var(--space-l) var(--space-l) var(--space-xl);
+    transition: background-color var(--duration-slow) var(--ease-out);
+  }
+
+  .process__step + .process__step {
+    border-left: var(--border-thin);
+  }
+
+  .process__step:hover {
+    background-color: var(--color-bg-subtle);
+  }
+
+  .process__number {
+    padding-bottom: var(--space-s);
+    margin-bottom: var(--space-l);
+    border-bottom: var(--border-thin);
+    color: var(--color-text-muted);
+  }
+
+  .process__title {
+    margin-bottom: auto;
+    padding-bottom: var(--space-xl);
+    font-size: var(--font-size-h5);
+    font-weight: var(--font-weight-medium);
+    color: var(--color-text-strong);
+  }
+
+  .process__text {
+    font-size: var(--copy-size-sm);
+    color: var(--color-text-muted);
+  }
+
+  .process__talk {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-xs);
+    margin-top: var(--space-xl);
+    font-size: var(--copy-size-lead);
+    font-weight: var(--copy-weight-lead);
+  }
+
+  .process__talk a {
+    color: var(--color-accent);
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+    text-decoration-thickness: 1px;
+  }
+
+  .process__talk a:hover {
+    color: var(--color-accent-hover);
+  }
+
+  @media (max-width: 1024px) {
+    .process {
+      grid-template-columns: repeat(2, 1fr);
+    }
+
+    .process__step:nth-child(3) {
+      border-left: 0;
+    }
+
+    .process__step:nth-child(n + 3) {
+      border-top: var(--border-thin);
+    }
+  }
+
+  @media (max-width: 767px) {
+    .process {
+      --process-step-min-height: auto;
+
+      grid-template-columns: 1fr;
+    }
+
+    .process__step + .process__step {
+      border-left: 0;
+      border-top: var(--border-thin);
+    }
+
+    .process__title {
+      padding-bottom: var(--space-s);
+    }
+  }
+</style>

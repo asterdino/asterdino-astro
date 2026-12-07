@@ -1,0 +1,147 @@
+---
+/**
+ * "See what's possible" — glass cards describing typical builds, floating
+ * over parallax glass blocks.
+ */
+import Section from '../layout/Section.astro';
+import SectionHeader from '../ui/SectionHeader.astro';
+import Tag from '../ui/Tag.astro';
+import Icon from '../ui/Icon.astro';
+import GlassBlocks from '../art/GlassBlocks.astro';
+import { solutions } from '../../data/home';
+---
+
+<Section id="solutions" tone="muted" notch="both" class="solutions" aria-labelledby="solutions-title">
+  <GlassBlocks preset="float" class="solutions__art" />
+
+  <div class="container solutions__inner">
+    <SectionHeader
+      id="solutions-title"
+      eyebrow={solutions.eyebrow}
+      title={solutions.title}
+      description={solutions.description}
+      display
+    />
+
+    <ul class="solutions__grid" role="list" data-reveal-group>
+      {solutions.items.map((item) => (
+        <li class="solution-card" data-reveal>
+          <div class="solution-card__tags">
+            {item.tags.map((tag) => (
+              <Tag>{tag}</Tag>
+            ))}
+          </div>
+          <h3 class="solution-card__title">{item.title}</h3>
+          <dl class="solution-card__rows">
+            <div class="solution-card__row">
+              <dt class="eyebrow">{solutions.rowLabels.goal}</dt>
+              <dd>{item.goal}</dd>
+            </div>
+            <div class="solution-card__row">
+              <dt class="eyebrow">{solutions.rowLabels.build}</dt>
+              <dd>{item.build.join(' → ')}</dd>
+            </div>
+            <div class="solution-card__row solution-card__row--result">
+              <dt class="eyebrow">{solutions.rowLabels.result}</dt>
+              <dd>
+                <Icon name="sparkle" size={16} />
+                {item.result}
+              </dd>
+            </div>
+          </dl>
+        </li>
+      ))}
+    </ul>
+  </div>
+</Section>
+
+<style>
+  .solutions {
+    --solution-label-width: 4.5rem;
+
+    overflow: hidden;
+    isolation: isolate;
+  }
+
+  .solutions :global(.solutions__art) {
+    z-index: var(--z-below);
+  }
+
+  .solutions__inner {
+    position: relative;
+  }
+
+  .solutions__grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: var(--space-m);
+    margin: 0;
+  }
+
+  .solution-card {
+    display: flex;
+    flex-direction: column;
+    padding: var(--space-l);
+    border-radius: var(--radius-lg);
+    background-color: var(--color-surface-glass);
+    box-shadow: var(--shadow-glass);
+    backdrop-filter: blur(var(--blur-glass-strong));
+    -webkit-backdrop-filter: blur(var(--blur-glass-strong));
+  }
+
+  .solution-card__tags {
+    display: flex;
+    gap: var(--space-2xs);
+    margin-bottom: var(--space-m);
+  }
+
+  .solution-card__title {
+    padding-bottom: var(--space-m);
+    margin-bottom: var(--space-m);
+    border-bottom: var(--border-thin);
+    font-size: var(--font-size-h5);
+    font-weight: var(--font-weight-medium);
+  }
+
+  .solution-card__rows {
+    display: grid;
+    gap: var(--space-xs);
+    margin: 0;
+  }
+
+  .solution-card__row {
+    display: grid;
+    grid-template-columns: var(--solution-label-width) 1fr;
+    align-items: center;
+    gap: var(--space-s);
+    font-size: var(--font-size-small);
+  }
+
+  .solution-card__row dt {
+    color: var(--color-text-muted);
+  }
+
+  .solution-card__row dd {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2xs);
+    margin: 0;
+  }
+
+  .solution-card__row--result dd {
+    color: var(--color-accent);
+    font-weight: var(--font-weight-medium);
+  }
+
+  @media (max-width: 1024px) {
+    .solutions__grid {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+
+  @media (max-width: 767px) {
+    .solutions__grid {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

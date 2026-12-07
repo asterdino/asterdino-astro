@@ -1,0 +1,74 @@
+---
+import Section from '../layout/Section.astro';
+import BrandIcon from '../ui/BrandIcon.astro';
+import { techStack } from '../../data/home';
+---
+
+<Section tone="light" notch="bottom" padTop="0" padBottom="var(--space-2xl)" aria-labelledby="stack-title">
+  <div class="container">
+    <div class="stack" data-reveal>
+      <h2 id="stack-title" class="stack__title">
+        {techStack.title}
+      </h2>
+      <ul class="stack__list" role="list">
+        {techStack.tools.map((tool) => (
+          <li class="stack__item">
+            <BrandIcon name={tool.icon} size={26} colored label={tool.name} />
+            <span>{tool.name}</span>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </div>
+</Section>
+
+<style>
+  .stack {
+    display: flex;
+    align-items: center;
+    gap: var(--space-xl);
+    padding: var(--space-m) var(--space-l);
+    border: var(--border-thin);
+    border-radius: var(--radius-lg);
+    background-color: var(--color-surface);
+    box-shadow: var(--shadow-ledge);
+  }
+
+  .stack__title {
+    flex-shrink: 0;
+    font-size: var(--font-size-h5);
+    font-weight: var(--font-weight-medium);
+  }
+
+  .stack__list {
+    flex: 1;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-m) var(--space-l);
+    margin: 0;
+  }
+
+  .stack__item {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2xs);
+    font-size: var(--font-size-h5);
+    font-weight: var(--font-weight-semibold);
+    letter-spacing: var(--letter-spacing-heading);
+    color: var(--color-text-strong);
+  }
+
+  @media (max-width: 1024px) {
+    .stack {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: var(--space-m);
+    }
+
+    .stack__list {
+      justify-content: flex-start;
+    }
+  }
+</style>

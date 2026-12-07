@@ -1,0 +1,53 @@
+---
+/**
+ * Renders any icon from the registry in `src/lib/icons.ts`.
+ * Decorative by default (aria-hidden); pass `label` to make it meaningful.
+ */
+import { customIcons, isCustomIcon, strokeIcons, type IconName } from '../../lib/icons';
+
+interface Props {
+  name: IconName;
+  /** Rendered size in px (icons are square). */
+  size?: number;
+  strokeWidth?: number;
+  label?: string;
+  class?: string;
+}
+
+const { name, size = 20, strokeWidth = 1.5, label, class: className } = Astro.props;
+const a11y = label ? { role: 'img' as const, 'aria-label': label } : { 'aria-hidden': 'true' as const };
+const custom = isCustomIcon(name) ? customIcons[name] : undefined;
+const StrokeIcon = custom ? undefined : strokeIcons[name as keyof typeof strokeIcons];
+---
+
+{custom ? (
+  <svg
+    class:list={['icon', className]}
+    width={size}
+    height={size}
+    viewBox={custom.viewBox}
+    fill="currentColor"
+    focusable="false"
+    {...a11y}
+  >
+    {custom.paths.map((d) => (
+      <path d={d} />
+    ))}
+  </svg>
+) : (
+  StrokeIcon && (
+    <StrokeIcon
+      class:list={['icon', className]}
+      size={size}
+      stroke-width={strokeWidth}
+      focusable="false"
+      {...a11y}
+    />
+  )
+)}
+
+<style>
+  .icon {
+    flex-shrink: 0;
+  }
+</style>

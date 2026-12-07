@@ -1,0 +1,126 @@
+---
+/**
+ * Standard section intro: eyebrow → title → description, with an optional
+ * `actions` slot aligned to the end (e.g. "All articles" button).
+ */
+interface Props {
+  eyebrow?: string;
+  title: string;
+  description?: string;
+  align?: 'start' | 'center';
+  tone?: 'default' | 'inverse' | 'accent';
+  titleTag?: 'h1' | 'h2' | 'h3';
+  /** Use the large display size instead of h2. */
+  display?: boolean;
+  id?: string;
+  class?: string;
+}
+
+const {
+  eyebrow,
+  title,
+  description,
+  align = 'start',
+  tone = 'default',
+  titleTag: Title = 'h2',
+  display = false,
+  id,
+  class: className,
+} = Astro.props;
+
+const hasActions = Astro.slots.has('actions');
+---
+
+<header
+  class:list={['section-header', `section-header--${align}`, `section-header--${tone}`, className]}
+  data-reveal
+>
+  <div class="section-header__text">
+    {eyebrow && <p class="section-header__eyebrow eyebrow">{eyebrow}</p>}
+    <Title id={id} class:list={['section-header__title', display && 'text-display']}>
+      {title}
+    </Title>
+    {description && <p class="section-header__description">{description}</p>}
+  </div>
+  {hasActions && (
+    <div class="section-header__actions">
+      <slot name="actions" />
+    </div>
+  )}
+</header>
+
+<style>
+  .section-header {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: var(--space-l);
+    margin-bottom: var(--section-heading-gap);
+  }
+
+  .section-header__text {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-xs);
+    max-width: 50rem;
+  }
+
+  .section-header__eyebrow {
+    color: var(--color-eyebrow);
+  }
+
+  .section-header__title {
+    font-size: var(--font-size-h2);
+    font-weight: var(--font-weight-medium);
+    line-height: var(--line-height-tight);
+  }
+
+  .section-header__title.text-display {
+    font-size: var(--font-size-section-title);
+    font-weight: var(--font-weight-section-title);
+    line-height: var(--line-height-section-title);
+    letter-spacing: var(--letter-spacing-h1);
+  }
+
+  .section-header__description {
+    color: var(--color-text);
+    font-size: var(--copy-size);
+  }
+
+  .section-header--center {
+    justify-content: center;
+    text-align: center;
+  }
+
+  .section-header--center .section-header__text {
+    align-items: center;
+    margin-inline: auto;
+  }
+
+  .section-header--inverse .section-header__eyebrow {
+    color: var(--color-eyebrow-inverse);
+  }
+
+  .section-header--inverse .section-header__description {
+    color: var(--color-text-inverse);
+  }
+
+  .section-header--accent .section-header__title {
+    color: var(--color-accent-muted);
+  }
+
+  .section-header__actions {
+    flex-shrink: 0;
+  }
+
+  @media (max-width: 767px) {
+    .section-header {
+      flex-direction: column;
+      align-items: flex-start;
+    }
+
+    .section-header--center {
+      align-items: center;
+    }
+  }
+</style>

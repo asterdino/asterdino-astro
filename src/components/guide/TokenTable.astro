@@ -1,0 +1,84 @@
+---
+/**
+ * Token reference table: name (copyable), live resolved value, usage note.
+ */
+import TokenName from './TokenName.astro';
+
+interface Props {
+  tokens: { name: string; use?: string; label?: string }[];
+  caption?: string;
+}
+
+const { tokens, caption } = Astro.props;
+const hasUse = tokens.some((token) => token.use);
+---
+
+<div class="token-table">
+  <table>
+    {caption && <caption class="visually-hidden">{caption}</caption>}
+    <thead>
+      <tr>
+        <th scope="col">Token</th>
+        <th scope="col">Value</th>
+        {hasUse && <th scope="col">Use</th>}
+      </tr>
+    </thead>
+    <tbody>
+      {tokens.map((token) => (
+        <tr>
+          <td>
+            <TokenName name={token.name} />
+          </td>
+          <td>
+            <code class="token-table__value" data-token={token.name} />
+          </td>
+          {hasUse && <td class="token-table__use">{token.use}</td>}
+        </tr>
+      ))}
+    </tbody>
+  </table>
+</div>
+
+<style>
+  .token-table {
+    overflow-x: auto;
+    border: var(--border-thin);
+    border-radius: var(--radius-md);
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: var(--font-size-small);
+  }
+
+  th,
+  td {
+    padding: var(--space-xs) var(--space-s);
+    text-align: start;
+    vertical-align: middle;
+  }
+
+  th {
+    background-color: var(--color-bg-subtle);
+    color: var(--color-text-muted);
+    font-size: var(--font-size-eyebrow);
+    font-weight: var(--font-weight-medium);
+    letter-spacing: var(--letter-spacing-eyebrow);
+    text-transform: uppercase;
+  }
+
+  tbody tr + tr td {
+    border-top: var(--border-thin);
+  }
+
+  .token-table__value {
+    font-family: var(--font-mono);
+    color: var(--color-text-strong);
+    overflow-wrap: anywhere;
+  }
+
+  .token-table__use {
+    color: var(--color-text-muted);
+  }
+</style>

@@ -1,0 +1,151 @@
+---
+import Section from '../layout/Section.astro';
+import Button from '../ui/Button.astro';
+import Icon from '../ui/Icon.astro';
+import SignalGrid from '../art/SignalGrid.astro';
+import { hero } from '../../data/home';
+import { site } from '../../data/site';
+---
+
+<Section
+  tone="none"
+  notch="bottom"
+  class="hero"
+  aria-labelledby="hero-title"
+  padTop="calc(var(--header-offset) + var(--space-3xl))"
+  padBottom="var(--space-3xl)"
+>
+  <SignalGrid />
+  <div class="hero__dots" aria-hidden="true"></div>
+
+  <div class="container hero__content">
+    <p class="hero__eyebrow">
+      <Icon name="sparkle" size={16} />
+      {hero.eyebrow}
+    </p>
+
+    <h1 id="hero-title" class="hero__title text-display">
+      {hero.titleLines.map((line, index) => (
+        <span class="hero__line" style={`--line-index: ${index}`}>
+          <span class="hero__line-inner">{line}</span>
+        </span>
+      ))}
+    </h1>
+
+    <p class="hero__lead">{hero.lead}</p>
+
+    <div class="hero__actions">
+      <Button href={hero.primary.href}>{hero.primary.label}</Button>
+      <Button href={hero.secondary.href} variant="glass" icon={null}>
+        {hero.secondary.label}
+      </Button>
+    </div>
+
+    <p class="hero__note">{site.responseTime}</p>
+  </div>
+</Section>
+
+<style>
+  .hero {
+    --hero-dots-height: 7.5rem;
+    --hero-dot-size: 1.5px;
+    --hero-dot-gap: 7px;
+
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    min-height: min(100svh, var(--hero-max-height));
+    overflow: hidden;
+    isolation: isolate;
+  }
+
+  /* Raster dots fading in along the bottom edge */
+  .hero__dots {
+    position: absolute;
+    inset: auto 0 0;
+    z-index: var(--z-below);
+    height: var(--hero-dots-height);
+    background-image: radial-gradient(
+      circle,
+      var(--color-surface) var(--hero-dot-size),
+      transparent calc(var(--hero-dot-size) + 0.5px)
+    );
+    background-size: var(--hero-dot-gap) var(--hero-dot-gap);
+    mask-image: linear-gradient(to top, black 10%, transparent 100%);
+    -webkit-mask-image: linear-gradient(to top, black 10%, transparent 100%);
+  }
+
+  .hero__content {
+    position: relative;
+  }
+
+  .hero__eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2xs);
+    margin-bottom: var(--space-l);
+    font-size: var(--font-size-body);
+    font-weight: var(--font-weight-medium);
+    line-height: var(--line-height-heading);
+    color: var(--color-accent);
+  }
+
+  .hero__title {
+    margin-bottom: var(--space-l);
+    max-width: 18em;
+  }
+
+  .hero__line {
+    display: block;
+    overflow: hidden;
+    padding-bottom: 0.08em;
+    margin-bottom: -0.08em;
+  }
+
+  .hero__line-inner {
+    display: inline-block;
+    animation: hero-line-in var(--duration-slower) var(--ease-out) both;
+    animation-delay: calc(150ms + var(--line-index) * 120ms);
+  }
+
+  .hero__lead {
+    margin-bottom: var(--space-l);
+    font-size: var(--copy-size-lead);
+    font-weight: var(--copy-weight-lead);
+    line-height: var(--copy-line-height);
+    animation: hero-fade-in var(--duration-slower) var(--ease-out) 450ms both;
+  }
+
+  .hero__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-s);
+    margin-bottom: var(--space-m);
+    animation: hero-fade-in var(--duration-slower) var(--ease-out) 600ms both;
+  }
+
+  .hero__note {
+    font-size: var(--copy-size-sm);
+    color: var(--color-text-strong);
+    animation: hero-fade-in var(--duration-slower) var(--ease-out) 750ms both;
+  }
+
+  @keyframes hero-line-in {
+    from {
+      transform: translateY(105%);
+    }
+  }
+
+  @keyframes hero-fade-in {
+    from {
+      opacity: 0;
+      transform: translateY(var(--space-m));
+    }
+  }
+
+  @media (max-width: 767px) {
+    .hero {
+      min-height: 92svh;
+    }
+  }
+</style>

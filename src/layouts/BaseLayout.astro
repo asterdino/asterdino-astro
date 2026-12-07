@@ -1,0 +1,87 @@
+---
+/**
+ * Root document layout: <head> metadata, global styles, header and footer.
+ * Every page renders inside this layout.
+ */
+import '../styles/global.css';
+import Header from '../components/layout/Header.astro';
+import Footer from '../components/layout/Footer.astro';
+import { site } from '../data/site';
+
+interface Props {
+  title?: string;
+  description?: string;
+  /** Hide the global header/footer (e.g. for standalone utility pages). */
+  bare?: boolean;
+}
+
+const { title, description = site.description, bare = false } = Astro.props;
+const pageTitle = title ? `${title} — ${site.name}` : `${site.name} — ${site.tagline}`;
+const canonical = new URL(Astro.url.pathname, Astro.site ?? site.url).href;
+---
+
+<!doctype html>
+<html lang={site.locale}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="generator" content={Astro.generator} />
+    <title>{pageTitle}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    <meta name="theme-color" content={site.themeColor} />
+
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png" />
+    <link rel="apple-touch-icon" href="/favicon-180.png" />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={site.name} />
+    <meta property="og:title" content={pageTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta name="twitter:card" content="summary_large_image" />
+
+    <!-- Flag JS availability before first paint so reveal animations never hide content without JS -->
+    <script is:inline>
+      document.documentElement.classList.add('js');
+    </script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main">
+      Skip to content
+    </a>
+    {!bare && <Header />}
+    <div class="page">
+      <main id="main" class="page__main">
+        <slot />
+      </main>
+      {!bare && <Footer />}
+    </div>
+
+    <script>
+      import { initReveal } from '../scripts/reveal';
+      initReveal();
+    </script>
+  </body>
+</html>
+
+<style>
+  .page {
+    position: relative;
+    isolation: isolate;
+  }
+
+  /*
+   * Main content scrolls over the footer, which is revealed underneath.
+   * Main is painted opaque so sub-pixel seams between sections never let the
+   * dark footer bleed through; the last notch-overlap stays transparent so
+   * the final section's bottom notch still reveals the footer.
+   */
+  .page__main {
+    position: relative;
+    z-index: var(--z-base);
+    background: linear-gradient(var(--color-bg), var(--color-bg)) top / 100% calc(100% - var(--notch-overlap))
+      no-repeat;
+  }
+</style>

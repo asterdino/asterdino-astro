@@ -1,0 +1,1456 @@
+---
+/**
+ * Design guide — the living reference for Asterdino's design system.
+ * Every value shown is read from src/styles/tokens.css at runtime, and every
+ * example is the real component used on the site.
+ */
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Section from '../components/layout/Section.astro';
+import SectionHeader from '../components/ui/SectionHeader.astro';
+import Button from '../components/ui/Button.astro';
+import Tag from '../components/ui/Tag.astro';
+import Icon from '../components/ui/Icon.astro';
+import BrandIcon from '../components/ui/BrandIcon.astro';
+import Logo from '../components/ui/Logo.astro';
+import AbstractArt from '../components/art/AbstractArt.astro';
+import BrowserMockup from '../components/art/BrowserMockup.astro';
+import ClientMark from '../components/art/ClientMark.astro';
+import GlassBlocks from '../components/art/GlassBlocks.astro';
+import GuideSection from '../components/guide/GuideSection.astro';
+import TokenName from '../components/guide/TokenName.astro';
+import TokenTable from '../components/guide/TokenTable.astro';
+import { strokeIcons, customIcons, type IconName } from '../lib/icons';
+import type { ArtVariant } from '../lib/art';
+import { clients, techStack, type MockupLayout } from '../data/home';
+import {
+  guideNav,
+  paletteGroups,
+  semanticGroups,
+  gradients,
+  typeScale,
+  typeDetails,
+  spacing,
+  rhythm,
+  layoutTokens,
+  breakpoints,
+  radii,
+  shadows,
+  easings,
+  durations,
+  zIndex,
+  notchTokens,
+  componentTokens,
+} from '../data/design-guide';
+
+const iconNames = [...Object.keys(strokeIcons), ...Object.keys(customIcons)] as IconName[];
+const artVariants: ArtVariant[] = ['bars', 'prism', 'orbs', 'rings', 'grid', 'waves', 'ribbons'];
+const mockups: { layout: MockupLayout; url: string }[] = [
+  { layout: 'corporate', url: 'northwind.co' },
+  { layout: 'store', url: 'lumenandco.com' },
+  { layout: 'saas', url: 'vertexlabs.io' },
+  { layout: 'health', url: 'halcyonhealth.com' },
+];
+
+const principles = [
+  {
+    title: 'Tokens first',
+    text: 'Components never use raw values. Every colour, size, radius, shadow and duration comes from tokens.css.',
+  },
+  {
+    title: 'Semantic over primitive',
+    text: 'Palette tokens say what a value is; semantic tokens say how it is used. Components consume semantic tokens.',
+  },
+  {
+    title: 'Fluid by default',
+    text: 'Type and section rhythm scale smoothly between 375px and 1440px with clamp(), so there are few breakpoint jumps.',
+  },
+  {
+    title: 'Scoped specifics',
+    text: 'A dimension used by one component only is declared as a custom property at the top of that component.',
+  },
+];
+---
+
+<BaseLayout
+  title="Design guide"
+  description="Asterdino's design system: colour, typography, spacing, shapes, motion and components."
+>
+  <Section
+    tone="subtle"
+    notch="bottom"
+    padTop="calc(var(--header-offset) + var(--space-3xl))"
+    class="guide-intro"
+    aria-labelledby="guide-title"
+  >
+    <div class="container">
+      <SectionHeader
+        id="guide-title"
+        titleTag="h1"
+        eyebrow="Design system"
+        title="Asterdino design guide"
+        description="The single reference for how the site looks and behaves. Values are read live from the token stylesheet, and every example is the real component."
+        display
+      />
+      <ul class="guide-principles" role="list">
+        {principles.map((item, index) => (
+          <li class="guide-principle">
+            <span class="guide-principle__index eyebrow">0{index + 1}</span>
+            <h2 class="guide-principle__title">{item.title}</h2>
+            <p class="guide-principle__text">{item.text}</p>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </Section>
+
+  <Section tone="light" notch="both" padTop="var(--space-3xl)" aria-label="Design guide reference">
+    <div class="container guide" data-design-guide>
+      <nav class="guide__nav" aria-label="Design guide chapters" data-guide-nav>
+        <p class="guide__nav-title eyebrow">On this page</p>
+        <ol class="guide__nav-list" role="list">
+          {guideNav.map((item) => (
+            <li>
+              <a href={`#${item.id}`}>{item.label}</a>
+            </li>
+          ))}
+        </ol>
+      </nav>
+
+      <div class="guide__content">
+        {/* Brand ---------------------------------------------------------- */}
+        <GuideSection
+          id="brand"
+          title="Brand"
+          intro="The wordmark and mark take their colour from currentColor, so they adapt to any surface through the --logo-color variable."
+        >
+          <div class="logo-grid">
+            <figure class="logo-tile">
+              <div class="logo-tile__stage logo-tile__stage--light">
+                <Logo label="Asterdino wordmark on light" />
+              </div>
+              <figcaption>Wordmark · accent on light</figcaption>
+            </figure>
+            <figure class="logo-tile">
+              <div class="logo-tile__stage logo-tile__stage--dark">
+                <Logo label="Asterdino wordmark on dark" />
+              </div>
+              <figcaption>Wordmark · white on dark</figcaption>
+            </figure>
+            <figure class="logo-tile">
+              <div class="logo-tile__stage logo-tile__stage--accent">
+                <Logo variant="mark" label="Asterdino mark" />
+              </div>
+              <figcaption>Mark · white on accent</figcaption>
+            </figure>
+          </div>
+
+          <div class="brand-colour">
+            <div class="brand-colour__chip"></div>
+            <div class="brand-colour__meta">
+              <p class="eyebrow">Brand colour</p>
+              <p class="brand-colour__value">
+                <code data-token="--palette-brand-500"></code>
+              </p>
+              <TokenName name="--color-accent" />
+            </div>
+          </div>
+        </GuideSection>
+
+        {/* Colour --------------------------------------------------------- */}
+        <GuideSection
+          id="colour"
+          title="Colour"
+          intro="Primitive palette tokens hold the raw colours. Semantic tokens map them to a role. Change the brand by editing the primitives only."
+        >
+          {paletteGroups.map((group) => (
+            <>
+              <h3 class="guide-subtitle">{group.title}</h3>
+              {group.note && <p class="guide-note">{group.note}</p>}
+              <ul
+                class:list={['swatches', group.backdrop && `swatches--alpha swatches--${group.backdrop}`]}
+                role="list"
+              >
+                {group.tokens.map((token) => (
+                  <li class="swatch">
+                    <span class="swatch__chip" style={`--swatch: var(${token.name})`} />
+                    <span class="swatch__label">{token.label}</span>
+                    <code class="swatch__value" data-token={token.name} />
+                  </li>
+                ))}
+              </ul>
+            </>
+          ))}
+
+          {semanticGroups.map((group) => (
+            <>
+              <h3 class="guide-subtitle">Semantic · {group.title}</h3>
+              <ul class="semantic-list" role="list">
+                {group.tokens.map((token) => (
+                  <li class="semantic-row">
+                    <span class="semantic-row__chip" style={`--swatch: var(${token.name})`} />
+                    <TokenName name={token.name} />
+                    <code class="semantic-row__value" data-token={token.name} />
+                  </li>
+                ))}
+              </ul>
+            </>
+          ))}
+        </GuideSection>
+
+        {/* Gradients ------------------------------------------------------ */}
+        <GuideSection
+          id="gradients"
+          title="Gradients"
+          intro="Every gradient is composed from palette tokens."
+        >
+          <ul class="gradient-grid" role="list">
+            {gradients.map((gradient) => (
+              <li class="gradient-tile">
+                <span class="gradient-tile__chip" style={`--swatch: var(${gradient.name})`} />
+                <TokenName name={gradient.name} />
+                <span class="gradient-tile__use">{gradient.use}</span>
+              </li>
+            ))}
+          </ul>
+        </GuideSection>
+
+        {/* Typography ----------------------------------------------------- */}
+        <GuideSection
+          id="typography"
+          title="Typography"
+          intro="Instrument Sans carries headings, navigation and body copy. IBM Plex Sans is used for small technical labels. Sizes are fluid; the live column shows the size at your current window width."
+        >
+          <div class="font-families">
+            <div class="font-family">
+              <span class="font-family__sample font-family__sample--sans">Aa</span>
+              <div>
+                <p class="font-family__name">Instrument Sans</p>
+                <TokenName name="--font-sans" />
+              </div>
+            </div>
+            <div class="font-family">
+              <span class="font-family__sample font-family__sample--mono">Aa</span>
+              <div>
+                <p class="font-family__name">IBM Plex Sans</p>
+                <TokenName name="--font-mono" />
+              </div>
+            </div>
+          </div>
+
+          <h3 class="guide-subtitle">Type scale</h3>
+          <ul class="type-scale" role="list">
+            {typeScale.map((step) => (
+              <li class="type-step" data-measure-row>
+                <div class="type-step__meta">
+                  <TokenName name={step.name} />
+                  <span class="type-step__range">{step.range}</span>
+                  <span class="type-step__live">
+                    Now <span data-measure-output />
+                  </span>
+                </div>
+                <p
+                  class="type-step__sample"
+                  style={`--type-size: var(${step.name})`}
+                  data-measure-source="font-size"
+                >
+                  {step.sample}
+                </p>
+              </li>
+            ))}
+          </ul>
+
+          <h3 class="guide-subtitle">Text styles</h3>
+          <div class="text-styles">
+            <div class="text-style">
+              <p class="eyebrow">Eyebrow · .eyebrow</p>
+            </div>
+            <div class="text-style">
+              <p class="text-display">Display · .text-display</p>
+            </div>
+            <div class="text-style">
+              <p class="text-lead">Lead paragraph · .text-lead</p>
+            </div>
+            <div class="text-style text-style--inverse">
+              <p class="text-style__gradient">Gradient headline on dark</p>
+            </div>
+          </div>
+
+          <div class="token-columns">
+            {typeDetails.map((group) => (
+              <div>
+                <h3 class="guide-subtitle">{group.title}</h3>
+                <TokenTable tokens={group.tokens} caption={group.title} />
+              </div>
+            ))}
+          </div>
+        </GuideSection>
+
+        {/* Spacing -------------------------------------------------------- */}
+        <GuideSection
+          id="spacing"
+          title="Spacing"
+          intro="A 4px-based scale for padding, gaps and margins, plus fluid tokens for the rhythm between page sections."
+        >
+          <ul class="space-scale" role="list">
+            {spacing.map((step) => (
+              <li class="space-step" data-measure-row>
+                <TokenName name={step.name} />
+                <span
+                  class="space-step__bar"
+                  style={`--space-demo: var(${step.name})`}
+                  data-measure-source="width"
+                />
+                <span class="space-step__value" data-measure-output />
+              </li>
+            ))}
+          </ul>
+
+          <h3 class="guide-subtitle">Section rhythm</h3>
+          <TokenTable tokens={rhythm} caption="Section rhythm" />
+        </GuideSection>
+
+        {/* Layout --------------------------------------------------------- */}
+        <GuideSection
+          id="layout"
+          title="Layout"
+          intro="Content sits in a centred container with fluid gutters. Breakpoints are fixed constants because custom properties cannot be used in media queries."
+        >
+          <TokenTable tokens={layoutTokens} caption="Layout tokens" />
+
+          <h3 class="guide-subtitle">Breakpoints</h3>
+          <ul class="breakpoints" role="list">
+            {breakpoints.map((point) => (
+              <li class="breakpoint">
+                <span class="breakpoint__value">{point.value}</span>
+                <span class="breakpoint__use">{point.use}</span>
+              </li>
+            ))}
+          </ul>
+
+          <h3 class="guide-subtitle">Layers</h3>
+          <TokenTable tokens={zIndex} caption="Z-index scale" />
+        </GuideSection>
+
+        {/* Radii ---------------------------------------------------------- */}
+        <GuideSection
+          id="radii"
+          title="Radii"
+          intro="Small radii for inputs, medium for tiles, large for cards and panels, pill for buttons and tags."
+        >
+          <ul class="radius-grid" role="list">
+            {radii.map((radius) => (
+              <li class="radius-tile">
+                <span class="radius-tile__shape" style={`--radius-demo: var(${radius.name})`} />
+                <TokenName name={radius.name} />
+                <code class="radius-tile__value" data-token={radius.name} />
+              </li>
+            ))}
+          </ul>
+        </GuideSection>
+
+        {/* Elevation ------------------------------------------------------ */}
+        <GuideSection
+          id="elevation"
+          title="Shadows & glass"
+          intro="Soft, low-contrast shadows. Floating panels use the liquid-glass treatment: a translucent surface, backdrop blur and an inner edge highlight."
+        >
+          <ul class="shadow-grid" role="list">
+            {shadows.map((shadow) => (
+              <li class="shadow-tile" style={`--shadow-demo: var(${shadow.name})`}>
+                <TokenName name={shadow.name} />
+              </li>
+            ))}
+          </ul>
+
+          <h3 class="guide-subtitle">Glass</h3>
+          <div class="glass-demo">
+            <AbstractArt variant="prism" seed="guide-glass" class="glass-demo__art" />
+            <div class="glass-demo__panel">
+              <p class="glass-demo__title">Glass panel</p>
+              <div class="glass-demo__tokens">
+                <TokenName name="--color-surface-glass" />
+                <TokenName name="--shadow-glass" />
+                <TokenName name="--blur-glass-strong" />
+              </div>
+            </div>
+          </div>
+        </GuideSection>
+
+        {/* Motion --------------------------------------------------------- */}
+        <GuideSection
+          id="motion"
+          title="Motion"
+          intro="Motion is quick and calm. Hover a track to compare the easing curves. Animations are switched off for visitors who prefer reduced motion."
+        >
+          <ul class="easing-list" role="list">
+            {easings.map((easing) => (
+              <li class="easing-row" style={`--ease-demo: var(${easing.name})`} tabindex="0">
+                <div class="easing-row__meta">
+                  <TokenName name={easing.name} />
+                  <span class="easing-row__use">{easing.use}</span>
+                </div>
+                <span class="easing-row__track">
+                  <span class="easing-row__dot" />
+                </span>
+              </li>
+            ))}
+          </ul>
+
+          <h3 class="guide-subtitle">Durations</h3>
+          <TokenTable tokens={durations} caption="Durations" />
+        </GuideSection>
+
+        {/* Buttons -------------------------------------------------------- */}
+        <GuideSection
+          id="buttons"
+          title="Buttons"
+          intro="Pill buttons with a trailing arrow. Primary turns brand blue on hover. Use glass on imagery, and the inverse variants on dark surfaces."
+        >
+          <div class="demo-panel">
+            <Button>Primary</Button>
+            <Button variant="secondary">Secondary</Button>
+            <Button size="sm">Small primary</Button>
+            <Button variant="secondary" size="sm" icon={null}>
+              No icon
+            </Button>
+          </div>
+          <div class="demo-panel demo-panel--gradient">
+            <Button variant="glass">Glass</Button>
+            <Button variant="glass" size="sm">
+              Glass small
+            </Button>
+          </div>
+          <div class="demo-panel demo-panel--inverse">
+            <Button variant="light">Light</Button>
+            <Button variant="outline-inverse">Outline inverse</Button>
+          </div>
+          <TokenTable tokens={componentTokens.slice(0, 2)} caption="Button tokens" />
+        </GuideSection>
+
+        {/* Tags ----------------------------------------------------------- */}
+        <GuideSection id="tags" title="Tags" intro="Small uppercase labels for categories and technologies.">
+          <div class="demo-panel">
+            <Tag>Outline</Tag>
+            <Tag variant="solid">Solid</Tag>
+          </div>
+          <div class="demo-panel demo-panel--gradient">
+            <Tag variant="glass">Glass</Tag>
+            <Tag variant="glass">On imagery</Tag>
+          </div>
+        </GuideSection>
+
+        {/* Icons ---------------------------------------------------------- */}
+        <GuideSection
+          id="icons"
+          title="Icons"
+          intro="UI icons come from Lucide at a 1.5 stroke. Always render them through <Icon name> so size and accessibility stay consistent. Brand logos come from Simple Icons."
+        >
+          <ul class="icon-grid" role="list">
+            {iconNames.map((name) => (
+              <li class="icon-tile">
+                <Icon name={name} size={24} />
+                <code>{name}</code>
+              </li>
+            ))}
+          </ul>
+
+          <h3 class="guide-subtitle">Brand icons</h3>
+          <ul class="brand-chips" role="list">
+            {techStack.tools.map((tool) => (
+              <li class="brand-chip">
+                <BrandIcon name={tool.icon} size={24} colored label={tool.name} />
+                <span>{tool.name}</span>
+              </li>
+            ))}
+          </ul>
+        </GuideSection>
+
+        {/* Notch ---------------------------------------------------------- */}
+        <GuideSection
+          id="notch"
+          title="Notch shapes"
+          intro="The signature interlocking edge. A section with a bottom notch is followed by one with a top notch, which tucks underneath it. The clip-paths are generated from these tokens by npm run shapes."
+        >
+          <div class="notch-demo" aria-hidden="true">
+            <div class="notch-demo__block notch-demo__block--upper notch-bottom">
+              <span class="eyebrow">.notch-bottom</span>
+            </div>
+            <div class="notch-demo__block notch-demo__block--lower notch-both">
+              <span class="eyebrow">.notch-both</span>
+            </div>
+            <div class="notch-demo__block notch-demo__block--last notch-top">
+              <span class="eyebrow">.notch-top</span>
+            </div>
+          </div>
+
+          <TokenTable tokens={notchTokens} caption="Notch tokens" />
+
+          <h3 class="guide-subtitle">Card notch</h3>
+          <p class="guide-note">
+            A smaller stepped corner for media cards, driven by the --notch-sm-* tokens.
+          </p>
+          <div class="notch-cards">
+            <div class="notch-card notch-cards__item">
+              <AbstractArt variant="orbs" seed="guide-card" />
+            </div>
+            <div class="notch-card notch-cards__item">
+              <AbstractArt variant="waves" seed="guide-card" />
+            </div>
+          </div>
+        </GuideSection>
+
+        {/* Components ----------------------------------------------------- */}
+        <GuideSection
+          id="components"
+          title="Components"
+          intro="Building blocks shared across sections. Each one documents its own props at the top of its file."
+        >
+          <h3 class="guide-subtitle">Section header</h3>
+          <div class="component-demo">
+            <SectionHeader
+              eyebrow="Eyebrow"
+              title="Section title"
+              description="An optional description sits under the title."
+              titleTag="h3"
+            >
+              <Button slot="actions" variant="secondary" size="sm">
+                Action
+              </Button>
+            </SectionHeader>
+          </div>
+          <div class="component-demo component-demo--inverse">
+            <SectionHeader
+              eyebrow="Inverse tone"
+              title="On dark surfaces"
+              description={'Use tone="inverse" inside inverse sections.'}
+              titleTag="h3"
+              tone="inverse"
+            />
+          </div>
+
+          <h3 class="guide-subtitle">Client marks</h3>
+          <p class="guide-note">Placeholder logos. Swap for real client logos when available.</p>
+          <ul class="client-marks" role="list">
+            {clients.logos.map((logo) => (
+              <li>
+                <ClientMark name={logo.name} mark={logo.mark} />
+              </li>
+            ))}
+          </ul>
+
+          <h3 class="guide-subtitle">Browser mockups</h3>
+          <p class="guide-note">
+            Wireframe previews for project cards. Pass an image into the slot to show a real screenshot.
+          </p>
+          <ul class="mockup-grid" role="list">
+            {mockups.map((mockup) => (
+              <li>
+                <BrowserMockup url={mockup.url} layout={mockup.layout} />
+                <code class="mockup-grid__label">layout="{mockup.layout}"</code>
+              </li>
+            ))}
+          </ul>
+
+          <h3 class="guide-subtitle">Component tokens</h3>
+          <TokenTable tokens={componentTokens} caption="Component tokens" />
+        </GuideSection>
+
+        {/* Art ------------------------------------------------------------ */}
+        <GuideSection
+          id="art"
+          title="Generated art"
+          intro="Placeholder imagery is generated in code from the palette, so it follows any brand change. Each variant takes a seed for a different composition. Replace with photography or screenshots when ready."
+        >
+          <ul class="art-grid" role="list">
+            {artVariants.map((variant) => (
+              <li class="art-tile">
+                <div class="art-tile__frame">
+                  <AbstractArt variant={variant} seed="guide" />
+                </div>
+                <code>variant="{variant}"</code>
+              </li>
+            ))}
+          </ul>
+
+          <h3 class="guide-subtitle">Glass blocks</h3>
+          <p class="guide-note">
+            CSS 3D cuboids with float, pointer tilt and scroll parallax. Presets: hero, float.
+          </p>
+          <div class="glass-blocks-demo">
+            <GlassBlocks preset="hero" />
+          </div>
+        </GuideSection>
+      </div>
+    </div>
+  </Section>
+</BaseLayout>
+
+<script>
+  import { initDesignGuide } from '../scripts/design-guide';
+  initDesignGuide();
+</script>
+
+<style>
+  /* Intro ------------------------------------------------------------------ */
+  .guide-principles {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: var(--grid-gap);
+    margin: 0;
+  }
+
+  .guide-principle {
+    padding: var(--card-pad);
+    border-radius: var(--radius-lg);
+    background-color: var(--color-surface);
+    box-shadow: var(--shadow-card);
+  }
+
+  .guide-principle__index {
+    display: block;
+    margin-bottom: var(--space-l);
+    color: var(--color-accent);
+  }
+
+  .guide-principle__title {
+    margin-bottom: var(--space-2xs);
+    font-size: var(--font-size-h5);
+    font-weight: var(--font-weight-medium);
+  }
+
+  .guide-principle__text {
+    font-size: var(--font-size-small);
+    color: var(--color-text-muted);
+  }
+
+  /* Shell ------------------------------------------------------------------ */
+  .guide {
+    /* Guide-only dimensions */
+    --guide-nav-width: 13rem;
+    --guide-meta-width: 15rem;
+    --guide-chip-size: 2.25rem;
+    --guide-feature-width: 12rem;
+    --guide-demo-height: 16rem;
+    --guide-stage-height: 20rem;
+    --guide-card-max: 18rem;
+    --guide-label-width: 5rem;
+
+    display: grid;
+    grid-template-columns: var(--guide-nav-width) minmax(0, 1fr);
+    gap: var(--space-3xl);
+    align-items: start;
+  }
+
+  .guide__nav {
+    position: sticky;
+    top: calc(var(--header-offset) + var(--space-l));
+  }
+
+  .guide__nav-title {
+    margin-bottom: var(--space-s);
+    color: var(--color-text-muted);
+  }
+
+  .guide__nav-list {
+    display: grid;
+    gap: var(--space-3xs);
+    margin: 0;
+    padding-left: var(--space-s);
+    border-left: var(--border-thin);
+  }
+
+  .guide__nav-list a {
+    display: block;
+    padding: var(--space-3xs) 0;
+    font-size: var(--font-size-small);
+    color: var(--color-text-muted);
+    transition: color var(--duration-fast) var(--ease-standard);
+  }
+
+  .guide__nav-list a:hover,
+  .guide__nav-list a[aria-current] {
+    color: var(--color-accent);
+  }
+
+  .guide__nav-list a[aria-current] {
+    font-weight: var(--font-weight-medium);
+  }
+
+  /* Brand ------------------------------------------------------------------ */
+  .logo-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: var(--grid-gap);
+    margin-bottom: var(--space-l);
+  }
+
+  .logo-tile {
+    margin: 0;
+  }
+
+  .logo-tile__stage {
+    --logo-height: 2rem;
+
+    display: grid;
+    place-items: center;
+    aspect-ratio: 16 / 10;
+    margin-bottom: var(--space-2xs);
+    border-radius: var(--radius-lg);
+  }
+
+  .logo-tile__stage--light {
+    border: var(--border-thin);
+    background-color: var(--color-surface);
+  }
+
+  .logo-tile__stage--dark {
+    --logo-color: var(--color-text-inverse);
+
+    background-color: var(--color-bg-inverse);
+  }
+
+  .logo-tile__stage--accent {
+    --logo-color: var(--color-on-accent);
+    --logo-height: 3rem;
+
+    background-color: var(--color-accent);
+  }
+
+  .logo-tile figcaption {
+    font-size: var(--font-size-small);
+    color: var(--color-text-muted);
+  }
+
+  .brand-colour {
+    display: flex;
+    align-items: center;
+    gap: var(--space-l);
+    padding: var(--space-xs);
+    border: var(--border-thin);
+    border-radius: var(--radius-xl);
+  }
+
+  .brand-colour__chip {
+    flex: 0 0 auto;
+    width: var(--guide-feature-width);
+    aspect-ratio: 16 / 10;
+    border-radius: var(--radius-lg);
+    background-color: var(--color-accent);
+  }
+
+  .brand-colour__meta {
+    display: grid;
+    justify-items: start;
+    gap: var(--space-2xs);
+  }
+
+  .brand-colour__value {
+    font-size: var(--font-size-h3);
+    font-weight: var(--font-weight-medium);
+    text-transform: uppercase;
+  }
+
+  /* Colour ----------------------------------------------------------------- */
+  .swatches {
+    --swatch-min: 5rem;
+
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(var(--swatch-min), 1fr));
+    gap: var(--space-s);
+    margin: 0;
+  }
+
+  .swatch {
+    display: grid;
+    gap: var(--space-3xs);
+    font-size: var(--font-size-small);
+  }
+
+  .swatch__chip {
+    aspect-ratio: 1;
+    margin-bottom: var(--space-3xs);
+    border-radius: var(--radius-md);
+    background-color: var(--swatch);
+    box-shadow: inset 0 0 0 var(--border-width) var(--color-border);
+  }
+
+  /* Checkerboard behind transparent swatches */
+  .swatches--alpha .swatch__chip {
+    --check-a: var(--color-bg-muted);
+    --check-b: var(--color-surface);
+
+    background:
+      linear-gradient(var(--swatch), var(--swatch)),
+      repeating-conic-gradient(var(--check-a) 0 25%, var(--check-b) 0 50%) 0 0 / var(--space-s) var(--space-s);
+  }
+
+  .swatches--dark .swatch__chip {
+    --check-a: var(--palette-ink-900);
+    --check-b: var(--color-bg-inverse);
+  }
+
+  .swatch__label {
+    font-weight: var(--font-weight-medium);
+  }
+
+  .swatch__value {
+    font-family: var(--font-mono);
+    font-size: var(--font-size-eyebrow);
+    color: var(--color-text-muted);
+    overflow-wrap: anywhere;
+  }
+
+  .semantic-list {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-2xs) var(--space-l);
+    margin: 0;
+  }
+
+  .semantic-row {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: center;
+    gap: var(--space-xs);
+    padding: var(--space-2xs);
+    border-radius: var(--radius-md);
+    background-color: var(--color-bg-subtle);
+  }
+
+  .semantic-row__chip {
+    width: var(--guide-chip-size);
+    aspect-ratio: 1;
+    border-radius: var(--radius-sm);
+    background-color: var(--swatch);
+    box-shadow: inset 0 0 0 var(--border-width) var(--color-border);
+  }
+
+  .semantic-row :global(.token-name) {
+    justify-self: start;
+  }
+
+  .semantic-row__value {
+    font-family: var(--font-mono);
+    font-size: var(--font-size-eyebrow);
+    color: var(--color-text-muted);
+    text-align: end;
+  }
+
+  /* Gradients -------------------------------------------------------------- */
+  .gradient-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--space-l) var(--grid-gap);
+    margin: 0;
+  }
+
+  .gradient-tile {
+    display: grid;
+    justify-items: start;
+    gap: var(--space-2xs);
+  }
+
+  .gradient-tile__chip {
+    width: 100%;
+    aspect-ratio: 16 / 10;
+    border-radius: var(--radius-lg);
+    background: var(--swatch), var(--color-bg-inverse);
+    box-shadow: inset 0 0 0 var(--border-width) var(--color-border);
+  }
+
+  /* The text gradient and media overlay are designed for dark surfaces. */
+  .gradient-tile:nth-child(n + 5) .gradient-tile__chip {
+    background: var(--swatch), var(--color-accent-hover);
+  }
+
+  .gradient-tile__use {
+    font-size: var(--font-size-small);
+    color: var(--color-text-muted);
+  }
+
+  /* Typography ------------------------------------------------------------- */
+  .font-families {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: var(--grid-gap);
+  }
+
+  .font-family {
+    display: flex;
+    align-items: center;
+    gap: var(--space-l);
+    padding: var(--space-l);
+    border-radius: var(--radius-lg);
+    background-color: var(--color-bg-subtle);
+  }
+
+  .font-family__sample {
+    font-size: var(--font-size-display);
+    line-height: var(--line-height-tight);
+    letter-spacing: var(--letter-spacing-display);
+  }
+
+  .font-family__sample--mono {
+    font-family: var(--font-mono);
+    letter-spacing: var(--letter-spacing-normal);
+  }
+
+  .font-family__name {
+    margin-bottom: var(--space-2xs);
+    font-size: var(--font-size-h5);
+    font-weight: var(--font-weight-medium);
+  }
+
+  .type-scale {
+    margin: 0;
+  }
+
+  .type-step {
+    display: grid;
+    grid-template-columns: var(--guide-nav-width) minmax(0, 1fr);
+    align-items: center;
+    gap: var(--space-l);
+    padding-block: var(--space-s);
+    border-bottom: var(--border-thin);
+  }
+
+  .type-step__meta {
+    display: grid;
+    justify-items: start;
+    gap: var(--space-3xs);
+    font-size: var(--font-size-small);
+  }
+
+  .type-step__range,
+  .type-step__live {
+    color: var(--color-text-muted);
+  }
+
+  .type-step__live {
+    font-family: var(--font-mono);
+    font-size: var(--font-size-eyebrow);
+  }
+
+  .type-step__sample {
+    font-size: var(--type-size);
+    line-height: var(--line-height-heading);
+    letter-spacing: var(--letter-spacing-heading);
+    overflow-wrap: anywhere;
+  }
+
+  .text-styles {
+    display: grid;
+    gap: var(--space-2xs);
+  }
+
+  .text-style {
+    padding: var(--space-m) var(--space-l);
+    border-radius: var(--radius-lg);
+    background-color: var(--color-bg-subtle);
+  }
+
+  .text-style--inverse {
+    background-color: var(--color-bg-inverse);
+  }
+
+  .text-style__gradient {
+    font-size: var(--font-size-h2);
+    letter-spacing: var(--letter-spacing-h1);
+    background: var(--gradient-text-accent);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+
+  .token-columns {
+    display: grid;
+    margin-top: var(--space-xl);
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--grid-gap);
+  }
+
+  /* Spacing ---------------------------------------------------------------- */
+  .space-scale {
+    display: grid;
+    gap: var(--space-2xs);
+    margin: 0;
+  }
+
+  .space-step {
+    --space-meta-width: 9rem;
+
+    display: grid;
+    grid-template-columns: var(--space-meta-width) auto 1fr;
+    align-items: center;
+    gap: var(--space-s);
+  }
+
+  .space-step__bar {
+    display: block;
+    width: var(--space-demo);
+    height: var(--space-s);
+    border-radius: var(--radius-xs);
+    background-color: var(--color-accent);
+  }
+
+  .space-step__value {
+    font-family: var(--font-mono);
+    font-size: var(--font-size-eyebrow);
+    color: var(--color-text-muted);
+  }
+
+  /* Layout ----------------------------------------------------------------- */
+  .breakpoints {
+    display: grid;
+    gap: var(--space-2xs);
+    margin: 0;
+  }
+
+  .breakpoint {
+    display: flex;
+    align-items: center;
+    gap: var(--space-m);
+    padding: var(--space-xs) var(--space-s);
+    border-radius: var(--radius-md);
+    background-color: var(--color-bg-subtle);
+    font-size: var(--font-size-small);
+  }
+
+  .breakpoint__value {
+    flex: 0 0 var(--guide-label-width);
+    font-family: var(--font-mono);
+    font-weight: var(--font-weight-medium);
+    color: var(--color-accent);
+  }
+
+  .breakpoint__use {
+    color: var(--color-text-muted);
+  }
+
+  /* Radii ------------------------------------------------------------------ */
+  .radius-grid {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: var(--grid-gap);
+    margin: 0;
+  }
+
+  .radius-tile {
+    display: grid;
+    justify-items: start;
+    gap: var(--space-2xs);
+  }
+
+  .radius-tile__shape {
+    width: 100%;
+    aspect-ratio: 1;
+    border: var(--border-width) solid var(--color-accent-muted);
+    border-radius: var(--radius-demo);
+    background-color: var(--color-accent-faint);
+  }
+
+  .radius-tile__value {
+    font-family: var(--font-mono);
+    font-size: var(--font-size-eyebrow);
+    color: var(--color-text-muted);
+  }
+
+  /* Shadows & glass -------------------------------------------------------- */
+  .shadow-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--space-l);
+    margin: 0;
+    padding: var(--space-l);
+    border-radius: var(--radius-xl);
+    background-color: var(--color-bg-subtle);
+  }
+
+  .shadow-tile {
+    display: grid;
+    place-items: end start;
+    aspect-ratio: 16 / 9;
+    padding: var(--space-s);
+    border-radius: var(--radius-lg);
+    background-color: var(--color-surface);
+    box-shadow: var(--shadow-demo);
+  }
+
+  .glass-demo {
+    position: relative;
+    display: grid;
+    place-items: center;
+    min-height: var(--guide-stage-height);
+    padding: var(--space-xl);
+    border-radius: var(--radius-xl);
+    overflow: hidden;
+    isolation: isolate;
+  }
+
+  .glass-demo :global(.glass-demo__art) {
+    position: absolute;
+    inset: 0;
+    z-index: var(--z-below);
+  }
+
+  .glass-demo__panel {
+    display: grid;
+    gap: var(--space-s);
+    padding: var(--card-pad);
+    border-radius: var(--radius-lg);
+    background-color: var(--color-surface-glass);
+    box-shadow: var(--shadow-glass);
+    backdrop-filter: blur(var(--blur-glass-strong));
+    -webkit-backdrop-filter: blur(var(--blur-glass-strong));
+  }
+
+  .glass-demo__title {
+    font-size: var(--font-size-h4);
+    font-weight: var(--font-weight-medium);
+  }
+
+  .glass-demo__tokens {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2xs);
+  }
+
+  /* Motion ----------------------------------------------------------------- */
+  .easing-list {
+    display: grid;
+    gap: var(--space-2xs);
+    margin: 0;
+  }
+
+  .easing-row {
+    --dot-size: var(--space-m);
+
+    display: grid;
+    grid-template-columns: minmax(0, var(--guide-meta-width)) minmax(0, 1fr);
+    align-items: center;
+    gap: var(--space-l);
+    padding: var(--space-s);
+    border-radius: var(--radius-md);
+    background-color: var(--color-bg-subtle);
+    cursor: default;
+  }
+
+  .easing-row__meta {
+    display: grid;
+    justify-items: start;
+    gap: var(--space-3xs);
+  }
+
+  .easing-row__use {
+    font-size: var(--font-size-small);
+    color: var(--color-text-muted);
+  }
+
+  .easing-row__track {
+    position: relative;
+    height: var(--dot-size);
+    border-radius: var(--radius-pill);
+    background-color: var(--color-accent-faint);
+  }
+
+  .easing-row__dot {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: var(--dot-size);
+    height: var(--dot-size);
+    border-radius: var(--radius-pill);
+    background-color: var(--color-accent);
+    transition: left var(--duration-slower) var(--ease-demo);
+  }
+
+  .easing-row:hover .easing-row__dot,
+  .easing-row:focus-visible .easing-row__dot {
+    left: calc(100% - var(--dot-size));
+  }
+
+  /* Buttons & tags --------------------------------------------------------- */
+  .demo-panel {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-s);
+    margin-bottom: var(--space-s);
+    padding: var(--space-l);
+    border: var(--border-thin);
+    border-radius: var(--radius-xl);
+  }
+
+  .demo-panel--gradient {
+    border: 0;
+    background: var(--color-hero-bg);
+  }
+
+  .demo-panel--inverse {
+    border: 0;
+    background-color: var(--color-bg-inverse);
+  }
+
+  /* Icons ------------------------------------------------------------------ */
+  .icon-grid {
+    --icon-tile-min: 7rem;
+
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(var(--icon-tile-min), 1fr));
+    gap: var(--space-2xs);
+    margin: 0;
+  }
+
+  .icon-tile {
+    display: grid;
+    justify-items: center;
+    gap: var(--space-2xs);
+    padding: var(--space-m) var(--space-2xs);
+    border-radius: var(--radius-md);
+    background-color: var(--color-bg-subtle);
+  }
+
+  .icon-tile code {
+    font-family: var(--font-mono);
+    font-size: var(--font-size-eyebrow);
+    color: var(--color-text-muted);
+  }
+
+  .brand-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2xs);
+    margin: 0;
+  }
+
+  .brand-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2xs);
+    padding: var(--space-2xs) var(--space-s);
+    border: var(--border-thin);
+    border-radius: var(--radius-pill);
+    font-size: var(--font-size-small);
+    font-weight: var(--font-weight-medium);
+  }
+
+  /* Notch ------------------------------------------------------------------ */
+  .notch-demo {
+    margin-bottom: var(--space-l);
+    border-radius: var(--radius-xl);
+    overflow: hidden;
+  }
+
+  .notch-demo__block {
+    display: flex;
+    align-items: center;
+    min-height: var(--guide-demo-height);
+    padding-inline: var(--space-l);
+  }
+
+  .notch-demo__block.notch-top,
+  .notch-demo__block.notch-both {
+    padding-top: var(--notch-overlap);
+  }
+
+  /* Keep labels clear of the cut where the next block tucks in */
+  .notch-demo__block.notch-bottom,
+  .notch-demo__block.notch-both {
+    padding-bottom: var(--notch-depth);
+  }
+
+  .notch-demo__block--upper {
+    position: relative;
+    z-index: var(--z-raised);
+    background-color: var(--color-bg-muted);
+  }
+
+  .notch-demo__block--lower {
+    position: relative;
+    z-index: var(--z-base);
+    background-color: var(--color-bg-inverse);
+    color: var(--color-text-inverse-muted);
+  }
+
+  .notch-demo__block--last {
+    background-color: var(--color-accent);
+    color: var(--color-on-accent);
+  }
+
+  .notch-cards {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, var(--guide-card-max)));
+    gap: var(--grid-gap);
+  }
+
+  .notch-cards__item {
+    aspect-ratio: 4 / 5;
+  }
+
+  /* Components ------------------------------------------------------------- */
+  .component-demo {
+    margin-bottom: var(--space-s);
+    padding: var(--space-l);
+    border: var(--border-thin);
+    border-radius: var(--radius-xl);
+  }
+
+  .component-demo :global(.section-header) {
+    margin-bottom: 0;
+  }
+
+  .component-demo--inverse {
+    border: 0;
+    background-color: var(--color-bg-inverse);
+    color: var(--color-text-inverse);
+  }
+
+  .client-marks {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-l) var(--space-xl);
+    margin: 0;
+    padding: var(--space-l);
+    border-radius: var(--radius-xl);
+    background-color: var(--color-bg-subtle);
+  }
+
+  .mockup-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-l) var(--grid-gap);
+    margin: 0;
+    padding: var(--space-l);
+    border-radius: var(--radius-xl);
+    background-color: var(--color-accent-subtle);
+  }
+
+  .mockup-grid__label {
+    display: block;
+    margin-top: var(--space-2xs);
+    font-family: var(--font-mono);
+    font-size: var(--font-size-eyebrow);
+  }
+
+  /* Art -------------------------------------------------------------------- */
+  .art-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: var(--space-l) var(--grid-gap);
+    margin: 0;
+  }
+
+  .art-tile {
+    display: grid;
+    gap: var(--space-2xs);
+  }
+
+  .art-tile__frame {
+    aspect-ratio: 4 / 5;
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+  }
+
+  .art-tile code {
+    font-family: var(--font-mono);
+    font-size: var(--font-size-eyebrow);
+    color: var(--color-text-muted);
+  }
+
+  .glass-blocks-demo {
+    position: relative;
+    aspect-ratio: 16 / 9;
+    border-radius: var(--radius-xl);
+    background: var(--color-hero-bg);
+    overflow: hidden;
+  }
+
+  /* Responsive ------------------------------------------------------------- */
+  @media (max-width: 1180px) {
+    .guide-principles {
+      grid-template-columns: repeat(2, 1fr);
+    }
+
+    .radius-grid {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+
+  @media (max-width: 1024px) {
+    .guide {
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--space-xl);
+    }
+
+    .guide__nav {
+      position: static;
+    }
+
+    .guide__nav-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-2xs);
+      padding: 0;
+      border: 0;
+    }
+
+    .guide__nav-list a {
+      padding: var(--space-3xs) var(--space-s);
+      border: var(--border-thin);
+      border-radius: var(--radius-pill);
+    }
+
+    .semantic-list,
+    .token-columns {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .gradient-grid,
+    .art-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .shadow-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (max-width: 767px) {
+    .guide-principles,
+    .logo-grid,
+    .font-families,
+    .mockup-grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .brand-colour {
+      flex-direction: column;
+      align-items: flex-start;
+    }
+
+    .brand-colour__chip {
+      width: 100%;
+    }
+
+    .type-step,
+    .easing-row {
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--space-xs);
+    }
+
+    .space-step {
+      grid-template-columns: minmax(0, 1fr) auto;
+    }
+
+    .space-step__bar {
+      grid-column: 1 / -1;
+      grid-row: 2;
+    }
+
+    .shadow-grid,
+    .notch-cards {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+</style>

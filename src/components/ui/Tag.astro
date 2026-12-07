@@ -1,0 +1,45 @@
+---
+/** Small uppercase pill used for categories and metadata. */
+interface Props {
+  variant?: 'outline' | 'solid' | 'glass';
+  class?: string;
+}
+
+const { variant = 'outline', class: className } = Astro.props;
+---
+
+<span class:list={['tag', 'eyebrow', `tag--${variant}`, className]}>
+  <slot />
+</span>
+
+<style>
+  .tag {
+    display: inline-flex;
+    align-items: center;
+    padding: var(--space-2xs) var(--space-xs);
+    border-radius: var(--radius-pill);
+    font-size: var(--font-size-eyebrow);
+    line-height: var(--line-height-tight);
+    white-space: nowrap;
+  }
+
+  .tag--outline {
+    background-color: var(--color-surface);
+    border: var(--border-thin);
+    color: var(--color-text);
+  }
+
+  .tag--solid {
+    background-color: var(--color-surface-glass-strong);
+    border: 1px solid transparent;
+    color: var(--color-text);
+  }
+
+  .tag--glass {
+    background-color: var(--color-surface-glass);
+    border: 1px solid var(--color-surface-glass);
+    color: var(--color-text);
+    backdrop-filter: blur(var(--blur-glass));
+    -webkit-backdrop-filter: blur(var(--blur-glass));
+  }
+</style>

@@ -1,0 +1,133 @@
+---
+import Section from '../layout/Section.astro';
+import SectionHeader from '../ui/SectionHeader.astro';
+import Carousel from '../ui/Carousel.astro';
+import AbstractArt from '../art/AbstractArt.astro';
+import { industries } from '../../data/home';
+---
+
+<Section id="industries" tone="inverse" notch="both" aria-labelledby="industries-title">
+  <div class="container">
+    <SectionHeader
+      id="industries-title"
+      eyebrow={industries.eyebrow}
+      title={industries.title}
+      description={industries.description}
+      tone="inverse"
+      class="industries__header"
+      display
+    />
+  </div>
+
+  <div class="container container--wide">
+    <Carousel label="Industries" tone="inverse" class="industries__carousel">
+      {industries.items.map((industry) => (
+        <article class="industry-card notch-card" tabindex="0">
+          <AbstractArt variant={industry.art} seed={industry.title} class="industry-card__art" />
+          <div class="industry-card__overlay" aria-hidden="true" />
+          <h3 class="industry-card__title">{industry.title}</h3>
+          <p class="industry-card__text">{industry.text}</p>
+        </article>
+      ))}
+    </Carousel>
+    <p class="industries__footnote">{industries.footnote}</p>
+  </div>
+</Section>
+
+<style>
+  .industries__header :global(.section-header__title) {
+    color: var(--color-accent-muted);
+  }
+
+  .industries__footnote {
+    margin-top: calc(var(--icon-button-size) * -1);
+    max-width: calc(100% - var(--icon-button-size) * 3);
+    min-height: var(--icon-button-size);
+    display: flex;
+    align-items: center;
+    font-size: var(--copy-size-sm);
+    color: var(--color-text-inverse-muted);
+  }
+
+  .industry-card {
+    --industry-card-ratio: 0.72;
+
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    aspect-ratio: var(--industry-card-ratio);
+    padding: var(--space-m);
+    color: var(--color-text-inverse);
+    overflow: hidden;
+    isolation: isolate;
+    outline: none;
+  }
+
+  .industry-card :global(.industry-card__art) {
+    position: absolute;
+    inset: 0;
+    z-index: var(--z-below);
+    transition: transform var(--duration-slower) var(--ease-out);
+  }
+
+  .industry-card__overlay {
+    position: absolute;
+    inset: 0;
+    z-index: var(--z-below);
+    background: var(--gradient-media-overlay);
+    opacity: 0.7;
+    transition: opacity var(--duration-slow) var(--ease-out);
+  }
+
+  .industry-card__title {
+    font-size: var(--font-size-h5);
+    font-weight: var(--font-weight-medium);
+  }
+
+  .industry-card__text {
+    padding-bottom: var(--notch-sm-depth);
+    font-size: var(--copy-size-sm);
+    color: var(--color-text-inverse);
+    opacity: 0;
+    transform: translateY(var(--space-s));
+    transition:
+      opacity var(--duration-slow) var(--ease-out),
+      transform var(--duration-slow) var(--ease-out);
+  }
+
+  .industry-card:hover :global(.industry-card__art),
+  .industry-card:focus-visible :global(.industry-card__art) {
+    transform: scale(1.06);
+  }
+
+  .industry-card:hover .industry-card__overlay,
+  .industry-card:focus-visible .industry-card__overlay {
+    opacity: 1;
+  }
+
+  .industry-card:hover .industry-card__text,
+  .industry-card:focus-visible .industry-card__text {
+    opacity: 1;
+    transform: none;
+  }
+
+  /* Touch devices have no hover — always show the description */
+  @media (hover: none) {
+    .industry-card__text {
+      opacity: 1;
+      transform: none;
+    }
+
+    .industry-card__overlay {
+      opacity: 1;
+    }
+  }
+
+  @media (max-width: 767px) {
+    .industries__footnote {
+      margin-top: var(--space-m);
+      max-width: none;
+    }
+  }
+</style>

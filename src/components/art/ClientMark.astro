@@ -1,0 +1,58 @@
+---
+/**
+ * Placeholder client logo: a simple geometric mark + wordmark.
+ * Replace with real client SVG logos when available.
+ */
+import type { ClientMarkShape } from '../../data/home';
+
+interface Props {
+  name: string;
+  mark: ClientMarkShape;
+}
+
+const { name, mark } = Astro.props;
+
+const marks: Record<ClientMarkShape, string[]> = {
+  peak: ['M2 22 14 6l12 16H2Z', 'M9 22l5-7 5 7H9Z'],
+  petals: [
+    'M14 13c-4 0-8-3-8-8 4 0 8 3 8 8Z',
+    'M14 13c0-4 3-8 8-8 0 4-3 8-8 8Z',
+    'M14 15c-4 0-8 3-8 8 4 0 8-3 8-8Z',
+    'M14 15c0 4 3 8 8 8 0-4-3-8-8-8Z',
+  ],
+  fold: ['M4 4h8l12 20h-8L4 4Z', 'M4 4v20h8L4 10V4Z'],
+  wave: ['M3 18c4-8 7-8 11 0s7 8 11 0v6H3v-6Z', 'M3 10c4-6 7-6 11 0s7 6 11 0v3c-4 6-7 6-11 0s-7-6-11 0v-3Z'],
+  orbit: ['M14 4a10 10 0 1 1 0 20 10 10 0 0 1 0-20Zm0 5a5 5 0 1 0 0 10 5 5 0 0 0 0-10Z'],
+  arch: ['M5 24V14a9 9 0 0 1 18 0v10h-6V14a3 3 0 0 0-6 0v10H5Z', 'M11 3h6v4h-6z'],
+};
+---
+
+<span class="client-mark">
+  <svg class="client-mark__glyph" viewBox="0 0 28 28" aria-hidden="true" focusable="false">
+    {marks[mark].map((d) => (
+      <path d={d} />
+    ))}
+  </svg>
+  <span class="client-mark__name">{name}</span>
+</span>
+
+<style>
+  .client-mark {
+    --client-mark-size: 2rem;
+
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2xs);
+    color: var(--color-text-strong);
+    font-size: var(--font-size-h5);
+    font-weight: var(--font-weight-semibold);
+    letter-spacing: var(--letter-spacing-heading);
+    white-space: nowrap;
+  }
+
+  .client-mark__glyph {
+    width: var(--client-mark-size);
+    height: var(--client-mark-size);
+    fill: currentColor;
+  }
+</style>

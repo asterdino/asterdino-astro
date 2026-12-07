@@ -1,0 +1,69 @@
+---
+/**
+ * One chapter of the design guide: anchor target, title, intro and content.
+ */
+interface Props {
+  id: string;
+  title: string;
+  intro?: string;
+}
+
+const { id, title, intro } = Astro.props;
+---
+
+<section id={id} class="guide-section" aria-labelledby={`${id}-title`} data-guide-section>
+  <header class="guide-section__header">
+    <h2 id={`${id}-title`} class="guide-section__title">
+      {title}
+    </h2>
+    {intro && <p class="guide-section__intro">{intro}</p>}
+  </header>
+  <slot />
+</section>
+
+<style>
+  .guide-section {
+    scroll-margin-top: calc(var(--header-offset) + var(--space-l));
+    padding-block: var(--space-2xl);
+    border-top: var(--border-thin);
+  }
+
+  .guide-section:first-of-type {
+    padding-top: 0;
+    border-top: 0;
+  }
+
+  .guide-section__header {
+    max-width: var(--container-narrow);
+    margin-bottom: var(--space-xl);
+  }
+
+  .guide-section__title {
+    margin-bottom: var(--space-xs);
+    font-size: var(--font-size-h2);
+    font-weight: var(--font-weight-regular);
+    letter-spacing: var(--letter-spacing-h1);
+  }
+
+  .guide-section__intro {
+    font-size: var(--copy-size-lg);
+    color: var(--color-text-muted);
+  }
+
+  /* Shared sub-heading for groups inside a chapter */
+  .guide-section :global(.guide-subtitle) {
+    margin: var(--space-xl) 0 var(--space-s);
+    font-size: var(--font-size-h5);
+    font-weight: var(--font-weight-medium);
+  }
+
+  .guide-section :global(.guide-subtitle:first-child) {
+    margin-top: 0;
+  }
+
+  .guide-section :global(.guide-note) {
+    margin: calc(var(--space-2xs) * -1) 0 var(--space-s);
+    font-size: var(--font-size-small);
+    color: var(--color-text-muted);
+  }
+</style>

@@ -1,0 +1,591 @@
+---
+/**
+ * Full-width header: logo left, glass nav pill centred, CTA right. Desktop
+ * dropdowns / mega menu and a mobile panel.
+ * Behaviour (hover/click/keyboard menus, hide-on-scroll) lives in
+ * `src/scripts/header.ts`.
+ */
+import Logo from '../ui/Logo.astro';
+import Button from '../ui/Button.astro';
+import Icon from '../ui/Icon.astro';
+import { navigation, site } from '../../data/site';
+---
+
+<header class="site-header" data-header>
+  <div class="site-header__inner">
+    <div class="site-header__bar">
+      <a class="site-header__brand" href="/" aria-label={`${site.name} — home`}>
+        <Logo label="" />
+      </a>
+
+      <nav class="site-header__nav" aria-label="Primary">
+        <ul class="nav" role="list">
+          {navigation.map((item, index) => {
+            const panelId = `nav-panel-${index}`;
+            const hasPanel = Boolean(item.mega || item.children);
+
+            if (!hasPanel) {
+              return (
+                <li class="nav__item">
+                  <a class="nav__link" href={item.href}>
+                    {item.label}
+                  </a>
+                </li>
+              );
+            }
+
+            return (
+              <li class:list={['nav__item', item.mega && 'nav__item--mega']} data-dropdown>
+                <button class="nav__link" type="button" aria-expanded="false" aria-controls={panelId}>
+                  {item.label}
+                  <Icon name="chevron-down" size={14} strokeWidth={2} class="nav__chevron" />
+                </button>
+
+                {item.mega ? (
+                  <div class="mega" id={panelId} data-dropdown-panel>
+                    <div class="mega__main">
+                      <p class="mega__heading">{item.mega.heading}</p>
+                      <ul class="mega__grid" role="list">
+                        {item.mega.services.map((service) => (
+                          <li>
+                            <a class="mega__service" href={service.href}>
+                              <span class="mega__icon">
+                                <Icon name={service.icon} size={20} strokeWidth={1.25} />
+                              </span>
+                              <span class="mega__service-text">
+                                <span class="mega__service-title">{service.label}</span>
+                                <span class="mega__service-desc">{service.description}</span>
+                              </span>
+                            </a>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                    <div class="mega__aside">
+                      <p class="mega__heading">{item.mega.asideHeading}</p>
+                      <ul class="mega__list" role="list">
+                        {item.mega.aside.map((link) => (
+                          <li>
+                            <a class="mega__list-link" href={link.href}>
+                              <Icon name="sparkle" size={14} class="mega__sparkle" />
+                              {link.label}
+                            </a>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                    <div class="mega__cta">
+                      <div>
+                        <p class="mega__cta-title">{item.mega.cta.title}</p>
+                        <p class="mega__cta-text">{item.mega.cta.text}</p>
+                      </div>
+                      <Button href={item.mega.cta.link.href}>{item.mega.cta.link.label}</Button>
+                    </div>
+                  </div>
+                ) : (
+                  <div class="dropdown" id={panelId} data-dropdown-panel>
+                    <ul class="dropdown__list" role="list">
+                      {item.children?.map((child) => (
+                        <li>
+                          <a class="dropdown__link" href={child.href}>
+                            {child.label}
+                          </a>
+                        </li>
+                      ))}
+                    </ul>
+                    {item.childrenCta && (
+                      <div class="dropdown__footer">
+                        <Button href={item.childrenCta.href} variant="secondary" size="sm">
+                          {item.childrenCta.label}
+                        </Button>
+                      </div>
+                    )}
+                  </div>
+                )}
+              </li>
+            );
+          })}
+        </ul>
+      </nav>
+
+      <div class="site-header__actions">
+        <Button href={site.primaryCta.href} class="site-header__cta">
+          {site.primaryCta.label}
+        </Button>
+        <button
+          class="site-header__toggle"
+          type="button"
+          aria-expanded="false"
+          aria-controls="mobile-nav"
+          aria-label="Open menu"
+          data-mobile-toggle
+        >
+          <Icon name="menu" size={24} class="site-header__toggle-open" />
+          <Icon name="close" size={24} class="site-header__toggle-close" />
+        </button>
+      </div>
+    </div>
+
+    <div class="mobile-nav" id="mobile-nav" data-mobile-nav hidden>
+      <ul class="mobile-nav__list" role="list">
+        {navigation.map((item) => {
+          const links = item.mega ? item.mega.services : item.children;
+          return links ? (
+            <li class="mobile-nav__item">
+              <details class="mobile-nav__group">
+                <summary class="mobile-nav__link">
+                  {item.label}
+                  <Icon name="chevron-down" size={18} class="mobile-nav__chevron" />
+                </summary>
+                <ul class="mobile-nav__sublist" role="list">
+                  {links.map((link) => (
+                    <li>
+                      <a class="mobile-nav__sublink" href={link.href} data-mobile-close>
+                        {link.label}
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              </details>
+            </li>
+          ) : (
+            <li class="mobile-nav__item">
+              <a class="mobile-nav__link" href={item.href} data-mobile-close>
+                {item.label}
+              </a>
+            </li>
+          );
+        })}
+      </ul>
+      <Button href={site.primaryCta.href} class="mobile-nav__cta" data-mobile-close>
+        {site.primaryCta.label}
+      </Button>
+    </div>
+  </div>
+</header>
+
+<script>
+  import { initHeader } from '../../scripts/header';
+  initHeader();
+</script>
+
+<style>
+  /* ----------------------------------------------------------------------
+     Shell
+     ---------------------------------------------------------------------- */
+  .site-header {
+    /* Component-scoped dimensions */
+    --mega-width: 56rem;
+    --mega-aside-width: 15.5rem;
+    --dropdown-min-width: 14rem;
+    --nav-pill-pad: var(--space-3xs);
+    --panel-gap: var(--space-m);
+
+    position: fixed;
+    inset: 0 0 auto;
+    z-index: var(--z-header);
+    padding: var(--space-2xs) var(--container-gutter);
+    transition: transform var(--duration-slow) var(--ease-out);
+  }
+
+  .site-header.is-hidden {
+    transform: translateY(calc(-100% - var(--space-m)));
+  }
+
+  .site-header__inner {
+    position: relative;
+  }
+
+  /* Three zones: brand hugs the left gutter, CTA the right, nav sits dead centre */
+  .site-header__bar {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    align-items: center;
+    gap: var(--space-m);
+    min-height: var(--header-height);
+  }
+
+  .site-header__brand {
+    --logo-height: 1.5rem;
+
+    display: inline-flex;
+    justify-self: start;
+  }
+
+  .site-header__nav {
+    position: relative;
+    padding: var(--nav-pill-pad);
+    border: var(--border-width) solid var(--color-border-glass);
+    border-radius: var(--radius-pill);
+    background-color: var(--color-surface-glass-soft);
+    backdrop-filter: blur(var(--blur-glass));
+    transition: border-color var(--duration-base) var(--ease-standard);
+  }
+
+  /* Over white sections the white edge disappears, so swap in a hairline */
+  .site-header.is-scrolled .site-header__nav {
+    border-color: var(--color-border);
+  }
+
+  .site-header__actions {
+    display: flex;
+    align-items: center;
+    justify-self: end;
+    gap: var(--space-2xs);
+  }
+
+  .site-header__toggle {
+    display: none;
+    align-items: center;
+    justify-content: center;
+    width: var(--icon-button-size);
+    height: var(--icon-button-size);
+    border-radius: var(--radius-pill);
+    color: var(--color-text);
+  }
+
+  .site-header__toggle :global(.site-header__toggle-close),
+  .site-header__toggle[aria-expanded='true'] :global(.site-header__toggle-open) {
+    display: none;
+  }
+
+  .site-header__toggle[aria-expanded='true'] :global(.site-header__toggle-close) {
+    display: block;
+  }
+
+  /* ----------------------------------------------------------------------
+     Desktop navigation
+     ---------------------------------------------------------------------- */
+  .nav {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3xs);
+    margin: 0;
+  }
+
+  .nav__item {
+    position: relative;
+  }
+
+  .nav__link {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-3xs);
+    padding: var(--space-xs) var(--space-m);
+    border-radius: var(--radius-pill);
+    font-size: var(--font-size-nav);
+    font-weight: var(--font-weight-medium);
+    line-height: var(--line-height-heading);
+    color: var(--color-text);
+    transition:
+      color var(--duration-base) var(--ease-standard),
+      background-color var(--duration-base) var(--ease-standard),
+      box-shadow var(--duration-base) var(--ease-standard);
+  }
+
+  .nav__link:hover,
+  .nav__link[aria-expanded='true'] {
+    color: var(--color-accent);
+    background-color: var(--color-surface);
+    box-shadow: var(--shadow-sm);
+  }
+
+  .nav__link :global(.nav__chevron) {
+    transition: transform var(--duration-base) var(--ease-out);
+  }
+
+  .nav__link[aria-expanded='true'] :global(.nav__chevron) {
+    transform: rotate(180deg);
+  }
+
+  /* Shared panel animation */
+  /* Both panels open centred, one --panel-gap below the nav pill */
+  .mega,
+  .dropdown {
+    position: absolute;
+    top: calc(100% + var(--nav-pill-pad) + var(--panel-gap));
+    left: 50%;
+    translate: -50% 0;
+    z-index: var(--z-overlay);
+    border: var(--border-thin);
+    border-radius: var(--radius-lg);
+    background-color: var(--color-surface);
+    box-shadow: var(--shadow-lg);
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(calc(var(--space-2xs) * -1));
+    transition:
+      opacity var(--duration-base) var(--ease-out),
+      transform var(--duration-base) var(--ease-out),
+      visibility 0s linear var(--duration-base);
+  }
+
+  /* Invisible bridge so the pointer can travel from link to panel */
+  .mega::before,
+  .dropdown::before {
+    content: '';
+    position: absolute;
+    inset: calc((var(--panel-gap) + var(--nav-pill-pad)) * -1) 0 auto;
+    height: calc(var(--panel-gap) + var(--nav-pill-pad));
+  }
+
+  .nav__link[aria-expanded='true'] + .mega,
+  .nav__link[aria-expanded='true'] + .dropdown {
+    opacity: 1;
+    visibility: visible;
+    transform: none;
+    transition-delay: 0s;
+  }
+
+  /* Simple dropdown */
+  .dropdown {
+    min-width: var(--dropdown-min-width);
+    padding: var(--space-2xs);
+  }
+
+  .dropdown__list {
+    margin: 0;
+  }
+
+  .dropdown__link {
+    display: block;
+    padding: var(--space-2xs) var(--space-xs);
+    border-radius: var(--radius-xs);
+    font-size: var(--font-size-nav);
+    font-weight: var(--font-weight-medium);
+  }
+
+  .dropdown__link:hover,
+  .dropdown__link:focus-visible {
+    color: var(--color-accent);
+    background-color: var(--color-bg-subtle);
+  }
+
+  .dropdown__footer {
+    margin-top: var(--space-2xs);
+    padding: var(--space-xs) var(--space-xs) var(--space-3xs);
+    border-top: var(--border-thin);
+  }
+
+  /* Mega menu: anchored to the nav pill rather than its own item */
+  .nav__item--mega {
+    position: static;
+  }
+
+  .mega {
+    top: calc(100% + var(--panel-gap));
+    display: grid;
+    grid-template-columns: 1fr var(--mega-aside-width);
+    width: min(var(--mega-width), calc(100vw - var(--container-gutter) * 2));
+    overflow: hidden;
+  }
+
+  .mega__main {
+    padding: var(--space-l) var(--space-l) var(--space-m);
+  }
+
+  .mega__heading {
+    margin-bottom: var(--space-m);
+    font-size: var(--font-size-nav);
+    font-weight: var(--font-weight-medium);
+  }
+
+  .mega__grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: var(--space-2xs) var(--space-m);
+    margin: 0;
+  }
+
+  .mega__service {
+    display: flex;
+    align-items: center;
+    gap: var(--space-xs);
+    padding: var(--space-2xs);
+    margin: calc(var(--space-2xs) * -1);
+    border-radius: var(--radius-md);
+    transition: background-color var(--duration-base) var(--ease-standard);
+  }
+
+  .mega__service:hover,
+  .mega__service:focus-visible {
+    background-color: var(--color-bg-subtle);
+  }
+
+  .mega__icon {
+    display: grid;
+    place-items: center;
+    width: var(--icon-tile-size);
+    height: var(--icon-tile-size);
+    border: var(--border-thin);
+    border-radius: var(--radius-sm);
+    background: var(--color-surface);
+    color: var(--color-text);
+    transition:
+      color var(--duration-base) var(--ease-standard),
+      border-color var(--duration-base) var(--ease-standard);
+  }
+
+  .mega__service:hover .mega__icon {
+    color: var(--color-accent);
+    border-color: var(--color-accent-muted);
+  }
+
+  .mega__service-text {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3xs);
+  }
+
+  .mega__service-title {
+    font-size: var(--font-size-nav);
+    font-weight: var(--font-weight-medium);
+  }
+
+  .mega__service-desc {
+    font-size: var(--font-size-small);
+    color: var(--color-text-muted);
+  }
+
+  .mega__aside {
+    padding: var(--space-l) var(--space-m);
+    background: var(--gradient-menu-aside);
+  }
+
+  .mega__list {
+    display: grid;
+    gap: var(--space-xs);
+    margin: 0;
+  }
+
+  .mega__list-link {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2xs);
+    font-size: var(--font-size-small);
+  }
+
+  .mega__list-link:hover {
+    color: var(--color-accent);
+  }
+
+  .mega__list-link :global(.mega__sparkle) {
+    color: var(--color-accent);
+  }
+
+  .mega__cta {
+    grid-column: 1 / -1;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-l);
+    padding: var(--space-m) var(--space-l);
+    border-top: var(--border-thin);
+  }
+
+  .mega__cta-title {
+    font-weight: var(--font-weight-medium);
+  }
+
+  .mega__cta-text {
+    font-size: var(--copy-size-sm);
+    color: var(--color-text-muted);
+  }
+
+  /* ----------------------------------------------------------------------
+     Mobile navigation
+     ---------------------------------------------------------------------- */
+  .mobile-nav {
+    margin-top: var(--space-2xs);
+    padding: var(--space-m);
+    max-height: calc(100svh - var(--header-height) - var(--space-2xl));
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    border-radius: var(--radius-lg);
+    background-color: var(--color-surface);
+    box-shadow: var(--shadow-lg);
+    animation: mobile-nav-in var(--duration-base) var(--ease-out);
+  }
+
+  .mobile-nav[hidden] {
+    display: none;
+  }
+
+  .mobile-nav__list {
+    margin: 0 0 var(--space-m);
+  }
+
+  .mobile-nav__item + .mobile-nav__item {
+    border-top: var(--border-thin);
+  }
+
+  .mobile-nav__link {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: var(--space-s) 0;
+    font-size: var(--font-size-h5);
+    font-weight: var(--font-weight-medium);
+    cursor: pointer;
+    list-style: none;
+  }
+
+  .mobile-nav__link::-webkit-details-marker {
+    display: none;
+  }
+
+  .mobile-nav__group[open] :global(.mobile-nav__chevron) {
+    transform: rotate(180deg);
+  }
+
+  .mobile-nav__sublist {
+    display: grid;
+    gap: var(--space-2xs);
+    margin: 0;
+    padding: 0 0 var(--space-s) var(--space-xs);
+  }
+
+  .mobile-nav__sublink {
+    color: var(--color-text-muted);
+  }
+
+  .mobile-nav__sublink:hover {
+    color: var(--color-accent);
+  }
+
+  .mobile-nav :global(.mobile-nav__cta) {
+    width: 100%;
+  }
+
+  @keyframes mobile-nav-in {
+    from {
+      opacity: 0;
+      transform: translateY(calc(var(--space-2xs) * -1));
+    }
+  }
+
+  /* Breakpoint: collapse navigation (≤ 1180px) */
+  @media (max-width: 1180px) {
+    .site-header__nav {
+      display: none;
+    }
+
+    .site-header__bar {
+      grid-template-columns: 1fr auto;
+    }
+
+    .site-header__toggle {
+      display: inline-flex;
+    }
+  }
+
+  @media (max-width: 767px) {
+    .site-header__brand {
+      --logo-height: 1.25rem;
+    }
+
+    .site-header :global(.site-header__cta) {
+      display: none;
+    }
+  }
+</style>

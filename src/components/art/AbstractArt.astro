@@ -1,0 +1,288 @@
+---
+/**
+ * Generative, on-brand placeholder artwork rendered as inline SVG.
+ * Deterministic (seeded) so it is identical on every build. Colours are
+ * read from the palette tokens, so the art follows any brand change.
+ *
+ * Replace with real photography / project screenshots when available.
+ */
+import { createArtId, seedFrom, type ArtVariant } from '../../lib/art';
+import { mulberry32 } from '../../lib/random';
+
+interface Props {
+  variant: ArtVariant;
+  /** Any string; changes the composition while keeping the variant style. */
+  seed?: string;
+  class?: string;
+}
+
+const { variant, seed = variant, class: className } = Astro.props;
+const id = createArtId(variant);
+const rand = mulberry32(seedFrom(`${variant}:${seed}`));
+const between = (min: number, max: number) => min + rand() * (max - min);
+const round = (n: number) => Math.round(n * 10) / 10;
+
+const W = 400;
+const H = 500;
+
+const token = (name: string) => `var(--palette-${name})`;
+
+/* bars ------------------------------------------------------------------- */
+const bars = Array.from({ length: 9 }, (_, i) => {
+  const width = 26;
+  const x = 34 + i * 38;
+  const height = round(70 + i * 26 + between(-30, 30));
+  return { x, y: H - 60 - height, width, height };
+});
+const trendPoints = bars.map((b) => ({ x: b.x + b.width / 2, y: round(b.y - 24 - between(0, 20)) }));
+const trend = trendPoints.map((p) => `${p.x},${p.y}`).join(' ');
+
+/* prism ------------------------------------------------------------------ */
+const prisms = Array.from({ length: 9 }, () => ({
+  x: round(between(-80, 300)),
+  y: round(between(-60, 420)),
+  w: round(between(140, 240)),
+  h: round(between(140, 240)),
+  r: round(between(-35, 35)),
+  o: round(between(0.55, 0.9) * 100) / 100,
+}));
+
+/* orbs ------------------------------------------------------------------- */
+const orbs = Array.from({ length: 7 }, () => ({
+  cx: round(between(30, 370)),
+  cy: round(between(60, 460)),
+  r: round(between(28, 96)),
+})).sort((a, b) => a.r - b.r);
+
+/* rings ------------------------------------------------------------------ */
+const ringOrigin = { x: round(between(260, 360)), y: round(between(380, 460)) };
+const rings = Array.from({ length: 14 }, (_, i) => 40 + i * 34);
+
+/* grid (isometric blocks) ------------------------------------------------ */
+const iso = (() => {
+  const cells: { x: number; y: number; h: number; lit: boolean }[] = [];
+  const size = 30;
+  for (let row = 0; row < 9; row += 1) {
+    for (let col = 0; col < 7; col += 1) {
+      const x = 200 + (col - row) * size * 0.866;
+      const y = 120 + (col + row) * size * 0.5;
+      cells.push({ x: round(x), y: round(y), h: round(between(10, 120)), lit: rand() > 0.6 });
+    }
+  }
+  return { size, cells };
+})();
+const isoFaces = iso.cells.map(({ x, y, h, lit }) => {
+  const s = iso.size;
+  const dx = s * 0.866;
+  const dy = s * 0.5;
+  const top = `${x},${y - h} ${x + dx},${y - h + dy} ${x},${y - h + dy * 2} ${x - dx},${y - h + dy}`;
+  const left = `${x - dx},${y - h + dy} ${x},${y - h + dy * 2} ${x},${y + dy * 2} ${x - dx},${y + dy}`;
+  const right = `${x + dx},${y - h + dy} ${x},${y - h + dy * 2} ${x},${y + dy * 2} ${x + dx},${y + dy}`;
+  return { top, left, right, lit };
+});
+
+/* waves ------------------------------------------------------------------ */
+const waves = Array.from({ length: 16 }, (_, i) => {
+  const baseY = 40 + i * 28;
+  const amp = between(18, 46);
+  const phase = between(0, Math.PI * 2);
+  const points: string[] = [];
+  for (let x = -20; x <= W + 20; x += 20) {
+    points.push(`${x},${round(baseY + Math.sin(x / 70 + phase) * amp)}`);
+  }
+  return { d: `M${points.join(' L')}`, o: round(between(0.35, 0.95) * 100) / 100 };
+});
+
+/* ribbons (flowing glass bands, bottom-left to top-right) ---------------- */
+const ribbons = Array.from({ length: 20 }, (_, i) => {
+  const start = -260 + i * 30;
+  const bend = between(-50, 50);
+  const width = round(between(16, 30));
+  return {
+    d: `M${start},${H + 60} C${round(start + 110 + bend)},${H * 0.64} ${round(start + 150 - bend)},${H * 0.36} ${start + 320},-60`,
+    width,
+    highlight: round(-width / 3),
+    o: round(between(0.55, 1) * 100) / 100,
+  };
+});
+---
+
+<svg
+  class:list={['abstract-art', className]}
+  viewBox={`0 0 ${W} ${H}`}
+  preserveAspectRatio="xMidYMid slice"
+  aria-hidden="true"
+  focusable="false"
+>
+  <defs>
+    <linearGradient id={`${id}-deep`} x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" style={`stop-color: ${token('brand-800')}`}></stop>
+      <stop offset="1" style={`stop-color: ${token('black')}`}></stop>
+    </linearGradient>
+    <linearGradient id={`${id}-soft`} x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" style={`stop-color: ${token('brand-100')}`}></stop>
+      <stop offset="1" style={`stop-color: ${token('brand-300')}`}></stop>
+    </linearGradient>
+    <linearGradient id={`${id}-glass`} x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" style={`stop-color: ${token('brand-200')}`}></stop>
+      <stop offset="0.5" style={`stop-color: ${token('brand-400')}`}></stop>
+      <stop offset="1" style={`stop-color: ${token('brand-600')}`}></stop>
+    </linearGradient>
+    <linearGradient id={`${id}-bar`} x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" style={`stop-color: ${token('brand-300')}`}></stop>
+      <stop offset="1" style={`stop-color: ${token('brand-500')}; stop-opacity: 0.1`}></stop>
+    </linearGradient>
+    <radialGradient id={`${id}-orb`} cx="0.35" cy="0.3" r="0.75">
+      <stop offset="0" style={`stop-color: ${token('white')}`}></stop>
+      <stop offset="0.35" style={`stop-color: ${token('brand-300')}`}></stop>
+      <stop offset="1" style={`stop-color: ${token('brand-700')}`}></stop>
+    </radialGradient>
+    <radialGradient id={`${id}-glow`} cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" style={`stop-color: ${token('brand-400')}; stop-opacity: 0.85`}></stop>
+      <stop offset="1" style={`stop-color: ${token('brand-400')}; stop-opacity: 0`}></stop>
+    </radialGradient>
+    <linearGradient id={`${id}-slat`} gradientUnits="userSpaceOnUse" x1="0" y1={H} x2={W} y2="0">
+      <stop offset="0" style={`stop-color: ${token('brand-900')}`}></stop>
+      <stop offset="0.4" style={`stop-color: ${token('brand-600')}`}></stop>
+      <stop offset="0.7" style={`stop-color: ${token('brand-400')}`}></stop>
+      <stop offset="1" style={`stop-color: ${token('brand-200')}`}></stop>
+    </linearGradient>
+  </defs>
+
+  {variant === 'bars' && (
+    <g>
+      <rect width={W} height={H} fill={`url(#${id}-deep)`} />
+      {Array.from({ length: 10 }, (_, i) => (
+        <line x1="0" x2={W} y1={40 + i * 46} y2={40 + i * 46} style={`stroke: ${token('white-a10')}`} />
+      ))}
+      <ellipse cx="300" cy="140" rx="200" ry="160" fill={`url(#${id}-glow)`} />
+      {bars.map((b) => (
+        <rect x={b.x} y={b.y} width={b.width} height={b.height} rx="6" fill={`url(#${id}-bar)`} />
+      ))}
+      <polyline points={trend} fill="none" style={`stroke: ${token('white')}`} stroke-width="2" />
+      {trendPoints.map((p) => (
+        <circle cx={p.x} cy={p.y} r="3.5" style={`fill: ${token('white')}`} />
+      ))}
+    </g>
+  )}
+
+  {variant === 'prism' && (
+    <g>
+      <rect width={W} height={H} fill={`url(#${id}-soft)`} />
+      <ellipse cx="120" cy="380" rx="240" ry="200" fill={`url(#${id}-glow)`} />
+      {prisms.map((p) => (
+        <rect
+          x={p.x}
+          y={p.y}
+          width={p.w}
+          height={p.h}
+          rx="44"
+          fill={`url(#${id}-glass)`}
+          opacity={p.o}
+          transform={`rotate(${p.r} ${p.x + p.w / 2} ${p.y + p.h / 2})`}
+          style={`stroke: ${token('white-a60')}`}
+          stroke-width="1.5"
+        />
+      ))}
+    </g>
+  )}
+
+  {variant === 'orbs' && (
+    <g>
+      <rect width={W} height={H} fill={`url(#${id}-deep)`} />
+      <ellipse cx="200" cy="260" rx="260" ry="220" fill={`url(#${id}-glow)`} />
+      {orbs.map((o) => (
+        <g>
+          <ellipse
+            cx={o.cx}
+            cy={o.cy + o.r * 0.95}
+            rx={o.r * 0.8}
+            ry={o.r * 0.16}
+            style={`fill: ${token('black-a60')}`}
+          />
+          <circle cx={o.cx} cy={o.cy} r={o.r} fill={`url(#${id}-orb)`} />
+        </g>
+      ))}
+    </g>
+  )}
+
+  {variant === 'rings' && (
+    <g>
+      <rect width={W} height={H} fill={`url(#${id}-soft)`} />
+      <circle cx={ringOrigin.x} cy={ringOrigin.y} r="220" fill={`url(#${id}-glow)`} />
+      {rings.map((r, i) => (
+        <circle
+          cx={ringOrigin.x}
+          cy={ringOrigin.y}
+          r={r}
+          fill="none"
+          style={`stroke: ${i % 3 === 0 ? token('brand-500') : token('white-a80')}`}
+          stroke-width={i % 3 === 0 ? 2 : 1}
+        />
+      ))}
+      <circle cx={ringOrigin.x} cy={ringOrigin.y} r="40" fill={`url(#${id}-orb)`} />
+    </g>
+  )}
+
+  {variant === 'grid' && (
+    <g>
+      <rect width={W} height={H} fill={`url(#${id}-deep)`} />
+      <ellipse cx="200" cy="300" rx="260" ry="180" fill={`url(#${id}-glow)`} />
+      {isoFaces.map((f) => (
+        <g>
+          <polygon points={f.left} style={`fill: ${token('brand-800')}`} />
+          <polygon points={f.right} style={`fill: ${token('brand-700')}`} />
+          <polygon points={f.top} style={`fill: ${f.lit ? token('brand-200') : token('brand-500')}`} />
+        </g>
+      ))}
+    </g>
+  )}
+
+  {variant === 'waves' && (
+    <g>
+      <rect width={W} height={H} fill={`url(#${id}-soft)`} />
+      <ellipse cx="320" cy="120" rx="220" ry="180" fill={`url(#${id}-glow)`} />
+      {waves.map((w, i) => (
+        <path
+          d={w.d}
+          fill="none"
+          opacity={w.o}
+          style={`stroke: ${i % 2 === 0 ? token('brand-500') : token('white')}`}
+          stroke-width={i % 4 === 0 ? 2.5 : 1.25}
+        />
+      ))}
+    </g>
+  )}
+
+  {variant === 'ribbons' && (
+    <g>
+      <rect width={W} height={H} fill={`url(#${id}-deep)`} />
+      <ellipse cx="260" cy="200" rx="260" ry="200" fill={`url(#${id}-glow)`} opacity="0.6" />
+      {ribbons.map((r) => (
+        <g opacity={r.o}>
+          <path
+            d={r.d}
+            fill="none"
+            stroke={`url(#${id}-slat)`}
+            stroke-width={r.width}
+            stroke-linecap="round"
+          />
+          <path
+            d={r.d}
+            fill="none"
+            transform={`translate(${r.highlight} 0)`}
+            style={`stroke: ${token('white-a40')}`}
+            stroke-width="1"
+          />
+        </g>
+      ))}
+    </g>
+  )}
+</svg>
+
+<style>
+  .abstract-art {
+    width: 100%;
+    height: 100%;
+  }
+</style>

@@ -1,0 +1,45 @@
+---
+/**
+ * Asterdino logo, inlined from the brand files in /assets/logo so it can be
+ * recoloured with CSS (`color`) — e.g. brand blue on light, white on dark.
+ */
+import wordmarkSvg from '../../../assets/logo/asterdino-wordmark.svg?raw';
+import monoSvg from '../../../assets/logo/asterdino-mono.svg?raw';
+
+interface Props {
+  variant?: 'wordmark' | 'mark';
+  /** Accessible name; set to '' when the logo sits next to visible brand text. */
+  label?: string;
+  class?: string;
+}
+
+const { variant = 'wordmark', label = 'Asterdino', class: className } = Astro.props;
+
+const source = variant === 'mark' ? monoSvg : wordmarkSvg;
+const svg = source
+  .replace(/fill="#[0-9A-Fa-f]{3,8}"/g, 'fill="currentColor"')
+  .replace(/\s(role|aria-label)="[^"]*"/g, '')
+  .replace('<svg ', `<svg focusable="false" aria-hidden="true" `);
+---
+
+<span
+  class:list={['logo', `logo--${variant}`, className]}
+  role={label ? 'img' : undefined}
+  aria-label={label || undefined}
+>
+  <Fragment set:html={svg} />
+</span>
+
+<style>
+  .logo {
+    display: inline-flex;
+    align-items: center;
+    color: var(--logo-color, var(--color-accent));
+    line-height: 0;
+  }
+
+  .logo :global(svg) {
+    width: auto;
+    height: var(--logo-height, 1.5rem);
+  }
+</style>

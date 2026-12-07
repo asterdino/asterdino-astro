@@ -1,0 +1,303 @@
+---
+/**
+ * Client logos strip + "What we do" services: a tab per category, each tab
+ * panel holding a carousel of service cards. Tab behaviour: scripts/tabs.ts.
+ * Sits directly under the hero and fills the hero's notch with its raised tab.
+ */
+import Section from '../layout/Section.astro';
+import SectionHeader from '../ui/SectionHeader.astro';
+import Carousel from '../ui/Carousel.astro';
+import Icon from '../ui/Icon.astro';
+import ClientMark from '../art/ClientMark.astro';
+import { clients, services } from '../../data/home';
+---
+
+<Section id="services" tone="light" notch="both" padTop="var(--space-xl)" aria-labelledby="services-title">
+  <div class="container clients" data-reveal>
+    <p class="clients__heading eyebrow">{clients.heading}</p>
+    <ul class="clients__list" role="list">
+      {clients.logos.map((logo) => (
+        <li>
+          <ClientMark name={logo.name} mark={logo.mark} />
+        </li>
+      ))}
+    </ul>
+  </div>
+
+  <div class="container">
+    <SectionHeader
+      id="services-title"
+      eyebrow={services.eyebrow}
+      title={services.title}
+      description={services.description}
+      display
+    />
+  </div>
+
+  <div class="service-tabs" data-tabs>
+    <div class="container">
+      <div class="service-tabs__list" role="tablist" aria-label="Service categories">
+        {services.categories.map((category, index) => (
+          <button
+            class="service-tabs__tab"
+            type="button"
+            role="tab"
+            id={`services-tab-${category.id}`}
+            aria-controls={`services-panel-${category.id}`}
+            aria-selected={index === 0 ? 'true' : 'false'}
+            tabindex={index === 0 ? 0 : -1}
+          >
+            {category.label}
+          </button>
+        ))}
+      </div>
+    </div>
+
+    <div class="container container--wide">
+      {services.categories.map((category, panelIndex) => (
+        <div
+          class="service-tabs__panel"
+          role="tabpanel"
+          id={`services-panel-${category.id}`}
+          aria-labelledby={`services-tab-${category.id}`}
+          hidden={panelIndex !== 0}
+        >
+          <Carousel label={`${category.label} services`}>
+            {category.items.map((service, index) => (
+              <article class="service-card" data-reveal style={`--reveal-delay: ${index * 80}ms`}>
+                <a class="service-card__link" href={service.href}>
+                  <div class="service-card__frame notch-card">
+                    <div class="service-card__surface notch-card">
+                      <div class="service-card__media">
+                        <Icon name={service.icon} size={56} strokeWidth={0.9} class="service-card__icon" />
+                      </div>
+                      <div class="service-card__body">
+                        <h3 class="service-card__title">{service.title}</h3>
+                        <p class="service-card__text">{service.description}</p>
+                      </div>
+                    </div>
+                  </div>
+                  <span class="service-card__arrow">
+                    <Icon name="arrow-right" size={18} strokeWidth={1.75} />
+                  </span>
+                </a>
+              </article>
+            ))}
+          </Carousel>
+        </div>
+      ))}
+    </div>
+  </div>
+</Section>
+
+<script>
+  import { initTabs } from '../../scripts/tabs';
+  initTabs();
+</script>
+
+<style>
+  /* Clients ---------------------------------------------------------------- */
+  .clients {
+    margin-bottom: var(--section-space);
+    text-align: center;
+  }
+
+  .clients__heading {
+    margin-bottom: var(--space-l);
+    color: var(--color-text-muted);
+  }
+
+  .clients__list {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-m) var(--space-l);
+    margin: 0;
+  }
+
+  /* Category tabs ---------------------------------------------------------- */
+  .service-tabs__list {
+    position: relative;
+    display: flex;
+    gap: var(--space-3xs);
+    width: max-content;
+    max-width: 100%;
+    margin: 0 auto var(--space-xl);
+    padding: var(--space-3xs);
+    border: var(--border-thin);
+    border-radius: var(--radius-pill);
+    background-color: var(--color-bg-subtle);
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .service-tabs__list::-webkit-scrollbar {
+    display: none;
+  }
+
+  .service-tabs__tab {
+    flex-shrink: 0;
+    padding: var(--space-xs) var(--space-l);
+    border-radius: var(--radius-pill);
+    font-size: var(--font-size-nav);
+    font-weight: var(--font-weight-medium);
+    line-height: var(--line-height-heading);
+    color: var(--color-text-muted);
+    white-space: nowrap;
+    transition:
+      color var(--duration-base) var(--ease-standard),
+      background-color var(--duration-base) var(--ease-standard),
+      box-shadow var(--duration-base) var(--ease-standard);
+  }
+
+  .service-tabs__tab:hover {
+    color: var(--color-text);
+  }
+
+  .service-tabs__tab[aria-selected='true'] {
+    color: var(--color-accent);
+    background-color: var(--color-surface);
+    box-shadow: var(--shadow-sm);
+  }
+
+  .service-tabs__panel:not([hidden]) {
+    animation: service-panel-in var(--duration-slow) var(--ease-out);
+  }
+
+  @keyframes service-panel-in {
+    from {
+      opacity: 0;
+      transform: translateY(var(--space-2xs));
+    }
+  }
+
+  /* Service cards ---------------------------------------------------------- */
+  .service-card {
+    --service-media-height: 16rem;
+
+    height: 100%;
+  }
+
+  /*
+   * The card outline follows the notched clip-path: an outer frame painted in
+   * the border colour shows through a 1px gap around the clipped surface.
+   * The arrow sits outside both, inside the bottom-left cut-out.
+   */
+  .service-card__link {
+    position: relative;
+    display: block;
+    height: 100%;
+    border-radius: var(--radius-lg);
+  }
+
+  .service-card__frame {
+    height: 100%;
+    padding: var(--border-width);
+    background-color: var(--color-border);
+    transition: background-color var(--duration-base) var(--ease-standard);
+  }
+
+  .service-card__surface {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    padding: var(--space-xs) var(--space-xs) calc(var(--notch-sm-depth) + var(--space-s));
+    background-color: var(--color-bg-subtle);
+  }
+
+  .service-card__link:hover .service-card__frame,
+  .service-card__link:focus-visible .service-card__frame {
+    background-color: var(--color-accent-muted);
+  }
+
+  .service-card__media {
+    position: relative;
+    display: grid;
+    place-items: center;
+    height: var(--service-media-height);
+    margin-bottom: var(--space-m);
+    border-radius: var(--radius-md);
+    background: var(--gradient-icon-tile);
+    color: var(--color-text);
+    overflow: hidden;
+  }
+
+  .service-card__media::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(60% 60% at 50% 40%, var(--color-accent-muted) 0%, transparent 70%);
+    opacity: 0;
+    transition: opacity var(--duration-slow) var(--ease-out);
+  }
+
+  .service-card__link:hover .service-card__media::after {
+    opacity: 0.6;
+  }
+
+  .service-card__media :global(.service-card__icon) {
+    position: relative;
+    z-index: var(--z-base);
+    transition:
+      transform var(--duration-slow) var(--ease-out),
+      color var(--duration-base) var(--ease-standard);
+  }
+
+  .service-card__link:hover :global(.service-card__icon) {
+    color: var(--color-accent);
+    transform: scale(1.08);
+  }
+
+  .service-card__body {
+    flex: 1;
+    padding-inline: var(--space-xs);
+  }
+
+  .service-card__title {
+    margin-bottom: var(--space-2xs);
+    font-size: var(--font-size-h5);
+    font-weight: var(--font-weight-medium);
+  }
+
+  .service-card__text {
+    font-size: var(--copy-size-sm);
+    color: var(--color-text-muted);
+  }
+
+  .service-card__arrow {
+    position: absolute;
+    left: 0;
+    bottom: 0;
+    display: grid;
+    place-items: center;
+    width: var(--notch-sm-tab);
+    height: var(--notch-sm-depth);
+    transition:
+      transform var(--duration-base) var(--ease-out),
+      color var(--duration-base) var(--ease-standard);
+  }
+
+  .service-card__link:hover .service-card__arrow {
+    transform: translateX(var(--space-3xs));
+    color: var(--color-accent);
+  }
+
+  @media (max-width: 767px) {
+    .service-card {
+      --service-media-height: 12rem;
+    }
+
+    .clients__list {
+      justify-content: center;
+    }
+
+    .service-tabs__list {
+      margin-bottom: var(--space-l);
+    }
+
+    .service-tabs__tab {
+      padding-inline: var(--space-m);
+    }
+  }
+</style>

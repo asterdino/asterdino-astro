@@ -1,0 +1,344 @@
+/* ==========================================================================
+   Asterdino — Design Tokens
+   --------------------------------------------------------------------------
+   The single source of truth for every visual decision on the site.
+   Rules:
+     1. Components never use raw values (hex, px sizes, durations…).
+        They reference a token from this file.
+     2. Primitive tokens (--palette-*) describe *what* a value is.
+        Semantic tokens (--color-*, --font-*, --space-*) describe *how*
+        it is used. Components consume semantic tokens only.
+     3. Change the brand by editing the primitives — everything follows.
+     4. Component-specific dimensions (e.g. a menu width) are declared as
+        custom properties at the top of that component's <style> block.
+
+   Breakpoints (CSS custom properties cannot be used inside media queries,
+   so these values are the agreed constants used across components):
+     ≤ 1180px  navigation collapses to the mobile menu
+     ≤ 1024px  tablet
+     ≤  767px  mobile
+   ========================================================================== */
+
+:root {
+  /* ------------------------------------------------------------------------
+     1. Colour primitives
+     ------------------------------------------------------------------------ */
+
+  /* Brand — derived from the logo colour #2A3BFF */
+  --palette-brand-50: #f3f4ff;
+  --palette-brand-100: #e7e9ff;
+  --palette-brand-200: #d5d9ff;
+  --palette-brand-300: #aeb5ff;
+  --palette-brand-400: #6b78ff;
+  --palette-brand-500: #2a3bff;
+  --palette-brand-600: #1f2ce0;
+  --palette-brand-700: #1822b0;
+  --palette-brand-800: #121a80;
+  --palette-brand-900: #0b104d;
+
+  /* Neutrals */
+  --palette-black: #000000;
+  --palette-ink-900: #111827;
+  --palette-ink-700: #384052;
+  --palette-ink-500: #6b7280;
+  --palette-white: #ffffff;
+  --palette-paper-50: #faf9f7;
+  --palette-paper-100: #f3efe6;
+  --palette-mist-100: #ecedf3;
+  --palette-mist-200: #e2e4ee;
+
+  /* Transparent tints */
+  --palette-black-a03: rgb(0 0 0 / 0.03);
+  --palette-black-a07: rgb(0 0 0 / 0.07);
+  --palette-black-a10: rgb(0 0 0 / 0.1);
+  --palette-black-a20: rgb(0 0 0 / 0.2);
+  --palette-black-a60: rgb(0 0 0 / 0.6);
+  --palette-white-a10: rgb(255 255 255 / 0.1);
+  --palette-white-a20: rgb(255 255 255 / 0.2);
+  --palette-white-a40: rgb(255 255 255 / 0.4);
+  --palette-white-a60: rgb(255 255 255 / 0.6);
+  --palette-white-a80: rgb(255 255 255 / 0.8);
+
+  /* Project card tints (stacking projects section) */
+  --palette-tint-blue: #c9d0ff;
+  --palette-tint-sky: #b4dcff;
+  --palette-tint-mint: #a6ecc0;
+  --palette-tint-lilac: #dcd0ff;
+
+  /* ------------------------------------------------------------------------
+     2. Semantic colours
+     ------------------------------------------------------------------------ */
+  --color-accent: var(--palette-brand-500);
+  --color-accent-hover: var(--palette-brand-600);
+  --color-accent-soft: var(--palette-brand-400);
+  --color-accent-muted: var(--palette-brand-300);
+  --color-accent-subtle: var(--palette-brand-200);
+  --color-accent-faint: var(--palette-brand-50);
+  --color-on-accent: var(--palette-white);
+
+  --color-bg: var(--palette-white);
+  --color-bg-subtle: var(--palette-paper-50);
+  --color-bg-muted: var(--palette-mist-100);
+  --color-bg-inverse: var(--palette-black);
+  --color-surface: var(--palette-white);
+  --color-surface-glass-soft: var(--palette-white-a40);
+  --color-surface-glass: var(--palette-white-a60);
+  --color-surface-glass-strong: var(--palette-white-a80);
+  --color-surface-inverse-glass: var(--palette-white-a10);
+  --color-surface-inverse-glass-hover: var(--palette-white-a20);
+  --color-surface-ink-glass: color-mix(in srgb, var(--palette-ink-900) 55%, transparent);
+
+  --color-text: var(--palette-black);
+  --color-text-strong: var(--palette-ink-900);
+  --color-text-muted: var(--palette-black-a60);
+  --color-text-inverse: var(--palette-white);
+  --color-text-inverse-muted: var(--palette-white-a60);
+  --color-text-accent: var(--color-accent);
+  --color-eyebrow: var(--palette-black);
+  --color-eyebrow-inverse: var(--color-text-inverse);
+
+  --color-border: var(--palette-black-a10);
+  --color-border-strong: var(--palette-black-a20);
+  --color-border-inverse: var(--palette-white-a20);
+  --color-border-glass: var(--palette-white-a80);
+  --color-focus-ring: var(--palette-brand-400);
+
+  /* Hero "signal grid" — tinted so the white notch tab, dots and glass read */
+  --color-hero-bg: var(--palette-brand-100);
+  --color-hero-grid: var(--palette-white);
+  --color-hero-grid-lit: var(--palette-brand-300);
+  --color-hero-wire: var(--palette-brand-300);
+  --color-hero-signal: var(--color-accent);
+
+  --color-button-primary-bg: var(--palette-black);
+  --color-button-primary-text: var(--palette-white);
+  --color-button-primary-bg-hover: var(--color-accent);
+  --color-button-secondary-bg: var(--palette-white);
+  --color-button-secondary-text: var(--palette-black);
+
+  /* Gradients */
+  --gradient-icon-tile: linear-gradient(180deg, var(--palette-brand-200) 0%, var(--palette-white) 100%);
+  --gradient-menu-aside: linear-gradient(180deg, var(--palette-brand-100) 0%, var(--palette-white) 100%);
+  --gradient-avatar: linear-gradient(135deg, var(--palette-brand-400) 0%, var(--palette-brand-700) 100%);
+  --gradient-text-accent: linear-gradient(90deg, var(--palette-brand-300) 0%, var(--palette-white) 100%);
+  --gradient-media-overlay: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--palette-black) 55%, transparent) 0%,
+    transparent 35%,
+    transparent 45%,
+    color-mix(in srgb, var(--palette-black) 85%, transparent) 100%
+  );
+
+  /* ------------------------------------------------------------------------
+     3. Typography
+     ------------------------------------------------------------------------ */
+  --font-sans:
+    'Instrument Sans Variable', 'Instrument Sans', ui-sans-serif, system-ui, -apple-system, 'Segoe UI',
+    Roboto, sans-serif;
+  --font-mono: 'IBM Plex Sans', ui-sans-serif, system-ui, sans-serif;
+
+  --font-weight-regular: 400;
+  --font-weight-medium: 500;
+  --font-weight-semibold: 600;
+
+  /* Fluid type scale — interpolates between 375px and 1440px viewports */
+  --font-size-display: clamp(1.875rem, 0.907rem + 4.131vw, 4.625rem); /* 30 → 74 */
+  --font-size-h1: clamp(1.6875rem, 0.961rem + 3.099vw, 3.75rem); /* 27 → 60 */
+  --font-size-h2: clamp(1.4375rem, 0.931rem + 2.16vw, 2.875rem); /* 23 → 46 */
+  --font-size-h3: clamp(1.25rem, 0.942rem + 1.315vw, 2.125rem); /* 20 → 34 */
+  --font-size-h4: clamp(1.125rem, 0.993rem + 0.563vw, 1.5rem); /* 18 → 24 */
+  --font-size-h5: clamp(1.0625rem, 0.996rem + 0.282vw, 1.25rem); /* 17 → 20 */
+  --font-size-h6: 1rem; /* 16 */
+  --font-size-lead: clamp(1.1875rem, 1.078rem + 0.469vw, 1.5rem); /* 19 → 24 */
+  --font-size-body-lg: clamp(1.0625rem, 1.04rem + 0.094vw, 1.125rem); /* 17 → 18 */
+  --font-size-body: 1rem; /* 16 */
+  --font-size-nav: 0.9375rem; /* 15 */
+  --font-size-small: 0.875rem; /* 14 */
+  --font-size-button: clamp(0.875rem, 0.831rem + 0.188vw, 1rem); /* 14 → 16 */
+  --font-size-eyebrow: 0.75rem; /* 12 */
+
+  /* Section titles (the display title in each section header).
+     Desktop: 39 → 48px between 768px and 1440px. Mobile keeps the h1 scale. */
+  --font-size-section-title: clamp(2.4375rem, 1.815rem + 1.317vw, 3rem);
+  --font-weight-section-title: var(--font-weight-medium);
+  --line-height-section-title: var(--line-height-tight);
+
+  --line-height-tight: 1;
+  --line-height-heading: 1.1;
+  --line-height-snug: 1.3;
+  --line-height-body: 1.4;
+  --line-height-relaxed: 1.6;
+  --line-height-copy: 1.5;
+
+  --letter-spacing-display: -0.04em;
+  --letter-spacing-h1: -0.017em;
+  --letter-spacing-heading: -0.01em;
+  --letter-spacing-normal: 0;
+  --letter-spacing-eyebrow: 0.08em;
+
+  /* Paragraph copy, by role. Components style body text with these, never
+     with the raw type scale. On mobile every role collapses to one body style
+     (16px / 400 / 1.5), matching the reference site. */
+  --copy-size-sm: var(--font-size-small);
+  --copy-size: var(--font-size-body);
+  --copy-size-lg: var(--font-size-body-lg);
+  --copy-size-lead: var(--font-size-h5);
+  --copy-weight-lead: var(--font-weight-medium);
+  --copy-line-height: var(--line-height-body);
+  --copy-line-height-relaxed: var(--line-height-relaxed);
+
+  /* ------------------------------------------------------------------------
+     4. Spacing (4px base)
+     ------------------------------------------------------------------------ */
+  --space-3xs: 0.25rem; /* 4  */
+  --space-2xs: 0.5rem; /* 8  */
+  --space-xs: 0.75rem; /* 12 */
+  --space-s: 1rem; /* 16 */
+  --space-m: 1.25rem; /* 20 */
+  --space-l: 1.875rem; /* 30 */
+  --space-xl: 2.5rem; /* 40 */
+  --space-2xl: 3.75rem; /* 60 */
+  --space-3xl: 5rem; /* 80 */
+  --space-4xl: 7.5rem; /* 120 */
+
+  /* Rhythm between page sections */
+  --section-space: clamp(3.75rem, 2.43rem + 5.63vw, 7.5rem); /* 60 → 120 */
+  --section-space-sm: clamp(2.5rem, 1.68rem + 3.52vw, 5rem); /* 40 → 80 */
+  --section-heading-gap: clamp(1.875rem, 1.43rem + 1.88vw, 3.125rem); /* 30 → 50 */
+
+  /* ------------------------------------------------------------------------
+     5. Layout
+     ------------------------------------------------------------------------ */
+  /* Content widths, excluding the side gutters */
+  --container-max: 80rem; /* 1280px — general content */
+  --container-wide: 100rem; /* 1600px — wide rows: services, industries, reviews */
+  --container-narrow: 48rem; /* 768px */
+  --container-gutter: clamp(1.25rem, 0.81rem + 1.88vw, 1.875rem); /* 20 → 30 */
+  --grid-gap: var(--space-m);
+
+  --header-height: 4.75rem; /* 76px header row */
+  --hero-max-height: 48rem; /* 768px — desktop hero, notch included */
+  --header-offset: calc(var(--header-height) + var(--space-m));
+
+  /* ------------------------------------------------------------------------
+     6. Radii
+     ------------------------------------------------------------------------ */
+  --radius-xs: 0.375rem; /* 6  — inputs, menu items */
+  --radius-sm: 0.625rem; /* 10 — icon tiles */
+  --radius-md: 0.875rem; /* 14 — small cards */
+  --radius-lg: 1.25rem; /* 20 — cards, images */
+  --radius-xl: 1.875rem; /* 30 — large panels */
+  --radius-pill: 999px;
+
+  /* ------------------------------------------------------------------------
+     7. Borders & shadows
+     ------------------------------------------------------------------------ */
+  --border-width: 1px;
+  --border-hairline: 0.5px solid var(--color-border);
+  --border-thin: var(--border-width) solid var(--color-border);
+  --border-thin-inverse: var(--border-width) solid var(--color-border-inverse);
+
+  --shadow-xs: 0 1px 4px 0 var(--palette-black-a20);
+  --shadow-sm: 0 2px 8px 0 var(--palette-black-a07);
+  --shadow-md: 0 12px 32px -8px var(--palette-black-a10);
+  --shadow-lg: 0 24px 60px -12px var(--palette-black-a20);
+  --shadow-card: 0 1px 0 0 var(--palette-black-a07);
+  --shadow-ledge: 0 3px 0 0 var(--palette-mist-200);
+
+  /* Liquid-glass edge highlight used on floating glass panels */
+  --shadow-glass:
+    inset 0 0 0 1px var(--palette-white-a40), inset 1px 1px 0 0 var(--palette-white-a80),
+    inset -1px -1px 0 0 var(--palette-white-a20), 0 8px 24px -6px var(--palette-black-a10);
+
+  --blur-glass: 12px;
+  --blur-glass-strong: 24px;
+
+  /* ------------------------------------------------------------------------
+     8. Motion
+     ------------------------------------------------------------------------ */
+  --ease-standard: cubic-bezier(0.4, 0, 0.2, 1);
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --duration-fast: 150ms;
+  --duration-base: 300ms;
+  --duration-slow: 600ms;
+  --duration-slower: 900ms;
+
+  /* ------------------------------------------------------------------------
+     9. Z-index scale
+     ------------------------------------------------------------------------ */
+  --z-below: -1;
+  --z-base: 1;
+  --z-raised: 10;
+  --z-sticky: 50;
+  --z-header: 100;
+  --z-overlay: 200;
+
+  /* ------------------------------------------------------------------------
+     10. Section "notch" shape
+     The signature interlocking edge between page sections. The generated
+     clip-paths in notch.css read these tokens, so the whole shape system
+     can be tuned here.
+     ------------------------------------------------------------------------ */
+  --notch-depth: 4rem; /* vertical drop of the S-curve        (64px) */
+  --notch-tab: 12.3125rem; /* flat length of the tab before the curve (197px) */
+  --notch-run: 7.6875rem; /* horizontal run of the S-curve       (123px) */
+  --notch-radius-x: 2.875rem; /* outer corner radius, horizontal      (46px) */
+  --notch-radius-y: 2.375rem; /* outer corner radius, vertical        (38px) */
+  --notch-overlap: calc(var(--notch-depth) + var(--notch-radius-y));
+
+  /* Small notch used on media cards (industries, blog) */
+  --notch-sm-depth: 2rem; /* 32px */
+  --notch-sm-tab: 5.875rem; /* 94px */
+  --notch-sm-run: 3.4375rem; /* 55px */
+  --notch-sm-radius: var(--radius-lg);
+
+  /* ------------------------------------------------------------------------
+     11. Component tokens
+     ------------------------------------------------------------------------ */
+  --button-pad-y: 1.0625rem; /* 17px */
+  --button-pad-x: 1.5625rem; /* 25px */
+  --button-sm-pad-y: var(--space-xs);
+  --button-sm-pad-x: var(--space-m);
+  --icon-button-size: 2.75rem; /* 44px — round carousel / utility buttons */
+  --icon-tile-size: 2.75rem; /* 44px — square icon tiles in menus */
+  --icon-feature-size: 5rem; /* 80px — large feature icons on cards */
+  --input-height: 2.875rem; /* 46px */
+  --card-pad: var(--space-l);
+}
+
+@media (max-width: 1024px) {
+  :root {
+    --button-pad-y: 0.9375rem; /* 15px */
+    --button-pad-x: 1.375rem; /* 22px */
+    --header-height: 3.75rem; /* 60px */
+    --notch-depth: 2.75rem;
+    --notch-tab: 6.25rem;
+    --notch-run: 5rem;
+    --notch-radius-x: 1.75rem;
+    --notch-radius-y: 1.5rem;
+  }
+}
+
+@media (max-width: 767px) {
+  :root {
+    --button-pad-y: 0.8125rem; /* 13px */
+    --button-pad-x: 1.25rem; /* 20px */
+    --card-pad: var(--space-m);
+    --font-size-section-title: var(--font-size-h1);
+    --font-weight-section-title: var(--font-weight-regular);
+    --line-height-section-title: var(--line-height-heading);
+    --copy-size-sm: var(--font-size-body);
+    --copy-size: var(--font-size-body);
+    --copy-size-lg: var(--font-size-body);
+    --copy-size-lead: var(--font-size-body);
+    --copy-weight-lead: var(--font-weight-regular);
+    --copy-line-height: var(--line-height-copy);
+    --copy-line-height-relaxed: var(--line-height-copy);
+    --notch-depth: 2rem;
+    --notch-tab: 3.5rem;
+    --notch-run: 3.5rem;
+    --notch-radius-x: 1.25rem;
+    --notch-radius-y: 1rem;
+  }
+}

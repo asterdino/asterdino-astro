@@ -1,0 +1,51 @@
+---
+/**
+ * Third-party brand glyphs from simple-icons (CC0), plus a custom LinkedIn mark.
+ * `colored` renders the brand's official colour; otherwise it inherits
+ * `currentColor` so it can sit inside any themed context.
+ */
+import * as simpleIcons from 'simple-icons';
+import type { SimpleIcon } from 'simple-icons';
+import { customIcons } from '../../lib/icons';
+
+interface Props {
+  /** simple-icons export name without the `si` prefix, e.g. `Figma`, `Nextdotjs`. */
+  name: string;
+  size?: number;
+  colored?: boolean;
+  label?: string;
+  class?: string;
+}
+
+const { name, size = 24, colored = false, label, class: className } = Astro.props;
+
+const key = `si${name}` as keyof typeof simpleIcons;
+const icon = (name === 'Linkedin' ? undefined : simpleIcons[key]) as SimpleIcon | undefined;
+const path = icon?.path ?? (name === 'Linkedin' ? customIcons.linkedin.paths[0] : undefined);
+
+if (!path) {
+  throw new Error(`BrandIcon: unknown icon "${name}"`);
+}
+
+const fill = colored && icon ? `#${icon.hex}` : 'currentColor';
+const title = label ?? icon?.title ?? name;
+---
+
+<svg
+  class:list={['brand-icon', className]}
+  width={size}
+  height={size}
+  viewBox="0 0 24 24"
+  fill={fill}
+  role="img"
+  aria-label={title}
+  focusable="false"
+>
+  <path d={path}></path>
+</svg>
+
+<style>
+  .brand-icon {
+    flex-shrink: 0;
+  }
+</style>

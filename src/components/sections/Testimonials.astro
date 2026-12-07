@@ -1,0 +1,131 @@
+---
+import Section from '../layout/Section.astro';
+import Carousel from '../ui/Carousel.astro';
+import { testimonials } from '../../data/home';
+
+const initials = (name: string) =>
+  name
+    .split(' ')
+    .map((part) => part[0])
+    .join('')
+    .slice(0, 2)
+    .toUpperCase();
+---
+
+<Section
+  id="testimonials"
+  tone="light"
+  padTop="var(--space-2xl)"
+  padBottom="var(--space-2xl)"
+  aria-labelledby="testimonials-title"
+>
+  <div class="container">
+    <h2 id="testimonials-title" class="testimonials__title" data-reveal>
+      {testimonials.title}
+    </h2>
+  </div>
+  <div class="container container--wide">
+    <Carousel label="Client testimonials" controls="center" class="testimonials__carousel">
+      {testimonials.items.map((item, index) => (
+        <figure class="testimonial" data-reveal style={`--reveal-delay: ${index * 80}ms`}>
+          <figcaption class="testimonial__author">
+            <span
+              class="testimonial__avatar"
+              aria-hidden="true"
+              style={`--avatar-hue-shift: ${index * 18}deg`}
+            >
+              {initials(item.name)}
+            </span>
+            <span class="testimonial__person">
+              <span class="testimonial__name">{item.name}</span>
+              <span class="testimonial__role eyebrow">{item.role}</span>
+            </span>
+          </figcaption>
+          <blockquote class="testimonial__quote">
+            <p>{item.quote}</p>
+          </blockquote>
+        </figure>
+      ))}
+    </Carousel>
+  </div>
+</Section>
+
+<style>
+  .testimonials__title {
+    margin-bottom: var(--space-xl);
+    font-size: var(--font-size-h3);
+    font-weight: var(--font-weight-medium);
+    text-align: center;
+  }
+
+  .testimonials__carousel {
+    --carousel-per-view: 2.6;
+  }
+
+  .testimonial {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-m);
+    height: 100%;
+    margin: 0;
+    padding: var(--space-l);
+    border-radius: var(--radius-lg);
+    background-color: var(--color-bg-subtle);
+  }
+
+  .testimonial__author {
+    display: flex;
+    align-items: center;
+    gap: var(--space-xs);
+  }
+
+  .testimonial__avatar {
+    --avatar-size: 2.75rem;
+
+    display: grid;
+    place-items: center;
+    width: var(--avatar-size);
+    height: var(--avatar-size);
+    border-radius: var(--radius-sm);
+    background: var(--gradient-avatar);
+    filter: hue-rotate(var(--avatar-hue-shift, 0deg));
+    color: var(--color-on-accent);
+    font-size: var(--font-size-small);
+    font-weight: var(--font-weight-semibold);
+  }
+
+  .testimonial__person {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3xs);
+  }
+
+  .testimonial__name {
+    font-size: var(--font-size-h5);
+    font-weight: var(--font-weight-medium);
+    line-height: var(--line-height-snug);
+  }
+
+  .testimonial__role {
+    color: var(--color-text-muted);
+  }
+
+  .testimonial__quote {
+    margin: 0;
+    font-size: var(--copy-size-lg);
+    line-height: var(--copy-line-height-relaxed);
+    color: var(--color-text-strong);
+  }
+
+  @media (max-width: 1024px) {
+    .testimonials__carousel {
+      --carousel-per-view: 1.6;
+    }
+  }
+
+  @media (max-width: 767px) {
+    .testimonials__carousel {
+      --carousel-per-view: 1.1;
+    }
+  }
+</style>

@@ -1,0 +1,103 @@
+---
+/**
+ * Page section wrapper.
+ *
+ * - `tone` sets the surface colour (and text colour for inverse).
+ * - `notch` applies the interlocking edge shape from notch.css. A section
+ *   with a `top` notch tucks under the `bottom` notch of the section before
+ *   it, so consecutive notched sections lock together seamlessly.
+ * - `padTop` / `padBottom` override the default section rhythm
+ *   (any CSS length, ideally a token: `var(--space-2xl)`).
+ */
+import type { HTMLAttributes } from 'astro/types';
+
+type Tone = 'light' | 'subtle' | 'muted' | 'inverse' | 'none';
+type Notch = 'none' | 'top' | 'bottom' | 'both';
+
+interface Props extends HTMLAttributes<'section'> {
+  tone?: Tone;
+  notch?: Notch;
+  padTop?: string;
+  padBottom?: string;
+  as?: 'section' | 'div';
+}
+
+const {
+  tone = 'light',
+  notch = 'none',
+  padTop,
+  padBottom,
+  as: Tag = 'section',
+  class: className,
+  style,
+  ...rest
+} = Astro.props;
+
+const hasTopNotch = notch === 'top' || notch === 'both';
+const hasBottomNotch = notch === 'bottom' || notch === 'both';
+
+const inlineVars = [
+  padTop && `--section-pad-top: ${padTop};`,
+  padBottom && `--section-pad-bottom: ${padBottom};`,
+  typeof style === 'string' ? style : '',
+]
+  .filter(Boolean)
+  .join(' ');
+---
+
+<Tag
+  class:list={[
+    'section',
+    `section--${tone}`,
+    notch !== 'none' && `notch-${notch}`,
+    hasTopNotch && 'section--notch-top',
+    hasBottomNotch && 'section--notch-bottom',
+    className,
+  ]}
+  style={inlineVars || undefined}
+  {...rest}
+>
+  <slot />
+</Tag>
+
+<style>
+  .section {
+    --_pad-top: var(--section-pad-top, var(--section-space));
+    --_pad-bottom: var(--section-pad-bottom, var(--section-space));
+
+    position: relative;
+    padding-top: var(--_pad-top);
+    padding-bottom: var(--_pad-bottom);
+    color: var(--color-text);
+  }
+
+  .section--notch-top {
+    padding-top: calc(var(--notch-overlap) + var(--_pad-top));
+  }
+
+  .section--notch-bottom {
+    padding-bottom: calc(var(--notch-depth) + var(--_pad-bottom));
+  }
+
+  /* Tones ---------------------------------------------------------------- */
+  .section--light {
+    background-color: var(--color-bg);
+  }
+
+  .section--subtle {
+    background-color: var(--color-bg-subtle);
+  }
+
+  .section--muted {
+    background-color: var(--color-bg-muted);
+  }
+
+  .section--inverse {
+    background-color: var(--color-bg-inverse);
+    color: var(--color-text-inverse);
+  }
+
+  .section--none {
+    background: none;
+  }
+</style>

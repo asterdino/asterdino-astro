@@ -1,0 +1,95 @@
+---
+/**
+ * Legal pages: /terms, /privacy, /cookies. Content lives in src/data/legal.ts.
+ */
+import type { GetStaticPaths } from 'astro';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Section from '../components/layout/Section.astro';
+import SectionHeader from '../components/ui/SectionHeader.astro';
+import { legalPages, type LegalPage } from '../data/legal';
+
+export const getStaticPaths = (() =>
+  legalPages.map((page) => ({ params: { legal: page.slug }, props: { page } }))) satisfies GetStaticPaths;
+
+interface Props {
+  page: LegalPage;
+}
+
+const { page } = Astro.props;
+const updated = new Date(page.updated).toLocaleDateString('en-GB', {
+  day: 'numeric',
+  month: 'long',
+  year: 'numeric',
+  timeZone: 'UTC',
+});
+---
+
+<BaseLayout title={page.title} description={page.description}>
+  <Section
+    tone="subtle"
+    notch="bottom"
+    padTop="calc(var(--header-offset) + var(--space-3xl))"
+    aria-labelledby="legal-title"
+  >
+    <div class="container">
+      <SectionHeader
+        id="legal-title"
+        titleTag="h1"
+        eyebrow="Legal"
+        title={page.title}
+        description={page.description}
+        display
+      />
+      <p class="legal__updated">
+        Last updated <time datetime={page.updated}>{updated}</time>
+      </p>
+    </div>
+  </Section>
+
+  <Section tone="light" notch="both" aria-label={page.title}>
+    <div class="container">
+      <div class="legal">
+        {page.sections.map((section) => (
+          <section class="legal__section">
+            <h2 class="legal__heading">{section.heading}</h2>
+            {section.body.map((paragraph) => (
+              <p>{paragraph}</p>
+            ))}
+          </section>
+        ))}
+      </div>
+    </div>
+  </Section>
+</BaseLayout>
+
+<style>
+  .legal__updated {
+    margin-top: calc(var(--section-heading-gap) * -0.5);
+    font-size: var(--font-size-small);
+    color: var(--color-text-muted);
+  }
+
+  .legal {
+    max-width: var(--container-narrow);
+  }
+
+  .legal__section + .legal__section {
+    margin-top: var(--space-xl);
+  }
+
+  .legal__heading {
+    margin-bottom: var(--space-xs);
+    font-size: var(--font-size-h4);
+    font-weight: var(--font-weight-medium);
+  }
+
+  .legal__section p {
+    font-size: var(--copy-size-lg);
+    line-height: var(--copy-line-height-relaxed);
+    color: var(--color-text-strong);
+  }
+
+  .legal__section p + p {
+    margin-top: var(--space-s);
+  }
+</style>

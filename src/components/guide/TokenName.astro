@@ -1,0 +1,59 @@
+---
+/**
+ * A token name rendered as code, with a button that copies `var(--name)`.
+ */
+interface Props {
+  name: string;
+}
+
+const { name } = Astro.props;
+const usage = `var(${name})`;
+---
+
+<button class="token-name" type="button" data-copy={usage} aria-label={`Copy ${usage}`}>
+  <code>{name}</code>
+  <span class="token-name__status" aria-hidden="true">
+    Copied
+  </span>
+</button>
+
+<style>
+  .token-name {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    max-width: 100%;
+    padding: var(--space-3xs) var(--space-2xs);
+    border-radius: var(--radius-xs);
+    background-color: var(--color-accent-faint);
+    color: var(--color-accent-hover);
+    font-family: var(--font-mono);
+    font-size: var(--font-size-small);
+    text-align: start;
+    transition: background-color var(--duration-fast) var(--ease-standard);
+  }
+
+  .token-name code {
+    overflow-wrap: anywhere;
+  }
+
+  .token-name:hover {
+    background-color: var(--color-accent-subtle);
+  }
+
+  .token-name__status {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    border-radius: inherit;
+    background-color: var(--color-accent);
+    color: var(--color-on-accent);
+    opacity: 0;
+    transition: opacity var(--duration-fast) var(--ease-standard);
+  }
+
+  .token-name[data-copied] .token-name__status {
+    opacity: 1;
+  }
+</style>

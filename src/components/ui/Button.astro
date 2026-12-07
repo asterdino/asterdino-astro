@@ -1,0 +1,154 @@
+---
+/**
+ * Pill button / link.
+ * Renders an <a> when `href` is set, otherwise a <button>.
+ *
+ * Variants
+ *  - primary    black pill → brand blue on hover (main CTA)
+ *  - secondary  white pill with hairline border
+ *  - glass      translucent white pill for use on imagery
+ *  - outline-inverse  transparent pill with light border, for dark surfaces
+ *  - light      white pill for dark surfaces
+ */
+import type { HTMLAttributes } from 'astro/types';
+import Icon from './Icon.astro';
+import type { IconName } from '../../lib/icons';
+
+type Variant = 'primary' | 'secondary' | 'glass' | 'outline-inverse' | 'light';
+type Size = 'md' | 'sm';
+
+type Props = {
+  variant?: Variant;
+  size?: Size;
+  href?: string;
+  /** Trailing icon; defaults to an arrow. Pass `null` for none. */
+  icon?: IconName | null;
+  type?: 'button' | 'submit' | 'reset';
+  class?: string;
+} & Omit<HTMLAttributes<'a'>, 'type'> &
+  Omit<HTMLAttributes<'button'>, 'type'>;
+
+const {
+  variant = 'primary',
+  size = 'md',
+  href,
+  icon = 'arrow-right',
+  type = 'button',
+  class: className,
+  ...rest
+} = Astro.props;
+
+const Tag = href ? 'a' : 'button';
+const classes = ['button', `button--${variant}`, `button--${size}`, className];
+---
+
+<Tag class:list={classes} href={href} type={href ? undefined : type} {...rest}>
+  <span class="button__label">
+    <slot />
+  </span>
+  {icon && (
+    <span class="button__icon">
+      <Icon name={icon} size={size === 'sm' ? 16 : 20} strokeWidth={1.75} />
+    </span>
+  )}
+</Tag>
+
+<style>
+  .button {
+    --button-bg: var(--color-button-primary-bg);
+    --button-text: var(--color-button-primary-text);
+    --button-border: var(--color-button-primary-bg);
+    --button-bg-hover: var(--color-button-primary-bg-hover);
+    --button-text-hover: var(--color-on-accent);
+    --button-border-hover: var(--button-bg-hover);
+    --button-shadow: var(--shadow-xs);
+
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-xs);
+    padding: var(--button-pad-y) var(--button-pad-x);
+    border: 0.5px solid var(--button-border);
+    border-radius: var(--radius-pill);
+    background-color: var(--button-bg);
+    color: var(--button-text);
+    box-shadow: var(--button-shadow);
+    font-family: var(--font-sans);
+    font-size: var(--font-size-button);
+    font-weight: var(--font-weight-medium);
+    line-height: var(--line-height-heading);
+    white-space: nowrap;
+    text-decoration: none;
+    cursor: pointer;
+    transition:
+      background-color var(--duration-base) var(--ease-standard),
+      color var(--duration-base) var(--ease-standard),
+      border-color var(--duration-base) var(--ease-standard),
+      box-shadow var(--duration-base) var(--ease-standard);
+  }
+
+  .button:hover,
+  .button:focus-visible {
+    background-color: var(--button-bg-hover);
+    color: var(--button-text-hover);
+    border-color: var(--button-border-hover);
+  }
+
+  .button__icon {
+    display: inline-flex;
+    transition: transform var(--duration-base) var(--ease-out);
+  }
+
+  .button:hover .button__icon,
+  .button:focus-visible .button__icon {
+    transform: translateX(0.1875rem);
+  }
+
+  .button--sm {
+    padding: var(--button-sm-pad-y) var(--button-sm-pad-x);
+    font-size: var(--font-size-small);
+  }
+
+  /* Variants ------------------------------------------------------------- */
+  .button--secondary {
+    --button-bg: var(--color-button-secondary-bg);
+    --button-text: var(--color-button-secondary-text);
+    --button-border: var(--color-border);
+    --button-bg-hover: var(--color-button-primary-bg);
+    --button-text-hover: var(--color-button-primary-text);
+    --button-border-hover: var(--color-button-primary-bg);
+    --button-shadow: var(--shadow-card);
+  }
+
+  .button--glass {
+    --button-bg: var(--color-surface-glass-strong);
+    --button-text: var(--color-text);
+    --button-border: var(--color-surface-glass);
+    --button-bg-hover: var(--color-button-secondary-bg);
+    --button-text-hover: var(--color-text);
+    --button-border-hover: var(--color-button-secondary-bg);
+    --button-shadow: var(--shadow-glass);
+
+    backdrop-filter: blur(var(--blur-glass));
+    -webkit-backdrop-filter: blur(var(--blur-glass));
+  }
+
+  .button--outline-inverse {
+    --button-bg: transparent;
+    --button-text: var(--color-text-inverse);
+    --button-border: var(--color-border-inverse);
+    --button-bg-hover: var(--color-button-secondary-bg);
+    --button-text-hover: var(--color-text);
+    --button-border-hover: var(--color-button-secondary-bg);
+    --button-shadow: none;
+  }
+
+  .button--light {
+    --button-bg: var(--color-button-secondary-bg);
+    --button-text: var(--color-text);
+    --button-border: var(--color-button-secondary-bg);
+    --button-bg-hover: var(--color-accent);
+    --button-text-hover: var(--color-on-accent);
+    --button-shadow: none;
+  }
+</style>

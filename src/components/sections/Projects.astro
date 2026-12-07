@@ -1,0 +1,389 @@
+---
+/**
+ * Featured projects — a sticky "card deck". Each project card pins below the
+ * header while the next one slides over it; covered cards recede (scale +
+ * dim) to create depth. Scroll-linked depth is driven by
+ * `src/scripts/project-stack.ts`; without JS the cards still stack.
+ */
+import Section from '../layout/Section.astro';
+import SectionHeader from '../ui/SectionHeader.astro';
+import Button from '../ui/Button.astro';
+import Tag from '../ui/Tag.astro';
+import BrowserMockup from '../art/BrowserMockup.astro';
+import { projects } from '../../data/home';
+---
+
+<Section id="projects" tone="light" notch="top" padBottom="var(--space-2xl)" aria-labelledby="projects-title">
+  <div class="container">
+    <SectionHeader
+      id="projects-title"
+      eyebrow={projects.eyebrow}
+      title={projects.title}
+      description={projects.description}
+      align="center"
+      display
+    />
+
+    <ol
+      class="project-stack"
+      role="list"
+      style={`--stack-count: ${projects.items.length}`}
+      data-project-stack
+    >
+      {projects.items.map((project, index) => (
+        <li
+          class:list={['project-card', `project-card--${project.tint}`]}
+          style={`--i: ${index}`}
+          data-project-card
+          aria-labelledby={`project-${index}-title`}
+        >
+          <article class="project-card__inner">
+            <header class="project-card__head">
+              <span class="project-card__index">{String(index + 1).padStart(2, '0')}</span>
+              <h3 class="project-card__title" id={`project-${index}-title`}>
+                {project.title}
+              </h3>
+              <span class="project-card__client">{project.client}</span>
+            </header>
+
+            <div class="project-card__meta">
+              {project.tags.map((tag) => (
+                <Tag variant="solid">{tag}</Tag>
+              ))}
+              <span class="project-card__year eyebrow">
+                {project.category} · {project.year}
+              </span>
+            </div>
+
+            <div class="project-card__body">
+              <BrowserMockup url={project.url} layout={project.mockup} class="project-card__mockup" />
+
+              <div class="project-card__details">
+                <div class="project-card__metric">
+                  <svg class="project-card__arrow" viewBox="0 0 40 72" aria-hidden="true" focusable="false">
+                    <defs>
+                      <linearGradient id={`project-arrow-${index}`} x1="0" y1="0" x2="0" y2="1">
+                        <stop offset="0" style="stop-color: var(--color-text)" />
+                        <stop offset="1" style="stop-color: var(--color-text); stop-opacity: 0" />
+                      </linearGradient>
+                    </defs>
+                    <path
+                      d="M20 70V4M4 20 20 4l16 16"
+                      fill="none"
+                      stroke={`url(#project-arrow-${index})`}
+                      stroke-width="4"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                    />
+                  </svg>
+                  <p class="project-card__value">
+                    <span class="project-card__number">{project.metric.value}</span>
+                    <span class="project-card__unit">
+                      {project.metric.label[0]}
+                      <br />
+                      {project.metric.label[1]}
+                    </span>
+                  </p>
+                  <p class="project-card__note">{project.metric.note}</p>
+                </div>
+
+                <dl class="project-card__story">
+                  <div>
+                    <dt class="eyebrow">{projects.labels.challenge}</dt>
+                    <dd>{project.challenge}</dd>
+                  </div>
+                  <div>
+                    <dt class="eyebrow">{projects.labels.approach}</dt>
+                    <dd>{project.approach}</dd>
+                  </div>
+                  <div>
+                    <dt class="eyebrow">{projects.labels.outcome}</dt>
+                    <dd>{project.outcome}</dd>
+                  </div>
+                </dl>
+
+                <Button href={project.href} variant="secondary" class="project-card__cta">
+                  {projects.labels.view}
+                </Button>
+              </div>
+            </div>
+          </article>
+        </li>
+      ))}
+    </ol>
+
+    <div class="projects__cta">
+      <Button href={projects.cta.href}>{projects.cta.label}</Button>
+    </div>
+  </div>
+</Section>
+
+<script>
+  import { initProjectStack } from '../../scripts/project-stack';
+  initProjectStack();
+</script>
+
+<style>
+  .project-stack {
+    --stack-top: calc(var(--header-offset) + var(--space-s));
+    --stack-step: 1.5rem;
+    --stack-gap: 12vh;
+    --stack-scale-step: 0.045;
+    --stack-dim-step: 0.12;
+    --project-card-height: min(
+      44rem,
+      calc(100svh - var(--stack-top) - var(--stack-count) * var(--stack-step) - var(--space-m))
+    );
+
+    display: grid;
+    margin: 0;
+  }
+
+  /* --- Card shell -------------------------------------------------------- */
+  .project-card {
+    --project-tint: var(--palette-tint-blue);
+    --stack-depth: 0;
+
+    position: sticky;
+    top: calc(var(--stack-top) + var(--i) * var(--stack-step));
+    height: var(--project-card-height);
+    margin-bottom: var(--stack-gap);
+    transform-origin: 50% 0;
+    transform: scale(calc(1 - var(--stack-depth) * var(--stack-scale-step)));
+    will-change: transform;
+  }
+
+  .project-card:last-child {
+    margin-bottom: 0;
+  }
+
+  .project-card--sky {
+    --project-tint: var(--palette-tint-sky);
+  }
+
+  .project-card--mint {
+    --project-tint: var(--palette-tint-mint);
+  }
+
+  .project-card--lilac {
+    --project-tint: var(--palette-tint-lilac);
+  }
+
+  .project-card__inner {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    padding: var(--card-pad);
+    border-radius: var(--radius-xl);
+    background-color: var(--project-tint);
+    box-shadow: var(--shadow-lg);
+    overflow: hidden;
+  }
+
+  /* Dimming veil for cards pushed back in the deck */
+  .project-card__inner::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background-color: var(--color-bg-inverse);
+    opacity: calc(var(--stack-depth) * var(--stack-dim-step));
+    pointer-events: none;
+  }
+
+  /* --- Head ---------------------------------------------------------------- */
+  .project-card__head {
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    align-items: center;
+    gap: var(--space-m);
+    margin-bottom: var(--space-s);
+  }
+
+  .project-card__index {
+    font-size: var(--font-size-h5);
+    font-weight: var(--font-weight-medium);
+  }
+
+  .project-card__title {
+    font-size: var(--font-size-h4);
+    font-weight: var(--font-weight-medium);
+    text-align: center;
+  }
+
+  .project-card__client {
+    font-size: var(--font-size-h5);
+    font-weight: var(--font-weight-semibold);
+    letter-spacing: var(--letter-spacing-heading);
+  }
+
+  .project-card__meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2xs);
+    margin-bottom: var(--space-l);
+  }
+
+  .project-card__year {
+    margin-left: auto;
+    color: var(--color-text-muted);
+  }
+
+  /* --- Body ---------------------------------------------------------------- */
+  .project-card__body {
+    flex: 1;
+    display: grid;
+    grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr);
+    gap: var(--space-l);
+    min-height: 0;
+  }
+
+  .project-card__body :global(.project-card__mockup) {
+    align-self: start;
+    max-height: 100%;
+  }
+
+  .project-card__details {
+    display: grid;
+    grid-template-columns: minmax(0, 0.9fr) minmax(0, 1fr);
+    grid-template-rows: 1fr auto;
+    gap: var(--space-m);
+    min-height: 0;
+  }
+
+  .project-card__metric {
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    gap: var(--space-2xs);
+    padding: var(--space-m);
+    border: 1px solid var(--color-surface-glass);
+    border-radius: var(--radius-lg);
+    background-color: color-mix(in srgb, var(--color-surface) 35%, transparent);
+  }
+
+  .project-card__arrow {
+    --arrow-height: 4.5rem;
+
+    width: auto;
+    height: var(--arrow-height);
+    margin-bottom: auto;
+  }
+
+  .project-card__value {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2xs);
+  }
+
+  .project-card__number {
+    font-size: var(--font-size-h2);
+    font-weight: var(--font-weight-medium);
+    line-height: var(--line-height-tight);
+    letter-spacing: var(--letter-spacing-h1);
+  }
+
+  .project-card__unit {
+    font-size: var(--font-size-body);
+    font-weight: var(--font-weight-medium);
+    line-height: var(--line-height-tight);
+  }
+
+  .project-card__note {
+    font-size: var(--copy-size-sm);
+    color: var(--color-text-strong);
+  }
+
+  .project-card__story {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: var(--space-s);
+    margin: 0;
+  }
+
+  .project-card__story > div {
+    padding-left: var(--space-s);
+    border-left: 2px solid color-mix(in srgb, var(--color-text) 20%, transparent);
+  }
+
+  .project-card__story dt {
+    margin-bottom: var(--space-3xs);
+    color: var(--color-text-muted);
+  }
+
+  .project-card__story dd {
+    margin: 0;
+    font-size: var(--copy-size-sm);
+  }
+
+  .project-card__details :global(.project-card__cta) {
+    grid-column: 1 / -1;
+    justify-self: end;
+  }
+
+  .projects__cta {
+    display: flex;
+    justify-content: center;
+    margin-top: var(--space-2xl);
+  }
+
+  /* --- Responsive ----------------------------------------------------------- */
+  @media (max-width: 1180px) {
+    .project-stack {
+      --project-card-height: auto;
+    }
+
+    .project-card__body {
+      grid-template-columns: 1fr;
+    }
+
+    .project-card__details {
+      grid-template-rows: auto auto;
+    }
+
+    .project-card__arrow {
+      --arrow-height: 3rem;
+    }
+  }
+
+  /* Sticky deck only where the card fits the viewport comfortably */
+  @media (max-width: 767px), (max-height: 680px) {
+    .project-card {
+      position: relative;
+      top: auto;
+      height: auto;
+      margin-bottom: var(--space-m);
+      transform: none;
+    }
+
+    .project-card__inner::after {
+      display: none;
+    }
+  }
+
+  @media (max-width: 767px) {
+    .project-card__head {
+      grid-template-columns: auto 1fr;
+    }
+
+    .project-card__title {
+      text-align: start;
+    }
+
+    .project-card__client {
+      display: none;
+    }
+
+    .project-card__details {
+      grid-template-columns: 1fr;
+    }
+
+    .project-card__year {
+      margin-left: 0;
+      flex-basis: 100%;
+    }
+  }
+</style>

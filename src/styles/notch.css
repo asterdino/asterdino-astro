@@ -1,0 +1,222 @@
+/* ==========================================================================
+   Notch shapes — GENERATED FILE, do not edit by hand.
+   Source: scripts/generate-notch-shapes.mjs  ·  Regenerate: npm run shapes
+   Tokens: --notch-* and --notch-sm-* in src/styles/tokens.css
+   --------------------------------------------------------------------------
+   .notch-top     raised tab on the top-left that fills the cut of the
+                  section above it (pull it up with the .notch-top margin)
+   .notch-bottom  stepped cut on the bottom-left
+   .notch-both    both edges
+   .notch-card    rounded media card with a small bottom-left step
+   ========================================================================== */
+
+.notch-top,
+.notch-bottom,
+.notch-both {
+  position: relative;
+}
+
+/* Pull the section up so its raised tab fills the cut of the section above.
+   Content padding is handled by <Section> (it adds --notch-overlap /
+   --notch-depth to its normal rhythm). */
+.notch-top,
+.notch-both {
+  margin-top: calc(var(--notch-overlap) * -1);
+}
+
+.notch-top {
+  clip-path: polygon(
+    0 0,
+    calc(var(--notch-radius-x) * 0.0091) calc(var(--notch-radius-y) * 0.1357),
+    calc(var(--notch-radius-x) * 0.0357) calc(var(--notch-radius-y) * 0.2658),
+    calc(var(--notch-radius-x) * 0.0786) calc(var(--notch-radius-y) * 0.3893),
+    calc(var(--notch-radius-x) * 0.1365) calc(var(--notch-radius-y) * 0.5047),
+    calc(var(--notch-radius-x) * 0.2084) calc(var(--notch-radius-y) * 0.6111),
+    calc(var(--notch-radius-x) * 0.2929) calc(var(--notch-radius-y) * 0.7071),
+    calc(var(--notch-radius-x) * 0.3889) calc(var(--notch-radius-y) * 0.7916),
+    calc(var(--notch-radius-x) * 0.4953) calc(var(--notch-radius-y) * 0.8635),
+    calc(var(--notch-radius-x) * 0.6107) calc(var(--notch-radius-y) * 0.9214),
+    calc(var(--notch-radius-x) * 0.7342) calc(var(--notch-radius-y) * 0.9643),
+    calc(var(--notch-radius-x) * 0.8643) calc(var(--notch-radius-y) * 0.9909),
+    var(--notch-radius-x) var(--notch-radius-y),
+    var(--notch-tab) var(--notch-radius-y),
+    calc(var(--notch-tab) + var(--notch-run) * 0.1247) calc(var(--notch-radius-y) + var(--notch-depth) * 0.0197),
+    calc(var(--notch-tab) + var(--notch-run) * 0.2269) calc(var(--notch-radius-y) + var(--notch-depth) * 0.0741),
+    calc(var(--notch-tab) + var(--notch-run) * 0.3109) calc(var(--notch-radius-y) + var(--notch-depth) * 0.1563),
+    calc(var(--notch-tab) + var(--notch-run) * 0.3815) calc(var(--notch-radius-y) + var(--notch-depth) * 0.2593),
+    calc(var(--notch-tab) + var(--notch-run) * 0.443) calc(var(--notch-radius-y) + var(--notch-depth) * 0.3762),
+    calc(var(--notch-tab) + var(--notch-run) * 0.5) calc(var(--notch-radius-y) + var(--notch-depth) * 0.5),
+    calc(var(--notch-tab) + var(--notch-run) * 0.557) calc(var(--notch-radius-y) + var(--notch-depth) * 0.6238),
+    calc(var(--notch-tab) + var(--notch-run) * 0.6185) calc(var(--notch-radius-y) + var(--notch-depth) * 0.7407),
+    calc(var(--notch-tab) + var(--notch-run) * 0.6891) calc(var(--notch-radius-y) + var(--notch-depth) * 0.8438),
+    calc(var(--notch-tab) + var(--notch-run) * 0.7731) calc(var(--notch-radius-y) + var(--notch-depth) * 0.9259),
+    calc(var(--notch-tab) + var(--notch-run) * 0.8753) calc(var(--notch-radius-y) + var(--notch-depth) * 0.9803),
+    calc(var(--notch-tab) + var(--notch-run)) calc(var(--notch-radius-y) + var(--notch-depth)),
+    100% calc(var(--notch-radius-y) + var(--notch-depth)),
+    100% 100%,
+    0 100%
+  );
+}
+
+.notch-bottom {
+  clip-path: polygon(
+    0 0,
+    100% 0,
+    100% 100%,
+    calc(var(--notch-tab) + var(--notch-run)) 100%,
+    calc(var(--notch-tab) + var(--notch-run) * 0.8753) calc(100% - var(--notch-depth) * 0.0197),
+    calc(var(--notch-tab) + var(--notch-run) * 0.7731) calc(100% - var(--notch-depth) * 0.0741),
+    calc(var(--notch-tab) + var(--notch-run) * 0.6891) calc(100% - var(--notch-depth) * 0.1563),
+    calc(var(--notch-tab) + var(--notch-run) * 0.6185) calc(100% - var(--notch-depth) * 0.2593),
+    calc(var(--notch-tab) + var(--notch-run) * 0.557) calc(100% - var(--notch-depth) * 0.3762),
+    calc(var(--notch-tab) + var(--notch-run) * 0.5) calc(100% - var(--notch-depth) * 0.5),
+    calc(var(--notch-tab) + var(--notch-run) * 0.443) calc(100% - var(--notch-depth) * 0.6238),
+    calc(var(--notch-tab) + var(--notch-run) * 0.3815) calc(100% - var(--notch-depth) * 0.7407),
+    calc(var(--notch-tab) + var(--notch-run) * 0.3109) calc(100% - var(--notch-depth) * 0.8438),
+    calc(var(--notch-tab) + var(--notch-run) * 0.2269) calc(100% - var(--notch-depth) * 0.9259),
+    calc(var(--notch-tab) + var(--notch-run) * 0.1247) calc(100% - var(--notch-depth) * 0.9803),
+    var(--notch-tab) calc(100% - var(--notch-depth)),
+    var(--notch-radius-x) calc(100% - var(--notch-depth)),
+    calc(var(--notch-radius-x) * 0.8643) calc(100% - var(--notch-depth) - var(--notch-radius-y) * 0.0091),
+    calc(var(--notch-radius-x) * 0.7342) calc(100% - var(--notch-depth) - var(--notch-radius-y) * 0.0357),
+    calc(var(--notch-radius-x) * 0.6107) calc(100% - var(--notch-depth) - var(--notch-radius-y) * 0.0786),
+    calc(var(--notch-radius-x) * 0.4953) calc(100% - var(--notch-depth) - var(--notch-radius-y) * 0.1365),
+    calc(var(--notch-radius-x) * 0.3889) calc(100% - var(--notch-depth) - var(--notch-radius-y) * 0.2084),
+    calc(var(--notch-radius-x) * 0.2929) calc(100% - var(--notch-depth) - var(--notch-radius-y) * 0.2929),
+    calc(var(--notch-radius-x) * 0.2084) calc(100% - var(--notch-depth) - var(--notch-radius-y) * 0.3889),
+    calc(var(--notch-radius-x) * 0.1365) calc(100% - var(--notch-depth) - var(--notch-radius-y) * 0.4953),
+    calc(var(--notch-radius-x) * 0.0786) calc(100% - var(--notch-depth) - var(--notch-radius-y) * 0.6107),
+    calc(var(--notch-radius-x) * 0.0357) calc(100% - var(--notch-depth) - var(--notch-radius-y) * 0.7342),
+    calc(var(--notch-radius-x) * 0.0091) calc(100% - var(--notch-depth) - var(--notch-radius-y) * 0.8643),
+    0 calc(100% - var(--notch-depth) - var(--notch-radius-y))
+  );
+}
+
+.notch-both {
+  clip-path: polygon(
+    0 0,
+    calc(var(--notch-radius-x) * 0.0091) calc(var(--notch-radius-y) * 0.1357),
+    calc(var(--notch-radius-x) * 0.0357) calc(var(--notch-radius-y) * 0.2658),
+    calc(var(--notch-radius-x) * 0.0786) calc(var(--notch-radius-y) * 0.3893),
+    calc(var(--notch-radius-x) * 0.1365) calc(var(--notch-radius-y) * 0.5047),
+    calc(var(--notch-radius-x) * 0.2084) calc(var(--notch-radius-y) * 0.6111),
+    calc(var(--notch-radius-x) * 0.2929) calc(var(--notch-radius-y) * 0.7071),
+    calc(var(--notch-radius-x) * 0.3889) calc(var(--notch-radius-y) * 0.7916),
+    calc(var(--notch-radius-x) * 0.4953) calc(var(--notch-radius-y) * 0.8635),
+    calc(var(--notch-radius-x) * 0.6107) calc(var(--notch-radius-y) * 0.9214),
+    calc(var(--notch-radius-x) * 0.7342) calc(var(--notch-radius-y) * 0.9643),
+    calc(var(--notch-radius-x) * 0.8643) calc(var(--notch-radius-y) * 0.9909),
+    var(--notch-radius-x) var(--notch-radius-y),
+    var(--notch-tab) var(--notch-radius-y),
+    calc(var(--notch-tab) + var(--notch-run) * 0.1247) calc(var(--notch-radius-y) + var(--notch-depth) * 0.0197),
+    calc(var(--notch-tab) + var(--notch-run) * 0.2269) calc(var(--notch-radius-y) + var(--notch-depth) * 0.0741),
+    calc(var(--notch-tab) + var(--notch-run) * 0.3109) calc(var(--notch-radius-y) + var(--notch-depth) * 0.1563),
+    calc(var(--notch-tab) + var(--notch-run) * 0.3815) calc(var(--notch-radius-y) + var(--notch-depth) * 0.2593),
+    calc(var(--notch-tab) + var(--notch-run) * 0.443) calc(var(--notch-radius-y) + var(--notch-depth) * 0.3762),
+    calc(var(--notch-tab) + var(--notch-run) * 0.5) calc(var(--notch-radius-y) + var(--notch-depth) * 0.5),
+    calc(var(--notch-tab) + var(--notch-run) * 0.557) calc(var(--notch-radius-y) + var(--notch-depth) * 0.6238),
+    calc(var(--notch-tab) + var(--notch-run) * 0.6185) calc(var(--notch-radius-y) + var(--notch-depth) * 0.7407),
+    calc(var(--notch-tab) + var(--notch-run) * 0.6891) calc(var(--notch-radius-y) + var(--notch-depth) * 0.8438),
+    calc(var(--notch-tab) + var(--notch-run) * 0.7731) calc(var(--notch-radius-y) + var(--notch-depth) * 0.9259),
+    calc(var(--notch-tab) + var(--notch-run) * 0.8753) calc(var(--notch-radius-y) + var(--notch-depth) * 0.9803),
+    calc(var(--notch-tab) + var(--notch-run)) calc(var(--notch-radius-y) + var(--notch-depth)),
+    100% calc(var(--notch-radius-y) + var(--notch-depth)),
+    100% 100%,
+    calc(var(--notch-tab) + var(--notch-run)) 100%,
+    calc(var(--notch-tab) + var(--notch-run) * 0.8753) calc(100% - var(--notch-depth) * 0.0197),
+    calc(var(--notch-tab) + var(--notch-run) * 0.7731) calc(100% - var(--notch-depth) * 0.0741),
+    calc(var(--notch-tab) + var(--notch-run) * 0.6891) calc(100% - var(--notch-depth) * 0.1563),
+    calc(var(--notch-tab) + var(--notch-run) * 0.6185) calc(100% - var(--notch-depth) * 0.2593),
+    calc(var(--notch-tab) + var(--notch-run) * 0.557) calc(100% - var(--notch-depth) * 0.3762),
+    calc(var(--notch-tab) + var(--notch-run) * 0.5) calc(100% - var(--notch-depth) * 0.5),
+    calc(var(--notch-tab) + var(--notch-run) * 0.443) calc(100% - var(--notch-depth) * 0.6238),
+    calc(var(--notch-tab) + var(--notch-run) * 0.3815) calc(100% - var(--notch-depth) * 0.7407),
+    calc(var(--notch-tab) + var(--notch-run) * 0.3109) calc(100% - var(--notch-depth) * 0.8438),
+    calc(var(--notch-tab) + var(--notch-run) * 0.2269) calc(100% - var(--notch-depth) * 0.9259),
+    calc(var(--notch-tab) + var(--notch-run) * 0.1247) calc(100% - var(--notch-depth) * 0.9803),
+    var(--notch-tab) calc(100% - var(--notch-depth)),
+    var(--notch-radius-x) calc(100% - var(--notch-depth)),
+    calc(var(--notch-radius-x) * 0.8643) calc(100% - var(--notch-depth) - var(--notch-radius-y) * 0.0091),
+    calc(var(--notch-radius-x) * 0.7342) calc(100% - var(--notch-depth) - var(--notch-radius-y) * 0.0357),
+    calc(var(--notch-radius-x) * 0.6107) calc(100% - var(--notch-depth) - var(--notch-radius-y) * 0.0786),
+    calc(var(--notch-radius-x) * 0.4953) calc(100% - var(--notch-depth) - var(--notch-radius-y) * 0.1365),
+    calc(var(--notch-radius-x) * 0.3889) calc(100% - var(--notch-depth) - var(--notch-radius-y) * 0.2084),
+    calc(var(--notch-radius-x) * 0.2929) calc(100% - var(--notch-depth) - var(--notch-radius-y) * 0.2929),
+    calc(var(--notch-radius-x) * 0.2084) calc(100% - var(--notch-depth) - var(--notch-radius-y) * 0.3889),
+    calc(var(--notch-radius-x) * 0.1365) calc(100% - var(--notch-depth) - var(--notch-radius-y) * 0.4953),
+    calc(var(--notch-radius-x) * 0.0786) calc(100% - var(--notch-depth) - var(--notch-radius-y) * 0.6107),
+    calc(var(--notch-radius-x) * 0.0357) calc(100% - var(--notch-depth) - var(--notch-radius-y) * 0.7342),
+    calc(var(--notch-radius-x) * 0.0091) calc(100% - var(--notch-depth) - var(--notch-radius-y) * 0.8643),
+    0 calc(100% - var(--notch-depth) - var(--notch-radius-y))
+  );
+}
+
+.notch-card {
+  clip-path: polygon(
+    0 var(--notch-sm-radius),
+    calc(var(--notch-sm-radius) * 0.0091) calc(var(--notch-sm-radius) * 0.8643),
+    calc(var(--notch-sm-radius) * 0.0357) calc(var(--notch-sm-radius) * 0.7342),
+    calc(var(--notch-sm-radius) * 0.0786) calc(var(--notch-sm-radius) * 0.6107),
+    calc(var(--notch-sm-radius) * 0.1365) calc(var(--notch-sm-radius) * 0.4953),
+    calc(var(--notch-sm-radius) * 0.2084) calc(var(--notch-sm-radius) * 0.3889),
+    calc(var(--notch-sm-radius) * 0.2929) calc(var(--notch-sm-radius) * 0.2929),
+    calc(var(--notch-sm-radius) * 0.3889) calc(var(--notch-sm-radius) * 0.2084),
+    calc(var(--notch-sm-radius) * 0.4953) calc(var(--notch-sm-radius) * 0.1365),
+    calc(var(--notch-sm-radius) * 0.6107) calc(var(--notch-sm-radius) * 0.0786),
+    calc(var(--notch-sm-radius) * 0.7342) calc(var(--notch-sm-radius) * 0.0357),
+    calc(var(--notch-sm-radius) * 0.8643) calc(var(--notch-sm-radius) * 0.0091),
+    var(--notch-sm-radius) 0,
+    calc(100% - var(--notch-sm-radius)) 0,
+    calc(100% - var(--notch-sm-radius) * 0.8643) calc(var(--notch-sm-radius) * 0.0091),
+    calc(100% - var(--notch-sm-radius) * 0.7342) calc(var(--notch-sm-radius) * 0.0357),
+    calc(100% - var(--notch-sm-radius) * 0.6107) calc(var(--notch-sm-radius) * 0.0786),
+    calc(100% - var(--notch-sm-radius) * 0.4953) calc(var(--notch-sm-radius) * 0.1365),
+    calc(100% - var(--notch-sm-radius) * 0.3889) calc(var(--notch-sm-radius) * 0.2084),
+    calc(100% - var(--notch-sm-radius) * 0.2929) calc(var(--notch-sm-radius) * 0.2929),
+    calc(100% - var(--notch-sm-radius) * 0.2084) calc(var(--notch-sm-radius) * 0.3889),
+    calc(100% - var(--notch-sm-radius) * 0.1365) calc(var(--notch-sm-radius) * 0.4953),
+    calc(100% - var(--notch-sm-radius) * 0.0786) calc(var(--notch-sm-radius) * 0.6107),
+    calc(100% - var(--notch-sm-radius) * 0.0357) calc(var(--notch-sm-radius) * 0.7342),
+    calc(100% - var(--notch-sm-radius) * 0.0091) calc(var(--notch-sm-radius) * 0.8643),
+    100% var(--notch-sm-radius),
+    100% calc(100% - var(--notch-sm-radius)),
+    calc(100% - var(--notch-sm-radius) * 0.0091) calc(100% - var(--notch-sm-radius) * 0.8643),
+    calc(100% - var(--notch-sm-radius) * 0.0357) calc(100% - var(--notch-sm-radius) * 0.7342),
+    calc(100% - var(--notch-sm-radius) * 0.0786) calc(100% - var(--notch-sm-radius) * 0.6107),
+    calc(100% - var(--notch-sm-radius) * 0.1365) calc(100% - var(--notch-sm-radius) * 0.4953),
+    calc(100% - var(--notch-sm-radius) * 0.2084) calc(100% - var(--notch-sm-radius) * 0.3889),
+    calc(100% - var(--notch-sm-radius) * 0.2929) calc(100% - var(--notch-sm-radius) * 0.2929),
+    calc(100% - var(--notch-sm-radius) * 0.3889) calc(100% - var(--notch-sm-radius) * 0.2084),
+    calc(100% - var(--notch-sm-radius) * 0.4953) calc(100% - var(--notch-sm-radius) * 0.1365),
+    calc(100% - var(--notch-sm-radius) * 0.6107) calc(100% - var(--notch-sm-radius) * 0.0786),
+    calc(100% - var(--notch-sm-radius) * 0.7342) calc(100% - var(--notch-sm-radius) * 0.0357),
+    calc(100% - var(--notch-sm-radius) * 0.8643) calc(100% - var(--notch-sm-radius) * 0.0091),
+    calc(100% - var(--notch-sm-radius)) 100%,
+    calc(var(--notch-sm-tab) + var(--notch-sm-run)) 100%,
+    calc(var(--notch-sm-tab) + var(--notch-sm-run) * 0.8753) calc(100% - var(--notch-sm-depth) * 0.0197),
+    calc(var(--notch-sm-tab) + var(--notch-sm-run) * 0.7731) calc(100% - var(--notch-sm-depth) * 0.0741),
+    calc(var(--notch-sm-tab) + var(--notch-sm-run) * 0.6891) calc(100% - var(--notch-sm-depth) * 0.1563),
+    calc(var(--notch-sm-tab) + var(--notch-sm-run) * 0.6185) calc(100% - var(--notch-sm-depth) * 0.2593),
+    calc(var(--notch-sm-tab) + var(--notch-sm-run) * 0.557) calc(100% - var(--notch-sm-depth) * 0.3762),
+    calc(var(--notch-sm-tab) + var(--notch-sm-run) * 0.5) calc(100% - var(--notch-sm-depth) * 0.5),
+    calc(var(--notch-sm-tab) + var(--notch-sm-run) * 0.443) calc(100% - var(--notch-sm-depth) * 0.6238),
+    calc(var(--notch-sm-tab) + var(--notch-sm-run) * 0.3815) calc(100% - var(--notch-sm-depth) * 0.7407),
+    calc(var(--notch-sm-tab) + var(--notch-sm-run) * 0.3109) calc(100% - var(--notch-sm-depth) * 0.8438),
+    calc(var(--notch-sm-tab) + var(--notch-sm-run) * 0.2269) calc(100% - var(--notch-sm-depth) * 0.9259),
+    calc(var(--notch-sm-tab) + var(--notch-sm-run) * 0.1247) calc(100% - var(--notch-sm-depth) * 0.9803),
+    var(--notch-sm-tab) calc(100% - var(--notch-sm-depth)),
+    var(--notch-sm-radius) calc(100% - var(--notch-sm-depth)),
+    calc(var(--notch-sm-radius) * 0.8643) calc(100% - var(--notch-sm-depth) - var(--notch-sm-radius) * 0.0091),
+    calc(var(--notch-sm-radius) * 0.7342) calc(100% - var(--notch-sm-depth) - var(--notch-sm-radius) * 0.0357),
+    calc(var(--notch-sm-radius) * 0.6107) calc(100% - var(--notch-sm-depth) - var(--notch-sm-radius) * 0.0786),
+    calc(var(--notch-sm-radius) * 0.4953) calc(100% - var(--notch-sm-depth) - var(--notch-sm-radius) * 0.1365),
+    calc(var(--notch-sm-radius) * 0.3889) calc(100% - var(--notch-sm-depth) - var(--notch-sm-radius) * 0.2084),
+    calc(var(--notch-sm-radius) * 0.2929) calc(100% - var(--notch-sm-depth) - var(--notch-sm-radius) * 0.2929),
+    calc(var(--notch-sm-radius) * 0.2084) calc(100% - var(--notch-sm-depth) - var(--notch-sm-radius) * 0.3889),
+    calc(var(--notch-sm-radius) * 0.1365) calc(100% - var(--notch-sm-depth) - var(--notch-sm-radius) * 0.4953),
+    calc(var(--notch-sm-radius) * 0.0786) calc(100% - var(--notch-sm-depth) - var(--notch-sm-radius) * 0.6107),
+    calc(var(--notch-sm-radius) * 0.0357) calc(100% - var(--notch-sm-depth) - var(--notch-sm-radius) * 0.7342),
+    calc(var(--notch-sm-radius) * 0.0091) calc(100% - var(--notch-sm-depth) - var(--notch-sm-radius) * 0.8643),
+    0 calc(100% - var(--notch-sm-depth) - var(--notch-sm-radius))
+  );
+}
