@@ -498,7 +498,7 @@
   :root {
     --header-height: 3.75rem; /* 60px */
     --notch-depth: 2.75rem;
-    --notch-tab: 6.25rem;
+    --notch-tab: 8.25rem;
     --notch-run: 5rem;
     --notch-radius-x: 1.75rem;
     --notch-radius-y: 1.5rem;
@@ -524,6 +524,6 @@
     --notch-run: 3.5rem;
     --notch-radius-x: 1.25rem;
     --notch-radius-y: 1rem;
-    --section-notch-pad-top: 6.25rem; /* 100 */
+    --section-notch-pad-top: 8.25rem; /* 132 */
   }
 }
