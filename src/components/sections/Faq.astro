@@ -13,6 +13,7 @@ import SectionHeader from '../ui/SectionHeader.astro';
 import Button from '../ui/Button.astro';
 import Icon from '../ui/Icon.astro';
 import BrandIcon from '../ui/BrandIcon.astro';
+import ToggleMark from '../ui/ToggleMark.astro';
 import { faq } from '../../data/home';
 import { site } from '../../data/site';
 import { findImage } from '../../lib/images';
@@ -32,6 +33,7 @@ const whatsappHref = `${site.contact.whatsappHref}?text=${encodeURIComponent(per
         title={faq.title}
         description={faq.description}
         display
+        wide
       />
     </div>
 
@@ -65,7 +67,7 @@ const whatsappHref = `${site.contact.whatsappHref}?text=${encodeURIComponent(per
         </span>
       </div>
 
-      <div class="faq__person-copy">
+      <div class="faq__person-text">
         <h3 id="faq-person-greeting" class="faq__person-greeting">
           {person.greeting}
         </h3>
@@ -105,10 +107,7 @@ const whatsappHref = `${site.contact.whatsappHref}?text=${encodeURIComponent(per
               {String(index + 1).padStart(2, '0')}
             </span>
             <span class="faq__question-text">{item.question}</span>
-            <span class="faq__toggle" aria-hidden="true">
-              <span class="faq__bar" />
-              <span class="faq__bar faq__bar--upright" />
-            </span>
+            <ToggleMark class="faq__toggle" />
           </summary>
           <div class="faq__answer">
             <div class="faq__answer-inner">
@@ -133,14 +132,9 @@ const whatsappHref = `${site.contact.whatsappHref}?text=${encodeURIComponent(per
     --faq-status-size: 1rem; /* 16px */
     --faq-person-max: 25rem; /* 400px */
     --faq-index-width: 2.5rem; /* 40px: the 01–99 column */
-    --faq-toggle-size: 2.5rem; /* 40px */
-    /* The + / − mark, matched to the reference the user chose: hairline
-       bars 1.5rem long, each turning on a plain ease-out, the upright one
-       (which turns further) a little slower */
-    --faq-bar-length: 1.5rem; /* 24px */
-    --faq-bar-turn-time: 350ms;
-    --faq-upright-turn-time: 450ms;
-    --faq-bar-ease: ease-out;
+    --faq-toggle-size: 2.5rem; /* 40px: the + / − mark's square */
+    --faq-title-wrap: nowrap;
+    --toggle-mark-size: var(--faq-toggle-size);
 
     display: grid;
     grid-template-columns: repeat(2, 1fr);
@@ -154,6 +148,11 @@ const whatsappHref = `${site.contact.whatsappHref}?text=${encodeURIComponent(per
 
   .faq__header {
     grid-area: header;
+  }
+
+  /* The title stays on one line; the column grows to fit it */
+  .faq__header :global(.section-header__title) {
+    white-space: var(--faq-title-wrap);
   }
 
   /* No box: numbered rows between hairlines, straight on the section */
@@ -238,7 +237,7 @@ const whatsappHref = `${site.contact.whatsappHref}?text=${encodeURIComponent(per
     color: var(--color-text-inverse-muted);
   }
 
-  .faq__person-copy {
+  .faq__person-text {
     display: flex;
     flex-direction: column;
     gap: var(--space-xs);
@@ -252,8 +251,8 @@ const whatsappHref = `${site.contact.whatsappHref}?text=${encodeURIComponent(per
   }
 
   .faq__person-message {
-    font-size: var(--copy-size);
-    line-height: var(--copy-line-height);
+    font-size: var(--paragraph-size);
+    line-height: var(--paragraph-line-height);
     color: var(--color-text-inverse-soft);
   }
 
@@ -352,40 +351,13 @@ const whatsappHref = `${site.contact.whatsappHref}?text=${encodeURIComponent(per
     transition: color var(--duration-base) var(--ease-standard);
   }
 
-  /* The toggle: just the mark, no outline or fill; accent on hover and
-     once open. Hover and open only swap the custom properties declared here. */
-  .faq__toggle {
+  /* The toggle (ToggleMark): just the mark, no outline or fill; accent on
+     hover and once open. Hover and open only swap custom properties. */
+  .faq__question :global(.faq__toggle) {
     --faq-toggle-ink: var(--color-text-strong);
-    /* Bar angles, closed: a + (the upright bar stands at 90deg) */
-    --faq-bar-angle: 0deg;
-    --faq-upright-angle: 90deg;
 
-    display: grid;
-    place-items: center;
-    width: var(--faq-toggle-size);
-    height: var(--faq-toggle-size);
     color: var(--faq-toggle-ink);
     transition: color var(--duration-base) var(--ease-standard);
-  }
-
-  /* Two hairline bars, stacked in one cell. Opening turns the level bar half
-     a turn and the upright one three quarters, so it lies down on the other
-     and the + becomes a −; closing turns them back. */
-  .faq__bar {
-    --bar-angle: var(--faq-bar-angle);
-    --bar-time: var(--faq-bar-turn-time);
-
-    grid-area: 1 / 1;
-    width: var(--faq-bar-length);
-    height: var(--border-width);
-    background-color: currentColor;
-    rotate: var(--bar-angle);
-    transition: rotate var(--bar-time) var(--faq-bar-ease);
-  }
-
-  .faq__bar--upright {
-    --bar-angle: var(--faq-upright-angle);
-    --bar-time: var(--faq-upright-turn-time);
   }
 
   .faq__question:hover .faq__question-text,
@@ -393,7 +365,7 @@ const whatsappHref = `${site.contact.whatsappHref}?text=${encodeURIComponent(per
     color: var(--color-accent);
   }
 
-  .faq__question:hover .faq__toggle {
+  .faq__question:hover :global(.faq__toggle) {
     --faq-toggle-ink: var(--color-accent);
   }
 
@@ -403,10 +375,12 @@ const whatsappHref = `${site.contact.whatsappHref}?text=${encodeURIComponent(per
     color: var(--color-accent);
   }
 
-  .faq__item[open]:not(.is-closing) .faq__toggle {
+  .faq__item[open]:not(.is-closing) {
+    --toggle-mark-open: 1;
+  }
+
+  .faq__item[open]:not(.is-closing) :global(.faq__toggle) {
     --faq-toggle-ink: var(--color-accent);
-    --faq-bar-angle: 180deg;
-    --faq-upright-angle: 360deg;
   }
 
   /* The panel holds no padding of its own, so its height can run to zero */
@@ -417,13 +391,14 @@ const whatsappHref = `${site.contact.whatsappHref}?text=${encodeURIComponent(per
   .faq__answer-inner {
     padding: 0 calc(var(--faq-toggle-size) + var(--space-s)) var(--space-m)
       calc(var(--faq-index-width) + var(--space-s));
-    font-size: var(--copy-size);
-    line-height: var(--copy-line-height);
+    font-size: var(--paragraph-size);
+    line-height: var(--paragraph-line-height);
     color: var(--color-text-muted);
   }
 
   @media (max-width: 1024px) {
     .faq {
+      --faq-title-wrap: normal;
       grid-template-columns: 1fr;
       grid-template-areas:
         'header'

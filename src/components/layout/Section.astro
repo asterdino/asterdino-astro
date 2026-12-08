@@ -101,6 +101,13 @@ const inlineVars = [
   .section--notch-top {
     margin-top: calc(var(--notch-overlap) * -1);
     padding-top: var(--section-notch-pad-top);
+    pointer-events: none;
+  }
+
+  /* The pulled-up box would cover the bottom of the section above and swallow
+     its clicks; only the content takes the pointer */
+  .section--notch-top > :global(*) {
+    pointer-events: auto;
   }
 
   .section--notch-bottom {

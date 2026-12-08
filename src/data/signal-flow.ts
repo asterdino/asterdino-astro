@@ -88,7 +88,7 @@ export const signalBoard: SignalLayout = {
   junctions: [[768, 544]],
 };
 
-/* Mobile: a 300 × 140 snake under the hero copy. Row one runs right to left:
+/* Mobile: a 300 × 140 snake under the hero text. Row one runs right to left:
    the first wire enters from beyond the page's right edge (the hero clips it)
    into Brand, then on to Website. Website drops to Automation, which shares
    its left edge, and row two runs back out to the outcomes on the right. */

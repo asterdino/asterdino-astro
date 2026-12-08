@@ -16,16 +16,18 @@
  * itself. So:
  *  - light  primary is accent, secondary is black
  *  - dark   primary is accent, secondary is paper
- *  - brand  primary is black, secondary is paper; the hover is a flat swap
- *           instead of a gradient, which would melt into the blue
+ *  - brand  primary is black, secondary is paper; both hover to "ice"
+ *           (pale blue at the bottom rising into white, navy text), which
+ *           stands apart from the blue behind it
  *
  * Hover / focus / press: "wrap and push". The arrow's tail holds while its
  * tip stretches out through the right end of the pill and comes back in at
  * the left, as if the button were a loop. The new tip pushes the label
  * right, the leftover tail runs out on the right, and the arrow shrinks back
  * to its normal length at the start. The hover colour fades in behind.
- * Leaving: the arrow shoots on to the right, through the label as it slides
- * home, back to its rest spot. Each time the tail lands it bounces a touch.
+ * Leaving: the arrow shoots on to the right, behind the label as it slides
+ * home, back to its rest spot. The arrow only shows in the arrow-wide strip
+ * at either end of the pill, so it never draws over the text. Each time the tail lands it bounces a touch.
  * The button never changes width.
  *
  * The drawing and timing are CSS; scripts/button.ts keeps the arrow going
@@ -139,7 +141,7 @@ const classes = ['button', `button--${variant}`, `button--${size}`, arrow && 'bu
     --_stroke: 2;
     --_shaft-length: calc(17 * var(--_unit));
     --_shaft-end: calc(4.5 * var(--_unit));
-    /* Hover gradient: the top colour holds for the first stretch */
+    /* Hover gradient: the bottom colour holds for the first stretch */
     --_hover-stop: 8%;
 
     /* Where tip and tail are in their lap, as progress along each leg:
@@ -250,7 +252,7 @@ const classes = ['button', `button--${variant}`, `button--${size}`, arrow && 'bu
     inset: 0;
     z-index: var(--z-below);
     border-radius: inherit;
-    background: linear-gradient(to bottom, var(--_hover-from) var(--_hover-stop), var(--_hover-to));
+    background: linear-gradient(to top, var(--_hover-from) var(--_hover-stop), var(--_hover-to));
     box-shadow: inset 0 0 0 var(--border-width) var(--_hover-edge);
     opacity: var(--_p);
     transition: opacity var(--duration-base) var(--ease-out);
@@ -284,6 +286,19 @@ const classes = ['button', `button--${variant}`, `button--${size}`, arrow && 'bu
 
   .button__lane--wrap {
     translate: -100% 0;
+  }
+
+  /* The arrow shows only at the two ends, where it rests: crossing the
+     middle it passes behind the label, out of sight. A mask reads only
+     alpha, so currentColor stands in for "shown". */
+  .button__arrows {
+    mask-image: linear-gradient(
+      to right,
+      currentColor var(--_travel),
+      transparent var(--_travel),
+      transparent calc(100% - var(--_travel)),
+      currentColor calc(100% - var(--_travel))
+    );
   }
 
   /* One lane wide (so 100% is the button's width) and moved with the tip:

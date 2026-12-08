@@ -1,9 +1,9 @@
 ---
 /**
  * The giant Asterdino wordmark at the foot of the footer: crisp at the top,
- * smearing into a vertical blur toward the bottom (a sharp copy and a blurred
- * copy, cross-faded with masks), in one quiet tone on black. The dino's eye
- * (sharp copy only) glows in the accent.
+ * smearing into a vertical blur toward the bottom (a sharp layer and a blurred
+ * layer, cross-faded with masks), in one quiet tone on black. The dino's eye
+ * (sharp layer only) glows in the accent.
  *
  * Each letter, the i's dot and the eye are separate paths (src/data/logo.ts)
  * so the footer can animate them: the letters rise in, then the eye opens and
@@ -22,7 +22,7 @@ interface Props {
 const { id, class: className } = Astro.props;
 const smear = `${id}-smear`;
 const glow = `${id}-glow`;
-const copies = ['sharp', 'blur'] as const;
+const layers = ['sharp', 'blur'] as const;
 ---
 
 <div
@@ -30,14 +30,14 @@ const copies = ['sharp', 'blur'] as const;
   aria-hidden="true"
   style={`--gmark-smear: url(#${smear}); --gmark-glow: url(#${glow})`}
 >
-  {copies.map((copy) => (
-    <svg class:list={['gmark__logo', `gmark__${copy}`]} viewBox={viewBoxes.wordmark} focusable="false">
+  {layers.map((layer) => (
+    <svg class:list={['gmark__logo', `gmark__${layer}`]} viewBox={viewBoxes.wordmark} focusable="false">
       <g fill="currentColor" fill-rule="evenodd">
         {letters.map((letter) => (
           <path class="gmark__letter" data-letter={letter.id} d={letter.d} />
         ))}
         <path class="gmark__letter gmark__dot" d={dot} />
-        {copy === 'sharp' && <path class="gmark__eye" d={eye} />}
+        {layer === 'sharp' && <path class="gmark__eye" d={eye} />}
       </g>
     </svg>
   ))}
@@ -62,7 +62,7 @@ const copies = ['sharp', 'blur'] as const;
 
 <style>
   .gmark {
-    /* Where the sharp copy hands over to the smeared one, down the logo */
+    /* Where the sharp layer hands over to the smeared one, down the logo */
     --gmark-fade-start: 57%;
     --gmark-fade-end: 71%;
 

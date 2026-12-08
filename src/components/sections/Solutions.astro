@@ -71,6 +71,7 @@ const scenarios = solutions.scenarios.map((scenario, index) => ({
       description={solutions.description}
       align="center"
       display
+      wide
     />
   </div>
 
@@ -209,7 +210,9 @@ const scenarios = solutions.scenarios.map((scenario, index) => ({
   <div class="container">
     <p class="solutions__talk" data-reveal>
       {solutions.talk.label}
-      <a href={solutions.talk.link.href}>{solutions.talk.link.label}</a>
+      <a class="link-underline" href={solutions.talk.link.href}>
+        {solutions.talk.link.label}
+      </a>
     </p>
   </div>
 </Section>
@@ -529,7 +532,7 @@ const scenarios = solutions.scenarios.map((scenario, index) => ({
 
   /* Answer card ------------------------------------------------------------ */
   /* The glowing edge: a turning gradient shows through the padding around
-     the white card, and a blurred copy of it glows behind. */
+     the white card, and a blurred duplicate of it glows behind. */
   .solutions__spark {
     --solutions-edge-light: conic-gradient(
       from var(--solutions-angle),
@@ -627,8 +630,8 @@ const scenarios = solutions.scenarios.map((scenario, index) => ({
 
   .solutions__today {
     margin-top: var(--space-l);
-    font-size: var(--copy-size);
-    line-height: var(--copy-line-height);
+    font-size: var(--paragraph-size);
+    line-height: var(--paragraph-line-height);
     color: var(--color-text-muted);
   }
 
@@ -761,7 +764,7 @@ const scenarios = solutions.scenarios.map((scenario, index) => ({
     display: flex;
     align-items: center;
     gap: var(--space-2xs);
-    font-size: var(--copy-size);
+    font-size: var(--paragraph-size);
     font-weight: var(--font-weight-medium);
     line-height: var(--line-height-snug);
     color: var(--color-text-strong);
@@ -775,7 +778,7 @@ const scenarios = solutions.scenarios.map((scenario, index) => ({
     display: inline-flex;
     align-items: center;
     gap: var(--space-3xs);
-    font-size: var(--copy-size-sm);
+    font-size: var(--paragraph-size-sm);
     font-weight: var(--font-weight-medium);
     color: var(--color-text-accent);
     white-space: nowrap;
@@ -799,16 +802,13 @@ const scenarios = solutions.scenarios.map((scenario, index) => ({
     justify-content: center;
     gap: var(--space-xs);
     margin-top: var(--space-2xl);
-    font-size: var(--copy-size-lead);
-    font-weight: var(--copy-weight-lead);
+    font-size: var(--paragraph-size-lead);
+    font-weight: var(--paragraph-weight-lead);
     text-align: center;
   }
 
   .solutions__talk a {
     color: var(--color-accent);
-    text-decoration: underline;
-    text-underline-offset: 0.2em;
-    text-decoration-thickness: 1px;
   }
 
   .solutions__talk a:hover {

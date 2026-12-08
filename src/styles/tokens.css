@@ -128,7 +128,7 @@
   --color-logo: var(--palette-black);
   --color-logo-inverse: var(--palette-white);
 
-  /* Hero "signal flow" — deep blue gradient carrying white copy */
+  /* Hero "signal flow" — deep blue gradient carrying white text */
   --color-hero-text: var(--color-text-inverse);
   --color-hero-wire: var(--palette-white);
   --color-hero-signal: var(--palette-ocean-200);
@@ -172,12 +172,20 @@
     color-mix(in srgb, var(--color-accent) 32%, transparent) 0%,
     transparent 60%
   );
-  /* Dark photo cards: the photo fades to black under the copy at the bottom */
+  /* Dark photo cards: the photo fades to black under the text at the bottom */
   --gradient-photo-shade: linear-gradient(
     0deg,
     var(--palette-black) 0%,
     color-mix(in srgb, var(--palette-black) 90%, transparent) 45%,
     transparent 90%
+  );
+  /* Video cards: the footage darkens gradually under the caption, dark enough
+     at the foot to hide subtitles burned into the clip */
+  --gradient-video-scrim: linear-gradient(
+    0deg,
+    color-mix(in srgb, var(--palette-black) 94%, transparent) 0%,
+    color-mix(in srgb, var(--palette-black) 85%, transparent) 55%,
+    transparent 100%
   );
   /* Ground of a media card before its video or image paints */
   /* Footer's giant wordmark: one quiet tone on black, and the dino's lit eye */
@@ -232,7 +240,7 @@
   --line-height-snug: 1.3;
   --line-height-body: 1.4;
   --line-height-relaxed: 1.6;
-  --line-height-copy: 1.5;
+  --line-height-paragraph: 1.5;
 
   --letter-spacing-display: -0.04em;
   --letter-spacing-h1: -0.017em;
@@ -240,16 +248,16 @@
   --letter-spacing-normal: 0;
   --letter-spacing-eyebrow: 0.08em;
 
-  /* Paragraph copy, by role. Components style body text with these, never
+  /* Paragraph text, by role. Components style body text with these, never
      with the raw type scale. On mobile every role collapses to one body style
-     (16px / 400 / 1.5), matching the reference site. */
-  --copy-size-sm: var(--font-size-small);
-  --copy-size: var(--font-size-body);
-  --copy-size-lg: var(--font-size-body-lg);
-  --copy-size-lead: var(--font-size-h5);
-  --copy-weight-lead: var(--font-weight-medium);
-  --copy-line-height: var(--line-height-body);
-  --copy-line-height-relaxed: var(--line-height-relaxed);
+     (16px / 400 / 1.5). */
+  --paragraph-size-sm: var(--font-size-small);
+  --paragraph-size: var(--font-size-body);
+  --paragraph-size-lg: var(--font-size-body-lg);
+  --paragraph-size-lead: var(--font-size-h5);
+  --paragraph-weight-lead: var(--font-weight-medium);
+  --paragraph-line-height: var(--line-height-body);
+  --paragraph-line-height-relaxed: var(--line-height-relaxed);
 
   /* ------------------------------------------------------------------------
      4. Spacing (4px base)
@@ -342,6 +350,52 @@
   --duration-slow: 600ms;
   --duration-slower: 900ms;
   --duration-ambient: 2400ms; /* slow looping glows and pulses */
+  /* Elastic settle: overshoots, then wobbles to rest (a grabbed card let go) */
+  --ease-spring: linear(
+    0,
+    0.193,
+    0.405,
+    0.611,
+    0.792,
+    0.94,
+    1.05,
+    1.124,
+    1.164,
+    1.177,
+    1.17,
+    1.149,
+    1.12,
+    1.088,
+    1.058,
+    1.031,
+    1.009,
+    0.993,
+    0.982,
+    0.976,
+    0.974,
+    0.975,
+    0.978,
+    0.982,
+    0.987,
+    0.991,
+    0.995,
+    0.999,
+    1.001,
+    1.003,
+    1.004,
+    1.004,
+    1.004,
+    1.003,
+    1.003,
+    1.002,
+    1.001,
+    1.001,
+    1,
+    1,
+    1
+  );
+  /* Cards of a grabbed carousel shrink to this, so they feel picked up */
+  --scale-grab: 0.93;
 
   /* ------------------------------------------------------------------------
      9. Z-index scale
@@ -393,13 +447,13 @@
    a dark one can reset with data-surface="light".
 
    Three looks, assigned per surface:
-     accent  solid accent; hover deepens it from a navy top
+     accent  solid accent; hover deepens it from a navy bottom
      ink     black; hover runs black into accent
      paper   cream, for dark grounds; hover runs black into accent
 
    -bg / -text             resting look (the arrow follows the text colour)
    -text-active            label colour on hover / focus / press
-   -hover-from / -to       top and bottom of the hover layer
+   -hover-from / -to       bottom and top of the hover layer
    -hover-edge             the hairline round it
 
    The outline variant has no fill: a hairline in the text colour, dark on
@@ -408,7 +462,8 @@
      --button-outline-text / -edge / -wash
 
    The blue hero is the exception: a gradient into accent would melt into
-   it, so there the hover is a flat swap (black ↔ white).
+   it, so there the hover turns light: "ice", pale blue at the bottom
+   rising into white, with navy text.
    -------------------------------------------------------------------------- */
 :root {
   /* The three looks, referenced by the surfaces below */
@@ -472,22 +527,27 @@
 }
 
 /* Brand blue (hero, and the header CTA over it): accent would vanish into
-   it, so primary goes ink and secondary paper, and the hover is flat:
-   ink turns white, paper turns black */
+   it, so primary goes ink and secondary paper, and both hover to ice:
+   pale blue at the bottom rising into white, with navy text */
 [data-surface='brand'] {
+  --button-ice-text-active: var(--palette-brand-900);
+  --button-ice-hover-from: var(--palette-brand-300);
+  --button-ice-hover-to: var(--palette-white);
+  --button-ice-hover-edge: var(--palette-brand-200);
+
   --button-primary-bg: var(--button-ink-bg);
   --button-primary-text: var(--button-ink-text);
-  --button-primary-text-active: var(--palette-black);
-  --button-primary-hover-from: var(--palette-white);
-  --button-primary-hover-to: var(--palette-white);
-  --button-primary-hover-edge: transparent;
+  --button-primary-text-active: var(--button-ice-text-active);
+  --button-primary-hover-from: var(--button-ice-hover-from);
+  --button-primary-hover-to: var(--button-ice-hover-to);
+  --button-primary-hover-edge: var(--button-ice-hover-edge);
 
   --button-secondary-bg: var(--button-paper-bg);
   --button-secondary-text: var(--button-paper-text);
-  --button-secondary-text-active: var(--palette-paper-100);
-  --button-secondary-hover-from: var(--palette-black);
-  --button-secondary-hover-to: var(--palette-black);
-  --button-secondary-hover-edge: transparent;
+  --button-secondary-text-active: var(--button-ice-text-active);
+  --button-secondary-hover-from: var(--button-ice-hover-from);
+  --button-secondary-hover-to: var(--button-ice-hover-to);
+  --button-secondary-hover-edge: var(--button-ice-hover-edge);
 
   --button-outline-text: var(--palette-paper-100);
   --button-outline-edge: var(--palette-paper-100);
@@ -512,13 +572,13 @@
     --card-pad: var(--space-m);
     --font-size-section-title: var(--font-size-h1);
     --line-height-section-title: var(--line-height-heading);
-    --copy-size-sm: var(--font-size-body);
-    --copy-size: var(--font-size-body);
-    --copy-size-lg: var(--font-size-body);
-    --copy-size-lead: var(--font-size-body);
-    --copy-weight-lead: var(--font-weight-regular);
-    --copy-line-height: var(--line-height-copy);
-    --copy-line-height-relaxed: var(--line-height-copy);
+    --paragraph-size-sm: var(--font-size-body);
+    --paragraph-size: var(--font-size-body);
+    --paragraph-size-lg: var(--font-size-body);
+    --paragraph-size-lead: var(--font-size-body);
+    --paragraph-weight-lead: var(--font-weight-regular);
+    --paragraph-line-height: var(--line-height-paragraph);
+    --paragraph-line-height-relaxed: var(--line-height-paragraph);
     --notch-depth: 2rem;
     --notch-tab: 3.5rem;
     --notch-run: 3.5rem;

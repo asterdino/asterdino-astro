@@ -8,7 +8,7 @@
  * hairline frame, and its head holds rays of light that an accent glow
  * sweeps across. Without it is off-white and muted. The cards share one grid
  * through subgrid, so each point sits on the same line as its opposite,
- * however the copy wraps. Phones stack the two cards.
+ * however the text wraps. Phones stack the two cards.
  *
  * Track record, underneath: a dark notched card (photo, headline, "Read
  * reviews" down to the testimonials), then four headline numbers. Under a
@@ -117,7 +117,7 @@ const quotes = testimonials.items.map((item) => ({
             class="why__photo"
           />
         )}
-        <div class="why__card-copy">
+        <div class="why__card-body">
           <h3 class="why__card-title" id="why-card-title">
             {record.title}
           </h3>
@@ -173,8 +173,8 @@ const quotes = testimonials.items.map((item) => ({
 
         <div class="why__quotes" role="group" aria-label={labels.quotes}>
           <div class="why__quotes-track">
-            {[false, true].map((copy) => (
-              <ul class="why__quotes-run" role="list" aria-hidden={copy ? 'true' : undefined}>
+            {[false, true].map((isDuplicate) => (
+              <ul class="why__quotes-run" role="list" aria-hidden={isDuplicate ? 'true' : undefined}>
                 {quotes.map((quote) => (
                   <li class="why__quote">
                     {quote.photo ? (
@@ -341,8 +341,8 @@ const quotes = testimonials.items.map((item) => ({
     border-top: var(--border-thin);
   }
 
-  /* One box for every mark, so the copy starts on the same line in both
-     cards. It is one line of the copy tall (1lh), so the mark sits centred
+  /* One box for every mark, so the text starts on the same line in both
+     cards. It is one line of the text tall (1lh), so the mark sits centred
      on the first line however many lines the point wraps to. */
   .why__mark {
     display: grid;
@@ -350,12 +350,12 @@ const quotes = testimonials.items.map((item) => ({
     place-items: center;
     width: var(--why-mark-size);
     height: 1lh;
-    font-size: var(--copy-size);
+    font-size: var(--paragraph-size);
     color: var(--why-mark);
   }
 
   .why__point {
-    font-size: var(--copy-size);
+    font-size: var(--paragraph-size);
     color: var(--why-point);
   }
 
@@ -391,7 +391,7 @@ const quotes = testimonials.items.map((item) => ({
     color: var(--color-text-inverse);
   }
 
-  /* The photo fills the card; a shade keeps the copy over it legible */
+  /* The photo fills the card; a shade keeps the text over it legible */
   .why__card :global(.why__photo) {
     position: absolute;
     inset: 0;
@@ -410,7 +410,7 @@ const quotes = testimonials.items.map((item) => ({
     background-image: var(--gradient-photo-shade);
   }
 
-  .why__card-copy {
+  .why__card-body {
     display: flex;
     flex-direction: column;
     gap: var(--space-2xs);
@@ -423,7 +423,7 @@ const quotes = testimonials.items.map((item) => ({
   }
 
   .why__card-text {
-    font-size: var(--copy-size-sm);
+    font-size: var(--paragraph-size-sm);
     color: var(--color-text-inverse-muted);
   }
 
@@ -461,7 +461,7 @@ const quotes = testimonials.items.map((item) => ({
 
   .why__stat-label {
     max-width: var(--why-stat-label-max);
-    font-size: var(--copy-size-sm);
+    font-size: var(--paragraph-size-sm);
     color: var(--color-text-muted);
   }
 
@@ -477,7 +477,7 @@ const quotes = testimonials.items.map((item) => ({
     display: flex;
     align-items: center;
     gap: var(--space-2xs);
-    font-size: var(--copy-size-sm);
+    font-size: var(--paragraph-size-sm);
     font-weight: var(--font-weight-semibold);
     color: var(--color-text-strong);
   }
@@ -501,8 +501,8 @@ const quotes = testimonials.items.map((item) => ({
     height: var(--why-platform-height);
   }
 
-  /* Quote strip: two copies of the list run left; the gap lives on each
-     quote (not the list) so a copy is exactly half the track */
+  /* Quote strip: two runs of the list move left; the gap lives on each
+     quote (not the list) so one run is exactly half the track */
   .why__quotes {
     --why-quotes-play: running;
 
@@ -557,7 +557,7 @@ const quotes = testimonials.items.map((item) => ({
     display: block;
     max-width: var(--why-quote-max);
     overflow: hidden;
-    font-size: var(--copy-size-sm);
+    font-size: var(--paragraph-size-sm);
     color: var(--color-text-muted);
     text-overflow: ellipsis;
     white-space: nowrap;

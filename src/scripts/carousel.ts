@@ -6,8 +6,11 @@
  * in the [data-carousel-dot] of every card in view ([data-on]) and keeps the
  * [data-carousel-count] counter on "last card in view / all cards". The
  * controls hide when every card already fits.
+ *
+ * With a mouse the track can also be grabbed and thrown (carousel-drag.ts).
  */
 import { twoDigits } from '../lib/text';
+import { setupCarouselDrag } from './carousel-drag';
 
 /** Share of a card that must be in view for it to count as seen */
 const SEEN = 0.6;
@@ -46,7 +49,10 @@ export function initCarousels(): void {
       });
     };
 
+    const refreshDrag = setupCarouselDrag(track);
+
     const update = () => {
+      refreshDrag();
       const maxScroll = track.scrollWidth - track.clientWidth - 2;
       prev.disabled = track.scrollLeft <= 2;
       next.disabled = track.scrollLeft >= maxScroll;

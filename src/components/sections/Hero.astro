@@ -42,7 +42,7 @@ const dotsStyle = [
 
   <div class="container hero__content">
     <p class="hero__eyebrow">
-      <Icon name="sparkle" size={16} />
+      <Icon name="sparkle" size={30} />
       {hero.eyebrow}
     </p>
 
@@ -78,8 +78,12 @@ const dotsStyle = [
     --hero-dot-soft: 0.6px;
     --hero-dot-gap: 7px;
     --hero-dot-rows: 7;
-    /* Title size on phones: a fixed 36px instead of the fluid display scale */
+    /* Title size on phones: a fixed 40px instead of the fluid display scale */
     --hero-title-size-mobile: 2.5rem;
+    /* Tablet and desktop: the text keeps its original clearance above the
+       notch (the sitewide 84px would pull it down); phones go back to the
+       sitewide value */
+    --section-notch-pad-bottom: calc(var(--notch-depth) + var(--space-3xl));
 
     display: flex;
     flex-direction: column;
@@ -106,7 +110,7 @@ const dotsStyle = [
     position: relative;
   }
 
-  /* Compact signal graph: mobile only, under the copy */
+  /* Compact signal graph: mobile only, under the text */
   .hero__content :global(.hero__graph) {
     display: none;
   }
@@ -141,9 +145,9 @@ const dotsStyle = [
 
   .hero__lead {
     margin-bottom: var(--space-l);
-    font-size: var(--copy-size-lead);
-    font-weight: var(--copy-weight-lead);
-    line-height: var(--copy-line-height);
+    font-size: var(--paragraph-size-lead);
+    font-weight: var(--paragraph-weight-lead);
+    line-height: var(--paragraph-line-height);
     animation: hero-fade-in var(--duration-slower) var(--ease-out) 450ms both;
   }
 
@@ -156,7 +160,7 @@ const dotsStyle = [
   }
 
   .hero__note {
-    font-size: var(--copy-size-sm);
+    font-size: var(--paragraph-size-sm);
     animation: hero-fade-in var(--duration-slower) var(--ease-out) 750ms both;
   }
 
@@ -173,14 +177,6 @@ const dotsStyle = [
     }
   }
 
-  /* Tablet and desktop: the copy keeps its original clearance above the notch
-     (the sitewide 84px would pull it down); mobile uses the sitewide value */
-  @media (min-width: 768px) {
-    .hero {
-      --section-notch-pad-bottom: calc(var(--notch-depth) + var(--space-3xl));
-    }
-  }
-
   /* Fewer rows as the notch gets shallower */
   @media (max-width: 1024px) {
     .hero {
@@ -191,6 +187,7 @@ const dotsStyle = [
   @media (max-width: 767px) {
     .hero {
       --hero-dot-rows: 3;
+      --section-notch-pad-bottom: inherit;
 
       min-height: 92svh;
     }

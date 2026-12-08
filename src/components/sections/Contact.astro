@@ -5,9 +5,9 @@ import Icon from '../ui/Icon.astro';
 import { contact, services } from '../../data/home';
 import { site } from '../../data/site';
 
-const { form: copy } = contact;
-const { fields, attach } = copy;
-const serviceChoices = copy.serviceOrder
+const { form: formText } = contact;
+const { fields, attach } = formText;
+const serviceChoices = formText.serviceOrder
   .map((id) => services.categories.find((category) => category.id === id))
   .filter((category) => category !== undefined);
 ---
@@ -117,7 +117,7 @@ const serviceChoices = copy.serviceOrder
         <fieldset class="form__field form__field--full form__choices">
           <legend class="form__legend">{fields.budget.label}</legend>
           <div class="form__pills form__pills--one-line">
-            {copy.budgets.map((budget) => (
+            {formText.budgets.map((budget) => (
               <label class="form__pill">
                 <input class="visually-hidden" type="radio" name="budget" value={budget} />
                 <span class="form__pill-face">{budget}</span>
@@ -156,7 +156,7 @@ const serviceChoices = copy.serviceOrder
               <span class="form__drop-icon" aria-hidden="true">
                 <Icon name="paperclip" size={18} strokeWidth={1.75} />
               </span>
-              <span class="form__drop-copy">
+              <span class="form__drop-text">
                 <span class="form__drop-title">{attach.title}</span>
                 <span class="form__drop-hint" data-attach-hint>
                   {attach.hint}
@@ -185,8 +185,8 @@ const serviceChoices = copy.serviceOrder
         <div class="form__field--full form__actions">
           <Button type="submit">{contact.submitLabel}</Button>
           <p class="form__consent">
-            {copy.consent.text} <a href={copy.consent.terms.href}>{copy.consent.terms.label}</a> &amp;{' '}
-            <a href={copy.consent.privacy.href}>{copy.consent.privacy.label}</a>.
+            {formText.consent.text} <a href={formText.consent.terms.href}>{formText.consent.terms.label}</a>{' '}
+            &amp; <a href={formText.consent.privacy.href}>{formText.consent.privacy.label}</a>.
           </p>
         </div>
         <p class="form__status form__field--full" role="status" aria-live="polite" data-form-status></p>
@@ -207,6 +207,9 @@ const serviceChoices = copy.serviceOrder
   }
 
   .contact__grid {
+    /* The title stays on one line on desktop; its column grows to fit it */
+    --contact-title-wrap: nowrap;
+
     position: relative;
     display: grid;
     grid-template-columns: repeat(2, 1fr);
@@ -233,10 +236,11 @@ const serviceChoices = copy.serviceOrder
     font-weight: var(--font-weight-section-title);
     line-height: var(--line-height-section-title);
     letter-spacing: var(--letter-spacing-h1);
+    white-space: var(--contact-title-wrap);
   }
 
   .contact__lead {
-    font-size: var(--copy-size);
+    font-size: var(--paragraph-size);
   }
 
   .contact__intro-body {
@@ -390,7 +394,7 @@ const serviceChoices = copy.serviceOrder
 
   .form__control--area {
     min-height: var(--field-area-height);
-    line-height: var(--copy-line-height);
+    line-height: var(--paragraph-line-height);
     resize: vertical;
   }
 
@@ -514,7 +518,7 @@ const serviceChoices = copy.serviceOrder
     color: var(--color-text-strong);
   }
 
-  .form__drop-copy {
+  .form__drop-text {
     display: flex;
     flex: 1;
     flex-direction: column;
@@ -628,12 +632,14 @@ const serviceChoices = copy.serviceOrder
   }
 
   .form__status {
-    font-size: var(--copy-size-sm);
+    font-size: var(--paragraph-size-sm);
     color: var(--color-accent);
   }
 
   @media (max-width: 1024px) {
     .contact__grid {
+      --contact-title-wrap: normal;
+
       grid-template-columns: 1fr;
     }
   }

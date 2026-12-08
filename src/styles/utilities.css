@@ -62,6 +62,36 @@
   margin-inline-end: var(--space-2xs);
 }
 
+/* Links -------------------------------------------------------------------- */
+/* An underline that draws in from the left on hover or keyboard focus, in the
+   link's own colour. Set --link-underline-size to change the resting width. */
+.link-underline {
+  background: linear-gradient(currentColor, currentColor) 0 100% / var(--link-underline-size, 0%)
+    var(--border-width) no-repeat;
+  text-decoration: none;
+  transition:
+    color var(--duration-base) var(--ease-out),
+    background-size var(--duration-base) var(--ease-out);
+}
+
+.link-underline:hover,
+.link-underline:focus-visible {
+  --link-underline-size: 100%;
+}
+
+/* Carousel drag ----------------------------------------------------------- */
+/* scripts/carousel-drag.ts: a track that can scroll shows a grab hand, and a
+   closed hand while held. The script shrinks and springs back the cards and
+   turns snapping off inline, so each carousel's own rules can't fight it. */
+[data-carousel-track][data-draggable] {
+  cursor: grab;
+}
+
+[data-carousel-track][data-dragging] {
+  cursor: grabbing;
+  user-select: none;
+}
+
 /* Accessibility ----------------------------------------------------------- */
 .visually-hidden {
   position: absolute !important;

@@ -5,11 +5,10 @@
  *   - "Back to top": scrolls to the top and moves focus to <main>
  *
  * Motion (skipped with reduced motion; runs only while the footer is near the
- * viewport), ported from the reference site's GSAP version to plain rAF and
- * the Web Animations API:
+ * viewport), with plain rAF and the Web Animations API:
  *   - The giant wordmark (GlowWordmark.astro): its letters rise one after
  *     another as the page reaches the bottom, tied to the scroll and gently
- *     smoothed. Both copies (sharp + smeared) move together.
+ *     smoothed. Both layers (sharp + smeared) move together.
  *   - The dino's eye stays shut while they rise. Once the page is at the very
  *     bottom it opens slowly, the lids parting from the middle, then blinks
  *     every few seconds. Scrolling back up shuts it again.
@@ -30,7 +29,7 @@ const SMOOTH = 200;
 const AT_BOTTOM = 4;
 const OPEN_DELAY = 500;
 
-/* Easings, matching the reference (GSAP power curves) */
+/* Easings: the classic "power" ease-out and ease-in-out curves */
 const EASE_POWER1_OUT = 'cubic-bezier(0.25, 0.46, 0.45, 0.94)';
 const EASE_POWER2_IN_OUT = 'cubic-bezier(0.65, 0, 0.35, 1)';
 const EASE_POWER2_IN = 'cubic-bezier(0.32, 0, 0.67, 0)';
@@ -67,15 +66,15 @@ function setupMark(root: HTMLElement): void {
   const mark = root.querySelector<HTMLElement>('[data-footer-mark]');
   if (!mark) return;
 
-  const copies = Array.from(mark.querySelectorAll<SVGSVGElement>('.gmark__logo'));
-  const perCopy = copies[0]?.querySelectorAll('.gmark__letter').length ?? 0;
-  const letters = copies.flatMap((copy) =>
-    Array.from(copy.querySelectorAll<SVGPathElement>('.gmark__letter')),
+  const layers = Array.from(mark.querySelectorAll<SVGSVGElement>('.gmark__logo'));
+  const perLayer = layers[0]?.querySelectorAll('.gmark__letter').length ?? 0;
+  const letters = layers.flatMap((layer) =>
+    Array.from(layer.querySelectorAll<SVGPathElement>('.gmark__letter')),
   );
   const eye = mark.querySelector<SVGPathElement>('.gmark__eye');
-  if (!perCopy) return;
+  if (!perLayer) return;
 
-  const span = LETTER + STAGGER * (perCopy - 1);
+  const span = LETTER + STAGGER * (perLayer - 1);
 
   /* Letters ---------------------------------------------------------------- */
   let shown = 0; // smoothed progress
@@ -92,7 +91,7 @@ function setupMark(root: HTMLElement): void {
   const paint = () => {
     const time = shown * span;
     letters.forEach((letter, index) => {
-      const local = clamp((time - (index % perCopy) * STAGGER) / LETTER, 0, 1);
+      const local = clamp((time - (index % perLayer) * STAGGER) / LETTER, 0, 1);
       letter.style.transform = `translateY(${RISE * (1 - powerOut3(local))}px)`;
     });
   };

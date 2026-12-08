@@ -1,6 +1,5 @@
 /**
- * Client logo wall: always moving, evenly (ported from the reference site's
- * trust section, using the Web Animations API instead of GSAP).
+ * Client logo wall: always moving, evenly (Web Animations API).
  *
  * Each slot rolls to a client that is not on the wall every 4.2 s (± 0.6 s),
  * from a random starting phase, so every slot changes equally often, the order

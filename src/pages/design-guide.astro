@@ -13,15 +13,17 @@ import Icon from '../components/ui/Icon.astro';
 import BrandIcon from '../components/ui/BrandIcon.astro';
 import Logo from '../components/ui/Logo.astro';
 import AbstractArt from '../components/art/AbstractArt.astro';
-import BrowserMockup from '../components/art/BrowserMockup.astro';
 import ClientMark from '../components/art/ClientMark.astro';
-import GlassBlocks from '../components/art/GlassBlocks.astro';
+import CarouselControls from '../components/ui/CarouselControls.astro';
+import StretchArrow from '../components/ui/StretchArrow.astro';
+import VerifiedBadge from '../components/ui/VerifiedBadge.astro';
+import ToggleMark from '../components/ui/ToggleMark.astro';
 import GuideSection from '../components/guide/GuideSection.astro';
 import TokenName from '../components/guide/TokenName.astro';
 import TokenTable from '../components/guide/TokenTable.astro';
 import { strokeIcons, customIcons, type IconName } from '../lib/icons';
 import type { ArtVariant } from '../lib/art';
-import { clients, techStack, type MockupLayout } from '../data/home';
+import { clients, techStack } from '../data/home';
 import {
   guideNav,
   paletteGroups,
@@ -34,23 +36,20 @@ import {
   layoutTokens,
   breakpoints,
   radii,
+  borders,
   shadows,
   easings,
   durations,
   zIndex,
   notchTokens,
+  notchCardTokens,
+  sectionTones,
+  buttonSurfaceTokens,
   componentTokens,
 } from '../data/design-guide';
 
 const iconNames = [...Object.keys(strokeIcons), ...Object.keys(customIcons)] as IconName[];
 const artVariants: ArtVariant[] = ['bars', 'prism', 'orbs', 'rings', 'grid', 'waves', 'ribbons'];
-const mockups: { layout: MockupLayout; url: string }[] = [
-  { layout: 'corporate', url: 'northwind.co' },
-  { layout: 'store', url: 'lumenandco.com' },
-  { layout: 'saas', url: 'vertexlabs.io' },
-  { layout: 'health', url: 'halcyonhealth.com' },
-];
-
 const principles = [
   {
     title: 'Tokens first',
@@ -63,6 +62,10 @@ const principles = [
   {
     title: 'Fluid by default',
     text: 'Type and section rhythm scale smoothly between 375px and 1440px with clamp(), so there are few breakpoint jumps.',
+  },
+  {
+    title: 'Interlocking sections',
+    text: 'Every homepage section after the hero uses notch="both", so each one tucks under the last with the same spacing. Do not mix in plain or bottom-only sections.',
   },
   {
     title: 'Scoped specifics',
@@ -218,7 +221,7 @@ const principles = [
         <GuideSection
           id="typography"
           title="Typography"
-          intro="Instrument Sans carries headings, navigation and body copy. IBM Plex Sans is used for small technical labels. Sizes are fluid; the live column shows the size at your current window width."
+          intro="Instrument Sans carries headings, navigation and body text. IBM Plex Sans is used for small technical labels. Sizes are fluid; the live column shows the size at your current window width."
         >
           <div class="font-families">
             <div class="font-family">
@@ -331,11 +334,34 @@ const principles = [
           <TokenTable tokens={zIndex} caption="Z-index scale" />
         </GuideSection>
 
+        {/* Sections ------------------------------------------------------- */}
+        <GuideSection
+          id="sections"
+          title="Sections"
+          intro="Every block of a page is a <Section> with a tone and a notch. Put a <SectionHeader> first, then the content, inside a .container. Alternate tones so neighbouring sections read apart; never set a section background by hand."
+        >
+          <ul class="gradient-grid" role="list">
+            {sectionTones.map((item) => (
+              <li class="gradient-tile">
+                <span class="gradient-tile__chip section-tone-chip" style={`--swatch: var(${item.token})`} />
+                <code>tone="{item.tone}"</code>
+                <TokenName name={item.token} />
+                <span class="gradient-tile__use">{item.use}</span>
+              </li>
+            ))}
+          </ul>
+          <p class="guide-note">
+            The page always starts with the hero (notch="bottom"); every section after it uses notch="both".
+            The notched edge sets the padding (--section-notch-pad-top / -bottom), so the space above each
+            heading is identical down the page. Use padTop / padBottom only on edges without a notch.
+          </p>
+        </GuideSection>
+
         {/* Radii ---------------------------------------------------------- */}
         <GuideSection
           id="radii"
-          title="Radii"
-          intro="Small radii for inputs, medium for tiles, large for cards and panels, pill for buttons and tags."
+          title="Radii & borders"
+          intro="Small radii for inputs, medium for tiles, large for cards and panels, pill for buttons and tags. Borders are always one hairline built from the border tokens."
         >
           <ul class="radius-grid" role="list">
             {radii.map((radius) => (
@@ -346,6 +372,9 @@ const principles = [
               </li>
             ))}
           </ul>
+
+          <h3 class="guide-subtitle">Borders & focus</h3>
+          <TokenTable tokens={borders} caption="Border and focus tokens" />
         </GuideSection>
 
         {/* Elevation ------------------------------------------------------ */}
@@ -404,7 +433,7 @@ const principles = [
         <GuideSection
           id="buttons"
           title="Buttons"
-          intro="Flat pill buttons with a long arrow after the label. Three variants: primary, secondary and outline (no fill, just a hairline); their colours come from the surface they sit on (data-surface: light, dark or brand). On hover the arrow stretches out through the right end, comes back in at the left and pushes the label over as the hover colour fades in; on leave it shoots on through the label back to the right. On the blue hero the hover is a flat black/white swap instead of a gradient."
+          intro="Flat pill buttons with a long arrow after the label. Three variants: primary, secondary and outline (no fill, just a hairline); their colours come from the surface they sit on (data-surface: light, dark or brand). On hover the arrow stretches out through the right end, comes back in at the left and pushes the label over as the hover colour fades in; on leave it shoots on through the label back to the right. On the blue hero the hover is ice: pale blue at the bottom rising into white, with navy text, so it never melts into the blue."
         >
           <div class="demo-panel">
             <Button>Primary</Button>
@@ -432,6 +461,39 @@ const principles = [
             </Button>
           </div>
           <TokenTable tokens={componentTokens.slice(0, 2)} caption="Button tokens" />
+
+          <h3 class="guide-subtitle">Surface colours</h3>
+          <p class="guide-note">
+            Set by the nearest data-surface (light, dark or brand). Read these in a button; never colour a
+            button by hand.
+          </p>
+          <TokenTable tokens={buttonSurfaceTokens} caption="Button surface tokens" />
+
+          <h3 class="guide-subtitle">Stretch arrow</h3>
+          <p class="guide-note">
+            The button arrow on its own, for card links. A parent sets --stretch-arrow-reach on hover and the
+            arrow grows to it. Hover the link.
+          </p>
+          <div class="demo-panel">
+            <a class="arrow-demo" href="#buttons">
+              Explore the service
+              <StretchArrow />
+            </a>
+          </div>
+
+          <h3 class="guide-subtitle">Text link</h3>
+          <p class="guide-note">
+            .link-underline: for a link inside a line of text. In the accent colour, an underline draws in on
+            hover or keyboard focus, like the footer links. Hover the link.
+          </p>
+          <div class="demo-panel">
+            <p class="text-body-lg">
+              Rather talk it through?{' '}
+              <a class="link-underline guide-text-link" href="#buttons">
+                Book a free call
+              </a>
+            </p>
+          </div>
         </GuideSection>
 
         {/* Tags ----------------------------------------------------------- */}
@@ -508,6 +570,7 @@ const principles = [
               <AbstractArt variant="waves" seed="guide-card" />
             </div>
           </div>
+          <TokenTable tokens={notchCardTokens} caption="Card notch tokens" />
         </GuideSection>
 
         {/* Components ----------------------------------------------------- */}
@@ -538,6 +601,70 @@ const principles = [
               tone="inverse"
             />
           </div>
+          <div class="component-demo">
+            <SectionHeader
+              eyebrow="Display · wide"
+              title="The homepage header style"
+              description="display uses the large title size; wide lets the title run the full width while the description keeps its reading width. Homepage sections use both, with no action button."
+              titleTag="h3"
+              display
+              wide
+            />
+          </div>
+
+          <h3 class="guide-subtitle">Verified badge</h3>
+          <p class="guide-note">A 1em seal after a reviewer's name; it sizes with the text around it.</p>
+          <div class="demo-panel">
+            <p class="badge-demo">
+              Nadia Rahman <VerifiedBadge />
+            </p>
+            <p class="badge-demo badge-demo--large">
+              Verified client <VerifiedBadge />
+            </p>
+          </div>
+
+          <h3 class="guide-subtitle">Toggle mark</h3>
+          <p class="guide-note">
+            The + / − of every accordion row (FAQ, and Services on phones). The row sets --toggle-mark-open: 1
+            when open; the mark turns into a −. Pair it with a title in the accent colour once open.
+          </p>
+          <div class="demo-panel">
+            <span class="toggle-demo">
+              Closed <ToggleMark />
+            </span>
+            <span class="toggle-demo toggle-demo--open">
+              Open <ToggleMark />
+            </span>
+          </div>
+
+          <h3 class="guide-subtitle">Tabs that become an accordion</h3>
+          <p class="guide-note">
+            Tabs that run off a phone screen hide their remaining tabs. On phones, show them as an accordion
+            instead: mark the [data-tabs] root data-tabs-accordion, put a [data-tabs-toggle] title above each
+            panel, and start with the first one open (scripts/tabs-accordion.ts). A title opens or closes only
+            its own panel, so nothing above it moves. Services uses this. Tabs whose panels are large cards
+            (Client results) become a swipeable row on phones instead: one card centred, its neighbours
+            peeking in, and the same carousel controls underneath (no autoplay on phones).
+          </p>
+
+          <h3 class="guide-subtitle">Carousel controls</h3>
+          <p class="guide-note">
+            The line under every carousel: an optional note, one dash per card (those in view filled), the
+            counter and the arrows. Use it through <code>{'<Carousel>'}</code>, or on its own inside a
+            [data-carousel] root.
+          </p>
+          <p class="guide-note">
+            Every carousel track can be grabbed with a mouse: it shows a grab hand when it can scroll. Held,
+            its cards shrink to --scale-grab (0.93), rippling out from the one in hand; let go, the row glides
+            on, settles on the nearest card, and the cards spring back on --ease-spring. A drag never opens
+            the link it started on. Touch and trackpads keep native scrolling.
+          </p>
+          <div class="component-demo" data-carousel>
+            <CarouselControls count={6} visible={2} note="Shown here without a track" />
+          </div>
+          <div class="component-demo component-demo--inverse" data-surface="dark" data-carousel>
+            <CarouselControls count={5} visible={1} tone="inverse" />
+          </div>
 
           <h3 class="guide-subtitle">Client marks</h3>
           <p class="guide-note">Placeholder logos. Swap for real client logos when available.</p>
@@ -545,19 +672,6 @@ const principles = [
             {clients.logos.map((logo) => (
               <li>
                 <ClientMark name={logo.name} mark={logo.mark} />
-              </li>
-            ))}
-          </ul>
-
-          <h3 class="guide-subtitle">Browser mockups</h3>
-          <p class="guide-note">
-            Wireframe previews for project cards. Pass an image into the slot to show a real screenshot.
-          </p>
-          <ul class="mockup-grid" role="list">
-            {mockups.map((mockup) => (
-              <li>
-                <BrowserMockup url={mockup.url} layout={mockup.layout} />
-                <code class="mockup-grid__label">layout="{mockup.layout}"</code>
               </li>
             ))}
           </ul>
@@ -583,13 +697,12 @@ const principles = [
             ))}
           </ul>
 
-          <h3 class="guide-subtitle">Glass blocks</h3>
+          <h3 class="guide-subtitle">Signature art</h3>
           <p class="guide-note">
-            CSS 3D cuboids with float, pointer tilt and scroll parallax. Presets: hero, float.
+            Two full-bleed pieces appear once each and are not reused: the signal flow behind the hero
+            (SignalFlow, with its data in src/data/signal-flow.ts) and the glowing wordmark at the foot of the
+            footer (GlowWordmark, visible at the bottom of this page).
           </p>
-          <div class="glass-blocks-demo">
-            <GlassBlocks preset="hero" />
-          </div>
         </GuideSection>
       </div>
     </div>
@@ -604,8 +717,10 @@ const principles = [
 <style>
   /* Intro ------------------------------------------------------------------ */
   .guide-principles {
+    --guide-principle-columns: 5;
+
     display: grid;
-    grid-template-columns: repeat(4, 1fr);
+    grid-template-columns: repeat(var(--guide-principle-columns), 1fr);
     gap: var(--grid-gap);
     margin: 0;
   }
@@ -1297,6 +1412,32 @@ const principles = [
     aspect-ratio: 4 / 5;
   }
 
+  .section-tone-chip {
+    border: var(--border-thin);
+  }
+
+  .guide-text-link {
+    color: var(--color-accent);
+  }
+
+  .guide-text-link:hover {
+    color: var(--color-accent-hover);
+  }
+
+  .arrow-demo {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-xs);
+    font-weight: var(--font-weight-medium);
+    color: var(--color-text);
+    text-decoration: none;
+  }
+
+  .arrow-demo:hover,
+  .arrow-demo:focus-visible {
+    --stretch-arrow-reach: var(--space-s);
+  }
+
   /* Components ------------------------------------------------------------- */
   .component-demo {
     margin-bottom: var(--space-s);
@@ -1315,6 +1456,31 @@ const principles = [
     color: var(--color-text-inverse);
   }
 
+  .badge-demo {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-3xs);
+    margin: 0;
+    font-weight: var(--font-weight-medium);
+  }
+
+  .toggle-demo {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2xs);
+    font-weight: var(--font-weight-medium);
+  }
+
+  .toggle-demo--open {
+    --toggle-mark-open: 1;
+
+    color: var(--color-accent);
+  }
+
+  .badge-demo--large {
+    font-size: var(--font-size-h4);
+  }
+
   .client-marks {
     display: flex;
     flex-wrap: wrap;
@@ -1324,23 +1490,6 @@ const principles = [
     padding: var(--space-l);
     border-radius: var(--radius-xl);
     background-color: var(--color-bg-subtle);
-  }
-
-  .mockup-grid {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: var(--space-l) var(--grid-gap);
-    margin: 0;
-    padding: var(--space-l);
-    border-radius: var(--radius-xl);
-    background-color: var(--color-accent-subtle);
-  }
-
-  .mockup-grid__label {
-    display: block;
-    margin-top: var(--space-2xs);
-    font-family: var(--font-mono);
-    font-size: var(--font-size-eyebrow);
   }
 
   /* Art -------------------------------------------------------------------- */
@@ -1368,18 +1517,10 @@ const principles = [
     color: var(--color-text-muted);
   }
 
-  .glass-blocks-demo {
-    position: relative;
-    aspect-ratio: 16 / 9;
-    border-radius: var(--radius-xl);
-    background: var(--gradient-hero);
-    overflow: hidden;
-  }
-
   /* Responsive ------------------------------------------------------------- */
   @media (max-width: 1180px) {
     .guide-principles {
-      grid-template-columns: repeat(2, 1fr);
+      --guide-principle-columns: 3;
     }
 
     .radius-grid {
@@ -1429,8 +1570,7 @@ const principles = [
   @media (max-width: 767px) {
     .guide-principles,
     .logo-grid,
-    .font-families,
-    .mockup-grid {
+    .font-families {
       grid-template-columns: minmax(0, 1fr);
     }
 

@@ -1,0 +1,60 @@
+---
+/**
+ * The + / − mark of an accordion row: two hairline bars stacked in one cell.
+ * Opening turns the level bar half a turn and the upright one three quarters,
+ * so the upright lies down on the other and the + becomes a −; closing turns
+ * them back. Used by the FAQ and the phone accordion in Services.
+ *
+ * The parent drives it with custom properties:
+ *  - --toggle-mark-open  0 closed (default), 1 open
+ *  - --toggle-mark-size  the square it sits in, also its tap area (2.5rem)
+ * Colour: currentColor. Decorative (aria-hidden): the row carries the name.
+ *
+ *   <button aria-expanded="false">Label <ToggleMark /></button>
+ *   button[aria-expanded='true'] { --toggle-mark-open: 1; }
+ */
+interface Props {
+  class?: string;
+}
+const { class: className } = Astro.props;
+---
+
+<span class:list={['toggle-mark', className]} aria-hidden="true">
+  <span class="toggle-mark__bar"></span>
+  <span class="toggle-mark__bar toggle-mark__bar--upright"></span>
+</span>
+
+<style>
+  .toggle-mark {
+    --_size: var(--toggle-mark-size, 2.5rem); /* 40px */
+    /* Hairline bars 1.125rem long, each turning on a plain ease-out; the
+       upright one, which turns further, a little slower */
+    --_bar-length: 1.125rem; /* 18px */
+    --_bar-time: 350ms;
+    --_upright-time: 450ms;
+    --_ease: ease-out;
+
+    display: grid;
+    flex-shrink: 0;
+    place-items: center;
+    width: var(--_size);
+    height: var(--_size);
+  }
+
+  .toggle-mark__bar {
+    --_angle: calc(var(--toggle-mark-open, 0) * 180deg);
+    --_time: var(--_bar-time);
+
+    grid-area: 1 / 1;
+    width: var(--_bar-length);
+    height: var(--border-width);
+    background-color: currentColor;
+    rotate: var(--_angle);
+    transition: rotate var(--_time) var(--_ease);
+  }
+
+  .toggle-mark__bar--upright {
+    --_angle: calc(90deg + var(--toggle-mark-open, 0) * 270deg);
+    --_time: var(--_upright-time);
+  }
+</style>

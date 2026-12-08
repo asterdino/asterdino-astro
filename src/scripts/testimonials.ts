@@ -2,8 +2,8 @@
  * Testimonials: a flat carousel (components/sections/Testimonials.astro).
  *
  * Arrows, keyboard, the counter and the progress line come from
- * scripts/carousel.ts; touch, trackpad and drag scroll the row natively with
- * snapping. This adds the card in front (the one snapped to the start): it
+ * scripts/carousel.ts; touch and trackpad scroll the row natively with
+ * snapping, and a mouse can grab and throw it (scripts/carousel-drag.ts). This adds the card in front (the one snapped to the start): it
  * gets [data-front], which turns it brand blue.
  *
  * Markup: a [data-testimonials] root that is also a [data-carousel] root,

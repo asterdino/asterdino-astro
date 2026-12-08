@@ -21,7 +21,8 @@ export const guideNav = [
   { id: 'typography', label: 'Typography' },
   { id: 'spacing', label: 'Spacing' },
   { id: 'layout', label: 'Layout' },
-  { id: 'radii', label: 'Radii' },
+  { id: 'sections', label: 'Sections' },
+  { id: 'radii', label: 'Radii & borders' },
   { id: 'elevation', label: 'Shadows & glass' },
   { id: 'motion', label: 'Motion' },
   { id: 'buttons', label: 'Buttons' },
@@ -56,9 +57,22 @@ export const paletteGroups: TokenGroup[] = [
     ],
   },
   {
+    title: 'Ocean, midnight & status',
+    note: 'Deep blues for the hero gradient and AI glows; green and amber for status dots and rating stars only.',
+    tokens: [
+      { name: '--palette-ocean-950', label: 'ocean-950' },
+      { name: '--palette-ocean-700', label: 'ocean-700' },
+      { name: '--palette-ocean-500', label: 'ocean-500' },
+      { name: '--palette-ocean-200', label: 'ocean-200' },
+      { name: '--palette-midnight-950', label: 'midnight-950' },
+      { name: '--palette-green-400', label: 'green-400' },
+      { name: '--palette-amber-400', label: 'amber-400' },
+    ],
+  },
+  {
     title: 'Black alpha',
     note: 'Borders, muted text and shadows on light surfaces. Shown on a checkerboard.',
-    tokens: scale('--palette-black', ['a03', 'a07', 'a10', 'a20', 'a60']),
+    tokens: scale('--palette-black', ['a03', 'a07', 'a10', 'a20', 'a45', 'a60']),
     backdrop: 'light',
   },
   {
@@ -93,8 +107,12 @@ export const semanticGroups: TokenGroup[] = [
       { name: '--color-bg-inverse' },
       { name: '--color-surface' },
       { name: '--color-surface-glass' },
+      { name: '--color-surface-glass-soft' },
       { name: '--color-surface-glass-strong' },
       { name: '--color-surface-ink-glass' },
+      { name: '--color-surface-inverse-glass' },
+      { name: '--color-surface-inverse-glass-hover' },
+      { name: '--color-media-ground' },
     ],
   },
   {
@@ -110,18 +128,41 @@ export const semanticGroups: TokenGroup[] = [
       { name: '--color-text-inverse' },
       { name: '--color-text-inverse-soft' },
       { name: '--color-text-inverse-muted' },
+      { name: '--color-text-accent' },
+      { name: '--color-text-placeholder' },
       { name: '--color-eyebrow' },
       { name: '--color-eyebrow-inverse' },
       { name: '--color-client-logo' },
       { name: '--color-border' },
       { name: '--color-border-strong' },
+      { name: '--color-border-hover' },
       { name: '--color-border-inverse' },
+      { name: '--color-border-glass' },
       { name: '--color-focus-ring' },
     ],
   },
   {
     title: 'Status',
     tokens: [{ name: '--color-status-online' }, { name: '--color-rating-star' }],
+  },
+  {
+    title: 'Logo & footer mark',
+    tokens: [
+      { name: '--color-logo' },
+      { name: '--color-logo-inverse' },
+      { name: '--color-footer-mark' },
+      { name: '--color-footer-mark-eye' },
+    ],
+  },
+  {
+    title: 'AI & solutions glows',
+    tokens: [
+      { name: '--color-ai-glow-strong' },
+      { name: '--color-ai-glow-deep' },
+      { name: '--color-ai-glow-soft' },
+      { name: '--color-ai-glow-light' },
+      { name: '--color-solutions-spark' },
+    ],
   },
 ];
 
@@ -132,7 +173,9 @@ export const gradients = [
   { name: '--gradient-avatar', use: 'Testimonial initials' },
   { name: '--gradient-text-accent', use: 'Gradient headline text on dark' },
   { name: '--gradient-media-edge', use: 'Lifts the bottom edge of dark media cards on black' },
-  { name: '--gradient-photo-shade', use: 'Fades a dark card’s photo to black under its copy' },
+  { name: '--gradient-ink-glow', use: 'Soft accent glow behind dark cards and panels' },
+  { name: '--gradient-photo-shade', use: 'Fades a dark card’s photo to black under its text' },
+  { name: '--gradient-video-scrim', use: 'Darkens video cards gradually under their caption' },
   { name: '--texture-noise', use: 'Film grain, blended over colour (hero, service cards)' },
 ];
 
@@ -141,7 +184,7 @@ export const typeScale = [
   { name: '--font-size-h1', range: '27 → 60px', sample: 'Built to turn visitors into clients' },
   {
     name: '--font-size-section-title',
-    range: '27px mobile · 39 → 48px',
+    range: '27px mobile · 39 → 48px · weight 500 everywhere',
     sample: 'Websites built to grow your business',
   },
   { name: '--font-size-h2', range: '23 → 46px', sample: 'End-to-end web expertise' },
@@ -175,6 +218,7 @@ export const typeDetails: TokenGroup[] = [
   {
     title: 'Weights',
     tokens: [
+      { name: '--font-weight-light' },
       { name: '--font-weight-regular' },
       { name: '--font-weight-medium' },
       { name: '--font-weight-semibold' },
@@ -188,7 +232,7 @@ export const typeDetails: TokenGroup[] = [
       { name: '--line-height-snug' },
       { name: '--line-height-body' },
       { name: '--line-height-relaxed' },
-      { name: '--line-height-copy' },
+      { name: '--line-height-paragraph' },
     ],
   },
   {
@@ -200,15 +244,15 @@ export const typeDetails: TokenGroup[] = [
     ],
   },
   {
-    title: 'Paragraph copy (16 / 400 / 1.5 on mobile)',
+    title: 'Paragraph text (16 / 400 / 1.5 on mobile)',
     tokens: [
-      { name: '--copy-size-sm' },
-      { name: '--copy-size' },
-      { name: '--copy-size-lg' },
-      { name: '--copy-size-lead' },
-      { name: '--copy-weight-lead' },
-      { name: '--copy-line-height' },
-      { name: '--copy-line-height-relaxed' },
+      { name: '--paragraph-size-sm' },
+      { name: '--paragraph-size' },
+      { name: '--paragraph-size-lg' },
+      { name: '--paragraph-size-lead' },
+      { name: '--paragraph-weight-lead' },
+      { name: '--paragraph-line-height' },
+      { name: '--paragraph-line-height-relaxed' },
     ],
   },
   {
@@ -231,6 +275,11 @@ export const spacing = ['3xs', '2xs', 'xs', 's', 'm', 'l', 'xl', '2xl', '3xl', '
 export const rhythm = [
   { name: '--section-space', use: 'Vertical padding of a page section (60 → 120px)' },
   { name: '--section-space-sm', use: 'Compact section padding (40 → 80px)' },
+  {
+    name: '--section-notch-pad-top',
+    use: 'Top padding of a top-notched section, notch included (184px; 132px on mobile)',
+  },
+  { name: '--section-notch-pad-bottom', use: 'Bottom padding of a bottom-notched section, notch included' },
   { name: '--section-heading-gap', use: 'Gap between a section header and its content (30 → 50px)' },
 ];
 
@@ -242,6 +291,7 @@ export const layoutTokens = [
   { name: '--grid-gap', use: 'Gap between cards in grids and carousels' },
   { name: '--header-height', use: 'Floating header pill' },
   { name: '--header-offset', use: 'Space reserved under the fixed header' },
+  { name: '--hero-max-height', use: 'Tallest the desktop hero grows, notch included' },
 ];
 
 export const breakpoints = [
@@ -255,7 +305,17 @@ export const radii = ['xs', 'sm', 'md', 'lg', 'xl', 'pill'].map((step) => ({
   label: step,
 }));
 
-export const shadows = ['xs', 'sm', 'md', 'lg', 'card', 'ledge'].map((step) => ({
+export const borders = [
+  { name: '--border-width', use: 'Every hairline: build borders as var(--border-width) solid <colour>' },
+  { name: '--border-width-thick', use: 'Emphasised rules and active indicators' },
+  { name: '--border-thin', use: 'Default divider and card edge on light surfaces' },
+  { name: '--border-thin-inverse', use: 'The same on dark surfaces' },
+  { name: '--border-dashed', use: 'Drop zones and placeholders' },
+  { name: '--focus-ring', use: 'Keyboard focus outline' },
+  { name: '--focus-ring-offset', use: 'Gap between an element and its focus ring' },
+];
+
+export const shadows = ['xs', 'sm', 'md', 'lg', 'card', 'ledge', 'focus-halo'].map((step) => ({
   name: `--shadow-${step}`,
   label: step,
 }));
@@ -264,9 +324,10 @@ export const easings = [
   { name: '--ease-standard', use: 'Colour and border changes' },
   { name: '--ease-out', use: 'Entrances, reveals and movement' },
   { name: '--ease-in-out', use: 'Looping float animations' },
+  { name: '--ease-spring', use: 'Elastic settle: grabbed carousel cards springing back' },
 ];
 
-export const durations = ['fast', 'base', 'slow', 'slower'].map((step) => ({
+export const durations = ['fast', 'base', 'slow', 'slower', 'ambient'].map((step) => ({
   name: `--duration-${step}`,
   label: step,
 }));
@@ -285,6 +346,38 @@ export const notchTokens = [
   { name: '--notch-overlap', use: 'How far a top-notched section tucks under the one above' },
 ];
 
+export const notchCardTokens = [
+  { name: '--notch-sm-depth', use: 'Drop of the card corner step; add it to the card’s bottom padding' },
+  { name: '--notch-sm-tab', use: 'Flat length before the step' },
+  { name: '--notch-sm-run', use: 'Horizontal run of the step' },
+  { name: '--notch-sm-radius', use: 'Corner radius of the card' },
+];
+
+/** Section surfaces, in the order they usually appear */
+export const sectionTones = [
+  { tone: 'light', token: '--color-bg', use: 'Default white sections (Services, Why us, Process, FAQ)' },
+  { tone: 'soft', token: '--color-bg-soft', use: 'A quiet off-white break (Video reviews)' },
+  { tone: 'subtle', token: '--color-bg-subtle', use: 'Forms and utility areas (Contact)' },
+  { tone: 'muted', token: '--color-bg-muted', use: 'Cooler grey panels (Solutions)' },
+  {
+    tone: 'inverse',
+    token: '--color-bg-inverse',
+    use: 'Black sections with white text (Client results, Industries); buttons switch to the dark surface',
+  },
+];
+
+export const buttonSurfaceTokens = [
+  { name: '--button-primary-bg', use: 'Primary fill: accent on light and dark, black on the brand hero' },
+  { name: '--button-primary-text', use: 'Primary label' },
+  { name: '--button-primary-hover-from', use: 'Start of the primary hover gradient' },
+  { name: '--button-primary-hover-to', use: 'End of the primary hover gradient' },
+  { name: '--button-secondary-bg', use: 'Secondary fill: black on light, paper on dark and brand' },
+  { name: '--button-secondary-text', use: 'Secondary label' },
+  { name: '--button-outline-text', use: 'Outline label and arrow' },
+  { name: '--button-outline-edge', use: 'Outline hairline' },
+  { name: '--button-outline-wash', use: 'Outline hover wash' },
+];
+
 export const componentTokens = [
   { name: '--button-height', use: 'Button height' },
   { name: '--button-sm-height', use: 'Small button height (header, tight spots)' },
@@ -293,4 +386,5 @@ export const componentTokens = [
   { name: '--icon-feature-size', use: 'Large feature icons' },
   { name: '--input-height', use: 'Form fields' },
   { name: '--card-pad', use: 'Inner padding of cards' },
+  { name: '--texture-noise-size', use: 'Tile size of the film-grain texture' },
 ];

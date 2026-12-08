@@ -2,6 +2,9 @@
 /**
  * Client logos strip + "What we do" services: a tab per category, each tab
  * panel holding a carousel of service cards. Tab behaviour: scripts/tabs.ts.
+ * On phones the tabs become an accordion (scripts/tabs-accordion.ts): each
+ * category's title sits above its panel, the first one open; a title opens
+ * or closes only its own panel, so nothing above it moves.
  * Sits directly under the hero and fills the hero's notch with its raised tab.
  *
  * Card images: src/assets/services/<service-title>.jpg (see the README there)
@@ -13,6 +16,7 @@ import SectionHeader from '../ui/SectionHeader.astro';
 import Carousel from '../ui/Carousel.astro';
 import Icon from '../ui/Icon.astro';
 import StretchArrow from '../ui/StretchArrow.astro';
+import ToggleMark from '../ui/ToggleMark.astro';
 import ClientMark from '../art/ClientMark.astro';
 import { clients, services } from '../../data/home';
 import { findImage } from '../../lib/images';
@@ -39,12 +43,12 @@ import { findImage } from '../../lib/images';
 
     {/* Phones: the wall's equal slots leave uneven gaps round logos of
         different widths, so instead every logo glides right to left at its
-        own width with an even gap. Two copies make the loop seamless; the
+        own width with an even gap. Two runs make the loop seamless; the
         second is hidden from assistive tech. */}
     <div class="clients__marquee">
       <div class="clients__track">
-        {[false, true].map((copy) => (
-          <ul class="clients__run" role="list" aria-hidden={copy ? 'true' : undefined}>
+        {[false, true].map((isDuplicate) => (
+          <ul class="clients__run" role="list" aria-hidden={isDuplicate ? 'true' : undefined}>
             {clients.logos.map((logo) => (
               <li class="clients__item">
                 <ClientMark name={logo.name} mark={logo.mark} />
@@ -64,10 +68,11 @@ import { findImage } from '../../lib/images';
       description={services.description}
       class="services__header"
       display
+      wide
     />
   </div>
 
-  <div class="service-tabs" data-tabs>
+  <div class="service-tabs" data-tabs data-tabs-accordion>
     <div class="container">
       <div class="service-tabs__list" role="tablist" aria-label="Service categories">
         {services.categories.map((category, index) => (
@@ -88,47 +93,68 @@ import { findImage } from '../../lib/images';
 
     <div class="container container--wide">
       {services.categories.map((category, panelIndex) => (
-        <div
-          class="service-tabs__panel"
-          role="tabpanel"
-          id={`services-panel-${category.id}`}
-          aria-labelledby={`services-tab-${category.id}`}
-          hidden={panelIndex !== 0}
-        >
-          <Carousel label={`${category.label} services`} count={category.items.length}>
-            {category.items.map((service, index) => {
-              const image = findImage('services', service.title);
-              return (
-                <article class="service-card" data-reveal style={`--reveal-delay: ${index * 80}ms`}>
-                  <a class="service-card__link" href={service.href}>
-                    <div class="service-card__surface notch-card">
-                      <div class:list={['service-card__media', image && 'service-card__media--image']}>
-                        {image ? (
-                          <Image
-                            src={image}
-                            alt=""
-                            widths={[400, 640, 960]}
-                            sizes="(max-width: 767px) 85vw, 24rem"
-                            loading="lazy"
-                            class="service-card__image"
-                          />
-                        ) : (
-                          <Icon name={service.icon} size={56} strokeWidth={0.9} class="service-card__icon" />
-                        )}
+        <div class="service-tabs__group">
+          {/* Phones only: the accordion title for this category */}
+          <h3 class="service-tabs__heading">
+            <button
+              class="service-tabs__toggle"
+              type="button"
+              id={`services-toggle-${category.id}`}
+              aria-controls={`services-panel-${category.id}`}
+              aria-expanded={panelIndex === 0 ? 'true' : 'false'}
+              data-tabs-toggle
+            >
+              <span>{category.label}</span>
+              <ToggleMark />
+            </button>
+          </h3>
+          <div
+            class="service-tabs__panel"
+            role="tabpanel"
+            id={`services-panel-${category.id}`}
+            aria-labelledby={`services-tab-${category.id}`}
+            hidden={panelIndex !== 0}
+          >
+            <Carousel label={`${category.label} services`} count={category.items.length}>
+              {category.items.map((service, index) => {
+                const image = findImage('services', service.title);
+                return (
+                  <article class="service-card" data-reveal style={`--reveal-delay: ${index * 80}ms`}>
+                    <a class="service-card__link" href={service.href}>
+                      <div class="service-card__surface notch-card">
+                        <div class:list={['service-card__media', image && 'service-card__media--image']}>
+                          {image ? (
+                            <Image
+                              src={image}
+                              alt=""
+                              widths={[400, 640, 960]}
+                              sizes="(max-width: 767px) 85vw, 24rem"
+                              loading="lazy"
+                              class="service-card__image"
+                            />
+                          ) : (
+                            <Icon
+                              name={service.icon}
+                              size={56}
+                              strokeWidth={0.9}
+                              class="service-card__icon"
+                            />
+                          )}
+                        </div>
+                        <div class="service-card__body">
+                          <h3 class="service-card__title">{service.title}</h3>
+                          <p class="service-card__text">{service.description}</p>
+                        </div>
                       </div>
-                      <div class="service-card__body">
-                        <h3 class="service-card__title">{service.title}</h3>
-                        <p class="service-card__text">{service.description}</p>
-                      </div>
-                    </div>
-                    <span class="service-card__arrow">
-                      <StretchArrow />
-                    </span>
-                  </a>
-                </article>
-              );
-            })}
-          </Carousel>
+                      <span class="service-card__arrow">
+                        <StretchArrow />
+                      </span>
+                    </a>
+                  </article>
+                );
+              })}
+            </Carousel>
+          </div>
         </div>
       ))}
     </div>
@@ -136,9 +162,9 @@ import { findImage } from '../../lib/images';
 </Section>
 
 <script>
-  import { initTabs } from '../../scripts/tabs';
+  import { initTabsAccordions } from '../../scripts/tabs-accordion';
   import { initClientWall } from '../../scripts/client-wall';
-  initTabs();
+  initTabsAccordions();
   initClientWall();
 </script>
 
@@ -210,7 +236,7 @@ import { findImage } from '../../lib/images';
     animation: clients-marquee var(--clients-marquee-duration) linear infinite;
   }
 
-  /* The gap lives on each item (not the list) so a copy is exactly half the
+  /* The gap lives on each item (not the list) so one run is exactly half the
      track and the -50% loop lands seamlessly */
   .clients__run {
     display: flex;
@@ -278,6 +304,40 @@ import { findImage } from '../../lib/images';
     animation: service-panel-in var(--duration-slow) var(--ease-out);
   }
 
+  /* Accordion titles (phones only): the category name and the + / − mark,
+     a hairline between categories, accent once open */
+  .service-tabs__heading {
+    display: none;
+    margin: 0;
+  }
+
+  .service-tabs__toggle {
+    --service-toggle-ink: var(--color-text-strong);
+
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-s);
+    width: 100%;
+    padding-block: var(--space-s);
+    font-size: var(--font-size-h5);
+    font-weight: var(--font-weight-medium);
+    line-height: var(--line-height-snug);
+    letter-spacing: var(--letter-spacing-heading);
+    text-align: start;
+    color: var(--service-toggle-ink);
+    transition: color var(--duration-base) var(--ease-standard);
+  }
+
+  .service-tabs__toggle:hover,
+  .service-tabs__toggle[aria-expanded='true'] {
+    --service-toggle-ink: var(--color-accent);
+  }
+
+  .service-tabs__toggle[aria-expanded='true'] {
+    --toggle-mark-open: 1;
+  }
+
   @keyframes service-panel-in {
     from {
       opacity: 0;
@@ -306,15 +366,12 @@ import { findImage } from '../../lib/images';
     border: var(--border-thin);
     border-radius: var(--radius-lg);
     overflow: hidden;
-    transition: border-color var(--duration-base) var(--ease-standard);
   }
 
   .service-card__link:hover,
   .service-card__link:focus-visible {
     --service-arrow-ink: var(--color-accent);
     --stretch-arrow-reach: var(--space-s);
-
-    border-color: var(--color-accent-muted);
   }
 
   .service-card__surface {
@@ -412,7 +469,7 @@ import { findImage } from '../../lib/images';
   }
 
   .service-card__text {
-    font-size: var(--copy-size-sm);
+    font-size: var(--paragraph-size-sm);
     color: var(--color-text-muted);
   }
 
@@ -447,12 +504,25 @@ import { findImage } from '../../lib/images';
       display: block;
     }
 
+    /* The tabs become an accordion (scripts/tabs-accordion.ts) */
     .service-tabs__list {
-      margin-bottom: var(--space-l);
+      display: none;
     }
 
-    .service-tabs__tab {
-      padding-inline: var(--space-m);
+    .service-tabs__heading {
+      display: block;
+    }
+
+    .service-tabs__group {
+      border-top: var(--border-thin);
+    }
+
+    .service-tabs__group:last-child {
+      border-bottom: var(--border-thin);
+    }
+
+    .service-tabs__panel {
+      padding-bottom: var(--space-l);
     }
   }
   /* Without motion the marquee holds still and can be swiped instead */

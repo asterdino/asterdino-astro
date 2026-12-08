@@ -11,7 +11,7 @@
  *
  * Geometry: the board (1280 × 768) is pinned so its x = --signal-origin sits
  * on the page's centre line. Below 768px the board is hidden and the hero
- * shows the compact graph above its copy instead.
+ * shows the compact graph above its text instead.
  */
 import SignalGraph from './SignalGraph.astro';
 import { signalBoard } from '../../data/signal-flow';
@@ -65,7 +65,7 @@ const { class: className } = Astro.props;
   }
 
   /* Responsive ------------------------------------------------------------------
-     Tablet: the copy fills the width, so the chips would collide with it; the
+     Tablet: the text fills the width, so the chips would collide with it; the
      board shrinks into an ambient node graph (wires, nodes, pulses).
      Mobile: the board goes; the hero renders the compact graph in its flow. */
   @media (max-width: 1024px) {

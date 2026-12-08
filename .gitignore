@@ -1,3 +1,6 @@
+# deploy archive (removed after upload)
+.deploy.tgz
+
 # build output
 dist/
 export/

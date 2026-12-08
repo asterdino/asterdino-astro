@@ -30,6 +30,7 @@ import { videoReviews } from '../../data/home';
       title={videoReviews.title}
       description={videoReviews.description}
       display
+      wide
     />
 
     <ul class="reviews__row" role="list" aria-label={videoReviews.labels.list} data-video-reviews data-reveal>
@@ -113,6 +114,8 @@ import { videoReviews } from '../../data/home';
     --reviews-zoom: 1.03;
     --reviews-dim: saturate(0.85) brightness(0.92);
     --reviews-rise: 0.375rem;
+    /* Extra room above the caption text, so the dark fade starts high up */
+    --reviews-scrim-lead: var(--space-3xl);
   }
 
   /* Row ------------------------------------------------------------------- */
@@ -269,7 +272,7 @@ import { videoReviews } from '../../data/home';
     color: var(--color-text);
   }
 
-  /* Caption: a frosted white panel along the foot of the card. Clicks pass
+  /* Caption: white text over a dark fade along the foot of the card. Clicks pass
      through to the card. While any story is open, every caption steps
      aside so the videos play unobstructed. */
   .review__caption {
@@ -281,9 +284,9 @@ import { videoReviews } from '../../data/home';
     gap: var(--space-m);
     margin: 0;
     padding: var(--card-pad);
-    background-color: var(--color-surface-glass-strong);
-    backdrop-filter: blur(var(--blur-glass));
-    color: var(--color-text);
+    padding-top: var(--reviews-scrim-lead);
+    background-image: var(--gradient-video-scrim);
+    color: var(--color-text-inverse);
     pointer-events: none;
     transition:
       opacity var(--duration-base) var(--ease-out),
@@ -305,9 +308,9 @@ import { videoReviews } from '../../data/home';
   .review__quote p {
     display: -webkit-box;
     overflow: hidden;
-    font-size: var(--copy-size);
-    line-height: var(--copy-line-height);
-    color: var(--color-text-strong);
+    font-size: var(--paragraph-size);
+    line-height: var(--paragraph-line-height);
+    color: var(--color-text-inverse);
     -webkit-box-orient: vertical;
     -webkit-line-clamp: var(--reviews-quote-lines);
     line-clamp: var(--reviews-quote-lines);
@@ -342,7 +345,7 @@ import { videoReviews } from '../../data/home';
 
   .review__role {
     font-size: var(--font-size-eyebrow);
-    color: var(--color-text-muted);
+    color: var(--color-text-inverse-muted);
   }
 
   .review__cue {

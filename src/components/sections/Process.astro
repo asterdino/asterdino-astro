@@ -13,6 +13,7 @@ import { site } from '../../data/site';
       title={process.title}
       description={process.description}
       display
+      wide
     />
 
     <ol class="process" role="list" data-reveal>
@@ -27,7 +28,9 @@ import { site } from '../../data/site';
 
     <p class="process__talk" data-reveal>
       {process.talk.label}
-      <a href={site.contact.phoneHref}>{site.contact.phone}</a>
+      <a class="link-underline" href={site.contact.phoneHref}>
+        {site.contact.phone}
+      </a>
     </p>
   </div>
 </Section>
@@ -93,7 +96,7 @@ import { site } from '../../data/site';
   }
 
   .process__text {
-    font-size: var(--copy-size-sm);
+    font-size: var(--paragraph-size-sm);
     color: var(--color-text-muted);
   }
 
@@ -104,15 +107,12 @@ import { site } from '../../data/site';
     justify-content: center;
     gap: var(--space-xs);
     margin-top: var(--space-xl);
-    font-size: var(--copy-size-lead);
-    font-weight: var(--copy-weight-lead);
+    font-size: var(--paragraph-size-lead);
+    font-weight: var(--paragraph-weight-lead);
   }
 
   .process__talk a {
     color: var(--color-accent);
-    text-decoration: underline;
-    text-underline-offset: 0.2em;
-    text-decoration-thickness: 1px;
   }
 
   .process__talk a:hover {

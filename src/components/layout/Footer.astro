@@ -217,15 +217,15 @@ const newTab = '(opens in a new tab)';
        edge (a share of its width: the logo is ~15.5% as tall as it is wide),
        so only its smeared foot is cut off */
     --footer-mark-tuck: -4.6%;
-    /* Layout: phones stack everything; desktop splits the top row and sets
-       Connect │ space │ menus side by side */
-    --footer-top-columns: minmax(0, 1fr);
-    --footer-ai-align: start;
-    --footer-grid-columns: minmax(0, 1fr);
-    --footer-spacer: none;
-    /* Menus: two even columns on phones; from tablets three columns as wide
-       as their links, spread so the last one ends at the right edge */
-    --footer-menu-columns: repeat(2, minmax(0, 1fr));
+    /* Layout: desktop splits the top row and sets Connect │ space │ menus
+       side by side; tablets and phones stack everything */
+    --footer-top-columns: 1fr auto;
+    --footer-ai-align: end;
+    --footer-grid-columns: minmax(0, 1.25fr) minmax(0, 0.35fr) minmax(0, 3fr);
+    --footer-spacer: block;
+    /* Menus: three columns as wide as their links, spread so the last one
+       ends at the right edge; two even columns on phones */
+    --footer-menu-columns: repeat(3, auto);
     --footer-legal-push: auto;
     /* How far a link's hover underline has drawn in */
     --footer-underline: 0%;
@@ -507,23 +507,18 @@ const newTab = '(opens in a new tab)';
   }
 
   /* Breakpoints ------------------------------------------------------------ */
-  @media (min-width: 640px) {
+  @media (max-width: 1024px) {
     .site-footer {
-      --footer-menu-columns: repeat(3, auto);
-    }
-  }
-
-  @media (min-width: 1024px) {
-    .site-footer {
-      --footer-top-columns: 1fr auto;
-      --footer-ai-align: end;
-      --footer-grid-columns: minmax(0, 1.25fr) minmax(0, 0.35fr) minmax(0, 3fr);
-      --footer-spacer: block;
+      --footer-top-columns: minmax(0, 1fr);
+      --footer-ai-align: start;
+      --footer-grid-columns: minmax(0, 1fr);
+      --footer-spacer: none;
     }
   }
 
   @media (max-width: 767px) {
     .site-footer {
+      --footer-menu-columns: repeat(2, minmax(0, 1fr));
       --footer-legal-push: 0rem;
     }
   }

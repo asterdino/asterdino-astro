@@ -1,5 +1,5 @@
 /**
- * Legal pages. PLACEHOLDER COPY: replace with policies written for your
+ * Legal pages. PLACEHOLDER TEXT: replace with policies written for your
  * business and reviewed by a legal professional before launch.
  */
 

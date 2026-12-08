@@ -136,13 +136,13 @@ p {
   text-wrap: pretty;
 }
 
-/* On mobile all paragraph copy shares one body style (see --copy-* tokens).
-   Class-styled paragraphs get the same result through the copy tokens. */
+/* On mobile all paragraphs share one body style (see --paragraph-* tokens).
+   Class-styled paragraphs get the same result through the paragraph tokens. */
 @media (max-width: 767px) {
   p {
-    font-size: var(--copy-size);
+    font-size: var(--paragraph-size);
     font-weight: var(--font-weight-regular);
-    line-height: var(--copy-line-height);
+    line-height: var(--paragraph-line-height);
   }
 }
 

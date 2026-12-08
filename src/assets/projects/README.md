@@ -1,9 +1,8 @@
 # Project images
 
-One optional screenshot per project. It fills the browser mockup in the
-client results tabs, aligned to the top. Use a desktop capture 1600 px wide;
-a tall full-page capture is best, since visitors can scroll it inside the
-mockup (a scroll hint appears on hover).
+One optional image per project, shown as a plain rounded picture in the
+client results. It is cropped to 3:2 from the top, so use a desktop capture
+about 1600 × 1067 px (the top of the page shows if the image is taller).
 
 Drop an image here named exactly as listed below (any of .jpg, .jpeg,
 .png, .webp or .avif) and it replaces the built-in artwork on the next dev

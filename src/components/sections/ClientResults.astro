@@ -3,9 +3,8 @@
  * Client results: one project at a time on a black section, with the client
  * logos along the bottom acting as tabs.
  *
- * Left: the project's website in a tall browser mockup. A full-page
- * screenshot taller than the mockup can be scrolled inside it; while the
- * mockup is hovered a glowing scroll hint shows until the visitor scrolls.
+ * Left: a screenshot of the project's website, a plain rounded image that
+ * links to the project's details page.
  * Right: the services delivered, the outcome in one line, the story and the
  * client's quote.
  *
@@ -18,8 +17,13 @@
  * Every panel sits in the same grid cell, so the stage is as tall as the
  * longest story and the logo row never jumps between projects.
  *
+ * Phones: the projects become one swipeable row, the current one centred
+ * with its neighbours peeking in at either side, and the carousel controls
+ * from Services under it in place of the logos (no autoplay there). Each card
+ * names its client above the headline and leaves out the quote.
+ *
  * Images, all optional (see src/assets/projects/README.md):
- *  - projects/<project-title>.jpg    screenshot in the mockup
+ *  - projects/<project-title>.jpg    the project's image; generated art until then
  *  - testimonials/<person-name>.jpg  quote avatar; initials until then
  */
 import { Image } from 'astro:assets';
@@ -28,8 +32,9 @@ import SectionHeader from '../ui/SectionHeader.astro';
 import Tag from '../ui/Tag.astro';
 import Icon from '../ui/Icon.astro';
 import VerifiedBadge from '../ui/VerifiedBadge.astro';
-import BrowserMockup from '../art/BrowserMockup.astro';
+import AbstractArt from '../art/AbstractArt.astro';
 import ClientMark from '../art/ClientMark.astro';
+import CarouselControls from '../ui/CarouselControls.astro';
 import { projects, results } from '../../data/home';
 import { findImage } from '../../lib/images';
 import { initials } from '../../lib/text';
@@ -40,9 +45,6 @@ import { initials } from '../../lib/text';
  */
 const QUOTE_MARK = 'M2 17A6 6 0 0 0 14 17A6 6 0 0 0 8 11C7.6 8 9.6 5.2 13.4 3.6L12.5 1.5C6 3.5 2 8.5 2 15.5Z';
 
-/** Mockup viewport shape (height / width). Keep in step with --results-mockup-ratio. */
-const MOCKUP_RATIO = 3 / 4;
-
 const items = projects.items.map((project, index) => {
   const screenshot = findImage('projects', project.title);
   return {
@@ -50,8 +52,6 @@ const items = projects.items.map((project, index) => {
     tabId: `results-tab-${index}`,
     panelId: `results-panel-${index}`,
     screenshot,
-    /** Taller than the mockup: scrollable inside it, with a hint */
-    scrolls: screenshot ? screenshot.height / screenshot.width > MOCKUP_RATIO : false,
     avatar: findImage('testimonials', project.quote.name),
   };
 });
@@ -66,12 +66,13 @@ const items = projects.items.map((project, index) => {
       description={results.description}
       tone="inverse"
       display
+      wide
     />
   </div>
 
-  <div class="container results__stage" data-tabs data-results>
-    <div class="results__panels" data-reveal>
-      {items.map(({ project, tabId, panelId, screenshot, scrolls, avatar }, index) => (
+  <div class="container results__stage" data-tabs data-results data-carousel>
+    <div class="results__panels" data-reveal data-results-track data-carousel-track>
+      {items.map(({ project, tabId, panelId, screenshot, avatar }, index) => (
         <div
           class="results__panel"
           role="tabpanel"
@@ -80,40 +81,28 @@ const items = projects.items.map((project, index) => {
           tabindex="0"
           hidden={index !== 0}
         >
-          <div
-            class:list={['results__media', scrolls && 'results__media--scroll']}
-            data-results-scroll={scrolls || undefined}
+          <a
+            class="results__media"
+            href={project.href}
+            aria-label={`${results.labels.view} ${project.title}`}
           >
-            <BrowserMockup url={project.url} layout={project.mockup} class="results__mockup">
-              {screenshot && (
-                <Image
-                  slot="image"
-                  src={screenshot}
-                  alt={`${project.title} website`}
-                  widths={[640, 960, 1280, 1600]}
-                  sizes="(max-width: 1024px) 90vw, 44rem"
-                  loading="lazy"
-                />
-              )}
-            </BrowserMockup>
-
-            {scrolls && (
-              <span class="results__scroll-hint" aria-hidden="true">
-                <svg
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  stroke-width="1.5"
-                  focusable="false"
-                >
-                  <rect x="6" y="2.5" width="12" height="19" rx="6" />
-                  <path class="results__scroll-wheel" d="M12 7v3" stroke-linecap="round" />
-                </svg>
-              </span>
+            {screenshot ? (
+              <Image
+                src={screenshot}
+                alt={`${project.title} website`}
+                widths={[640, 960, 1280, 1600]}
+                sizes="(max-width: 767px) 80vw, (max-width: 1024px) 90vw, 44rem"
+                loading="lazy"
+                class="results__image"
+              />
+            ) : (
+              <AbstractArt variant="waves" seed={project.title} class="results__image" />
             )}
-          </div>
+          </a>
 
           <div class="results__details">
+            {/* Phones only: the logos are hidden there, so name the client */}
+            <p class="results__client eyebrow">{project.client}</p>
             <ul
               class="results__services results__step"
               role="list"
@@ -170,6 +159,16 @@ const items = projects.items.map((project, index) => {
       ))}
     </div>
 
+    {/* Phones only: the same controls as the Services carousels */}
+    <CarouselControls
+      count={items.length}
+      visible={1}
+      tone="inverse"
+      previous={results.labels.previous}
+      next={results.labels.next}
+      class="results__controls"
+    />
+
     <div class="results__nav" data-reveal style="--reveal-delay: 120ms">
       <div class="results__tabs" role="tablist" aria-label={results.labels.tabs}>
         {items.map(({ project, tabId, panelId }, index) => (
@@ -216,10 +215,8 @@ const items = projects.items.map((project, index) => {
   .results {
     /* Time each project stays up while autoplay runs */
     --results-interval: 8s;
-    /* Mockup viewport shape: keep in step with MOCKUP_RATIO above */
-    --results-mockup-ratio: 4 / 3;
-    --results-hint-size: 3rem;
-    --results-hint-glow: color-mix(in srgb, var(--color-accent) 60%, transparent);
+    /* Project image shape: the screenshots are about 3:2 */
+    --results-image-ratio: 3 / 2;
     --results-columns: minmax(0, 1.2fr) minmax(0, 1fr);
     --results-gap: var(--space-3xl);
     --results-stagger: calc(var(--duration-fast) / 2);
@@ -227,6 +224,9 @@ const items = projects.items.map((project, index) => {
     --results-quote-mark: 1.75rem;
     --results-track: 0.125rem;
     --results-tab-min: 10rem;
+    /* Phones: how far the neighbouring cards peek in */
+    --results-peek: var(--space-m);
+    --results-slide-gap: var(--space-s);
 
     overflow: hidden;
     isolation: isolate;
@@ -263,7 +263,7 @@ const items = projects.items.map((project, index) => {
     outline-offset: var(--space-s);
   }
 
-  /* Incoming project: the mockup rises in, then the story line by line */
+  /* Incoming project: the image rises in, then the story line by line */
   .results__panel:not([hidden]) .results__media {
     animation: results-media-in var(--duration-slower) var(--ease-out) var(--duration-fast) both;
   }
@@ -273,79 +273,32 @@ const items = projects.items.map((project, index) => {
     animation-delay: calc(var(--duration-fast) + var(--step) * var(--results-stagger));
   }
 
-  /* Media ------------------------------------------------------------------ */
+  /* Media: the project's image, cropped from the top ------------------------ */
   .results__media {
-    position: relative;
+    display: block;
     align-self: start;
+    aspect-ratio: var(--results-image-ratio);
+    border-radius: var(--radius-lg);
+    background-color: var(--color-media-ground);
+    overflow: hidden;
   }
 
-  .results__media :global(.results__mockup) {
-    box-shadow: var(--shadow-lg);
-  }
-
-  .results__media :global(.browser) {
-    --browser-ratio: var(--results-mockup-ratio);
-  }
-
-  /* A screenshot taller than the mockup scrolls inside it, from the top */
-  .results__media--scroll :global(.browser__viewport) {
+  .results__media :global(.results__image) {
     display: block;
-    padding: 0;
-    overflow-y: auto;
-    scrollbar-width: none;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: top;
+    transition: scale var(--duration-slower) var(--ease-out);
   }
 
-  .results__media--scroll :global(.browser__viewport::-webkit-scrollbar) {
-    display: none;
+  /* It links to the project: the image eases in a touch on hover */
+  .results__media:hover :global(.results__image) {
+    scale: 1.03;
   }
 
-  .results__media--scroll :global(.browser__viewport img) {
-    position: static;
-    display: block;
-    height: auto;
-  }
-
-  /* Scroll hint: a glowing mouse that fades in on hover and goes once the
-     visitor scrolls the screenshot (client-results.ts sets .is-scrolled) */
-  .results__scroll-hint {
-    position: absolute;
-    left: 50%;
-    bottom: var(--space-l);
-    display: grid;
-    place-items: center;
-    width: var(--results-hint-size);
-    height: var(--results-hint-size);
-    border-radius: var(--radius-pill);
-    background-color: var(--color-surface-ink-glass);
-    box-shadow: inset 0 0 0 var(--border-width) var(--color-border-inverse);
-    backdrop-filter: blur(var(--blur-glass));
-    color: var(--color-text-inverse);
-    opacity: 0;
-    translate: -50% var(--space-2xs);
-    pointer-events: none;
-    transition:
-      opacity var(--duration-base) var(--ease-out),
-      translate var(--duration-base) var(--ease-out);
-  }
-
-  .results__scroll-hint svg {
-    width: 55%;
-    height: 55%;
-  }
-
-  .results__media:hover .results__scroll-hint {
-    opacity: 1;
-    translate: -50% 0;
-    animation: results-glow var(--duration-ambient) var(--ease-in-out) infinite;
-  }
-
-  .results__media.is-scrolled .results__scroll-hint {
-    opacity: 0;
-    animation: none;
-  }
-
-  .results__scroll-wheel {
-    animation: results-wheel var(--duration-ambient) var(--ease-in-out) infinite;
+  .results__media:focus-visible {
+    outline-offset: var(--space-2xs);
   }
 
   /* Details ---------------------------------------------------------------- */
@@ -353,6 +306,13 @@ const items = projects.items.map((project, index) => {
     display: flex;
     flex-direction: column;
     align-items: flex-start;
+  }
+
+  /* The client's name: phones only, where the logos are hidden */
+  .results__client {
+    display: none;
+    margin-bottom: var(--space-xs);
+    color: var(--color-accent);
   }
 
   .results__headline {
@@ -366,8 +326,8 @@ const items = projects.items.map((project, index) => {
   .results__summary {
     margin-top: var(--space-m);
     margin-bottom: var(--space-l);
-    font-size: var(--copy-size);
-    line-height: var(--copy-line-height-relaxed);
+    font-size: var(--paragraph-size);
+    line-height: var(--paragraph-line-height-relaxed);
     color: var(--color-text-inverse-soft);
   }
 
@@ -528,6 +488,11 @@ const items = projects.items.map((project, index) => {
     --results-play-state: paused;
   }
 
+  /* Carousel controls: phones only */
+  .results__stage :global(.results__controls) {
+    display: none;
+  }
+
   .results__toggle {
     flex-shrink: 0;
     display: grid;
@@ -571,31 +536,6 @@ const items = projects.items.map((project, index) => {
     }
   }
 
-  @keyframes results-glow {
-    50% {
-      box-shadow:
-        inset 0 0 0 var(--border-width) var(--color-accent),
-        0 0 var(--space-l) var(--results-hint-glow);
-    }
-  }
-
-  @keyframes results-wheel {
-    0% {
-      opacity: 0;
-      translate: 0 calc(var(--space-3xs) * -0.5);
-    }
-
-    30% {
-      opacity: 1;
-    }
-
-    80%,
-    100% {
-      opacity: 0;
-      translate: 0 var(--space-3xs);
-    }
-  }
-
   @keyframes results-progress {
     from {
       scale: 0 1;
@@ -624,27 +564,80 @@ const items = projects.items.map((project, index) => {
     }
   }
 
+  /* Phones: a swipeable row of cards. scripts/carousel.ts runs the controls;
+     client-results.ts keeps every card shown and the selected logo in step */
   @media (max-width: 767px) {
     .results {
-      --results-gap: var(--space-2xl);
-      --results-tab-min: 9rem;
+      --results-gap: var(--space-m);
     }
 
+    /* The row runs to the screen edges; the side padding centres each card
+       and leaves the peek of its neighbours */
+    .results__panels {
+      position: relative;
+      display: flex;
+      gap: var(--results-slide-gap);
+      margin-inline: calc(var(--container-gutter) * -1);
+      padding-inline: calc(var(--container-gutter) + var(--results-peek));
+      overflow-x: auto;
+      overscroll-behavior-x: contain;
+      scroll-snap-type: x mandatory;
+      scroll-behavior: smooth;
+      scrollbar-width: none;
+    }
+
+    .results__panels::-webkit-scrollbar {
+      display: none;
+    }
+
+    .results__panel {
+      flex: 0 0 100%;
+      grid-area: auto;
+      align-content: start;
+      scroll-snap-align: center;
+      scroll-snap-stop: always;
+    }
+
+    .results__panel[hidden] {
+      visibility: visible;
+      opacity: 1;
+    }
+
+    /* Every card is on screen at once: no entrance per project */
+    .results__panel:not([hidden]) .results__media,
+    .results__panel:not([hidden]) .results__step {
+      animation: none;
+    }
+
+    /* Client, outcome, story, then the services; no quote */
+    .results__client {
+      display: block;
+    }
+
+    .results__headline {
+      order: 1;
+    }
+
+    .results__summary {
+      order: 2;
+    }
+
+    .results__services {
+      order: 3;
+      margin-bottom: 0;
+    }
+
+    .results__quote {
+      display: none;
+    }
+
+    /* The Services controls in place of the logos and the play button */
     .results__nav {
-      gap: var(--space-s);
-      margin-top: var(--space-xl);
+      display: none;
     }
 
-    /* The strip scrolls here: fade its ends so cut-off logos read as more */
-    .results__tabs {
-      gap: var(--space-s);
-      mask-image: linear-gradient(
-        90deg,
-        transparent,
-        var(--color-bg-inverse) var(--space-l),
-        var(--color-bg-inverse) calc(100% - var(--space-l)),
-        transparent
-      );
+    .results__stage :global(.results__controls) {
+      display: flex;
     }
   }
 </style>

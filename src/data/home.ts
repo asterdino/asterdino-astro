@@ -1,6 +1,6 @@
 /**
  * Homepage content. Section components are purely presentational and read
- * everything from here, so copy can be edited without touching markup.
+ * everything from here, so text can be edited without touching markup.
  *
  * NOTE: client names, projects, testimonials and articles are placeholder
  * content — swap in real Asterdino work before launch.
@@ -12,10 +12,10 @@ import type { ArtVariant } from '../lib/art';
    Hero
    --------------------------------------------------------------------------- */
 export const hero = {
-  eyebrow: 'Web design & development studio',
+  eyebrow: 'AI-Driven Solutions for Modern Business',
   titleLines: ['We build brands, launch websites', '& automate businesses.'],
-  lead: 'Strategy, design, and development for brands that want to grow online.',
-  primary: { label: 'Book a discovery call', href: '#contact' },
+  lead: 'Everything your business needs to stand out, convert leads, and run smarter.',
+  primary: { label: 'Book a 30-Minute Strategy Call', href: '#contact' },
   secondary: { label: 'View projects', href: '#results' },
 };
 
@@ -75,9 +75,9 @@ export interface ServiceCategory {
 
 export const services = {
   eyebrow: 'What we do',
-  title: 'Everything your brand needs to grow online',
+  title: 'Everything your business needs to grow online',
   description:
-    'Brand, websites, marketing and automation under one roof, so every part of your business works together.',
+    'From branding to intelligent automation, we bring everything together to help your business grow.',
   categories: [
     {
       id: 'websites',
@@ -117,6 +117,48 @@ export const services = {
           title: 'CMS & Headless',
           description: 'Content setups your team can edit safely, from WordPress to headless CMS.',
           icon: 'layers',
+          href: '#contact',
+        },
+      ],
+    },
+    {
+      id: 'automation',
+      label: 'AI & Automation',
+      items: [
+        {
+          title: 'Workflow Automation',
+          description: 'Connect your tools and remove repetitive admin with Zapier, Make or n8n.',
+          icon: 'workflow',
+          href: '#contact',
+        },
+        {
+          title: 'AI Chatbots & Assistants',
+          description: 'Assistants trained on your content that answer, qualify and book 24/7.',
+          icon: 'bot',
+          href: '#contact',
+        },
+        {
+          title: 'CRM & Integrations',
+          description: 'Forms, CRM, payments and inboxes wired together without the copy-paste.',
+          icon: 'plug',
+          href: '#contact',
+        },
+        {
+          title: 'Lead Automation',
+          description: 'Instant follow-ups, scoring and routing so no enquiry goes cold.',
+          icon: 'zap',
+          href: '#contact',
+        },
+        {
+          title: 'AI Content Workflows',
+          description: 'On-brand drafting, tagging and publishing pipelines that save hours.',
+          icon: 'sparkles',
+          href: '#contact',
+        },
+        {
+          title: 'Dashboards & Reporting',
+          description: 'Live reports that pull your numbers together automatically.',
+          icon: 'database',
           href: '#contact',
         },
       ],
@@ -206,48 +248,6 @@ export const services = {
       ],
     },
     {
-      id: 'automation',
-      label: 'AI & Automation',
-      items: [
-        {
-          title: 'Workflow Automation',
-          description: 'Connect your tools and remove repetitive admin with Zapier, Make or n8n.',
-          icon: 'workflow',
-          href: '#contact',
-        },
-        {
-          title: 'AI Chatbots & Assistants',
-          description: 'Assistants trained on your content that answer, qualify and book 24/7.',
-          icon: 'bot',
-          href: '#contact',
-        },
-        {
-          title: 'CRM & Integrations',
-          description: 'Forms, CRM, payments and inboxes wired together without the copy-paste.',
-          icon: 'plug',
-          href: '#contact',
-        },
-        {
-          title: 'Lead Automation',
-          description: 'Instant follow-ups, scoring and routing so no enquiry goes cold.',
-          icon: 'zap',
-          href: '#contact',
-        },
-        {
-          title: 'AI Content Workflows',
-          description: 'On-brand drafting, tagging and publishing pipelines that save hours.',
-          icon: 'sparkles',
-          href: '#contact',
-        },
-        {
-          title: 'Dashboards & Reporting',
-          description: 'Live reports that pull your numbers together automatically.',
-          icon: 'database',
-          href: '#contact',
-        },
-      ],
-    },
-    {
       id: 'care',
       label: 'Care & Support',
       items: [
@@ -322,10 +322,8 @@ export interface AiScenario {
 
 export const solutions = {
   eyebrow: 'Practical AI, no hype',
-  /* No-break space before the dash, so it never starts the second line */
-  title: 'AI for your business\u00A0— see what’s possible',
-  description:
-    'Not sure where AI fits in your business? Pick what slows your team down and see what we would build for it.',
+  title: 'See what AI can do for your business',
+  description: 'Choose what slows your team down and explore how AI can help automate it.',
   question: 'What eats most of your week?',
   /** Line under the card, for problems the examples don't cover */
   talk: {
@@ -510,8 +508,6 @@ export const industries = {
 /* ---------------------------------------------------------------------------
    Projects: shown in the client results tabs, under the services
    --------------------------------------------------------------------------- */
-export type MockupLayout = 'corporate' | 'store' | 'saas' | 'health';
-
 export interface Project {
   client: string;
   /** Logo glyph on the client results tab */
@@ -525,20 +521,21 @@ export interface Project {
   quote: { text: string; name: string; role: string };
   /** What we delivered, shown as tags in the client results */
   services: string[];
-  url: string;
+  /** The project's details page (its image links there) */
   href: string;
-  mockup: MockupLayout;
 }
 
 /** Client results: one tab per project, logos along the bottom. */
 export const results = {
-  eyebrow: 'Client results',
-  title: 'Work that moves the numbers',
-  description:
-    'What we changed, what it did for the business, and what the client says now. Pick a logo to see the story.',
+  eyebrow: 'Selected Work',
+  title: 'Products we’ve designed, built, and shipped',
+  description: 'What we changed, what it did for the business, and what the client says now.',
   labels: {
     tabs: 'Client projects',
     services: 'What we delivered',
+    view: 'View the project:',
+    previous: 'Previous project',
+    next: 'Next project',
     pause: 'Pause the project slideshow',
     play: 'Play the project slideshow',
   },
@@ -561,9 +558,7 @@ export const projects = {
         role: 'COO, Northwind',
       },
       services: ['Positioning', 'Site architecture', 'Astro build'],
-      url: 'northwind.co',
-      href: '#contact',
-      mockup: 'corporate',
+      href: '/work/logistics-website-redesign',
     },
     {
       client: 'Lumen & Co',
@@ -580,9 +575,7 @@ export const projects = {
         role: 'Founder, Lumen & Co',
       },
       services: ['Shopify theme', 'Product pages', 'Checkout UX'],
-      url: 'lumenandco.com',
-      href: '#contact',
-      mockup: 'store',
+      href: '/work/skincare-storefront',
     },
     {
       client: 'Vertex Labs',
@@ -599,9 +592,7 @@ export const projects = {
         role: 'VP Marketing, Vertex Labs',
       },
       services: ['Messaging', 'Product tours', 'Webflow system'],
-      url: 'vertexlabs.io',
-      href: '#contact',
-      mockup: 'saas',
+      href: '/work/saas-marketing-site',
     },
     {
       client: 'Halcyon Health',
@@ -618,9 +609,7 @@ export const projects = {
         role: 'Operations Lead, Halcyon Health',
       },
       services: ['Accessibility', 'Booking flow', 'Integrations'],
-      url: 'halcyonhealth.com',
-      href: '#contact',
-      mockup: 'health',
+      href: '/work/clinic-booking-platform',
     },
     {
       client: 'Brightpath',
@@ -637,9 +626,7 @@ export const projects = {
         role: 'CEO, Brightpath',
       },
       services: ['Course catalogue', 'Enrolment flow', 'Learner dashboard'],
-      url: 'brightpath.academy',
-      href: '#contact',
-      mockup: 'saas',
+      href: '/work/online-learning-platform',
     },
   ] satisfies Project[],
 };
@@ -659,9 +646,10 @@ export interface VideoReview {
 }
 
 export const videoReviews = {
-  eyebrow: 'Video reviews',
-  title: 'Hear it from our clients',
-  description: 'Short, unscripted clips from the people we build for. Pick a story to watch it with sound.',
+  eyebrow: 'Client stories',
+  title: 'Don’t just take our word for it.',
+  description:
+    'Hear directly from the people we’ve worked with and the difference we’ve made to their businesses.',
   labels: {
     list: 'Client video reviews',
     close: 'Close and return to all stories',
@@ -715,9 +703,9 @@ export interface WhyStat {
  *  PLACEHOLDER: the 14 countries, 98% and 4.9 rating are illustrative. */
 export const why = {
   eyebrow: 'Why Asterdino',
-  title: 'Why clients pick us over the other quotes',
+  title: 'In-house hire, freelancer, or Asterdino?',
   description:
-    'Design, development, brand and AI under one roof, at prices growing businesses can actually afford.',
+    'Pick Asterdino if you want a design and development team that researches first and delivers investor-ready work in days, not months.',
   compare: {
     us: 'With Asterdino',
     them: 'Without Asterdino',
@@ -728,9 +716,14 @@ export const why = {
         without: 'Big-agency fees and invoices that keep growing',
       },
       {
-        title: 'Fast from first call to launch',
-        detail: 'most websites go live in 4–6 weeks',
-        without: 'Projects that drag on for months',
+        title: 'Senior from day one',
+        detail: 'senior designers and developers on every project',
+        without: 'Hand-offs to whoever is free that week',
+      },
+      {
+        title: 'Your team, your timeline, full transparency',
+        detail: 'weekly updates and a shared project board',
+        without: 'Missed deadlines and silence between invoices',
       },
       {
         title: 'Support long after launch',
@@ -816,9 +809,9 @@ export interface Testimonial {
 /** Flat carousel: the card in front is brand blue, the rest off-white.
  *  PLACEHOLDER: the people, quotes, platforms and dates are fictional. */
 export const testimonials = {
-  eyebrow: 'Testimonials',
-  title: 'What clients say',
-  description: 'Named clients, the projects we built for them, in their own words.',
+  eyebrow: 'Client testimonials',
+  title: 'Feedback from businesses like yours',
+  description: 'A few words from the people we’ve had the pleasure of working with.',
   labels: {
     list: 'Client testimonials',
     previous: 'Previous testimonial',
@@ -897,8 +890,11 @@ export const techStack = {
    --------------------------------------------------------------------------- */
 export const contact = {
   eyebrow: 'Get started',
-  title: 'Talk to an expert,not sales',
-  intro: ['Book a discovery call or send us a message.', 'We’ll get back to you within one business day.'],
+  title: 'Talk to an expert, not sales',
+  intro: [
+    'Book a 30-minute strategy call or send us a message.',
+    'We’ll get back to you within one business day.',
+  ],
   callText:
     '30 minutes to explore your goals. No pitch, no pressure—just a focused conversation about your website.',
   benefits: [
@@ -947,14 +943,14 @@ export const contact = {
    --------------------------------------------------------------------------- */
 export const faq = {
   eyebrow: 'FAQ',
-  title: 'Common questions',
+  title: 'Frequently asked questions',
   description: 'Everything you need to know before we start working together.',
   /** PLACEHOLDER person. Photo: src/assets/team/<slugified name>.jpg (see the
    *  README there); without one the card shows their initials. */
   contact: {
     name: 'Shahriar',
     role: 'Founder & Creative Director',
-    greeting: 'Didn’t find your answer here?',
+    greeting: 'Need a little more clarity?',
     message:
       'Skip the form and talk to me directly. I’ll give you a straight answer, usually within the hour.',
     whatsappLabel: 'Chat on WhatsApp',

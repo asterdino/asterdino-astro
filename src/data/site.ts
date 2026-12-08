@@ -56,7 +56,7 @@ export const site = {
     /** Set a form endpoint (e.g. Formspree) to enable real submissions. */
     formEndpoint: '',
   },
-  primaryCta: { label: 'Book a discovery call', href: '/#contact' },
+  primaryCta: { label: 'Book a 30-Minute Strategy Call', href: '/#contact' },
 } as const;
 
 export const navigation: NavItem[] = [
@@ -90,7 +90,7 @@ export const navigation: NavItem[] = [
       cta: {
         title: 'Not sure where to start?',
         text: 'We’ll review your current site and recommend the right next step.',
-        link: { label: 'Book a discovery call', href: '/#contact' },
+        link: { label: 'Book a 30-Minute Strategy Call', href: '/#contact' },
       },
     },
   },
