@@ -16,16 +16,31 @@ export const hero = {
   titleLines: ['We build brands, launch websites', '& automate businesses.'],
   lead: 'Strategy, design, and development for brands that want to grow online.',
   primary: { label: 'Book a discovery call', href: '#contact' },
-  secondary: { label: 'View our projects', href: '#projects' },
+  secondary: { label: 'View projects', href: '#results' },
 };
 
 /* ---------------------------------------------------------------------------
    Client logos
    --------------------------------------------------------------------------- */
-export type ClientMarkShape = 'peak' | 'petals' | 'fold' | 'wave' | 'orbit' | 'arch';
+export type ClientMarkShape =
+  | 'peak'
+  | 'petals'
+  | 'fold'
+  | 'wave'
+  | 'orbit'
+  | 'arch'
+  | 'wing'
+  | 'diamond'
+  | 'hex'
+  | 'leaf'
+  | 'stack'
+  | 'frame';
 
+/** The first `slots` logos start on the wall; each slot then rolls to a logo
+ *  from the rest every few seconds (src/scripts/client-wall.ts). */
 export const clients = {
   heading: 'Teams choose us for reliable delivery',
+  slots: 6,
   logos: [
     { name: 'Northwind', mark: 'peak' },
     { name: 'Lumen & Co', mark: 'petals' },
@@ -33,6 +48,12 @@ export const clients = {
     { name: 'Halcyon', mark: 'wave' },
     { name: 'Brightpath', mark: 'orbit' },
     { name: 'Orbital', mark: 'arch' },
+    { name: 'Kestrel', mark: 'wing' },
+    { name: 'Monarch', mark: 'diamond' },
+    { name: 'Cobalt', mark: 'hex' },
+    { name: 'Fernway', mark: 'leaf' },
+    { name: 'Stackwise', mark: 'stack' },
+    { name: 'Quanta', mark: 'frame' },
   ] satisfies { name: string; mark: ClientMarkShape }[],
 };
 
@@ -274,63 +295,131 @@ export const services = {
 /* ---------------------------------------------------------------------------
    Solutions ("See what's possible")
    --------------------------------------------------------------------------- */
-export interface Solution {
-  tags: [string, string];
-  title: string;
-  goal: string;
-  build: string[];
-  result: string;
+/** One step of a scenario's flow: what happens, with an icon. */
+export interface AiFlowStep {
+  label: string;
+  icon: IconName;
+}
+
+/**
+ * An everyday problem a business owner recognises, and what AI does about
+ * it. The middle flow step is always the AI step (drawn as the glowing one).
+ */
+export interface AiScenario {
+  /** The problem as an owner would say it: the tab label */
+  pain: string;
+  /** How it goes today: shown struck through */
+  today: string;
+  /** The AI fix, in one line: the headline */
+  fix: string;
+  /** The service that delivers it */
+  service: string;
+  serviceIcon: IconName;
+  /** Trigger → AI step → result */
+  flow: [AiFlowStep, AiFlowStep, AiFlowStep];
+  outcome: string;
 }
 
 export const solutions = {
-  eyebrow: 'What we build',
-  title: 'See what’s possible',
-  description: 'Real scenarios we’ve shipped for teams like yours',
-  rowLabels: { goal: 'Goal', build: 'Build', result: 'Result' },
-  items: [
+  eyebrow: 'Practical AI, no hype',
+  /* No-break space before the dash, so it never starts the second line */
+  title: 'AI for your business\u00A0— see what’s possible',
+  description:
+    'Not sure where AI fits in your business? Pick what slows your team down and see what we would build for it.',
+  question: 'What eats most of your week?',
+  /** Line under the card, for problems the examples don't cover */
+  talk: {
+    label: 'Your bottleneck isn’t on the list?',
+    link: { label: 'Book a free AI consultation', href: '#contact' },
+  },
+  labels: {
+    tabs: 'Everyday problems AI can solve',
+    today: 'Today:',
+    flow: 'How it works',
+    plan: { label: 'Plan this with us', href: '#contact' },
+    pause: 'Pause the examples',
+    play: 'Play the examples',
+  },
+  scenarios: [
     {
-      tags: ['Marketing', 'Astro'],
-      title: 'Company Website',
-      goal: 'Credibility & inbound leads',
-      build: ['Strategy', 'Design', 'Launch'],
-      result: 'Clear story. More qualified leads.',
+      pain: 'Repeating the same answers',
+      today: 'You reply to the same questions by hand, all day long.',
+      fix: 'An assistant trained on your business answers instantly, day or night.',
+      service: 'AI Agents & Chatbots',
+      serviceIcon: 'bot',
+      flow: [
+        { label: 'A customer asks a question at 11\u00A0pm', icon: 'messages' },
+        { label: 'AI checks your FAQs, prices and calendar', icon: 'sparkles' },
+        { label: 'Answer sent and a call booked', icon: 'calendar' },
+      ],
+      outcome: 'Replies in seconds, even while you sleep.',
     },
     {
-      tags: ['Commerce', 'Shopify'],
-      title: 'Online Store',
-      goal: 'Sell direct, 24/7',
-      build: ['Catalog', 'Checkout', 'Analytics'],
-      result: 'Smoother checkout. Bigger baskets.',
+      pain: 'Chasing leads',
+      today: 'New leads sit in an inbox until someone has time to look.',
+      fix: 'Every lead is scored, researched and followed up within minutes.',
+      service: 'AI Automation',
+      serviceIcon: 'workflow',
+      flow: [
+        { label: 'Someone fills in your contact form', icon: 'pointer' },
+        { label: 'AI scores the lead and researches the company', icon: 'sparkles' },
+        { label: 'Hot leads land in your CRM with a draft reply', icon: 'target' },
+      ],
+      outcome: 'No lead goes cold, and your team calls the right ones first.',
     },
     {
-      tags: ['SaaS', 'Product'],
-      title: 'Product Landing Page',
-      goal: 'Trial & demo sign-ups',
-      build: ['Messaging', 'Design', 'A/B test'],
-      result: 'Sharper pitch. More trials.',
+      pain: 'Copy-pasting data',
+      today: 'Someone retypes invoices and orders from one system into another.',
+      fix: 'AI reads the documents and fills in your tools for you.',
+      service: 'AI Integrations',
+      serviceIcon: 'plug',
+      flow: [
+        { label: 'An invoice arrives by email', icon: 'mail' },
+        { label: 'AI reads the PDF and checks the numbers', icon: 'sparkles' },
+        { label: 'Entered into your accounts, ready to approve', icon: 'database' },
+      ],
+      outcome: 'Hours of data entry gone, with fewer typos.',
     },
     {
-      tags: ['Growth', 'SEO'],
-      title: 'SEO Overhaul',
-      goal: 'Organic visibility',
-      build: ['Audit', 'Fix', 'Content'],
-      result: 'Faster pages. Higher rankings.',
+      pain: 'Guessing what works',
+      today: 'Your numbers live in five dashboards and nobody joins them up.',
+      fix: 'AI pulls it all together and tells you what changed, and why.',
+      service: 'Data & Insights',
+      serviceIcon: 'chart-line',
+      flow: [
+        { label: 'Sales, ads and website data', icon: 'layers' },
+        { label: 'AI spots the trends and the outliers', icon: 'sparkles' },
+        { label: 'A plain-English report every Monday', icon: 'file-text' },
+      ],
+      outcome: 'Decisions based on numbers, not hunches.',
     },
     {
-      tags: ['Brand', 'Identity'],
-      title: 'Brand Refresh',
-      goal: 'Stand out in the market',
-      build: ['Logo', 'System', 'Guidelines'],
-      result: 'One look. Everywhere.',
+      pain: 'Visitors who don’t buy',
+      today: 'Visitors search your site, find nothing useful and leave.',
+      fix: 'Your site understands what people mean and shows the right thing first.',
+      service: 'AI-Powered Websites',
+      serviceIcon: 'app-window',
+      flow: [
+        { label: 'A visitor types “gift for a runner”', icon: 'search' },
+        { label: 'AI understands what they are after', icon: 'sparkles' },
+        { label: 'The right products, on the first try', icon: 'bag' },
+      ],
+      outcome: 'More visitors find what they came for.',
     },
     {
-      tags: ['Internal', 'Portal'],
-      title: 'Client Portal',
-      goal: 'Self-service for customers',
-      build: ['Auth', 'Dashboard', 'Integrations'],
-      result: 'Fewer emails. Happier clients.',
+      pain: 'Not sure where to start',
+      today: 'You know AI matters, but not where it fits in your business.',
+      fix: 'We map how your week runs and show where AI pays off first.',
+      service: 'AI Consultation',
+      serviceIcon: 'brain',
+      flow: [
+        { label: 'A relaxed 45-minute call', icon: 'phone-call' },
+        { label: 'We map your workflows and find the quick wins', icon: 'sparkles' },
+        { label: 'A phased plan with costs and expected returns', icon: 'rocket' },
+      ],
+      outcome: 'A clear first step, without the guesswork.',
     },
-  ] satisfies Solution[],
+  ] satisfies AiScenario[],
 };
 
 /* ---------------------------------------------------------------------------
@@ -343,7 +432,7 @@ export const process = {
     'Clear milestones, constant communication, and zero guesswork. Here’s how we get from idea to launch.',
   steps: [
     {
-      title: 'Discovery & Strategy',
+      title: 'Discovery + Strategy + Planning',
       text: 'We map your goals, audience and competitors, then define clear metrics for what success looks like.',
     },
     {
@@ -369,6 +458,8 @@ export interface Industry {
   title: string;
   text: string;
   art: ArtVariant;
+  /** The industry's page (placeholders until the pages exist) */
+  href: string;
 }
 
 export const industries = {
@@ -381,169 +472,408 @@ export const industries = {
       title: 'SaaS',
       text: 'Product-led sites that explain complex software simply and turn visitors into trials and demos.',
       art: 'bars',
+      href: '/industries/saas',
     },
     {
       title: 'Agencies',
       text: 'Portfolio-driven websites that showcase your best work and make it easy for clients to say yes.',
       art: 'prism',
+      href: '/industries/agencies',
     },
     {
       title: 'eCommerce',
       text: 'Fast, beautiful storefronts with frictionless checkout, rich product pages and smart merchandising.',
       art: 'orbs',
+      href: '/industries/ecommerce',
     },
     {
       title: 'Healthcare',
       text: 'Accessible, trustworthy sites with clear booking journeys and privacy built in from day one.',
       art: 'rings',
+      href: '/industries/healthcare',
     },
     {
       title: 'Finance',
       text: 'Credible, compliant websites that make complex products clear and build confidence at every step.',
       art: 'grid',
+      href: '/industries/finance',
     },
     {
       title: 'Real Estate',
       text: 'Listing-rich sites with powerful search, beautiful galleries and lead capture that actually converts.',
       art: 'waves',
+      href: '/industries/real-estate',
     },
   ] satisfies Industry[],
 };
 
 /* ---------------------------------------------------------------------------
-   Projects (stacking cards)
+   Projects: shown in the client results tabs, under the services
    --------------------------------------------------------------------------- */
 export type MockupLayout = 'corporate' | 'store' | 'saas' | 'health';
-export type ProjectTint = 'blue' | 'sky' | 'mint' | 'lilac';
 
 export interface Project {
   client: string;
+  /** Logo glyph on the client results tab */
+  mark: ClientMarkShape;
   title: string;
   category: string;
   year: string;
-  tags: string[];
-  metric: { value: string; label: [string, string]; note: string };
-  challenge: string;
-  approach: string;
-  outcome: string;
+  /** Client results: the outcome in one sentence, a short story and a quote */
+  headline: string;
+  summary: string;
+  quote: { text: string; name: string; role: string };
+  /** What we delivered, shown as tags in the client results */
+  services: string[];
   url: string;
   href: string;
-  tint: ProjectTint;
   mockup: MockupLayout;
 }
 
+/** Client results: one tab per project, logos along the bottom. */
+export const results = {
+  eyebrow: 'Client results',
+  title: 'Work that moves the numbers',
+  description:
+    'What we changed, what it did for the business, and what the client says now. Pick a logo to see the story.',
+  labels: {
+    tabs: 'Client projects',
+    services: 'What we delivered',
+    pause: 'Pause the project slideshow',
+    play: 'Play the project slideshow',
+  },
+};
+
 export const projects = {
-  eyebrow: 'Selected work',
-  title: 'Featured projects',
-  description: 'Real launches, real outcomes. We measure success by results, not deliverables.',
-  cta: { label: 'View all projects', href: '#projects' },
-  labels: { challenge: 'Challenge', approach: 'Approach', outcome: 'Outcome', view: 'View project' },
   items: [
     {
       client: 'Northwind',
+      mark: 'peak',
       title: 'Logistics Website Redesign',
       category: 'Corporate website',
       year: '2026',
-      tags: ['Website', 'Astro'],
-      metric: { value: '148%', label: ['more', 'leads'], note: 'Qualified demo requests in 90 days.' },
-      challenge:
-        'An outdated site buried their best services and generated almost no qualified inbound leads.',
-      approach:
-        'New positioning, a clearer sitemap and a fast Astro build with conversion-focused page templates.',
-      outcome: 'A site the sales team now sends proudly, with a measurable lift in demo requests.',
+      headline: 'A logistics brand that finally sells as well as it ships.',
+      summary:
+        'We rebuilt the positioning, sitemap and page templates on a fast Astro build, so freight buyers reach the right service and book a demo without waiting on a sales call.',
+      quote: {
+        text: 'Our sales team used to apologise for the website. Now it’s the first link they send.',
+        name: 'Alex Rivera',
+        role: 'COO, Northwind',
+      },
+      services: ['Positioning', 'Site architecture', 'Astro build'],
       url: 'northwind.co',
       href: '#contact',
-      tint: 'blue',
       mockup: 'corporate',
     },
     {
       client: 'Lumen & Co',
+      mark: 'petals',
       title: 'Skincare Storefront',
       category: 'E-commerce',
       year: '2026',
-      tags: ['E-commerce', 'Shopify'],
-      metric: { value: '2.3×', label: ['conversion', 'rate'], note: 'After launching the new storefront.' },
-      challenge: 'A slow theme and clunky checkout were losing customers on mobile at the very last step.',
-      approach: 'Custom Shopify theme, streamlined product pages, bundles and a one-page mobile checkout.',
-      outcome: 'Higher conversion, bigger average orders and a brand that finally feels premium online.',
+      headline: 'A premium skincare brand with a checkout to match.',
+      summary:
+        'A custom Shopify theme, richer product pages and a one-page mobile checkout turned last-step drop-offs into orders, while smart bundles lifted the average basket.',
+      quote: {
+        text: 'The store finally feels like the product. Customers tell us buying from us is a pleasure.',
+        name: 'Sarah Jenkins',
+        role: 'Founder, Lumen & Co',
+      },
+      services: ['Shopify theme', 'Product pages', 'Checkout UX'],
       url: 'lumenandco.com',
       href: '#contact',
-      tint: 'sky',
       mockup: 'store',
     },
     {
       client: 'Vertex Labs',
+      mark: 'fold',
       title: 'SaaS Marketing Site',
       category: 'Product website',
       year: '2025',
-      tags: ['SaaS', 'Webflow'],
-      metric: { value: '87%', label: ['more', 'trials'], note: 'Free-trial sign-ups quarter on quarter.' },
-      challenge:
-        'A technical product explained with technical jargon — visitors left before understanding the value.',
-      approach:
-        'Message-first rewrite, interactive product tours and a modular page system for the growth team.',
-      outcome: 'Visitors get it in seconds, and the team ships new landing pages without developers.',
+      headline: 'Complex software, understood in the first five seconds.',
+      summary:
+        'A message-first rewrite, interactive product tours and a modular page system mean visitors see the value fast, and the growth team ships new pages without a developer.',
+      quote: {
+        text: 'We launch a landing page in an afternoon now. The trials followed the clarity.',
+        name: 'Michael Chen',
+        role: 'VP Marketing, Vertex Labs',
+      },
+      services: ['Messaging', 'Product tours', 'Webflow system'],
       url: 'vertexlabs.io',
       href: '#contact',
-      tint: 'mint',
       mockup: 'saas',
     },
     {
       client: 'Halcyon Health',
+      mark: 'wave',
       title: 'Clinic Booking Platform',
       category: 'Web app & website',
       year: '2025',
-      tags: ['Healthcare', 'Web app'],
-      metric: { value: '40%', label: ['fewer', 'calls'], note: 'Phone bookings moved to self-service.' },
-      challenge: 'Patients could only book by phone, overwhelming front-desk staff during peak hours.',
-      approach:
-        'Accessible website plus an online booking flow integrated with their practice management system.',
-      outcome: 'Front desk freed up, patients book in under a minute, and accessibility scores hit 100.',
+      headline: 'Booking an appointment now takes under a minute.',
+      summary:
+        'An accessible website and an online booking flow wired into the practice system moved routine bookings off the phone and gave the front desk its mornings back.',
+      quote: {
+        text: 'Patients book themselves, the phones are quiet, and our accessibility score is a perfect 100.',
+        name: 'Priya Patel',
+        role: 'Operations Lead, Halcyon Health',
+      },
+      services: ['Accessibility', 'Booking flow', 'Integrations'],
       url: 'halcyonhealth.com',
       href: '#contact',
-      tint: 'lilac',
       mockup: 'health',
+    },
+    {
+      client: 'Brightpath',
+      mark: 'orbit',
+      title: 'Online Learning Platform',
+      category: 'Web app & website',
+      year: '2025',
+      headline: 'A course catalogue students finish, not just start.',
+      summary:
+        'A clearer course catalogue, guided enrolment and a learner dashboard that shows progress at a glance turned a confusing signup into a path students actually complete.',
+      quote: {
+        text: 'Enrolments are up, support tickets are down, and students finally know what to do next.',
+        name: 'Daniel Okafor',
+        role: 'CEO, Brightpath',
+      },
+      services: ['Course catalogue', 'Enrolment flow', 'Learner dashboard'],
+      url: 'brightpath.academy',
+      href: '#contact',
+      mockup: 'saas',
     },
   ] satisfies Project[],
 };
 
 /* ---------------------------------------------------------------------------
+   Video reviews (under the client results)
+   PLACEHOLDER: the people and quotes are fictional and the clips are test
+   videos. Put real files in public/videos/ and set `src` (e.g.
+   '/videos/nadia.mp4') and ideally `poster` (a still, e.g. '/videos/nadia.jpg').
+   --------------------------------------------------------------------------- */
+export interface VideoReview {
+  name: string;
+  role: string;
+  quote: string;
+  src: string;
+  poster?: string;
+}
+
+export const videoReviews = {
+  eyebrow: 'Video reviews',
+  title: 'Hear it from our clients',
+  description: 'Short, unscripted clips from the people we build for. Pick a story to watch it with sound.',
+  labels: {
+    list: 'Client video reviews',
+    close: 'Close and return to all stories',
+    cue: 'Play',
+  },
+  items: [
+    {
+      name: 'Nadia Rahman',
+      role: 'Head of Growth, Kestrel Health',
+      quote:
+        'They rebuilt our slow WordPress site, wired every form into our CRM and set up reporting we actually read.',
+      src: 'https://d20nq15pdc4uu8.cloudfront.net/Recreate+Ai+Update+Review+Video.mp4', // TEST video — replace
+    },
+    {
+      name: 'Oliver Grant',
+      role: 'Founder, Northline Coffee',
+      quote: 'Our brand finally looks like the company we’ve become.',
+      src: 'https://d20nq15pdc4uu8.cloudfront.net/Empressa+Ai+Upate+Review+Video+twitter.mp4', // TEST video — replace
+    },
+    {
+      name: 'Tanvir Hossain',
+      role: 'COO, Meridian Logistics',
+      quote: 'The AI assistant clears our inbox overnight.',
+      src: 'https://d20nq15pdc4uu8.cloudfront.net/Nashrr+update+Review+Video.mp4', // TEST video — replace
+    },
+  ] as VideoReview[],
+};
+
+/* ---------------------------------------------------------------------------
+   Why Asterdino
+   --------------------------------------------------------------------------- */
+/** One line of the comparison: working with the studio (title, then a muted
+ *  aside), and opposite it, on the same line, the usual alternative. */
+export interface WhyRow {
+  title: string;
+  detail: string;
+  without: string;
+}
+
+/** A headline number in the track record row */
+export interface WhyStat {
+  value: string;
+  label: string;
+}
+
+/** Under the video reviews: a with / without comparison, then the track
+ *  record. That row has a dark notched card linking to the testimonials,
+ *  headline numbers, the average rating with the platforms it comes from,
+ *  and a strip of quotes taken from `testimonials`.
+ *  Card photo: src/assets/why/record.jpg (see the README there).
+ *  PLACEHOLDER: the 14 countries, 98% and 4.9 rating are illustrative. */
+export const why = {
+  eyebrow: 'Why Asterdino',
+  title: 'Why clients pick us over the other quotes',
+  description:
+    'Design, development, brand and AI under one roof, at prices growing businesses can actually afford.',
+  compare: {
+    us: 'With Asterdino',
+    them: 'Without Asterdino',
+    rows: [
+      {
+        title: 'Agency quality, without agency prices',
+        detail: 'a fixed quote you can plan around',
+        without: 'Big-agency fees and invoices that keep growing',
+      },
+      {
+        title: 'Fast from first call to launch',
+        detail: 'most websites go live in 4–6 weeks',
+        without: 'Projects that drag on for months',
+      },
+      {
+        title: 'Support long after launch',
+        detail: '30 days of free fixes, then care plans',
+        without: 'Freelancers who vanish once they’re paid',
+      },
+      {
+        title: 'Websites built to win customers',
+        detail: 'custom design, fast code, SEO ready',
+        without: 'Template sites that look fine but never sell',
+      },
+      {
+        title: 'A brand people remember',
+        detail: 'logo, identity and guidelines',
+        without: 'A patchwork of logos, fonts and colours',
+      },
+      {
+        title: 'AI that saves you real hours',
+        detail: 'chatbots, lead follow-up and reporting',
+        without: 'AI hype with nothing you can actually use',
+      },
+      {
+        title: 'Marketing that keeps leads coming',
+        detail: 'SEO, analytics and conversion tweaks',
+        without: 'A launch, then nobody finds the site',
+      },
+    ] as WhyRow[],
+  },
+  record: {
+    title: 'Trusted by clients in 14 countries',
+    text: 'From local shops to funded startups',
+    reviews: { label: 'Read reviews', href: '#testimonials' },
+    stats: [
+      { value: '08+', label: 'Years designing and building for the web' },
+      { value: '$3.2M', label: 'Revenue generated by products we’ve built' },
+      { value: '75+', label: 'Projects delivered for clients worldwide' },
+      { value: '98%', label: 'Projects delivered on the agreed date' },
+    ] as WhyStat[],
+    /** Average rating, and the platforms (from `testimonials.platforms`)
+     *  whose logos sit beside it */
+    rating: {
+      score: '4.9',
+      outOf: 5,
+      platforms: ['Clutch', 'Fiverr Pro', 'Upwork'] as ReviewPlatform[],
+    },
+    labels: {
+      stats: 'Our track record',
+      rating: 'Average client rating',
+      outOf: 'out of',
+      platforms: 'Rated on',
+      quotes: 'From our client reviews',
+    },
+  },
+};
+
+/* ---------------------------------------------------------------------------
    Testimonials
    --------------------------------------------------------------------------- */
+/* PLACEHOLDER platforms: wordmarks in public/brand/platforms; `ratio` is each
+   file's viewBox width / height, so every logo keeps its true proportions */
+const reviewPlatforms = [
+  { name: 'Clutch', logo: '/brand/platforms/clutch.svg', ratio: 405.7 / 115 },
+  { name: 'Upwork', logo: '/brand/platforms/upwork.svg', ratio: 1029 / 285.2 },
+  { name: 'Fiverr Pro', logo: '/brand/platforms/fiverr-pro.svg', ratio: 139 / 34 },
+] as const;
+
+export type ReviewPlatform = (typeof reviewPlatforms)[number]['name'];
+
+/** A testimonial quote marks its key phrases with **double asterisks**: those
+ *  read bold, over a marker stroke.
+ *  `company` must match a name in `clients.logos` (its mark shows on the card).
+ *  `source` is the platform the review was left on; `date` is when it was
+ *  given, as YYYY-MM (shown as e.g. "Mar 2026"). */
+export interface Testimonial {
+  name: string;
+  role: string;
+  company: string;
+  source: ReviewPlatform;
+  date: `${number}-${number}`;
+  quote: string;
+}
+
+/** Flat carousel: the card in front is brand blue, the rest off-white.
+ *  PLACEHOLDER: the people, quotes, platforms and dates are fictional. */
 export const testimonials = {
+  eyebrow: 'Testimonials',
   title: 'What clients say',
+  description: 'Named clients, the projects we built for them, in their own words.',
+  labels: {
+    list: 'Client testimonials',
+    previous: 'Previous testimonial',
+    next: 'Next testimonial',
+    /** "Review on <platform>", on each card */
+    source: 'Review on',
+  },
+  platforms: reviewPlatforms,
   items: [
     {
       name: 'Alex Rivera',
       role: 'COO, Northwind',
+      company: 'Northwind',
+      source: 'Clutch',
+      date: '2026-03',
       quote:
-        'They didn’t just redesign our website; they rethought how we tell our story. Our sales team finally has a site they’re proud of.',
+        'They didn’t just redesign our website; they **rethought how we tell our story**. Our sales team finally has **a site they’re proud of**.',
     },
     {
       name: 'Sarah Jenkins',
       role: 'Founder, Lumen & Co',
+      company: 'Lumen & Co',
+      source: 'Upwork',
+      date: '2026-01',
       quote:
-        '“Finally, a studio that cares about conversion as much as aesthetics. The new store paid for itself in weeks.”',
+        'Finally, a studio that cares about **conversion as much as aesthetics**. The new store **paid for itself in weeks**.',
     },
     {
       name: 'Michael Chen',
       role: 'VP Marketing, Vertex Labs',
+      company: 'Vertex Labs',
+      source: 'Fiverr Pro',
+      date: '2025-11',
       quote:
-        '“They understood our complex product and turned it into a site that just works. Worth every penny.”',
+        'They understood our complex product and turned it into **a site that just works**. Worth every penny.',
     },
     {
       name: 'Priya Patel',
       role: 'Operations Lead, Halcyon Health',
+      company: 'Halcyon',
+      source: 'Clutch',
+      date: '2025-09',
       quote:
-        'Accessible, fast and beautifully simple. Patients love booking online and our phones finally stopped ringing off the hook.',
+        'Accessible, fast and beautifully simple. **Patients love booking online** and our phones finally stopped ringing off the hook.',
     },
     {
       name: 'Daniel Okafor',
       role: 'CEO, Brightpath',
+      company: 'Brightpath',
+      source: 'Upwork',
+      date: '2025-06',
       quote:
-        'Clear process, honest timelines and a launch with zero drama. We’ve already started our next project together.',
+        '**Clear process, honest timelines** and a launch with zero drama. We’ve already started **our next project together**.',
     },
-  ],
+  ] satisfies Testimonial[],
 };
 
 /* ---------------------------------------------------------------------------
@@ -567,7 +897,7 @@ export const techStack = {
    --------------------------------------------------------------------------- */
 export const contact = {
   eyebrow: 'Get started',
-  title: 'Let’s talk about your project',
+  title: 'Talk to an expert,not sales',
   intro: ['Book a discovery call or send us a message.', 'We’ll get back to you within one business day.'],
   callText:
     '30 minutes to explore your goals. No pitch, no pressure—just a focused conversation about your website.',
@@ -576,18 +906,38 @@ export const contact = {
     'Discuss scope, stack and integrations',
     'Get a ballpark timeline and budget',
   ],
-  formTitle: 'Schedule a discovery call',
-  formText:
-    'Tell us about your goals, and we’ll tailor our expertise to fit your needs. Fill out the form below, and we’ll get back to you soon.',
-  subjects: [
-    'Website design',
-    'Website development',
-    'E-commerce store',
-    'SEO & performance',
-    'Branding & identity',
-    'Care & maintenance',
-  ],
-  privacyNote: 'We’ll only use your info to respond to your inquiry.',
+  /* The form card. Its service pills are the category labels of `services` above. */
+  form: {
+    fields: {
+      name: { label: 'Your name', placeholder: 'Enter your name' },
+      email: { label: 'Your email', placeholder: 'you@company.com' },
+      service: { label: 'Services needed', hint: 'Pick all that apply' },
+      budget: { label: 'Tentative budget' },
+      details: {
+        label: 'Project details',
+        placeholder: 'Your goal, your timeline, anything we should know',
+      },
+    },
+    /** Order of the service pills, by `services` category id */
+    serviceOrder: ['websites', 'automation', 'brand', 'growth', 'care'],
+    budgets: ['<$2k', '$2k–$5k', '$5k–$10k', '$10k–$20k', 'Not sure'],
+    attach: {
+      title: 'Attach a brief, mockup or idea',
+      hint: 'Optional · up to 3 files, 10 MB total · PDF, Office, images or ZIP',
+      remove: 'Remove',
+      maxFiles: 3,
+      maxBytes: 10 * 1024 * 1024,
+      accept: '.pdf,.doc,.docx,.ppt,.pptx,.xls,.xlsx,.key,.txt,.png,.jpg,.jpeg,.gif,.webp,.svg,.zip',
+      tooMany: 'You can attach up to 3 files.',
+      tooBig: 'Attachments can be 10 MB in total.',
+      badType: 'That file type isn’t supported. Try PDF, Office, an image or ZIP.',
+    },
+    consent: {
+      text: 'By submitting, you agree to be contacted about your request. See our',
+      terms: { label: 'Terms', href: '/terms' },
+      privacy: { label: 'Privacy Policy', href: '/privacy' },
+    },
+  },
   submitLabel: 'Send message',
   successMessage: 'Thanks! Your message is on its way — we’ll reply within one business day.',
 };
@@ -599,6 +949,19 @@ export const faq = {
   eyebrow: 'FAQ',
   title: 'Common questions',
   description: 'Everything you need to know before we start working together.',
+  /** PLACEHOLDER person. Photo: src/assets/team/<slugified name>.jpg (see the
+   *  README there); without one the card shows their initials. */
+  contact: {
+    name: 'Shahriar',
+    role: 'Founder & Creative Director',
+    greeting: 'Didn’t find your answer here?',
+    message:
+      'Skip the form and talk to me directly. I’ll give you a straight answer, usually within the hour.',
+    whatsappLabel: 'Chat on WhatsApp',
+    /** Pre-filled first message in WhatsApp */
+    whatsappText: 'Hi Shahriar, I have a question about a website project.',
+    emailLabel: 'Prefer to email?',
+  },
   items: [
     {
       question: 'How long does a typical website project take?',
@@ -641,40 +1004,4 @@ export const faq = {
         'That’s exactly what discovery is for. We’ll review your current site, goals and audience, and recommend the highest-impact next step—whatever it is.',
     },
   ],
-};
-
-/* ---------------------------------------------------------------------------
-   Blog
-   --------------------------------------------------------------------------- */
-export const blog = {
-  eyebrow: 'From our blog',
-  title: 'Articles & insights',
-  cta: { label: 'All articles', href: '#blog' },
-  readMore: 'Read more',
-  posts: [
-    {
-      category: 'Development',
-      title: 'Astro vs WordPress',
-      excerpt:
-        'A clear decision framework for when a static-first site wins—and when a traditional CMS still makes sense.',
-      href: '#blog',
-      art: 'prism',
-    },
-    {
-      category: 'Launch & Ops',
-      title: 'The Launch Checklist',
-      excerpt:
-        'What to verify before going live—redirects, analytics, forms, accessibility, performance and SEO basics.',
-      href: '#blog',
-      art: 'grid',
-    },
-    {
-      category: 'Growth & Measurement',
-      title: 'Measure What Matters',
-      excerpt:
-        'How to track website impact using conversion rate, lead quality and speed instead of vanity metrics.',
-      href: '#blog',
-      art: 'bars',
-    },
-  ] satisfies { category: string; title: string; excerpt: string; href: string; art: ArtVariant }[],
 };

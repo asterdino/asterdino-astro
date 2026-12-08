@@ -2,20 +2,21 @@
 import Section from '../layout/Section.astro';
 import Button from '../ui/Button.astro';
 import Icon from '../ui/Icon.astro';
-import AbstractArt from '../art/AbstractArt.astro';
-import { contact } from '../../data/home';
+import { contact, services } from '../../data/home';
 import { site } from '../../data/site';
+
+const { form: copy } = contact;
+const { fields, attach } = copy;
+const serviceChoices = copy.serviceOrder
+  .map((id) => services.categories.find((category) => category.id === id))
+  .filter((category) => category !== undefined);
 ---
 
-<Section id="contact" tone="none" notch="both" class="contact" aria-labelledby="contact-title">
-  <div class="contact__backdrop" aria-hidden="true">
-    <AbstractArt variant="ribbons" seed="contact" />
-  </div>
-
+<Section id="contact" tone="subtle" notch="both" class="contact" aria-labelledby="contact-title">
   <div class="container contact__grid">
     <div class="contact__intro" data-reveal>
       <div class="contact__intro-head">
-        <p class="eyebrow contact__eyebrow">{contact.eyebrow}</p>
+        <p class="eyebrow eyebrow--slash contact__eyebrow">{contact.eyebrow}</p>
         <h2 id="contact-title" class="contact__title">
           {contact.title}
         </h2>
@@ -50,63 +51,145 @@ import { site } from '../../data/site';
     </div>
 
     <div class="contact__card" data-reveal style="--reveal-delay: 120ms">
-      <div class="contact__card-head">
-        <Icon name="phone-call" size={32} strokeWidth={1} />
-        <h3 class="contact__card-title">{contact.formTitle}</h3>
-        <p class="contact__card-text">{contact.formText}</p>
-      </div>
-
       <form
         class="form"
         action={site.contact.formEndpoint || undefined}
         method="post"
+        enctype="multipart/form-data"
         data-contact-form
         data-endpoint={site.contact.formEndpoint}
         data-success={contact.successMessage}
       >
-        <div class="form__field form__field--full">
-          <label for="contact-name">Name</label>
-          <input id="contact-name" name="name" type="text" autocomplete="name" required />
-        </div>
         <div class="form__field">
-          <label for="contact-phone">Phone</label>
-          <input id="contact-phone" name="phone" type="tel" autocomplete="tel" />
+          <label for="contact-name">
+            {fields.name.label}
+            <span class="form__required" aria-hidden="true">
+              *
+            </span>
+          </label>
+          <input
+            class="form__control"
+            id="contact-name"
+            name="name"
+            type="text"
+            autocomplete="name"
+            placeholder={fields.name.placeholder}
+            required
+          />
         </div>
+
         <div class="form__field">
-          <label for="contact-email">Business email</label>
-          <input id="contact-email" name="email" type="email" autocomplete="email" required />
+          <label for="contact-email">
+            {fields.email.label}
+            <span class="form__required" aria-hidden="true">
+              *
+            </span>
+          </label>
+          <input
+            class="form__control"
+            id="contact-email"
+            name="email"
+            type="email"
+            autocomplete="email"
+            placeholder={fields.email.placeholder}
+            required
+          />
         </div>
-        <div class="form__field">
-          <label for="contact-company">Company name</label>
-          <input id="contact-company" name="company" type="text" autocomplete="organization" />
-        </div>
-        <div class="form__field">
-          <label for="contact-subject">Subject</label>
-          <div class="form__select">
-            <select id="contact-subject" name="subject">
-              <option value="">Select</option>
-              {contact.subjects.map((subject) => (
-                <option value={subject}>{subject}</option>
-              ))}
-            </select>
-            <Icon name="chevron-down" size={16} strokeWidth={2} class="form__select-icon" />
+
+        <fieldset class="form__field form__field--full form__choices">
+          <legend class="form__legend">
+            {fields.service.label}
+            <span class="form__legend-hint">{fields.service.hint}</span>
+          </legend>
+          <div class="form__pills">
+            {serviceChoices.map((category) => (
+              <label class="form__pill">
+                <input class="visually-hidden" type="checkbox" name="services" value={category.label} />
+                <span class="form__pill-face">
+                  <Icon name="check" size={14} strokeWidth={2.5} class="form__pill-check" />
+                  {category.label}
+                </span>
+              </label>
+            ))}
           </div>
-        </div>
+        </fieldset>
+
+        <fieldset class="form__field form__field--full form__choices">
+          <legend class="form__legend">{fields.budget.label}</legend>
+          <div class="form__pills form__pills--one-line">
+            {copy.budgets.map((budget) => (
+              <label class="form__pill">
+                <input class="visually-hidden" type="radio" name="budget" value={budget} />
+                <span class="form__pill-face">{budget}</span>
+              </label>
+            ))}
+          </div>
+        </fieldset>
+
         <div class="form__field form__field--full">
-          <label for="contact-message">Message</label>
+          <label for="contact-details">
+            {fields.details.label}
+            <span class="form__required" aria-hidden="true">
+              *
+            </span>
+          </label>
           <textarea
-            id="contact-message"
+            class="form__control form__control--area"
+            id="contact-details"
             name="message"
-            rows="4"
-            placeholder="Tell us about your project…"
+            rows="5"
+            placeholder={fields.details.placeholder}
             required
           ></textarea>
+
+          <div
+            class="form__attach"
+            data-attach
+            data-max-files={attach.maxFiles}
+            data-max-bytes={attach.maxBytes}
+            data-msg-too-many={attach.tooMany}
+            data-msg-too-big={attach.tooBig}
+            data-msg-bad-type={attach.badType}
+            data-msg-remove={attach.remove}
+          >
+            <label class="form__drop" data-attach-drop>
+              <span class="form__drop-icon" aria-hidden="true">
+                <Icon name="paperclip" size={18} strokeWidth={1.75} />
+              </span>
+              <span class="form__drop-copy">
+                <span class="form__drop-title">{attach.title}</span>
+                <span class="form__drop-hint" data-attach-hint>
+                  {attach.hint}
+                </span>
+              </span>
+              <input
+                class="visually-hidden"
+                type="file"
+                name="attachments"
+                accept={attach.accept}
+                multiple
+                aria-describedby="contact-attach-message"
+                data-attach-input
+              />
+            </label>
+            <ul class="form__files" role="list" data-attach-list hidden></ul>
+            <p
+              class="form__attach-message"
+              id="contact-attach-message"
+              aria-live="polite"
+              data-attach-message
+            ></p>
+          </div>
         </div>
-        <p class="form__note form__field--full">{contact.privacyNote}</p>
+
         <div class="form__field--full form__actions">
           <Button type="submit">{contact.submitLabel}</Button>
-          <p class="form__status" role="status" aria-live="polite" data-form-status></p>
+          <p class="form__consent">
+            {copy.consent.text} <a href={copy.consent.terms.href}>{copy.consent.terms.label}</a> &amp;{' '}
+            <a href={copy.consent.privacy.href}>{copy.consent.privacy.label}</a>.
+          </p>
         </div>
+        <p class="form__status form__field--full" role="status" aria-live="polite" data-form-status></p>
       </form>
     </div>
   </div>
@@ -123,12 +206,6 @@ import { site } from '../../data/site';
     isolation: isolate;
   }
 
-  .contact__backdrop {
-    position: absolute;
-    inset: 0;
-    z-index: var(--z-below);
-  }
-
   .contact__grid {
     position: relative;
     display: grid;
@@ -136,31 +213,25 @@ import { site } from '../../data/site';
     gap: var(--space-m);
   }
 
-  /* Dark glass intro panel ---------------------------------------------- */
+  /* Intro: no panel of its own, it sits straight on the section's tint */
   .contact__intro {
     display: flex;
     flex-direction: column;
     justify-content: space-between;
     gap: var(--space-2xl);
-    padding: var(--space-xl);
-    border-radius: var(--radius-lg);
-    background-color: var(--color-surface-ink-glass);
-    box-shadow: inset 0 0 0 1px var(--color-border-inverse);
-    backdrop-filter: blur(var(--blur-glass-strong));
-    -webkit-backdrop-filter: blur(var(--blur-glass-strong));
-    color: var(--color-text-inverse);
   }
 
   .contact__eyebrow {
     margin-bottom: var(--space-xs);
-    color: var(--color-text-inverse-muted);
+    color: var(--color-text-muted);
   }
 
+  /* Same title tokens as every SectionHeader display title */
   .contact__title {
     margin-bottom: var(--space-xs);
-    font-size: var(--font-size-h1);
-    font-weight: var(--font-weight-medium);
-    line-height: var(--line-height-tight);
+    font-size: var(--font-size-section-title);
+    font-weight: var(--font-weight-section-title);
+    line-height: var(--line-height-section-title);
     letter-spacing: var(--letter-spacing-h1);
   }
 
@@ -170,12 +241,12 @@ import { site } from '../../data/site';
 
   .contact__intro-body {
     padding-top: var(--space-l);
-    border-top: var(--border-thin-inverse);
+    border-top: var(--border-thin);
   }
 
   .contact__call-text {
     margin-bottom: var(--space-l);
-    color: var(--color-text-inverse);
+    color: var(--color-text);
   }
 
   .contact__benefits {
@@ -183,7 +254,7 @@ import { site } from '../../data/site';
     gap: var(--space-xs);
     margin: 0 0 var(--space-xl);
     font-size: var(--font-size-small);
-    color: var(--color-text-inverse-muted);
+    color: var(--color-text-muted);
   }
 
   .contact__benefits li {
@@ -193,7 +264,7 @@ import { site } from '../../data/site';
   }
 
   .contact__benefits :global(.icon) {
-    color: var(--color-accent-muted);
+    color: var(--color-accent);
   }
 
   .contact__channels {
@@ -207,50 +278,47 @@ import { site } from '../../data/site';
     flex-direction: column;
     gap: var(--space-3xs);
     padding: var(--space-s);
+    border: var(--border-thin);
     border-radius: var(--radius-md);
-    background-color: var(--color-surface-inverse-glass);
-    transition: background-color var(--duration-base) var(--ease-standard);
+    background-color: var(--color-surface);
+    transition: border-color var(--duration-base) var(--ease-standard);
   }
 
   .contact__channel:hover {
-    background-color: var(--color-surface-inverse-glass-hover);
+    border-color: var(--color-text-strong);
   }
 
   .contact__channel .eyebrow {
-    color: var(--color-text-inverse-muted);
+    color: var(--color-text-muted);
   }
 
   .contact__channel-value {
     font-weight: var(--font-weight-medium);
   }
 
-  /* Form card ------------------------------------------------------------ */
+  /* Form card: a white panel on the tinted section, like the testimonials
+     panel; it sets its own text colour so nothing inherits from the section */
   .contact__card {
     padding: var(--space-xl);
+    border: var(--border-thin);
     border-radius: var(--radius-lg);
-    background-color: var(--color-bg-subtle);
+    background-color: var(--color-surface);
+    box-shadow: var(--shadow-ledge);
+    color: var(--color-text);
   }
 
-  .contact__card-head {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: var(--space-xs);
-    margin-bottom: var(--space-l);
-    text-align: center;
-  }
-
-  .contact__card-title {
-    font-size: var(--font-size-h4);
-    font-weight: var(--font-weight-medium);
-  }
-
-  .contact__card-text {
-    font-size: var(--copy-size-sm);
-    color: var(--color-text-muted);
-  }
-
+  /* ---- Form ---------------------------------------------------------------
+     Labels sit above off-white fields with a visible edge. A field
+     brightens to white with an accent halo when focused, so the active one is
+     always obvious. */
   .form {
+    --field-height: 3.25rem; /* 52px */
+    --field-area-height: 9rem; /* 144px */
+    --field-radius: var(--radius-md);
+    --pill-height: 2rem; /* 32px */
+    --file-name-max: 14rem;
+    --consent-max: 22rem;
+
     display: grid;
     grid-template-columns: repeat(2, 1fr);
     gap: var(--space-m) var(--space-s);
@@ -260,92 +328,303 @@ import { site } from '../../data/site';
     display: flex;
     flex-direction: column;
     gap: var(--space-2xs);
+    min-width: 0;
   }
 
   .form__field--full {
     grid-column: 1 / -1;
   }
 
-  .form label {
+  .form__field > label,
+  .form__legend {
     font-family: var(--font-mono);
     font-size: var(--font-size-eyebrow);
+    font-weight: var(--font-weight-medium);
     line-height: var(--line-height-snug);
     letter-spacing: var(--letter-spacing-eyebrow);
     text-transform: uppercase;
+    color: var(--color-text-strong);
+  }
+
+  /* Pill groups are fieldsets; the legend sits outside the flex gap */
+  .form__choices {
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+
+  .form__legend {
+    margin-bottom: var(--space-2xs);
+    padding: 0;
+  }
+
+  .form__legend-hint {
+    margin-inline-start: var(--space-2xs);
+    font-family: var(--font-sans);
+    font-weight: var(--font-weight-regular);
+    letter-spacing: var(--letter-spacing-normal);
+    text-transform: none;
     color: var(--color-text-muted);
   }
 
-  .form input,
-  .form select,
-  .form textarea {
-    width: 100%;
-    min-height: var(--input-height);
-    padding: var(--space-xs) var(--space-s);
-    border: var(--border-thin);
-    border-radius: var(--radius-xs);
-    background-color: var(--color-surface);
-    color: var(--color-text);
-    font-size: var(--font-size-small);
-    transition:
-      border-color var(--duration-base) var(--ease-standard),
-      background-color var(--duration-base) var(--ease-standard);
+  .form__required {
+    margin-inline-start: var(--space-3xs);
+    color: var(--color-accent);
   }
 
-  .form textarea {
+  /* The shared field box: inputs, selects and the textarea all wear it */
+  .form__control {
+    width: 100%;
+    min-height: var(--field-height);
+    border: var(--border-width) solid var(--color-border-strong);
+    border-radius: var(--field-radius);
+    padding: var(--space-xs) var(--space-s);
+    color: var(--color-text-strong);
+    font-size: var(--font-size-body);
+    transition:
+      border-color var(--duration-base) var(--ease-standard),
+      background-color var(--duration-base) var(--ease-standard),
+      box-shadow var(--duration-base) var(--ease-standard);
+  }
+
+  .form__control--area {
+    min-height: var(--field-area-height);
+    line-height: var(--copy-line-height);
     resize: vertical;
   }
 
-  .form input:hover,
-  .form select:hover,
-  .form textarea:hover {
-    border-color: var(--color-text-strong);
+  .form__control::placeholder {
+    color: var(--color-text-placeholder);
   }
 
-  .form input:focus-visible,
-  .form select:focus-visible,
-  .form textarea:focus-visible {
+  .form__control:hover {
+    border-color: var(--color-border-hover);
+  }
+
+  .form__control:focus-visible {
     outline: none;
     border-color: var(--color-accent);
-    box-shadow: 0 0 0 3px var(--color-accent-subtle);
+    box-shadow: var(--shadow-focus-halo);
   }
 
-  .form input[aria-invalid='true'],
-  .form textarea[aria-invalid='true'] {
+  .form__control[aria-invalid='true'] {
     border-color: var(--color-accent-hover);
+    background-color: var(--color-accent-faint);
   }
 
-  .form textarea::placeholder {
+  /* Pills: services take several (checkboxes), budget takes one (radios).
+     The real input is visually hidden; the face beside it carries the look
+     and shows its focus ring. */
+  .form__pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2xs);
+  }
+
+  /* Budget: four short ranges that always stay on one row */
+  .form__pills--one-line {
+    flex-wrap: nowrap;
+  }
+
+  .form__pill-face {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-3xs);
+    min-height: var(--pill-height);
+    padding-inline: var(--space-xs);
+    border: var(--border-thin);
+    border-radius: var(--radius-pill);
     color: var(--color-text-muted);
-  }
-
-  .form__select {
-    position: relative;
-  }
-
-  .form__select select {
-    appearance: none;
-    padding-right: var(--space-xl);
+    font-family: var(--font-mono);
+    font-size: var(--font-size-small);
+    font-weight: var(--font-weight-light);
+    line-height: var(--line-height-tight);
+    white-space: nowrap;
     cursor: pointer;
+    user-select: none;
+    transition:
+      border-color var(--duration-base) var(--ease-standard),
+      background-color var(--duration-base) var(--ease-standard),
+      color var(--duration-base) var(--ease-standard);
   }
 
-  .form__select :global(.form__select-icon) {
-    position: absolute;
-    top: 50%;
-    right: var(--space-s);
-    translate: 0 -50%;
-    pointer-events: none;
+  .form__pill-face :global(.form__pill-check) {
+    display: none;
   }
 
-  .form__note {
-    font-size: var(--copy-size-sm);
+  .form__pill:hover .form__pill-face {
+    border-color: var(--color-border-strong);
+    color: var(--color-text-strong);
+  }
+
+  .form__pill input:checked + .form__pill-face {
+    border-color: var(--color-accent);
+    background-color: var(--color-accent);
+    color: var(--color-on-accent);
+  }
+
+  .form__pill input:checked + .form__pill-face :global(.form__pill-check) {
+    display: block;
+  }
+
+  .form__pill input:focus-visible + .form__pill-face {
+    outline: var(--focus-ring);
+    outline-offset: var(--focus-ring-offset);
+  }
+
+  /* Attachments: a dashed drop zone under the details field */
+  .form__attach {
+    display: grid;
+    gap: var(--space-2xs);
+    margin-top: var(--space-3xs);
+  }
+
+  .form__drop {
+    display: flex;
+    align-items: center;
+    gap: var(--space-s);
+    padding: var(--space-s);
+    border: var(--border-dashed);
+    border-radius: var(--field-radius);
+    background-color: var(--color-surface);
+    cursor: pointer;
+    transition: border-color var(--duration-base) var(--ease-standard);
+  }
+
+  /* Hover and drag only recolour the dashed edge */
+  .form__drop:hover,
+  .form__drop.is-dragging {
+    border-color: var(--color-accent);
+  }
+
+  .form__drop:focus-within {
+    outline: var(--focus-ring);
+    outline-offset: var(--focus-ring-offset);
+  }
+
+  .form__drop-icon {
+    display: grid;
+    flex-shrink: 0;
+    place-items: center;
+    width: var(--icon-tile-size);
+    height: var(--icon-tile-size);
+    border-radius: var(--radius-sm);
+    background-color: var(--color-bg-subtle);
+    color: var(--color-text-strong);
+  }
+
+  .form__drop-copy {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: var(--space-3xs);
+    min-width: 0;
+  }
+
+  .form__drop-title {
+    font-size: var(--font-size-small);
+    font-weight: var(--font-weight-medium);
+    color: var(--color-text-strong);
+  }
+
+  .form__drop-hint {
+    font-size: var(--font-size-eyebrow);
+    line-height: var(--line-height-snug);
     color: var(--color-text-muted);
   }
 
+  .form__files {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2xs);
+  }
+
+  .form__files :global(.form__file) {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2xs);
+    padding: var(--space-3xs) var(--space-3xs) var(--space-3xs) var(--space-xs);
+    border-radius: var(--radius-pill);
+    background-color: var(--color-bg-subtle);
+    font-size: var(--font-size-small);
+  }
+
+  .form__files :global(.form__file-name) {
+    max-width: var(--file-name-max);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    color: var(--color-text-strong);
+  }
+
+  .form__files :global(.form__file-size) {
+    font-size: var(--font-size-eyebrow);
+    color: var(--color-text-muted);
+  }
+
+  .form__files :global(.form__file-remove) {
+    display: grid;
+    place-items: center;
+    width: var(--space-l);
+    height: var(--space-l);
+    border-radius: var(--radius-pill);
+    color: var(--color-text-muted);
+    transition:
+      background-color var(--duration-fast) var(--ease-standard),
+      color var(--duration-fast) var(--ease-standard);
+  }
+
+  .form__files :global(.form__file-remove:hover) {
+    background-color: var(--color-text-strong);
+    color: var(--color-text-inverse);
+  }
+
+  .form__files :global(.form__file-remove svg) {
+    width: var(--space-s);
+    height: var(--space-s);
+  }
+
+  .form__attach-message:empty {
+    display: none;
+  }
+
+  .form__attach-message {
+    font-size: var(--font-size-small);
+    color: var(--color-accent-hover);
+  }
+
+  /* Submit row: the button, with the consent note beside it */
   .form__actions {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: var(--space-s);
+    gap: var(--space-s) var(--space-m);
+    margin-top: var(--space-2xs);
+  }
+
+  .form__consent {
+    max-width: var(--consent-max);
+    font-size: var(--font-size-eyebrow);
+    line-height: var(--line-height-body);
+    color: var(--color-text-muted);
+  }
+
+  .form__consent a {
+    font-weight: var(--font-weight-medium);
+    color: var(--color-text-strong);
+    text-decoration: underline;
+    text-decoration-color: var(--color-accent);
+    text-underline-offset: var(--space-3xs);
+    transition: color var(--duration-fast) var(--ease-standard);
+  }
+
+  .form__consent a:hover {
+    color: var(--color-accent);
+  }
+
+  .form__status:empty {
+    display: none;
   }
 
   .form__status {
@@ -360,9 +639,25 @@ import { site } from '../../data/site';
   }
 
   @media (max-width: 767px) {
-    .contact__intro,
     .contact__card {
       padding: var(--space-m);
+    }
+
+    /* Budget stays on one row: too wide for a phone, so it swipes sideways
+       (the focus ring needs the small inner padding to show) */
+    .form__pills--one-line {
+      margin-inline: calc(var(--focus-ring-offset) * -2);
+      padding: calc(var(--focus-ring-offset) * 2);
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+
+    .form__pills--one-line::-webkit-scrollbar {
+      display: none;
+    }
+
+    .form__pills--one-line .form__pill {
+      flex-shrink: 0;
     }
 
     .form,

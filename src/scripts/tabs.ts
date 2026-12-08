@@ -7,56 +7,107 @@
  *
  * Click or Arrow/Home/End keys select a tab. Only the selected tab sits in the
  * tab order (roving tabindex). A scrollable tablist keeps the selection centred.
+ *
+ * Every selection dispatches a `tabs:change` event on the root (see
+ * TabsChangeDetail), and `setupTabs(root)` returns a controller, so a section
+ * can layer behaviour on top (e.g. autoplay in client-results.ts).
  */
-export function initTabs(): void {
-  document.querySelectorAll<HTMLElement>('[data-tabs]').forEach((root) => {
-    if (root.dataset.tabsReady) return;
-    root.dataset.tabsReady = 'true';
+export const TABS_CHANGE = 'tabs:change';
 
-    const list = root.querySelector<HTMLElement>('[role="tablist"]');
-    const tabs = Array.from(root.querySelectorAll<HTMLButtonElement>('[role="tab"]'));
-    if (!list || tabs.length === 0) return;
+export interface TabsChangeDetail {
+  index: number;
+  tab: HTMLButtonElement;
+  /** `user`: a click or key press. `script`: TabsController.select(). */
+  source: 'user' | 'script';
+}
 
-    const select = (tab: HTMLButtonElement, focus = false) => {
-      tabs.forEach((item) => {
-        const isActive = item === tab;
-        item.setAttribute('aria-selected', String(isActive));
-        item.tabIndex = isActive ? 0 : -1;
-        const panelId = item.getAttribute('aria-controls');
-        const panel = panelId ? document.getElementById(panelId) : null;
-        if (panel) panel.hidden = !isActive;
+export interface TabsController {
+  readonly count: number;
+  readonly index: number;
+  /** Select a tab from code, without moving focus. */
+  select(index: number): void;
+}
+
+const controllers = new WeakMap<HTMLElement, TabsController>();
+
+/** Wires up one [data-tabs] root. Safe to call again: returns the same controller. */
+export function setupTabs(root: HTMLElement): TabsController | undefined {
+  const existing = controllers.get(root);
+  if (existing) return existing;
+
+  const list = root.querySelector<HTMLElement>('[role="tablist"]');
+  const tabs = Array.from(root.querySelectorAll<HTMLButtonElement>('[role="tab"]'));
+  if (!list || tabs.length === 0) return undefined;
+
+  let current = Math.max(
+    0,
+    tabs.findIndex((tab) => tab.getAttribute('aria-selected') === 'true'),
+  );
+
+  const select = (index: number, source: TabsChangeDetail['source'], focus = false) => {
+    const tab = tabs[index];
+    if (!tab) return;
+    current = index;
+
+    tabs.forEach((item) => {
+      const isActive = item === tab;
+      item.setAttribute('aria-selected', String(isActive));
+      item.tabIndex = isActive ? 0 : -1;
+      const panelId = item.getAttribute('aria-controls');
+      const panel = panelId ? document.getElementById(panelId) : null;
+      if (panel) panel.hidden = !isActive;
+    });
+
+    if (focus) tab.focus({ preventScroll: true });
+
+    if (list.scrollWidth > list.clientWidth) {
+      list.scrollTo({
+        left: tab.offsetLeft - (list.clientWidth - tab.offsetWidth) / 2,
+        behavior: 'smooth',
       });
+    }
 
-      if (focus) tab.focus({ preventScroll: true });
+    root.dispatchEvent(new CustomEvent<TabsChangeDetail>(TABS_CHANGE, { detail: { index, tab, source } }));
+  };
 
-      if (list.scrollWidth > list.clientWidth) {
-        list.scrollTo({
-          left: tab.offsetLeft - (list.clientWidth - tab.offsetWidth) / 2,
-          behavior: 'smooth',
-        });
-      }
-    };
+  tabs.forEach((tab, index) => {
+    tab.addEventListener('click', () => select(index, 'user'));
 
-    tabs.forEach((tab, index) => {
-      tab.addEventListener('click', () => select(tab));
+    tab.addEventListener('keydown', (event) => {
+      const last = tabs.length - 1;
+      const target =
+        event.key === 'ArrowRight'
+          ? index === last
+            ? 0
+            : index + 1
+          : event.key === 'ArrowLeft'
+            ? index === 0
+              ? last
+              : index - 1
+            : event.key === 'Home'
+              ? 0
+              : event.key === 'End'
+                ? last
+                : undefined;
 
-      tab.addEventListener('keydown', (event) => {
-        const last = tabs.length - 1;
-        const target =
-          event.key === 'ArrowRight'
-            ? tabs[index === last ? 0 : index + 1]
-            : event.key === 'ArrowLeft'
-              ? tabs[index === 0 ? last : index - 1]
-              : event.key === 'Home'
-                ? tabs[0]
-                : event.key === 'End'
-                  ? tabs[last]
-                  : undefined;
-
-        if (!target) return;
-        event.preventDefault();
-        select(target, true);
-      });
+      if (target === undefined) return;
+      event.preventDefault();
+      select(target, 'user', true);
     });
   });
+
+  const controller: TabsController = {
+    count: tabs.length,
+    get index() {
+      return current;
+    },
+    select: (index) => select(index, 'script'),
+  };
+  controllers.set(root, controller);
+  return controller;
+}
+
+/** Wires up every [data-tabs] root on the page. */
+export function initTabs(): void {
+  document.querySelectorAll<HTMLElement>('[data-tabs]').forEach((root) => setupTabs(root));
 }

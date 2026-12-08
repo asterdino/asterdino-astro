@@ -1,0 +1,598 @@
+---
+/**
+ * "Why Asterdino", under the video reviews.
+ *
+ * The title runs on one line on desktop (the header's `wide` option).
+ *
+ * Comparison: two cards side by side. With the studio is white with a
+ * hairline frame, and its head holds rays of light that an accent glow
+ * sweeps across. Without it is off-white and muted. The cards share one grid
+ * through subgrid, so each point sits on the same line as its opposite,
+ * however the copy wraps. Phones stack the two cards.
+ *
+ * Track record, underneath: a dark notched card (photo, headline, "Read
+ * reviews" down to the testimonials), then four headline numbers. Under a
+ * hairline, the average rating with the platforms' logos, and a slow strip
+ * of quotes from the testimonials. The strip pauses on hover and stands
+ * still for reduced motion.
+ *
+ * Content: `why` in src/data/home.ts; the quotes come from `testimonials`.
+ * Photo: src/assets/why/record.jpg (optional, see the README there).
+ */
+import { Image } from 'astro:assets';
+import Section from '../layout/Section.astro';
+import SectionHeader from '../ui/SectionHeader.astro';
+import Button from '../ui/Button.astro';
+import Icon from '../ui/Icon.astro';
+import { testimonials, why } from '../../data/home';
+import { findImage } from '../../lib/images';
+import { initials } from '../../lib/text';
+
+const { compare, record } = why;
+const { rating, labels } = record;
+const photo = findImage('why', 'record');
+
+/* Logos beside the rating, in the order the data lists them */
+const ratingPlatforms = rating.platforms.flatMap(
+  (name) => testimonials.platforms.find((platform) => platform.name === name) ?? [],
+);
+
+/* The strip shows each quote as plain text, without the key-phrase markers */
+const quotes = testimonials.items.map((item) => ({
+  name: item.name,
+  text: item.quote.replaceAll('**', ''),
+  photo: findImage('testimonials', item.name),
+}));
+---
+
+<Section
+  id="why"
+  tone="light"
+  notch="both"
+  class="why"
+  style={`--why-rows: ${compare.rows.length}`}
+  aria-labelledby="why-title"
+>
+  <div class="container">
+    <SectionHeader
+      id="why-title"
+      eyebrow={why.eyebrow}
+      title={why.title}
+      description={why.description}
+      display
+      wide
+    />
+
+    <div class="why__compare" data-reveal>
+      <section class="why__side why__side--us" aria-labelledby="why-us">
+        <div class="why__head">
+          <span class="why__rays" aria-hidden="true"></span>
+          <h3 class="why__label eyebrow" id="why-us">
+            {compare.us}
+          </h3>
+        </div>
+        <ul class="why__rows" role="list">
+          {compare.rows.map((row) => (
+            <li class="why__row">
+              <span class="why__mark">
+                <Icon name="check" size={18} strokeWidth={2} />
+              </span>
+              <p class="why__point">
+                <strong class="why__point-title">{row.title}</strong>{' '}
+                <span class="why__detail">({row.detail})</span>
+              </p>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      <section class="why__side why__side--them" aria-labelledby="why-them">
+        <div class="why__head">
+          <h3 class="why__label eyebrow" id="why-them">
+            {compare.them}
+          </h3>
+        </div>
+        <ul class="why__rows" role="list">
+          {compare.rows.map((row) => (
+            <li class="why__row">
+              <span class="why__mark">
+                <Icon name="close" size={14} />
+              </span>
+              <p class="why__point">{row.without}</p>
+            </li>
+          ))}
+        </ul>
+      </section>
+    </div>
+
+    <div class="why__record" data-reveal>
+      <article class="why__card notch-card" data-surface="dark" aria-labelledby="why-card-title">
+        {photo && (
+          <Image
+            src={photo}
+            alt=""
+            widths={[480, 960]}
+            sizes="(max-width: 767px) 100vw, 24rem"
+            loading="lazy"
+            class="why__photo"
+          />
+        )}
+        <div class="why__card-copy">
+          <h3 class="why__card-title" id="why-card-title">
+            {record.title}
+          </h3>
+          <p class="why__card-text">{record.text}</p>
+        </div>
+        <Button href={record.reviews.href} variant="secondary" class="why__card-button">
+          {record.reviews.label}
+        </Button>
+      </article>
+
+      <div class="why__numbers">
+        <h3 class="visually-hidden">{labels.stats}</h3>
+        {/* Label first for screen readers; the number shows on top */}
+        <dl class="why__stats">
+          {record.stats.map((stat) => (
+            <div class="why__stat">
+              <dt class="why__stat-label">{stat.label}</dt>
+              <dd class="why__stat-value">{stat.value}</dd>
+            </div>
+          ))}
+        </dl>
+
+        <div class="why__rating">
+          <p class="why__score">
+            <span class="visually-hidden">
+              {labels.rating}: {rating.score} {labels.outOf} {rating.outOf}
+            </span>
+            <span class="why__score-value" aria-hidden="true">
+              {rating.score}
+            </span>
+            <span class="why__stars" aria-hidden="true">
+              {Array.from({ length: rating.outOf }, () => (
+                <Icon name="star" size={14} />
+              ))}
+            </span>
+          </p>
+          <ul class="why__platforms" role="list" aria-label={labels.platforms}>
+            {ratingPlatforms.map((platform) => (
+              <li>
+                <img
+                  src={platform.logo}
+                  alt={platform.name}
+                  width={Math.round(platform.ratio * 16)}
+                  height="16"
+                  loading="lazy"
+                  decoding="async"
+                  class="why__platform"
+                />
+              </li>
+            ))}
+          </ul>
+        </div>
+
+        <div class="why__quotes" role="group" aria-label={labels.quotes}>
+          <div class="why__quotes-track">
+            {[false, true].map((copy) => (
+              <ul class="why__quotes-run" role="list" aria-hidden={copy ? 'true' : undefined}>
+                {quotes.map((quote) => (
+                  <li class="why__quote">
+                    {quote.photo ? (
+                      <Image
+                        src={quote.photo}
+                        alt=""
+                        widths={[64, 128]}
+                        sizes="2rem"
+                        loading="lazy"
+                        class="why__avatar"
+                      />
+                    ) : (
+                      <span class="why__avatar" aria-hidden="true">
+                        {initials(quote.name)}
+                      </span>
+                    )}
+                    <span class="visually-hidden">{quote.name}:</span>
+                    <q class="why__quote-text">{quote.text}</q>
+                  </li>
+                ))}
+              </ul>
+            ))}
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</Section>
+
+<style>
+  .why {
+    /* Comparison: the two cards share one grid, a head row and a row per
+       point (--why-rows, set from the data). Phones stack the cards, each
+       on its own rows. */
+    --why-compare-columns: 2;
+    --why-compare-rows: auto repeat(var(--why-rows), auto);
+    --why-compare-row-gap: 0;
+    --why-side-span: 1 / -1;
+    --why-list-span: 2 / -1;
+    --why-side-rows: subgrid;
+    --why-head-height: 7.25rem;
+    --why-head-pad: var(--space-l);
+    --why-row-pad: var(--space-m) var(--space-l);
+    --why-mark-size: 1.375rem;
+    --why-platform-height: 1rem;
+    /* The hairline between the stars and the logos; phones drop it, as the
+       logos wrap under the stars there */
+    --why-platforms-rule: var(--border-thin);
+    --why-platforms-indent: var(--space-m);
+    /* Head rays: the spacing of the hairlines, and the glow that sweeps
+       across them now and then */
+    --why-ray-gap: 0.5rem;
+    --why-sweep-width: 35%;
+    --why-sweep-duration: 7s;
+    /* Track record: the card's share of the row, its height and photo crop */
+    --why-record-columns: minmax(0, 1fr) minmax(0, 2.6fr);
+    --why-record-gap: var(--space-2xl);
+    --why-card-min-height: 28rem;
+    --why-photo-focus: 42% center;
+    --why-stat-columns: 4;
+    --why-stat-label-max: 12rem;
+    /* Quote strip: one full lap, the fade at either edge, each quote's width */
+    --why-quotes-duration: 60s;
+    --why-quotes-fade: var(--space-2xl);
+    --why-quote-max: 20rem;
+    --why-avatar-size: 2rem;
+  }
+
+  /* Comparison ------------------------------------------------------------- */
+  .why__compare {
+    display: grid;
+    grid-template-columns: repeat(var(--why-compare-columns), minmax(0, 1fr));
+    grid-template-rows: var(--why-compare-rows);
+    gap: var(--why-compare-row-gap) var(--space-s);
+  }
+
+  .why__side {
+    display: grid;
+    grid-row: var(--why-side-span);
+    grid-template-rows: var(--why-side-rows);
+    overflow: hidden;
+    border-radius: var(--radius-lg);
+    background-color: var(--why-side-bg);
+    box-shadow: inset 0 0 0 var(--border-width) var(--why-side-frame);
+  }
+
+  .why__side--us {
+    --why-side-bg: var(--color-surface);
+    --why-side-frame: var(--color-border);
+    --why-mark: var(--color-accent);
+    --why-point: var(--color-text-strong);
+    --eyebrow-weight: var(--font-weight-semibold);
+  }
+
+  .why__side--them {
+    --why-side-bg: var(--color-bg-subtle);
+    --why-side-frame: transparent;
+    --why-mark: var(--color-text-muted);
+    --why-point: var(--color-text-muted);
+  }
+
+  .why__head {
+    position: relative;
+    display: flex;
+    align-items: flex-end;
+    min-height: var(--why-head-height);
+    padding: var(--why-head-pad);
+  }
+
+  .why__label {
+    position: relative;
+    color: var(--why-point);
+  }
+
+  /* Hairline rays, fading out towards the label. The fill shows only
+     through the lines, so the glow lights up the lines it crosses. Inset by
+     a hairline to leave the card's frame clear. */
+  .why__rays {
+    position: absolute;
+    inset: var(--border-width);
+    container-type: inline-size;
+    overflow: hidden;
+    background-color: var(--color-border-strong);
+    mask-image:
+      repeating-linear-gradient(
+        to right,
+        var(--palette-black) 0 var(--border-width),
+        transparent 0 var(--why-ray-gap)
+      ),
+      linear-gradient(to bottom, var(--palette-black), transparent);
+    mask-composite: intersect;
+  }
+
+  .why__rays::after {
+    content: '';
+    position: absolute;
+    inset-block: 0;
+    left: 0;
+    width: var(--why-sweep-width);
+    background-image: linear-gradient(to right, transparent, var(--color-accent), transparent);
+    translate: -100% 0;
+    animation: why-sweep var(--why-sweep-duration) var(--ease-in-out) infinite;
+  }
+
+  /* Across the head, then a rest off the right edge before the next pass */
+  @keyframes why-sweep {
+    60%,
+    100% {
+      translate: 100cqi 0;
+    }
+  }
+
+  .why__rows {
+    display: grid;
+    grid-row: var(--why-list-span);
+    grid-template-rows: var(--why-side-rows);
+  }
+
+  .why__row {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--space-s);
+    padding: var(--why-row-pad);
+    border-top: var(--border-thin);
+  }
+
+  /* One box for every mark, so the copy starts on the same line in both
+     cards. It is one line of the copy tall (1lh), so the mark sits centred
+     on the first line however many lines the point wraps to. */
+  .why__mark {
+    display: grid;
+    flex-shrink: 0;
+    place-items: center;
+    width: var(--why-mark-size);
+    height: 1lh;
+    font-size: var(--copy-size);
+    color: var(--why-mark);
+  }
+
+  .why__point {
+    font-size: var(--copy-size);
+    color: var(--why-point);
+  }
+
+  .why__point-title {
+    font-weight: var(--font-weight-semibold);
+  }
+
+  .why__detail {
+    color: var(--color-text-muted);
+  }
+
+  /* Track record ----------------------------------------------------------- */
+  .why__record {
+    display: grid;
+    grid-template-columns: var(--why-record-columns);
+    align-items: end;
+    gap: var(--why-record-gap);
+    margin-top: var(--space-3xl);
+  }
+
+  .why__card {
+    position: relative;
+    isolation: isolate;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    gap: var(--space-l);
+    min-height: var(--why-card-min-height);
+    padding: var(--space-l) var(--space-l) calc(var(--notch-sm-depth) + var(--space-l));
+    overflow: hidden;
+    border-radius: var(--radius-lg);
+    background: var(--gradient-ink-glow), var(--color-bg-inverse);
+    color: var(--color-text-inverse);
+  }
+
+  /* The photo fills the card; a shade keeps the copy over it legible */
+  .why__card :global(.why__photo) {
+    position: absolute;
+    inset: 0;
+    z-index: var(--z-below);
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: var(--why-photo-focus);
+  }
+
+  .why__card::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: var(--z-below);
+    background-image: var(--gradient-photo-shade);
+  }
+
+  .why__card-copy {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2xs);
+  }
+
+  .why__card-title {
+    font-size: var(--font-size-h5);
+    font-weight: var(--font-weight-medium);
+    line-height: var(--line-height-snug);
+  }
+
+  .why__card-text {
+    font-size: var(--copy-size-sm);
+    color: var(--color-text-inverse-muted);
+  }
+
+  .why__card :global(.why__card-button) {
+    width: 100%;
+  }
+
+  .why__numbers {
+    display: grid;
+    gap: var(--space-l);
+  }
+
+  .why__stats {
+    display: grid;
+    grid-template-columns: repeat(var(--why-stat-columns), minmax(0, 1fr));
+    gap: var(--space-xl) var(--space-l);
+    padding-bottom: var(--space-xl);
+    border-bottom: var(--border-thin);
+  }
+
+  .why__stat {
+    display: flex;
+    flex-direction: column-reverse;
+    justify-content: flex-end;
+    gap: var(--space-xs);
+  }
+
+  .why__stat-value {
+    font-size: var(--font-size-h1);
+    font-weight: var(--font-weight-regular);
+    line-height: var(--line-height-tight);
+    letter-spacing: var(--letter-spacing-h1);
+    color: var(--color-text-strong);
+  }
+
+  .why__stat-label {
+    max-width: var(--why-stat-label-max);
+    font-size: var(--copy-size-sm);
+    color: var(--color-text-muted);
+  }
+
+  /* Rating: the score and stars, a hairline, then the platforms' logos */
+  .why__rating {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-s) var(--space-m);
+  }
+
+  .why__score {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2xs);
+    font-size: var(--copy-size-sm);
+    font-weight: var(--font-weight-semibold);
+    color: var(--color-text-strong);
+  }
+
+  .why__stars {
+    display: flex;
+    color: var(--color-rating-star);
+  }
+
+  .why__platforms {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-m);
+    padding-left: var(--why-platforms-indent);
+    border-left: var(--why-platforms-rule);
+  }
+
+  .why__platform {
+    width: auto;
+    height: var(--why-platform-height);
+  }
+
+  /* Quote strip: two copies of the list run left; the gap lives on each
+     quote (not the list) so a copy is exactly half the track */
+  .why__quotes {
+    --why-quotes-play: running;
+
+    overflow: hidden;
+    mask-image: linear-gradient(
+      to right,
+      transparent,
+      var(--palette-black) var(--why-quotes-fade),
+      var(--palette-black) calc(100% - var(--why-quotes-fade)),
+      transparent
+    );
+  }
+
+  .why__quotes:hover {
+    --why-quotes-play: paused;
+  }
+
+  .why__quotes-track {
+    display: flex;
+    width: max-content;
+    animation: why-quotes var(--why-quotes-duration) linear infinite;
+    animation-play-state: var(--why-quotes-play);
+  }
+
+  .why__quotes-run {
+    display: flex;
+  }
+
+  .why__quote {
+    display: flex;
+    align-items: center;
+    gap: var(--space-xs);
+    padding-right: var(--space-2xl);
+  }
+
+  /* Initials or photo (the photo is an <Image>, hence :global) */
+  .why__quote :global(.why__avatar) {
+    display: grid;
+    flex-shrink: 0;
+    place-items: center;
+    width: var(--why-avatar-size);
+    height: var(--why-avatar-size);
+    border-radius: var(--radius-pill);
+    background-color: var(--color-bg-inverse);
+    color: var(--color-text-inverse);
+    font-size: var(--font-size-eyebrow);
+    font-weight: var(--font-weight-medium);
+    object-fit: cover;
+  }
+
+  .why__quote-text {
+    display: block;
+    max-width: var(--why-quote-max);
+    overflow: hidden;
+    font-size: var(--copy-size-sm);
+    color: var(--color-text-muted);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  @keyframes why-quotes {
+    to {
+      translate: -50% 0;
+    }
+  }
+
+  @media (max-width: 1024px) {
+    .why {
+      --why-record-columns: minmax(0, 1fr) minmax(0, 1.6fr);
+      --why-record-gap: var(--space-xl);
+      --why-stat-columns: 2;
+    }
+  }
+
+  @media (max-width: 767px) {
+    .why {
+      --why-compare-columns: 1;
+      --why-compare-rows: none;
+      --why-compare-row-gap: var(--space-s);
+      --why-side-span: auto;
+      --why-list-span: auto;
+      --why-side-rows: none;
+      --why-head-height: 5rem;
+      --why-head-pad: var(--space-m);
+      --why-row-pad: var(--space-s) var(--space-m);
+      --why-record-columns: minmax(0, 1fr);
+      --why-card-min-height: 24rem;
+      --why-quotes-fade: var(--space-l);
+      --why-platforms-rule: none;
+      --why-platforms-indent: 0;
+    }
+  }
+</style>

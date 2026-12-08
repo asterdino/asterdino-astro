@@ -1,0 +1,433 @@
+---
+/**
+ * Video reviews, under the client results.
+ *
+ * Three cards side by side, the first wider. All play muted on a loop while
+ * the row is on screen. Each card's quote sits on a frosted white panel with
+ * a Play cue. Clicking a card opens it (wider), restarts it from the
+ * beginning with sound and shows a close button; while a story is open every
+ * caption steps aside. Clicking the open story pauses / resumes it (a centre
+ * disc shows the state). Clicking another card hands over: the new one opens
+ * with sound, the old one goes back to muted autoplay. Close or Esc returns
+ * to the default layout.
+ * Phones: a swipeable row; tapping plays in place.
+ *
+ * Behaviour: src/scripts/video-reviews.ts. Content: `videoReviews` in
+ * src/data/home.ts (PLACEHOLDER people, quotes and test clips).
+ */
+import Section from '../layout/Section.astro';
+import SectionHeader from '../ui/SectionHeader.astro';
+import Icon from '../ui/Icon.astro';
+import VerifiedBadge from '../ui/VerifiedBadge.astro';
+import { videoReviews } from '../../data/home';
+---
+
+<Section id="video-reviews" tone="soft" notch="both" class="reviews" aria-labelledby="video-reviews-title">
+  <div class="container">
+    <SectionHeader
+      id="video-reviews-title"
+      eyebrow={videoReviews.eyebrow}
+      title={videoReviews.title}
+      description={videoReviews.description}
+      display
+    />
+
+    <ul class="reviews__row" role="list" aria-label={videoReviews.labels.list} data-video-reviews data-reveal>
+      {videoReviews.items.map((item) => (
+        <li class="review" data-review={item.name}>
+          <video
+            class="review__video"
+            src={item.src}
+            poster={item.poster}
+            muted
+            loop
+            playsinline
+            preload="none"
+            aria-hidden="true"
+            data-review-video
+          />
+          {/* The whole card plays / pauses; the script keeps the label current */}
+          <button class="review__hit" type="button" aria-label={`Play ${item.name}’s story`} data-review-hit>
+            <span class="review__play" aria-hidden="true">
+              <Icon name="play" size={24} strokeWidth={2} class="review__icon" />
+            </span>
+          </button>
+
+          <button
+            class="review__close"
+            type="button"
+            aria-label={videoReviews.labels.close}
+            data-review-close
+          >
+            <Icon name="close" size={18} strokeWidth={2} />
+          </button>
+
+          <figure class="review__caption">
+            <blockquote class="review__quote">
+              <p>{item.quote}</p>
+            </blockquote>
+            <figcaption class="review__footer">
+              <span class="review__who">
+                <span class="review__name">
+                  {item.name}
+                  <VerifiedBadge />
+                </span>
+                <span class="review__role">{item.role}</span>
+              </span>
+              {/* Visual cue only: the whole card is the play button */}
+              <span class="review__cue" aria-hidden="true">
+                <Icon name="play" size={12} strokeWidth={2} class="review__cue-icon" />
+                {videoReviews.labels.cue}
+              </span>
+            </figcaption>
+          </figure>
+
+          <span class="review__progress" aria-hidden="true">
+            <span class="review__progress-bar" data-review-progress />
+          </span>
+        </li>
+      ))}
+    </ul>
+  </div>
+</Section>
+
+<script>
+  import { initVideoReviews } from '../../scripts/video-reviews';
+  initVideoReviews();
+</script>
+
+<style>
+  .reviews {
+    --reviews-height: clamp(24rem, 16rem + 14vw, 32rem);
+    --reviews-height-phone: 30rem;
+    --reviews-phone-card: 80%;
+    /* Share of the row each card takes, by state */
+    --reviews-grow: 1;
+    --reviews-grow-first: 1.75;
+    --reviews-grow-rest: 0.75;
+    --reviews-grow-open: 2.8;
+    --reviews-play-size: 4.5rem;
+    --reviews-play-from: 0.8;
+    --reviews-progress: 0.1875rem;
+    --reviews-quote-lines: 3;
+    --reviews-zoom: 1.03;
+    --reviews-dim: saturate(0.85) brightness(0.92);
+    --reviews-rise: 0.375rem;
+  }
+
+  /* Row ------------------------------------------------------------------- */
+  .reviews__row {
+    display: flex;
+    gap: var(--space-s);
+    height: var(--reviews-height);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  /* Default: the first story wider; an opened story takes most of the row */
+  .review {
+    --grow: var(--reviews-grow);
+
+    position: relative;
+    flex: var(--grow) 1 0;
+    min-width: 0;
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+    background-color: var(--color-media-ground);
+    color: var(--color-text-inverse);
+    isolation: isolate;
+    /* Lets a portrait video know when its card is wider than it */
+    container-type: size;
+    transition: flex-grow var(--duration-slow) var(--ease-out);
+  }
+
+  .review:first-child {
+    --grow: var(--reviews-grow-first);
+  }
+
+  .reviews__row:global(.has-active) .review {
+    --grow: var(--reviews-grow-rest);
+  }
+
+  .reviews__row:global(.has-active) .review:global(.is-active) {
+    --grow: var(--reviews-grow-open);
+  }
+
+  /* Video ----------------------------------------------------------------- */
+  .review__video {
+    position: absolute;
+    inset: 0;
+    z-index: var(--z-below);
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition:
+      transform var(--duration-slower) var(--ease-out),
+      filter var(--duration-slow) var(--ease-out);
+  }
+
+  /* A portrait recording (video-reviews.ts adds .is-portrait) in a card wider
+     than it shows the whole frame on the card's ground instead of a close
+     crop. Narrow cards still fill edge to edge. */
+  @container (min-aspect-ratio: 7 / 10) {
+    .review:global(.is-portrait) .review__video {
+      object-fit: contain;
+    }
+  }
+
+  /* Muted background state is a little calmer; the open one is full strength */
+  .review:not(:global(.is-active)) .review__video {
+    filter: var(--reviews-dim);
+  }
+
+  .review:hover .review__video {
+    transform: scale(var(--reviews-zoom));
+  }
+
+  /* Play / pause: the whole card is the button --------------------------- */
+  .review__hit {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    width: 100%;
+    cursor: pointer;
+  }
+
+  .review__hit:focus-visible {
+    outline: none;
+  }
+
+  .review:has(.review__hit:focus-visible) {
+    outline: var(--focus-ring);
+    outline-offset: var(--focus-ring-offset);
+  }
+
+  /* Centre play disc: frosted glass over the video. Shown only while the
+     opened story is paused, so the visitor sees how to resume it. */
+  .review__play {
+    display: grid;
+    place-items: center;
+    width: var(--reviews-play-size);
+    height: var(--reviews-play-size);
+    border-radius: var(--radius-pill);
+    background-color: var(--color-surface-glass-soft);
+    box-shadow: var(--shadow-glass);
+    backdrop-filter: blur(var(--blur-glass-strong));
+    color: var(--color-text-inverse);
+    opacity: 0;
+    scale: var(--reviews-play-from);
+    transition:
+      opacity var(--duration-base) var(--ease-out),
+      scale var(--duration-base) var(--ease-out);
+  }
+
+  .review:global(.is-active.is-paused) .review__play {
+    opacity: 1;
+    scale: 1;
+  }
+
+  .review__play :global(.review__icon) {
+    fill: currentColor;
+  }
+
+  /* Close: only on the opened story -------------------------------------- */
+  .review__close {
+    position: absolute;
+    top: var(--space-s);
+    right: var(--space-s);
+    z-index: var(--z-base);
+    display: grid;
+    place-items: center;
+    width: var(--icon-button-size);
+    height: var(--icon-button-size);
+    border-radius: var(--radius-pill);
+    background-color: var(--color-surface-ink-glass);
+    box-shadow: inset 0 0 0 var(--border-width) var(--color-border-inverse);
+    backdrop-filter: blur(var(--blur-glass));
+    color: var(--color-text-inverse);
+    opacity: 0;
+    visibility: hidden;
+    translate: 0 calc(var(--reviews-rise) * -1);
+    transition:
+      opacity var(--duration-base) var(--ease-out),
+      translate var(--duration-base) var(--ease-out),
+      visibility 0s linear var(--duration-base),
+      background-color var(--duration-fast) linear;
+  }
+
+  .review:global(.is-active) .review__close {
+    opacity: 1;
+    visibility: visible;
+    translate: 0 0;
+    transition-delay: var(--duration-base), var(--duration-base), 0s, 0s;
+  }
+
+  .review__close:hover {
+    background-color: var(--color-button-secondary-bg);
+    color: var(--color-text);
+  }
+
+  /* Caption: a frosted white panel along the foot of the card. Clicks pass
+     through to the card. While any story is open, every caption steps
+     aside so the videos play unobstructed. */
+  .review__caption {
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    display: grid;
+    gap: var(--space-m);
+    margin: 0;
+    padding: var(--card-pad);
+    background-color: var(--color-surface-glass-strong);
+    backdrop-filter: blur(var(--blur-glass));
+    color: var(--color-text);
+    pointer-events: none;
+    transition:
+      opacity var(--duration-base) var(--ease-out),
+      translate var(--duration-base) var(--ease-out),
+      visibility 0s linear 0s;
+  }
+
+  .reviews__row:global(.has-active) .review__caption {
+    opacity: 0;
+    visibility: hidden;
+    translate: 0 var(--space-s);
+    transition-delay: 0s, 0s, var(--duration-base);
+  }
+
+  .review__quote {
+    margin: 0;
+  }
+
+  .review__quote p {
+    display: -webkit-box;
+    overflow: hidden;
+    font-size: var(--copy-size);
+    line-height: var(--copy-line-height);
+    color: var(--color-text-strong);
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: var(--reviews-quote-lines);
+    line-clamp: var(--reviews-quote-lines);
+  }
+
+  .review__quote p::before {
+    content: '“';
+  }
+
+  .review__quote p::after {
+    content: '”';
+  }
+
+  .review__footer {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: var(--space-s);
+  }
+
+  .review__who {
+    display: grid;
+    gap: var(--space-3xs);
+    min-width: 0;
+    line-height: var(--line-height-snug);
+  }
+
+  .review__name {
+    font-size: var(--font-size-small);
+    font-weight: var(--font-weight-medium);
+  }
+
+  .review__role {
+    font-size: var(--font-size-eyebrow);
+    color: var(--color-text-muted);
+  }
+
+  .review__cue {
+    flex-shrink: 0;
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-3xs);
+    padding: var(--space-2xs) var(--space-s);
+    border-radius: var(--radius-pill);
+    background-color: var(--color-accent);
+    color: var(--color-on-accent);
+    font-size: var(--font-size-small);
+    font-weight: var(--font-weight-medium);
+    line-height: var(--line-height-heading);
+    transition: background-color var(--duration-base) var(--ease-standard);
+  }
+
+  .review:hover .review__cue {
+    background-color: var(--color-accent-hover);
+  }
+
+  .review__cue :global(.review__cue-icon) {
+    fill: currentColor;
+  }
+
+  /* How far the opened story has played ----------------------------------- */
+  .review__progress {
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    height: var(--reviews-progress);
+    background-color: var(--color-border-inverse);
+    opacity: 0;
+    transition: opacity var(--duration-base) var(--ease-out);
+  }
+
+  .review:global(.is-active) .review__progress {
+    opacity: 1;
+  }
+
+  .review__progress-bar {
+    display: block;
+    height: 100%;
+    background-color: var(--color-accent);
+    transform-origin: left;
+    scale: 0 1;
+  }
+
+  /* Phones: a swipeable row; tap plays in place --------------------------- */
+  @media (max-width: 767px) {
+    .reviews {
+      --reviews-quote-lines: 4;
+    }
+
+    .reviews__row {
+      height: var(--reviews-height-phone);
+      margin-inline: calc(var(--container-gutter) * -1);
+      padding-inline: var(--container-gutter);
+      overflow-x: auto;
+      scroll-snap-type: x mandatory;
+      scrollbar-width: none;
+    }
+
+    .reviews__row::-webkit-scrollbar {
+      display: none;
+    }
+
+    .review,
+    .review:first-child,
+    .reviews__row:global(.has-active) .review,
+    .reviews__row:global(.has-active) .review:global(.is-active) {
+      flex: 0 0 var(--reviews-phone-card);
+      scroll-snap-align: center;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .review,
+    .review__video {
+      transition: none;
+    }
+
+    .review:hover .review__video {
+      transform: none;
+    }
+  }
+</style>

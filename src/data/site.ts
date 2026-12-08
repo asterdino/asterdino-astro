@@ -44,13 +44,15 @@ export const site = {
     'Asterdino designs and builds fast, conversion-focused websites for ambitious brands — from strategy and UX to development, SEO and ongoing care.',
   url: 'https://asterdino.com',
   locale: 'en',
-  themeColor: '#2A3BFF',
+  themeColor: '#2F7EF7',
   responseTime: 'Typical response: 1 business day',
   contact: {
     phone: '+1 (234) 567-890',
     phoneHref: 'tel:+1234567890',
     email: 'hello@asterdino.com',
     emailHref: 'mailto:hello@asterdino.com',
+    /** WhatsApp chat link: wa.me/<number in international format, digits only> */
+    whatsappHref: 'https://wa.me/1234567890',
     /** Set a form endpoint (e.g. Formspree) to enable real submissions. */
     formEndpoint: '',
   },
@@ -92,7 +94,7 @@ export const navigation: NavItem[] = [
       },
     },
   },
-  { label: 'Work', href: '/#projects' },
+  { label: 'Work', href: '/#results' },
   {
     label: 'Industries',
     href: '/#industries',
@@ -116,43 +118,72 @@ export const navigation: NavItem[] = [
       { label: 'Design guide', href: '/design-guide' },
     ],
   },
-  {
-    label: 'Resources',
-    href: '/#blog',
-    children: [
-      { label: 'Articles & Insights', href: '/#blog' },
-      { label: 'FAQ', href: '/#faq' },
-    ],
-    childrenCta: { label: 'All resources', href: '/#blog' },
-  },
+  { label: 'FAQ', href: '/#faq' },
   { label: 'Contact', href: '/#contact' },
 ];
 
+/** A studio shown in the footer: flag image in public/flags/<flag>.svg */
+export interface Studio {
+  city: string;
+  country: string;
+  address: string[];
+  flag: 'bd' | 'gb';
+}
+
+/* "Ask AI about Asterdino": each link opens the assistant with a ready-made
+   prompt, using the public "new chat with a query" link each one supports */
+const aiPrompt = encodeURIComponent(
+  `Summarise what ${site.name} (${site.url}) does: its services, the kind of clients it works with and what makes it different.`,
+);
+
+/**
+ * Footer content. The service menus come from `services` in src/data/home.ts.
+ * PLACEHOLDER: the studio addresses and the legal company name.
+ */
 export const footer = {
-  headline: 'Websites that ship & keep performing.',
-  text: 'We design and build high-performing websites that help teams grow — not just look good.',
-  columns: [
+  company: 'Asterdino Ltd.',
+  madeIn: 'Made in Dhaka & London',
+  labels: {
+    nav: 'Footer',
+    connect: 'Connect',
+    studios: 'Our studios',
+    agency: 'Agency',
+    ai: `Ask AI about ${site.name}`,
+    backToTop: 'Back to top',
+  },
+  agency: [
+    { label: 'Services', href: '/#services' },
+    { label: 'Work', href: '/#results' },
+    { label: 'Industries', href: '/#industries' },
+    { label: 'Process', href: '/#process' },
+    { label: 'Contact', href: '/#contact' },
+  ] satisfies NavLink[],
+  ai: [
+    { icon: 'chatgpt', label: 'ChatGPT', href: `https://chatgpt.com/?q=${aiPrompt}` },
+    { icon: 'claude', label: 'Claude', href: `https://claude.ai/new?q=${aiPrompt}` },
+    { icon: 'perplexity', label: 'Perplexity', href: `https://www.perplexity.ai/search?q=${aiPrompt}` },
+    { icon: 'gemini', label: 'Gemini', href: `https://www.google.com/search?udm=50&q=${aiPrompt}` },
+    { icon: 'grok', label: 'Grok', href: `https://grok.com/?q=${aiPrompt}` },
+  ] satisfies (NavLink & { icon: IconName })[],
+  /** Google "preferred sources": lets readers favour the site in Top Stories */
+  googleSource: {
+    label: `Add ${site.name} on Google`,
+    href: 'https://www.google.com/preferences/source?q=asterdino.com',
+  },
+  studios: [
     {
-      heading: 'Services',
-      links: [
-        { label: 'Web Design', href: '/#services' },
-        { label: 'Web Development', href: '/#services' },
-        { label: 'E-commerce', href: '/#services' },
-        { label: 'SEO & Performance', href: '/#services' },
-        { label: 'Care & Maintenance', href: '/#services' },
-      ],
+      city: 'Dhaka',
+      country: 'Bangladesh',
+      address: ['Level 7, House 42, Road 11', 'Banani, Dhaka 1213'],
+      flag: 'bd',
     },
     {
-      heading: 'Company',
-      links: [
-        { label: 'Who we are', href: '/#process' },
-        { label: 'Projects', href: '/#projects' },
-        { label: 'Process', href: '/#process' },
-        { label: 'Design guide', href: '/design-guide' },
-        { label: 'Contact', href: '/#contact' },
-      ],
+      city: 'London',
+      country: 'United Kingdom',
+      address: ['2nd Floor, 18 Clerkenwell Road', 'London EC1M 5PQ'],
+      flag: 'gb',
     },
-  ],
+  ] satisfies Studio[],
   social: [
     { label: 'X', href: 'https://x.com', icon: 'x' },
     { label: 'LinkedIn', href: 'https://linkedin.com', icon: 'linkedin' },
@@ -161,8 +192,8 @@ export const footer = {
     { label: 'YouTube', href: 'https://youtube.com', icon: 'youtube' },
   ] satisfies SocialLink[],
   legal: [
-    { label: 'Terms of service', href: '/terms' },
-    { label: 'Privacy policy', href: '/privacy' },
-    { label: 'Cookie policy', href: '/cookies' },
+    { label: 'Privacy', href: '/privacy' },
+    { label: 'Terms', href: '/terms' },
+    { label: 'Cookies', href: '/cookies' },
   ],
 };

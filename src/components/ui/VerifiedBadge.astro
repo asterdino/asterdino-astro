@@ -1,0 +1,63 @@
+---
+/**
+ * "Verified" seal shown next to a reviewer's name: a scalloped accent badge
+ * with a tick, 1em square (sized by the surrounding font-size).
+ *
+ *   <span>Nadia Rahman <VerifiedBadge /></span>
+ *
+ * Screen readers hear "Verified". The seal outline is computed: 12 soft bumps.
+ * Colours: accent seal, white tick. A parent can swap them with
+ * --verified-seal / --verified-tick (e.g. a white seal on an accent card).
+ */
+interface Props {
+  class?: string;
+}
+
+const { class: className } = Astro.props;
+
+const BUMPS = 12;
+const PEAK = 11; // bump radius
+const VALLEY = 9.4; // valley radius
+const CONTROL = 2 * PEAK - VALLEY * Math.cos(Math.PI / BUMPS); // so each bump peaks at PEAK
+const point = (radius: number, angle: number) =>
+  `${(12 + radius * Math.cos(angle)).toFixed(2)} ${(12 + radius * Math.sin(angle)).toFixed(2)}`;
+
+let seal = `M${point(VALLEY, 0)}`;
+for (let k = 0; k < BUMPS; k++) {
+  const angle = (k * 2 * Math.PI) / BUMPS;
+  seal += ` Q${point(CONTROL, angle + Math.PI / BUMPS)} ${point(VALLEY, angle + (2 * Math.PI) / BUMPS)}`;
+}
+seal += ' Z';
+---
+
+<svg class:list={['verified', className]} viewBox="0 0 24 24" role="img" aria-label="Verified">
+  <title>Verified</title>
+  <path class="verified__seal" d={seal}></path>
+  <path class="verified__tick" d="M7.6 12.3l3 3 5.8-6.2"></path>
+</svg>
+
+<style>
+  .verified {
+    --verified-gap: 0.3em;
+    --verified-baseline: -0.14em;
+
+    display: inline-block;
+    flex-shrink: 0;
+    width: 1em;
+    height: 1em;
+    margin-left: var(--verified-gap);
+    vertical-align: var(--verified-baseline);
+  }
+
+  .verified__seal {
+    fill: var(--verified-seal, var(--color-accent));
+  }
+
+  .verified__tick {
+    fill: none;
+    stroke: var(--verified-tick, var(--color-on-accent));
+    stroke-width: 2.1;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+</style>

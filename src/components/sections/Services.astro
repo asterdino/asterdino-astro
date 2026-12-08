@@ -3,25 +3,57 @@
  * Client logos strip + "What we do" services: a tab per category, each tab
  * panel holding a carousel of service cards. Tab behaviour: scripts/tabs.ts.
  * Sits directly under the hero and fills the hero's notch with its raised tab.
+ *
+ * Card images: src/assets/services/<service-title>.jpg (see the README there)
+ * replaces the card's icon tile; without one the icon shows.
  */
+import { Image } from 'astro:assets';
 import Section from '../layout/Section.astro';
 import SectionHeader from '../ui/SectionHeader.astro';
 import Carousel from '../ui/Carousel.astro';
 import Icon from '../ui/Icon.astro';
+import StretchArrow from '../ui/StretchArrow.astro';
 import ClientMark from '../art/ClientMark.astro';
 import { clients, services } from '../../data/home';
+import { findImage } from '../../lib/images';
 ---
 
-<Section id="services" tone="light" notch="both" padTop="var(--space-xl)" aria-labelledby="services-title">
+<Section id="services" tone="light" notch="both" class="services" aria-labelledby="services-title">
   <div class="container clients" data-reveal>
     <p class="clients__heading eyebrow">{clients.heading}</p>
-    <ul class="clients__list" role="list">
-      {clients.logos.map((logo) => (
-        <li>
-          <ClientMark name={logo.name} mark={logo.mark} />
+    <ul class="clients__list" role="list" data-client-wall>
+      {clients.logos.slice(0, clients.slots).map((logo) => (
+        <li class="clients__cell">
+          <span class="clients__slot">
+            <ClientMark name={logo.name} mark={logo.mark} />
+          </span>
         </li>
       ))}
     </ul>
+    {/* The rest of the pool, rolled in by src/scripts/client-wall.ts */}
+    <template data-client-pool>
+      {clients.logos.slice(clients.slots).map((logo) => (
+        <ClientMark name={logo.name} mark={logo.mark} />
+      ))}
+    </template>
+
+    {/* Phones: the wall's equal slots leave uneven gaps round logos of
+        different widths, so instead every logo glides right to left at its
+        own width with an even gap. Two copies make the loop seamless; the
+        second is hidden from assistive tech. */}
+    <div class="clients__marquee">
+      <div class="clients__track">
+        {[false, true].map((copy) => (
+          <ul class="clients__run" role="list" aria-hidden={copy ? 'true' : undefined}>
+            {clients.logos.map((logo) => (
+              <li class="clients__item">
+                <ClientMark name={logo.name} mark={logo.mark} />
+              </li>
+            ))}
+          </ul>
+        ))}
+      </div>
+    </div>
   </div>
 
   <div class="container">
@@ -30,6 +62,7 @@ import { clients, services } from '../../data/home';
       eyebrow={services.eyebrow}
       title={services.title}
       description={services.description}
+      class="services__header"
       display
     />
   </div>
@@ -62,27 +95,39 @@ import { clients, services } from '../../data/home';
           aria-labelledby={`services-tab-${category.id}`}
           hidden={panelIndex !== 0}
         >
-          <Carousel label={`${category.label} services`}>
-            {category.items.map((service, index) => (
-              <article class="service-card" data-reveal style={`--reveal-delay: ${index * 80}ms`}>
-                <a class="service-card__link" href={service.href}>
-                  <div class="service-card__frame notch-card">
+          <Carousel label={`${category.label} services`} count={category.items.length}>
+            {category.items.map((service, index) => {
+              const image = findImage('services', service.title);
+              return (
+                <article class="service-card" data-reveal style={`--reveal-delay: ${index * 80}ms`}>
+                  <a class="service-card__link" href={service.href}>
                     <div class="service-card__surface notch-card">
-                      <div class="service-card__media">
-                        <Icon name={service.icon} size={56} strokeWidth={0.9} class="service-card__icon" />
+                      <div class:list={['service-card__media', image && 'service-card__media--image']}>
+                        {image ? (
+                          <Image
+                            src={image}
+                            alt=""
+                            widths={[400, 640, 960]}
+                            sizes="(max-width: 767px) 85vw, 24rem"
+                            loading="lazy"
+                            class="service-card__image"
+                          />
+                        ) : (
+                          <Icon name={service.icon} size={56} strokeWidth={0.9} class="service-card__icon" />
+                        )}
                       </div>
                       <div class="service-card__body">
                         <h3 class="service-card__title">{service.title}</h3>
                         <p class="service-card__text">{service.description}</p>
                       </div>
                     </div>
-                  </div>
-                  <span class="service-card__arrow">
-                    <Icon name="arrow-right" size={18} strokeWidth={1.75} />
-                  </span>
-                </a>
-              </article>
-            ))}
+                    <span class="service-card__arrow">
+                      <StretchArrow />
+                    </span>
+                  </a>
+                </article>
+              );
+            })}
           </Carousel>
         </div>
       ))}
@@ -92,10 +137,21 @@ import { clients, services } from '../../data/home';
 
 <script>
   import { initTabs } from '../../scripts/tabs';
+  import { initClientWall } from '../../scripts/client-wall';
   initTabs();
+  initClientWall();
 </script>
 
 <style>
+  /* The section title runs on one line on wide screens and wraps on small ones */
+  .services__header :global(.section-header__text) {
+    max-width: none;
+  }
+
+  .services__header :global(.section-header__description) {
+    max-width: var(--container-narrow);
+  }
+
   /* Clients ---------------------------------------------------------------- */
   .clients {
     margin-bottom: var(--section-space);
@@ -107,13 +163,70 @@ import { clients, services } from '../../data/home';
     color: var(--color-text-muted);
   }
 
+  /* Equal slots, so logos of any width can roll through without the row
+     shifting. Each slot is a window: the outgoing and incoming logo share one
+     grid cell and slide through it (see client-wall.ts). */
   .clients__list {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
+    --clients-columns: 6;
+    --clients-slot-height: 3rem;
+
+    display: grid;
+    grid-template-columns: repeat(var(--clients-columns), minmax(0, 1fr));
     gap: var(--space-m) var(--space-l);
     margin: 0;
+  }
+
+  .clients__slot {
+    display: grid;
+    place-items: center;
+    height: var(--clients-slot-height);
+    overflow: hidden;
+  }
+
+  .clients__slot > :global(*) {
+    grid-area: 1 / 1;
+  }
+
+  /* Marquee (phones only) */
+  .clients__marquee {
+    /* One full lap of the logos; the soft fade at either edge */
+    --clients-marquee-duration: 36s;
+    --clients-marquee-fade: var(--space-xl);
+
+    display: none;
+    overflow: hidden;
+    mask-image: linear-gradient(
+      to right,
+      transparent,
+      var(--palette-black) var(--clients-marquee-fade),
+      var(--palette-black) calc(100% - var(--clients-marquee-fade)),
+      transparent
+    );
+  }
+
+  .clients__track {
+    display: flex;
+    width: max-content;
+    animation: clients-marquee var(--clients-marquee-duration) linear infinite;
+  }
+
+  /* The gap lives on each item (not the list) so a copy is exactly half the
+     track and the -50% loop lands seamlessly */
+  .clients__run {
+    display: flex;
+    align-items: center;
+    margin: 0;
+  }
+
+  .clients__item {
+    flex: none;
+    padding-right: var(--space-xl);
+  }
+
+  @keyframes clients-marquee {
+    to {
+      translate: -50% 0;
+    }
   }
 
   /* Category tabs ---------------------------------------------------------- */
@@ -180,22 +293,28 @@ import { clients, services } from '../../data/home';
   }
 
   /*
-   * The card outline follows the notched clip-path: an outer frame painted in
-   * the border colour shows through a 1px gap around the clipped surface.
-   * The arrow sits outside both, inside the bottom-left cut-out.
+   * A plain rounded-rectangle outline wraps the whole card. Inside it the
+   * surface keeps its notched clip-path, so the bottom-left cut-out shows the
+   * page colour, and the arrow sits in that cut-out within the outline.
    */
   .service-card__link {
+    --service-arrow-ink: var(--color-text);
+
     position: relative;
     display: block;
     height: 100%;
+    border: var(--border-thin);
     border-radius: var(--radius-lg);
+    overflow: hidden;
+    transition: border-color var(--duration-base) var(--ease-standard);
   }
 
-  .service-card__frame {
-    height: 100%;
-    padding: var(--border-width);
-    background-color: var(--color-border);
-    transition: background-color var(--duration-base) var(--ease-standard);
+  .service-card__link:hover,
+  .service-card__link:focus-visible {
+    --service-arrow-ink: var(--color-accent);
+    --stretch-arrow-reach: var(--space-s);
+
+    border-color: var(--color-accent-muted);
   }
 
   .service-card__surface {
@@ -206,12 +325,9 @@ import { clients, services } from '../../data/home';
     background-color: var(--color-bg-subtle);
   }
 
-  .service-card__link:hover .service-card__frame,
-  .service-card__link:focus-visible .service-card__frame {
-    background-color: var(--color-accent-muted);
-  }
-
   .service-card__media {
+    --service-grain-opacity: 0.35;
+
     position: relative;
     display: grid;
     place-items: center;
@@ -221,6 +337,20 @@ import { clients, services } from '../../data/home';
     background: var(--gradient-icon-tile);
     color: var(--color-text);
     overflow: hidden;
+    isolation: isolate;
+  }
+
+  /* Film grain, as on the hero. Multiply keeps it visible on the near-white
+     end of the gradient, where overlay would vanish. */
+  .service-card__media::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background-image: var(--texture-noise);
+    background-size: var(--texture-noise-size);
+    opacity: var(--service-grain-opacity);
+    mix-blend-mode: multiply;
+    pointer-events: none;
   }
 
   .service-card__media::after {
@@ -234,6 +364,27 @@ import { clients, services } from '../../data/home';
 
   .service-card__link:hover .service-card__media::after {
     opacity: 0.6;
+  }
+
+  /* With a photo: no gradient, grain or glow, just the image */
+  .service-card__media--image {
+    background: var(--color-bg-sunken);
+  }
+
+  .service-card__media--image::before,
+  .service-card__media--image::after {
+    display: none;
+  }
+
+  .service-card__media :global(.service-card__image) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform var(--duration-slower) var(--ease-out);
+  }
+
+  .service-card__link:hover :global(.service-card__image) {
+    transform: scale(1.05);
   }
 
   .service-card__media :global(.service-card__icon) {
@@ -273,14 +424,14 @@ import { clients, services } from '../../data/home';
     place-items: center;
     width: var(--notch-sm-tab);
     height: var(--notch-sm-depth);
-    transition:
-      transform var(--duration-base) var(--ease-out),
-      color var(--duration-base) var(--ease-standard);
+    color: var(--service-arrow-ink);
+    transition: color var(--duration-base) var(--ease-standard);
   }
 
-  .service-card__link:hover .service-card__arrow {
-    transform: translateX(var(--space-3xs));
-    color: var(--color-accent);
+  @media (max-width: 1024px) {
+    .clients__list {
+      --clients-columns: 3;
+    }
   }
 
   @media (max-width: 767px) {
@@ -289,7 +440,11 @@ import { clients, services } from '../../data/home';
     }
 
     .clients__list {
-      justify-content: center;
+      display: none;
+    }
+
+    .clients__marquee {
+      display: block;
     }
 
     .service-tabs__list {
@@ -298,6 +453,16 @@ import { clients, services } from '../../data/home';
 
     .service-tabs__tab {
       padding-inline: var(--space-m);
+    }
+  }
+  /* Without motion the marquee holds still and can be swiped instead */
+  @media (prefers-reduced-motion: reduce) {
+    .clients__marquee {
+      overflow-x: auto;
+    }
+
+    .clients__track {
+      animation: none;
     }
   }
 </style>

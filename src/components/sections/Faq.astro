@@ -1,20 +1,31 @@
 ---
 /**
  * FAQ accordion built on native <details>/<summary> (keyboard + screen reader
- * friendly with zero JS). `faq.ts` adds smooth height animation and keeps a
- * single item open at a time.
+ * friendly with zero JS). `faq.ts` adds the smooth open/close animation and
+ * keeps a single item open at a time.
+ *
+ * Beside it, a black notched card puts a real person in front of anyone whose
+ * question isn't answered: WhatsApp them or book a call.
  */
+import { Image } from 'astro:assets';
 import Section from '../layout/Section.astro';
 import SectionHeader from '../ui/SectionHeader.astro';
 import Button from '../ui/Button.astro';
 import Icon from '../ui/Icon.astro';
+import BrandIcon from '../ui/BrandIcon.astro';
 import { faq } from '../../data/home';
 import { site } from '../../data/site';
+import { findImage } from '../../lib/images';
+import { initials } from '../../lib/text';
+
+const person = faq.contact;
+const photo = findImage('team', person.name);
+const whatsappHref = `${site.contact.whatsappHref}?text=${encodeURIComponent(person.whatsappText)}`;
 ---
 
 <Section id="faq" tone="light" notch="both" aria-labelledby="faq-title">
   <div class="container faq">
-    <div class="faq__intro">
+    <div class="faq__header">
       <SectionHeader
         id="faq-title"
         eyebrow={faq.eyebrow}
@@ -22,20 +33,87 @@ import { site } from '../../data/site';
         description={faq.description}
         display
       />
-      <Button href={site.primaryCta.href} class="faq__cta">
-        {site.primaryCta.label}
-      </Button>
     </div>
+
+    <aside
+      class="faq__person notch-card"
+      data-surface="dark"
+      data-reveal
+      aria-labelledby="faq-person-greeting"
+    >
+      <div class="faq__person-head">
+        <span class="faq__avatar">
+          {photo ? (
+            <Image
+              src={photo}
+              alt=""
+              widths={[160, 320]}
+              sizes="5rem"
+              loading="lazy"
+              class="faq__avatar-img"
+            />
+          ) : (
+            <span class="faq__avatar-initials" aria-hidden="true">
+              {initials(person.name)}
+            </span>
+          )}
+          <span class="faq__avatar-status" aria-hidden="true"></span>
+        </span>
+        <span class="faq__person-id">
+          <span class="faq__person-name">{person.name}</span>
+          <span class="faq__person-role">{person.role}</span>
+        </span>
+      </div>
+
+      <div class="faq__person-copy">
+        <h3 id="faq-person-greeting" class="faq__person-greeting">
+          {person.greeting}
+        </h3>
+        <p class="faq__person-message">{person.message}</p>
+      </div>
+
+      <Button
+        href={whatsappHref}
+        variant="outline"
+        arrow={false}
+        target="_blank"
+        rel="noopener"
+        class="faq__whatsapp-button"
+      >
+        <span class="faq__whatsapp">
+          <span class="faq__whatsapp-icon" aria-hidden="true">
+            <BrandIcon name="Whatsapp" size={20} colored />
+          </span>
+          {person.whatsappLabel}
+        </span>
+      </Button>
+
+      <a class="faq__email" href={site.contact.emailHref}>
+        <Icon name="send" size={20} strokeWidth={1.75} class="faq__email-icon" />
+        <span class="faq__email-text">
+          <span class="faq__email-label">{person.emailLabel}</span>
+          <span class="faq__email-address">{site.contact.email}</span>
+        </span>
+      </a>
+    </aside>
 
     <div class="faq__list" data-faq data-reveal>
       {faq.items.map((item, index) => (
         <details class="faq__item" name="faq" open={index === 0}>
           <summary class="faq__question">
-            <span>{item.question}</span>
-            <Icon name="plus" size={20} strokeWidth={1.5} class="faq__icon" />
+            <span class="faq__index" aria-hidden="true">
+              {String(index + 1).padStart(2, '0')}
+            </span>
+            <span class="faq__question-text">{item.question}</span>
+            <span class="faq__toggle" aria-hidden="true">
+              <span class="faq__bar" />
+              <span class="faq__bar faq__bar--upright" />
+            </span>
           </summary>
           <div class="faq__answer">
-            <p>{item.answer}</p>
+            <div class="faq__answer-inner">
+              <p>{item.answer}</p>
+            </div>
           </div>
         </details>
       ))}
@@ -49,74 +127,326 @@ import { site } from '../../data/site';
 </script>
 
 <style>
+  /* Header and person card stack on the left, the list spans the right */
   .faq {
+    --faq-avatar-size: 5rem; /* 80px */
+    --faq-status-size: 1rem; /* 16px */
+    --faq-person-max: 25rem; /* 400px */
+    --faq-index-width: 2.5rem; /* 40px: the 01–99 column */
+    --faq-toggle-size: 2.5rem; /* 40px */
+    /* The + / − mark, matched to the reference the user chose: hairline
+       bars 1.5rem long, each turning on a plain ease-out, the upright one
+       (which turns further) a little slower */
+    --faq-bar-length: 1.5rem; /* 24px */
+    --faq-bar-turn-time: 350ms;
+    --faq-upright-turn-time: 450ms;
+    --faq-bar-ease: ease-out;
+
     display: grid;
     grid-template-columns: repeat(2, 1fr);
-    gap: var(--space-xl);
+    grid-template-areas:
+      'header list'
+      'person list';
+    grid-template-rows: auto 1fr;
+    column-gap: var(--space-xl);
+    row-gap: var(--space-2xl);
   }
 
-  .faq__intro {
+  .faq__header {
+    grid-area: header;
+  }
+
+  /* No box: numbered rows between hairlines, straight on the section */
+  .faq__list {
+    grid-area: list;
+    align-self: start;
+    border-block: var(--border-thin);
+  }
+
+  /* ---- Person card ------------------------------------------------------- */
+  .faq__person {
+    grid-area: person;
+    align-self: end;
+    display: flex;
+    width: 100%;
+    max-width: var(--faq-person-max);
+    flex-direction: column;
+    gap: var(--space-l);
+    padding: var(--space-l) var(--space-l) calc(var(--notch-sm-depth) + var(--space-l));
+    border-radius: var(--radius-lg);
+    background: var(--gradient-ink-glow), var(--color-bg-inverse);
+    color: var(--color-text-inverse);
+  }
+
+  .faq__person-head {
+    display: flex;
+    align-items: center;
+    gap: var(--space-s);
+  }
+
+  .faq__avatar {
+    position: relative;
+    flex-shrink: 0;
+    width: var(--faq-avatar-size);
+    height: var(--faq-avatar-size);
+  }
+
+  .faq__avatar :global(.faq__avatar-img),
+  .faq__avatar-initials {
+    width: 100%;
+    height: 100%;
+    border-radius: var(--radius-pill);
+    box-shadow: 0 0 0 var(--border-width) var(--color-border-inverse);
+    object-fit: cover;
+  }
+
+  .faq__avatar-initials {
+    display: grid;
+    place-items: center;
+    background: var(--gradient-avatar);
+    color: var(--color-on-accent);
+    font-weight: var(--font-weight-semibold);
+  }
+
+  /* Online dot, ringed in the card's black so it reads cut into the photo */
+  .faq__avatar-status {
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    width: var(--faq-status-size);
+    height: var(--faq-status-size);
+    border: var(--border-width-thick) solid var(--color-bg-inverse);
+    border-radius: var(--radius-pill);
+    background-color: var(--color-status-online);
+  }
+
+  .faq__person-id {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: var(--space-3xs);
+    min-width: 0;
+  }
+
+  .faq__person-name {
+    font-size: var(--font-size-h6);
+    font-weight: var(--font-weight-medium);
+  }
+
+  .faq__person-role {
+    font-size: var(--font-size-small);
+    color: var(--color-text-inverse-muted);
+  }
+
+  .faq__person-copy {
     display: flex;
     flex-direction: column;
-    justify-content: space-between;
-    align-items: flex-start;
+    gap: var(--space-xs);
   }
 
-  .faq__list {
-    border: var(--border-thin);
-    border-radius: var(--radius-lg);
-    background-color: var(--color-surface);
-    box-shadow: var(--shadow-ledge);
-    overflow: hidden;
+  .faq__person-greeting {
+    font-size: var(--font-size-h4);
+    font-weight: var(--font-weight-medium);
+    line-height: var(--line-height-heading);
+    letter-spacing: var(--letter-spacing-heading);
   }
 
+  .faq__person-message {
+    font-size: var(--copy-size);
+    line-height: var(--copy-line-height);
+    color: var(--color-text-inverse-soft);
+  }
+
+  /* Sits at its own width, with extra air above it */
+  .faq__person :global(.faq__whatsapp-button) {
+    align-self: flex-start;
+    margin-top: var(--space-l);
+  }
+
+  .faq__whatsapp,
+  .faq__whatsapp-icon {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2xs);
+  }
+
+  /* "Prefer to email?": the address underlines on hover */
+  .faq__email {
+    display: flex;
+    align-self: flex-start;
+    align-items: center;
+    gap: var(--space-s);
+  }
+
+  .faq__email :global(.faq__email-icon) {
+    flex-shrink: 0;
+    color: var(--color-text-inverse);
+    transition: translate var(--duration-base) var(--ease-out);
+  }
+
+  .faq__email:hover :global(.faq__email-icon) {
+    translate: var(--space-3xs) calc(var(--space-3xs) * -1);
+  }
+
+  .faq__email-text {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3xs);
+    min-width: 0;
+  }
+
+  .faq__email-label {
+    font-size: var(--font-size-small);
+    color: var(--color-text-inverse-muted);
+  }
+
+  .faq__email-address {
+    font-weight: var(--font-weight-medium);
+    overflow-wrap: anywhere;
+    text-decoration: underline;
+    text-decoration-color: transparent;
+    text-underline-offset: var(--space-3xs);
+    transition: text-decoration-color var(--duration-base) var(--ease-standard);
+  }
+
+  .faq__email:hover .faq__email-address {
+    text-decoration-color: currentColor;
+  }
+
+  /* ---- Accordion ---------------------------------------------------------
+     Three columns: the number, the question, the round toggle. The answer
+     lines up under the question text, not the number. */
   .faq__item + .faq__item {
     border-top: var(--border-thin);
   }
 
   .faq__question {
-    display: flex;
+    display: grid;
+    grid-template-columns: var(--faq-index-width) 1fr auto;
     align-items: center;
-    justify-content: space-between;
-    gap: var(--space-m);
-    padding: var(--space-m) var(--space-m);
-    font-size: var(--font-size-h5);
-    font-weight: var(--font-weight-medium);
-    line-height: var(--line-height-snug);
+    gap: var(--space-s);
+    padding-block: var(--space-m);
     cursor: pointer;
     list-style: none;
-    transition: color var(--duration-base) var(--ease-standard);
   }
 
   .faq__question::-webkit-details-marker {
     display: none;
   }
 
-  .faq__question:hover {
+  .faq__index {
+    font-family: var(--font-mono);
+    font-size: var(--font-size-eyebrow);
+    font-weight: var(--font-weight-medium);
+    letter-spacing: var(--letter-spacing-eyebrow);
+    color: var(--color-text-muted);
+    transition: color var(--duration-base) var(--ease-standard);
+  }
+
+  .faq__question-text {
+    font-size: var(--font-size-h5);
+    font-weight: var(--font-weight-medium);
+    line-height: var(--line-height-snug);
+    letter-spacing: var(--letter-spacing-heading);
+    color: var(--color-text-strong);
+    transition: color var(--duration-base) var(--ease-standard);
+  }
+
+  /* The toggle: just the mark, no outline or fill; accent on hover and
+     once open. Hover and open only swap the custom properties declared here. */
+  .faq__toggle {
+    --faq-toggle-ink: var(--color-text-strong);
+    /* Bar angles, closed: a + (the upright bar stands at 90deg) */
+    --faq-bar-angle: 0deg;
+    --faq-upright-angle: 90deg;
+
+    display: grid;
+    place-items: center;
+    width: var(--faq-toggle-size);
+    height: var(--faq-toggle-size);
+    color: var(--faq-toggle-ink);
+    transition: color var(--duration-base) var(--ease-standard);
+  }
+
+  /* Two hairline bars, stacked in one cell. Opening turns the level bar half
+     a turn and the upright one three quarters, so it lies down on the other
+     and the + becomes a −; closing turns them back. */
+  .faq__bar {
+    --bar-angle: var(--faq-bar-angle);
+    --bar-time: var(--faq-bar-turn-time);
+
+    grid-area: 1 / 1;
+    width: var(--faq-bar-length);
+    height: var(--border-width);
+    background-color: currentColor;
+    rotate: var(--bar-angle);
+    transition: rotate var(--bar-time) var(--faq-bar-ease);
+  }
+
+  .faq__bar--upright {
+    --bar-angle: var(--faq-upright-angle);
+    --bar-time: var(--faq-upright-turn-time);
+  }
+
+  .faq__question:hover .faq__question-text,
+  .faq__question:hover .faq__index {
     color: var(--color-accent);
   }
 
-  .faq__question :global(.faq__icon) {
-    transition: transform var(--duration-base) var(--ease-out);
+  .faq__question:hover .faq__toggle {
+    --faq-toggle-ink: var(--color-accent);
   }
 
-  .faq__item[open] :global(.faq__icon) {
-    transform: rotate(45deg);
+  /* Open. While an item closes it is still [open]; .is-closing hands the
+     look back at the start of the animation, not the end */
+  .faq__item[open]:not(.is-closing) .faq__index {
     color: var(--color-accent);
   }
 
+  .faq__item[open]:not(.is-closing) .faq__toggle {
+    --faq-toggle-ink: var(--color-accent);
+    --faq-bar-angle: 180deg;
+    --faq-upright-angle: 360deg;
+  }
+
+  /* The panel holds no padding of its own, so its height can run to zero */
   .faq__answer {
-    padding: 0 var(--space-m) var(--space-m);
+    overflow: hidden;
+  }
+
+  .faq__answer-inner {
+    padding: 0 calc(var(--faq-toggle-size) + var(--space-s)) var(--space-m)
+      calc(var(--faq-index-width) + var(--space-s));
+    font-size: var(--copy-size);
+    line-height: var(--copy-line-height);
     color: var(--color-text-muted);
   }
 
   @media (max-width: 1024px) {
     .faq {
       grid-template-columns: 1fr;
+      grid-template-areas:
+        'header'
+        'list'
+        'person';
+      grid-template-rows: auto;
+      row-gap: var(--space-xl);
+    }
+  }
+
+  @media (max-width: 767px) {
+    .faq__person {
+      padding: var(--space-m) var(--space-m) calc(var(--notch-sm-depth) + var(--space-m));
     }
 
-    .faq__intro :global(.faq__cta) {
-      display: none;
+    /* Narrow screens: a tighter number column, and the answer runs on
+       under the toggle to the right edge */
+    .faq {
+      --faq-index-width: 1.75rem; /* 28px */
+    }
+
+    .faq__answer-inner {
+      padding-right: 0;
     }
   }
 </style>

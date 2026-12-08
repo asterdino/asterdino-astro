@@ -103,7 +103,7 @@ const principles = [
     </div>
   </Section>
 
-  <Section tone="light" notch="both" padTop="var(--space-3xl)" aria-label="Design guide reference">
+  <Section tone="light" notch="both" aria-label="Design guide reference">
     <div class="container guide" data-design-guide>
       <nav class="guide__nav" aria-label="Design guide chapters" data-guide-nav>
         <p class="guide__nav-title eyebrow">On this page</p>
@@ -262,7 +262,7 @@ const principles = [
           <h3 class="guide-subtitle">Text styles</h3>
           <div class="text-styles">
             <div class="text-style">
-              <p class="eyebrow">Eyebrow · .eyebrow</p>
+              <p class="eyebrow eyebrow--slash">Eyebrow · .eyebrow .eyebrow--slash</p>
             </div>
             <div class="text-style">
               <p class="text-display">Display · .text-display</p>
@@ -404,25 +404,32 @@ const principles = [
         <GuideSection
           id="buttons"
           title="Buttons"
-          intro="Pill buttons with a trailing arrow. Primary turns brand blue on hover. Use glass on imagery, and the inverse variants on dark surfaces."
+          intro="Flat pill buttons with a long arrow after the label. Three variants: primary, secondary and outline (no fill, just a hairline); their colours come from the surface they sit on (data-surface: light, dark or brand). On hover the arrow stretches out through the right end, comes back in at the left and pushes the label over as the hover colour fades in; on leave it shoots on through the label back to the right. On the blue hero the hover is a flat black/white swap instead of a gradient."
         >
           <div class="demo-panel">
             <Button>Primary</Button>
             <Button variant="secondary">Secondary</Button>
+            <Button variant="outline" arrow={false}>
+              Outline
+            </Button>
             <Button size="sm">Small primary</Button>
-            <Button variant="secondary" size="sm" icon={null}>
-              No icon
+            <Button variant="secondary" size="sm" arrow={false}>
+              No arrow
             </Button>
           </div>
-          <div class="demo-panel demo-panel--gradient">
-            <Button variant="glass">Glass</Button>
-            <Button variant="glass" size="sm">
-              Glass small
+          <div class="demo-panel demo-panel--gradient" data-surface="brand">
+            <Button>Primary on brand</Button>
+            <Button variant="secondary">Secondary on brand</Button>
+            <Button variant="outline" arrow={false}>
+              Outline on brand
             </Button>
           </div>
-          <div class="demo-panel demo-panel--inverse">
-            <Button variant="light">Light</Button>
-            <Button variant="outline-inverse">Outline inverse</Button>
+          <div class="demo-panel demo-panel--inverse" data-surface="dark">
+            <Button>Primary on dark</Button>
+            <Button variant="secondary">Secondary on dark</Button>
+            <Button variant="outline" arrow={false}>
+              Outline on dark
+            </Button>
           </div>
           <TokenTable tokens={componentTokens.slice(0, 2)} caption="Button tokens" />
         </GuideSection>
@@ -436,6 +443,10 @@ const principles = [
           <div class="demo-panel demo-panel--gradient">
             <Tag variant="glass">Glass</Tag>
             <Tag variant="glass">On imagery</Tag>
+          </div>
+          <div class="demo-panel demo-panel--inverse">
+            <Tag variant="inverse">Inverse</Tag>
+            <Tag variant="inverse">On dark</Tag>
           </div>
         </GuideSection>
 
@@ -1101,7 +1112,6 @@ const principles = [
     background-color: var(--color-surface-glass);
     box-shadow: var(--shadow-glass);
     backdrop-filter: blur(var(--blur-glass-strong));
-    -webkit-backdrop-filter: blur(var(--blur-glass-strong));
   }
 
   .glass-demo__title {
@@ -1183,7 +1193,7 @@ const principles = [
 
   .demo-panel--gradient {
     border: 0;
-    background: var(--color-hero-bg);
+    background: var(--gradient-hero);
   }
 
   .demo-panel--inverse {
@@ -1362,7 +1372,7 @@ const principles = [
     position: relative;
     aspect-ratio: 16 / 9;
     border-radius: var(--radius-xl);
-    background: var(--color-hero-bg);
+    background: var(--gradient-hero);
     overflow: hidden;
   }
 

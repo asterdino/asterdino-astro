@@ -45,13 +45,21 @@
   color: var(--color-text-muted);
 }
 
+/* A component may set --eyebrow-weight to give its label more weight */
 .eyebrow {
   font-family: var(--font-mono);
   font-size: var(--font-size-eyebrow);
-  font-weight: var(--font-weight-regular);
+  font-weight: var(--eyebrow-weight, var(--font-weight-regular));
   line-height: var(--line-height-snug);
   letter-spacing: var(--letter-spacing-eyebrow);
   text-transform: uppercase;
+}
+
+/* Section label: a leading slash before the eyebrow text ("/ What we do").
+   The empty alt text keeps screen readers from announcing the slash. */
+.eyebrow--slash::before {
+  content: '/' / '';
+  margin-inline-end: var(--space-2xs);
 }
 
 /* Accessibility ----------------------------------------------------------- */

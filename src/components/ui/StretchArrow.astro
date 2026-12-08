@@ -1,0 +1,83 @@
+---
+/**
+ * The buttons' long arrow, on its own: the same drawing and size as the
+ * arrow in <Button> (1.4 × the button text size, a 24-unit view box with
+ * the line running into the head's point).
+ *
+ * It stretches instead of moving: the tail holds and the line grows by
+ * --stretch-arrow-reach, pushing the head on. A parent sets that (e.g. on
+ * hover); the arrow transitions to it and back.
+ *
+ *   <StretchArrow />
+ *   .card:hover { --stretch-arrow-reach: var(--space-s); }
+ *
+ * Colour: currentColor. Decorative (aria-hidden): the link carries the name.
+ */
+interface Props {
+  class?: string;
+}
+
+const { class: className } = Astro.props;
+---
+
+<span class:list={['stretch-arrow', className]} aria-hidden="true">
+  <svg class="stretch-arrow__shaft" viewBox="0 0 1 24" preserveAspectRatio="none">
+    <path d="M0 12 H1"></path>
+  </svg>
+  <svg class="stretch-arrow__head" viewBox="0 0 24 24">
+    <path d="M13.5 6 L19.5 12 L13.5 18"></path>
+  </svg>
+</span>
+
+<style>
+  .stretch-arrow {
+    /* Geometry, as in Button.astro: the 24-unit view box at the button's
+       icon size; the line runs from x 2.5 to the head's point at x 19.5 */
+    --stretch-arrow-size: calc(1.4 * var(--font-size-button));
+    --stretch-arrow-unit: calc(var(--stretch-arrow-size) / 24);
+    --stretch-arrow-stroke: 2;
+
+    position: relative;
+    display: block;
+    flex-shrink: 0;
+    width: calc(var(--stretch-arrow-size) + var(--stretch-arrow-reach, 0rem));
+    height: var(--stretch-arrow-size);
+    /* The stretch takes no room in the layout: centred or not, the arrow
+       keeps its rest footprint and the tail its place */
+    margin-right: calc(var(--stretch-arrow-reach, 0rem) * -1);
+    transition:
+      width var(--duration-base) var(--ease-out),
+      margin-right var(--duration-base) var(--ease-out);
+  }
+
+  .stretch-arrow__head,
+  .stretch-arrow__shaft {
+    position: absolute;
+    top: 0;
+    height: 100%;
+    overflow: visible;
+    fill: none;
+    stroke: currentColor;
+    stroke-linecap: butt;
+  }
+
+  .stretch-arrow__head {
+    right: 0;
+    width: var(--stretch-arrow-size);
+    stroke-width: var(--stretch-arrow-stroke);
+    stroke-linejoin: miter;
+  }
+
+  /* From the tail (x 2.5) to the head's point (x 19.5, so 4.5 units in from
+     the right): it grows with the box. A stroke on the middle line of a box
+     the head's height, so both share weight and centre on the pixel grid. */
+  .stretch-arrow__shaft {
+    left: calc(2.5 * var(--stretch-arrow-unit));
+    width: calc(100% - 7 * var(--stretch-arrow-unit));
+    stroke-width: calc(var(--stretch-arrow-stroke) * var(--stretch-arrow-unit));
+  }
+
+  .stretch-arrow__shaft path {
+    vector-effect: non-scaling-stroke;
+  }
+</style>

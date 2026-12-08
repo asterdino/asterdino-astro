@@ -1,7 +1,8 @@
 ---
 /** Small uppercase pill used for categories and metadata. */
 interface Props {
-  variant?: 'outline' | 'solid' | 'glass';
+  /** `inverse` is the outline tag for dark surfaces and imagery. */
+  variant?: 'outline' | 'solid' | 'glass' | 'inverse';
   class?: string;
 }
 
@@ -40,6 +41,11 @@ const { variant = 'outline', class: className } = Astro.props;
     border: 1px solid var(--color-surface-glass);
     color: var(--color-text);
     backdrop-filter: blur(var(--blur-glass));
-    -webkit-backdrop-filter: blur(var(--blur-glass));
+  }
+
+  .tag--inverse {
+    background-color: transparent;
+    border: var(--border-thin-inverse);
+    color: var(--color-text-inverse);
   }
 </style>

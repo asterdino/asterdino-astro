@@ -2,16 +2,29 @@
 /**
  * Page section wrapper.
  *
- * - `tone` sets the surface colour (and text colour for inverse).
- * - `notch` applies the interlocking edge shape from notch.css. A section
- *   with a `top` notch tucks under the `bottom` notch of the section before
- *   it, so consecutive notched sections lock together seamlessly.
+ * - `tone` sets the surface colour (and text colour for inverse). An inverse
+ *   section is also marked data-surface="dark" so buttons in it adapt; pass
+ *   `data-surface` to override (the hero passes "brand"). Any dark or brand
+ *   section is marked [data-header-dark] too, so the header turns white over
+ *   it (scripts/header.ts): a new black section needs nothing extra.
+ * - `notch` gives the surface the interlocking edge shape from notch.css. A
+ *   section with a `top` notch tucks under the `bottom` notch of the section
+ *   before it, so consecutive notched sections lock together seamlessly.
  * - `padTop` / `padBottom` override the default section rhythm
- *   (any CSS length, ideally a token: `var(--space-2xl)`).
+ *   (any CSS length, ideally a token: `var(--space-2xl)`) on edges without a
+ *   notch. A notched edge always uses the sitewide notch padding
+ *   (--section-notch-pad-top / --section-notch-pad-bottom, notch included).
+ * - The `surface` slot holds background art (gradients, images, canvases).
+ *   It sits on the clipped surface layer, behind the content.
+ *
+ * Only the surface layer is clipped, never the section: a clip-path on an
+ * element with animated descendants becomes a GPU mask that Chrome can drop
+ * for a frame while scrolling, flashing the section's plain box over its
+ * neighbour. The content stays out of the notches through the padding.
  */
 import type { HTMLAttributes } from 'astro/types';
 
-type Tone = 'light' | 'subtle' | 'muted' | 'inverse' | 'none';
+type Tone = 'light' | 'soft' | 'subtle' | 'muted' | 'inverse' | 'none';
 type Notch = 'none' | 'top' | 'bottom' | 'both';
 
 interface Props extends HTMLAttributes<'section'> {
@@ -30,8 +43,15 @@ const {
   as: Tag = 'section',
   class: className,
   style,
+  'data-surface': surfaceProp,
   ...rest
 } = Astro.props;
+
+/* What buttons inside read their colours from (tokens.css, section 12):
+   black sections are "dark" unless the caller says otherwise */
+const surface = surfaceProp ?? (tone === 'inverse' ? 'dark' : undefined);
+/* The header turns white over every dark or brand-blue section */
+const headerDark = surface === 'dark' || surface === 'brand';
 
 const hasTopNotch = notch === 'top' || notch === 'both';
 const hasBottomNotch = notch === 'bottom' || notch === 'both';
@@ -49,14 +69,18 @@ const inlineVars = [
   class:list={[
     'section',
     `section--${tone}`,
-    notch !== 'none' && `notch-${notch}`,
     hasTopNotch && 'section--notch-top',
     hasBottomNotch && 'section--notch-bottom',
     className,
   ]}
   style={inlineVars || undefined}
+  data-surface={surface}
+  data-header-dark={headerDark ? '' : undefined}
   {...rest}
 >
+  <div class:list={['section__surface', notch !== 'none' && `section__surface--${notch}`]} aria-hidden="true">
+    <slot name="surface" />
+  </div>
   <slot />
 </Tag>
 
@@ -66,38 +90,66 @@ const inlineVars = [
     --_pad-bottom: var(--section-pad-bottom, var(--section-space));
 
     position: relative;
+    isolation: isolate;
     padding-top: var(--_pad-top);
     padding-bottom: var(--_pad-bottom);
     color: var(--color-text);
   }
 
+  /* Pull the section up so its surface's raised tab fills the cut of the
+     section above */
   .section--notch-top {
-    padding-top: calc(var(--notch-overlap) + var(--_pad-top));
+    margin-top: calc(var(--notch-overlap) * -1);
+    padding-top: var(--section-notch-pad-top);
   }
 
   .section--notch-bottom {
-    padding-bottom: calc(var(--notch-depth) + var(--_pad-bottom));
+    padding-bottom: var(--section-notch-pad-bottom);
+  }
+
+  /* Surface: the tone colour and any background art, clipped to the notch */
+  .section__surface {
+    position: absolute;
+    inset: 0;
+    z-index: var(--z-below);
+    overflow: hidden;
+    pointer-events: none;
+  }
+
+  .section__surface--top {
+    clip-path: var(--notch-shape-top);
+  }
+
+  .section__surface--bottom {
+    clip-path: var(--notch-shape-bottom);
+  }
+
+  .section__surface--both {
+    clip-path: var(--notch-shape-both);
   }
 
   /* Tones ---------------------------------------------------------------- */
-  .section--light {
+  .section--light > .section__surface {
     background-color: var(--color-bg);
   }
 
-  .section--subtle {
+  .section--soft > .section__surface {
+    background-color: var(--color-bg-soft);
+  }
+
+  .section--subtle > .section__surface {
     background-color: var(--color-bg-subtle);
   }
 
-  .section--muted {
+  .section--muted > .section__surface {
     background-color: var(--color-bg-muted);
   }
 
-  .section--inverse {
+  .section--inverse > .section__surface {
     background-color: var(--color-bg-inverse);
-    color: var(--color-text-inverse);
   }
 
-  .section--none {
-    background: none;
+  .section--inverse {
+    color: var(--color-text-inverse);
   }
 </style>

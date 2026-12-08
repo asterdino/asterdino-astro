@@ -1,0 +1,112 @@
+---
+/**
+ * The giant Asterdino wordmark at the foot of the footer: crisp at the top,
+ * smearing into a vertical blur toward the bottom (a sharp copy and a blurred
+ * copy, cross-faded with masks), in one quiet tone on black. The dino's eye
+ * (sharp copy only) glows in the accent.
+ *
+ * Each letter, the i's dot and the eye are separate paths (src/data/logo.ts)
+ * so the footer can animate them: the letters rise in, then the eye opens and
+ * blinks (src/scripts/footer-mark.ts). Without JS or with reduced motion the
+ * letters simply sit in place and the eye is open.
+ *
+ *   <GlowWordmark id="footer-mark" />   `id` prefixes the SVG filter ids
+ */
+import { dot, eye, letters, viewBoxes } from '../../data/logo';
+
+interface Props {
+  id: string;
+  class?: string;
+}
+
+const { id, class: className } = Astro.props;
+const smear = `${id}-smear`;
+const glow = `${id}-glow`;
+const copies = ['sharp', 'blur'] as const;
+---
+
+<div
+  class:list={['gmark', className]}
+  aria-hidden="true"
+  style={`--gmark-smear: url(#${smear}); --gmark-glow: url(#${glow})`}
+>
+  {copies.map((copy) => (
+    <svg class:list={['gmark__logo', `gmark__${copy}`]} viewBox={viewBoxes.wordmark} focusable="false">
+      <g fill="currentColor" fill-rule="evenodd">
+        {letters.map((letter) => (
+          <path class="gmark__letter" data-letter={letter.id} d={letter.d} />
+        ))}
+        <path class="gmark__letter gmark__dot" d={dot} />
+        {copy === 'sharp' && <path class="gmark__eye" d={eye} />}
+      </g>
+    </svg>
+  ))}
+  <svg class="gmark__defs" width="0" height="0" focusable="false">
+    <!-- a mostly vertical smear -->
+    <filter id={smear} x="-5%" y="-40%" width="110%" height="180%">
+      <feGaussianBlur stdDeviation="3 26"></feGaussianBlur>
+    </filter>
+    <!-- the eye's glow (an SVG filter: CSS drop-shadow isn't drawn on SVG shapes everywhere) -->
+    <filter id={glow} x="-800%" y="-800%" width="1700%" height="1700%" color-interpolation-filters="sRGB">
+      <feGaussianBlur in="SourceGraphic" stdDeviation="2" result="near"></feGaussianBlur>
+      <feGaussianBlur in="SourceGraphic" stdDeviation="7" result="far"></feGaussianBlur>
+      <feMerge>
+        <feMergeNode in="far"></feMergeNode>
+        <feMergeNode in="far"></feMergeNode>
+        <feMergeNode in="near"></feMergeNode>
+        <feMergeNode in="SourceGraphic"></feMergeNode>
+      </feMerge>
+    </filter>
+  </svg>
+</div>
+
+<style>
+  .gmark {
+    /* Where the sharp copy hands over to the smeared one, down the logo */
+    --gmark-fade-start: 57%;
+    --gmark-fade-end: 71%;
+
+    position: relative;
+    pointer-events: none;
+    color: var(--color-footer-mark);
+  }
+
+  .gmark__logo {
+    display: block;
+    width: 100%;
+    height: auto;
+    overflow: visible;
+  }
+
+  .gmark__sharp {
+    mask-image: linear-gradient(
+      to bottom,
+      var(--palette-black) var(--gmark-fade-start),
+      transparent var(--gmark-fade-end)
+    );
+  }
+
+  .gmark__blur {
+    position: absolute;
+    inset: 0;
+    filter: var(--gmark-smear);
+    mask-image: linear-gradient(
+      to bottom,
+      transparent var(--gmark-fade-start),
+      var(--palette-black) var(--gmark-fade-end)
+    );
+  }
+
+  /* Holds the filters only: out of the flow so it adds no line */
+  .gmark__defs {
+    position: absolute;
+  }
+
+  /* A bright core (the accent lifted with white) inside an accent halo */
+  .gmark__eye {
+    fill: var(--color-footer-mark-eye);
+    filter: var(--gmark-glow);
+    transform-box: fill-box;
+    transform-origin: center;
+  }
+</style>

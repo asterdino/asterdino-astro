@@ -4,6 +4,10 @@
  *  - Escape / outside click closes menus
  *  - mobile panel toggle
  *  - hides while scrolling down, reappears when scrolling up
+ *  - `is-on-dark` while a `[data-header-dark]` section sits behind the
+ *    header (Section.astro marks every dark or brand section; the footer
+ *    is marked too), so the logo, nav and menu toggle turn white; the CTA
+ *    ([data-header-actions]) takes that section's data-surface
  */
 const HOVER_CLOSE_DELAY = 160;
 const SCROLL_HIDE_THRESHOLD = 140;
@@ -16,6 +20,30 @@ export function initHeader(): void {
   initDropdowns(header);
   initMobileNav(header);
   initScrollState(header);
+}
+
+/**
+ * Header theme from each dark section's *layout* position, not its on-screen
+ * box, so the header's own slide transform never affects the answer: while it
+ * is hidden or gliding back in, it already has the right colours.
+ */
+function darkSectionBehind(header: HTMLElement, darkSections: HTMLElement[]): HTMLElement | undefined {
+  const probe = window.scrollY + header.offsetHeight / 2;
+  return darkSections.find((el) => {
+    const top = layoutTop(el);
+    return top <= probe && top + el.offsetHeight >= probe;
+  });
+}
+
+/** Distance from the top of the document to `el`, from layout only (ignores transforms). */
+function layoutTop(el: HTMLElement): number {
+  let top = 0;
+  let node: HTMLElement | null = el;
+  while (node) {
+    top += node.offsetTop;
+    node = node.offsetParent as HTMLElement | null;
+  }
+  return top;
 }
 
 function initDropdowns(header: HTMLElement): void {
@@ -101,6 +129,8 @@ function initMobileNav(header: HTMLElement): void {
 }
 
 function initScrollState(header: HTMLElement): void {
+  const darkSections = Array.from(document.querySelectorAll<HTMLElement>('[data-header-dark]'));
+  const actions = header.querySelector<HTMLElement>('[data-header-actions]');
   let lastY = window.scrollY;
   let ticking = false;
 
@@ -111,6 +141,11 @@ function initScrollState(header: HTMLElement): void {
       header.classList.contains('is-menu-open') || header.querySelector('[aria-expanded="true"]') !== null;
 
     header.classList.toggle('is-scrolled', y > 10);
+    const behind = darkSectionBehind(header, darkSections);
+    header.classList.toggle('is-on-dark', Boolean(behind));
+    // The CTA takes the surface of the section behind it (the hero is
+    // "brand"), so it is black over the hero and accent elsewhere
+    if (actions) actions.dataset.surface = behind?.dataset.surface ?? 'light';
 
     if (Math.abs(delta) > SCROLL_DELTA) {
       const hide = delta > 0 && y > SCROLL_HIDE_THRESHOLD && !menuOpen;
@@ -130,6 +165,11 @@ function initScrollState(header: HTMLElement): void {
     },
     { passive: true },
   );
+  window.addEventListener('resize', update, { passive: true });
 
   update();
+  // Turn on theme transitions only after the first theme has been painted
+  window.requestAnimationFrame(() => {
+    window.requestAnimationFrame(() => header.classList.add('is-ready'));
+  });
 }

@@ -38,7 +38,7 @@ const scale = (prefix: string, steps: (string | number)[]) =>
 export const paletteGroups: TokenGroup[] = [
   {
     title: 'Brand',
-    note: 'Built around the logo colour #2A3BFF (brand-500).',
+    note: 'Built around the accent colour #2F7EF7 (brand-500).',
     tokens: scale('--palette-brand', [50, 100, 200, 300, 400, 500, 600, 700, 800, 900]),
   },
   {
@@ -50,15 +50,10 @@ export const paletteGroups: TokenGroup[] = [
       { name: '--palette-ink-500', label: 'ink-500' },
       { name: '--palette-mist-200', label: 'mist-200' },
       { name: '--palette-mist-100', label: 'mist-100' },
+      { name: '--palette-smoke-100', label: 'smoke-100' },
       { name: '--palette-paper-100', label: 'paper-100' },
-      { name: '--palette-paper-50', label: 'paper-50' },
       { name: '--palette-white', label: 'white' },
     ],
-  },
-  {
-    title: 'Project tints',
-    note: 'Card colours in the stacking projects deck.',
-    tokens: scale('--palette-tint', ['blue', 'sky', 'mint', 'lilac']),
   },
   {
     title: 'Black alpha',
@@ -93,6 +88,8 @@ export const semanticGroups: TokenGroup[] = [
       { name: '--color-bg' },
       { name: '--color-bg-subtle' },
       { name: '--color-bg-muted' },
+      { name: '--color-bg-sunken' },
+      { name: '--color-bg-soft' },
       { name: '--color-bg-inverse' },
       { name: '--color-surface' },
       { name: '--color-surface-glass' },
@@ -101,14 +98,8 @@ export const semanticGroups: TokenGroup[] = [
     ],
   },
   {
-    title: 'Hero signal grid',
-    tokens: [
-      { name: '--color-hero-bg' },
-      { name: '--color-hero-grid' },
-      { name: '--color-hero-grid-lit' },
-      { name: '--color-hero-wire' },
-      { name: '--color-hero-signal' },
-    ],
+    title: 'Hero signal flow',
+    tokens: [{ name: '--color-hero-text' }, { name: '--color-hero-wire' }, { name: '--color-hero-signal' }],
   },
   {
     title: 'Text & lines',
@@ -117,22 +108,32 @@ export const semanticGroups: TokenGroup[] = [
       { name: '--color-text-strong' },
       { name: '--color-text-muted' },
       { name: '--color-text-inverse' },
+      { name: '--color-text-inverse-soft' },
+      { name: '--color-text-inverse-muted' },
       { name: '--color-eyebrow' },
       { name: '--color-eyebrow-inverse' },
+      { name: '--color-client-logo' },
       { name: '--color-border' },
       { name: '--color-border-strong' },
       { name: '--color-border-inverse' },
       { name: '--color-focus-ring' },
     ],
   },
+  {
+    title: 'Status',
+    tokens: [{ name: '--color-status-online' }, { name: '--color-rating-star' }],
+  },
 ];
 
 export const gradients = [
+  { name: '--gradient-hero', use: 'Hero background, under the signal flow art' },
   { name: '--gradient-icon-tile', use: 'Service and menu icon tiles' },
   { name: '--gradient-menu-aside', use: 'Mega menu side panel' },
   { name: '--gradient-avatar', use: 'Testimonial initials' },
   { name: '--gradient-text-accent', use: 'Gradient headline text on dark' },
-  { name: '--gradient-media-overlay', use: 'Readable text over imagery' },
+  { name: '--gradient-media-edge', use: 'Lifts the bottom edge of dark media cards on black' },
+  { name: '--gradient-photo-shade', use: 'Fades a dark card’s photo to black under its copy' },
+  { name: '--texture-noise', use: 'Film grain, blended over colour (hero, service cards)' },
 ];
 
 export const typeScale = [
@@ -165,7 +166,8 @@ export const typeScale = [
     range: '14px',
     sample: 'Conversion-focused interfaces crafted around your brand.',
   },
-  { name: '--font-size-button', range: '14 → 16px', sample: 'Book a discovery call' },
+  { name: '--font-size-button', range: '15px', sample: 'Book a discovery call' },
+  { name: '--font-size-button-sm', range: '14px', sample: 'Book a discovery call' },
   { name: '--font-size-eyebrow', range: '12px', sample: 'WHAT WE DO' },
 ];
 
@@ -284,8 +286,8 @@ export const notchTokens = [
 ];
 
 export const componentTokens = [
-  { name: '--button-pad-y', use: 'Button vertical padding' },
-  { name: '--button-pad-x', use: 'Button horizontal padding' },
+  { name: '--button-height', use: 'Button height' },
+  { name: '--button-sm-height', use: 'Small button height (header, tight spots)' },
   { name: '--icon-button-size', use: 'Round utility buttons (carousel arrows)' },
   { name: '--icon-tile-size', use: 'Square icon tiles in menus' },
   { name: '--icon-feature-size', use: 'Large feature icons' },

@@ -217,12 +217,30 @@ const css = `/* ================================================================
    Source: scripts/generate-notch-shapes.mjs  ·  Regenerate: npm run shapes
    Tokens: --notch-* and --notch-sm-* in src/styles/tokens.css
    --------------------------------------------------------------------------
-   .notch-top     raised tab on the top-left that fills the cut of the
-                  section above it (pull it up with the .notch-top margin)
-   .notch-bottom  stepped cut on the bottom-left
-   .notch-both    both edges
-   .notch-card    rounded media card with a small bottom-left step
+   Shapes, as clip-path values (percentages resolve against the element
+   that uses them):
+   --notch-shape-top     raised tab on the top-left that fills the cut of
+                         the section above it
+   --notch-shape-bottom  stepped cut on the bottom-left
+   --notch-shape-both    both edges
+   --notch-shape-card    rounded media card with a small bottom-left step
+
+   <Section> clips only its background layer with these, never the section
+   itself: a clip-path on an element with animated (GPU-composited)
+   descendants becomes a mask layer, which Chrome can drop for a frame while
+   scrolling, flashing the unclipped box.
+
+   Classes, for simple blocks (design guide demo, cards):
+   .notch-top / .notch-both  pull the block up by --notch-overlap
+   .notch-*                  clip the block to the shape
    ========================================================================== */
+
+:root {
+  --notch-shape-top: ${sectionShape({ top: true, bottom: false })};
+  --notch-shape-bottom: ${sectionShape({ top: false, bottom: true })};
+  --notch-shape-both: ${sectionShape({ top: true, bottom: true })};
+  --notch-shape-card: ${cardShape()};
+}
 
 .notch-top,
 .notch-bottom,
@@ -230,28 +248,26 @@ const css = `/* ================================================================
   position: relative;
 }
 
-/* Pull the section up so its raised tab fills the cut of the section above.
-   Content padding is handled by <Section> (it adds --notch-overlap /
-   --notch-depth to its normal rhythm). */
+/* Pull the block up so its raised tab fills the cut of the block above */
 .notch-top,
 .notch-both {
   margin-top: calc(var(--notch-overlap) * -1);
 }
 
 .notch-top {
-  clip-path: ${sectionShape({ top: true, bottom: false })};
+  clip-path: var(--notch-shape-top);
 }
 
 .notch-bottom {
-  clip-path: ${sectionShape({ top: false, bottom: true })};
+  clip-path: var(--notch-shape-bottom);
 }
 
 .notch-both {
-  clip-path: ${sectionShape({ top: true, bottom: true })};
+  clip-path: var(--notch-shape-both);
 }
 
 .notch-card {
-  clip-path: ${cardShape()};
+  clip-path: var(--notch-shape-card);
 }
 `;
 

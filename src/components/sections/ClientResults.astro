@@ -1,0 +1,650 @@
+---
+/**
+ * Client results: one project at a time on a black section, with the client
+ * logos along the bottom acting as tabs.
+ *
+ * Left: the project's website in a tall browser mockup. A full-page
+ * screenshot taller than the mockup can be scrolled inside it; while the
+ * mockup is hovered a glowing scroll hint shows until the visitor scrolls.
+ * Right: the services delivered, the outcome in one line, the story and the
+ * client's quote.
+ *
+ * The logos auto-advance: the selected logo's bar fills, then the next
+ * project slides in (src/scripts/client-results.ts, on top of
+ * src/scripts/tabs.ts). Mouse hover or keyboard focus pauses it, picking a
+ * logo stops it, and the round button after the logos plays or pauses it.
+ * With reduced motion it never starts.
+ *
+ * Every panel sits in the same grid cell, so the stage is as tall as the
+ * longest story and the logo row never jumps between projects.
+ *
+ * Images, all optional (see src/assets/projects/README.md):
+ *  - projects/<project-title>.jpg    screenshot in the mockup
+ *  - testimonials/<person-name>.jpg  quote avatar; initials until then
+ */
+import { Image } from 'astro:assets';
+import Section from '../layout/Section.astro';
+import SectionHeader from '../ui/SectionHeader.astro';
+import Tag from '../ui/Tag.astro';
+import Icon from '../ui/Icon.astro';
+import VerifiedBadge from '../ui/VerifiedBadge.astro';
+import BrowserMockup from '../art/BrowserMockup.astro';
+import ClientMark from '../art/ClientMark.astro';
+import { projects, results } from '../../data/home';
+import { findImage } from '../../lib/images';
+import { initials } from '../../lib/text';
+
+/**
+ * One opening quotation mark (a "6": round head, tail curling up to the
+ * right) in a 14 × 24 box; the icon draws it twice.
+ */
+const QUOTE_MARK = 'M2 17A6 6 0 0 0 14 17A6 6 0 0 0 8 11C7.6 8 9.6 5.2 13.4 3.6L12.5 1.5C6 3.5 2 8.5 2 15.5Z';
+
+/** Mockup viewport shape (height / width). Keep in step with --results-mockup-ratio. */
+const MOCKUP_RATIO = 3 / 4;
+
+const items = projects.items.map((project, index) => {
+  const screenshot = findImage('projects', project.title);
+  return {
+    project,
+    tabId: `results-tab-${index}`,
+    panelId: `results-panel-${index}`,
+    screenshot,
+    /** Taller than the mockup: scrollable inside it, with a hint */
+    scrolls: screenshot ? screenshot.height / screenshot.width > MOCKUP_RATIO : false,
+    avatar: findImage('testimonials', project.quote.name),
+  };
+});
+---
+
+<Section id="results" tone="inverse" notch="both" class="results" aria-labelledby="results-title">
+  <div class="container">
+    <SectionHeader
+      id="results-title"
+      eyebrow={results.eyebrow}
+      title={results.title}
+      description={results.description}
+      tone="inverse"
+      display
+    />
+  </div>
+
+  <div class="container results__stage" data-tabs data-results>
+    <div class="results__panels" data-reveal>
+      {items.map(({ project, tabId, panelId, screenshot, scrolls, avatar }, index) => (
+        <div
+          class="results__panel"
+          role="tabpanel"
+          id={panelId}
+          aria-labelledby={tabId}
+          tabindex="0"
+          hidden={index !== 0}
+        >
+          <div
+            class:list={['results__media', scrolls && 'results__media--scroll']}
+            data-results-scroll={scrolls || undefined}
+          >
+            <BrowserMockup url={project.url} layout={project.mockup} class="results__mockup">
+              {screenshot && (
+                <Image
+                  slot="image"
+                  src={screenshot}
+                  alt={`${project.title} website`}
+                  widths={[640, 960, 1280, 1600]}
+                  sizes="(max-width: 1024px) 90vw, 44rem"
+                  loading="lazy"
+                />
+              )}
+            </BrowserMockup>
+
+            {scrolls && (
+              <span class="results__scroll-hint" aria-hidden="true">
+                <svg
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.5"
+                  focusable="false"
+                >
+                  <rect x="6" y="2.5" width="12" height="19" rx="6" />
+                  <path class="results__scroll-wheel" d="M12 7v3" stroke-linecap="round" />
+                </svg>
+              </span>
+            )}
+          </div>
+
+          <div class="results__details">
+            <ul
+              class="results__services results__step"
+              role="list"
+              aria-label={results.labels.services}
+              style="--step: 0"
+            >
+              {project.services.map((service) => (
+                <li>
+                  <Tag variant="inverse">{service}</Tag>
+                </li>
+              ))}
+            </ul>
+            <h3 class="results__headline results__step" style="--step: 1">
+              {project.headline}
+            </h3>
+            <p class="results__summary results__step" style="--step: 2">
+              {project.summary}
+            </p>
+
+            <figure class="results__quote results__step" style="--step: 3">
+              <svg class="results__quote-mark" viewBox="0 0 30 24" aria-hidden="true">
+                <path d={QUOTE_MARK} />
+                <path d={QUOTE_MARK} transform="translate(16 0)" />
+              </svg>
+              <blockquote class="results__quote-text">
+                <p>“{project.quote.text}”</p>
+              </blockquote>
+              <figcaption class="results__author">
+                {avatar ? (
+                  <Image
+                    src={avatar}
+                    alt=""
+                    widths={[96, 192]}
+                    sizes="2.75rem"
+                    loading="lazy"
+                    class="results__avatar"
+                  />
+                ) : (
+                  <span class="results__avatar" aria-hidden="true">
+                    {initials(project.quote.name)}
+                  </span>
+                )}
+                <span class="results__person">
+                  <span class="results__name">
+                    {project.quote.name}
+                    <VerifiedBadge />
+                  </span>
+                  <span class="results__role">{project.quote.role}</span>
+                </span>
+              </figcaption>
+            </figure>
+          </div>
+        </div>
+      ))}
+    </div>
+
+    <div class="results__nav" data-reveal style="--reveal-delay: 120ms">
+      <div class="results__tabs" role="tablist" aria-label={results.labels.tabs}>
+        {items.map(({ project, tabId, panelId }, index) => (
+          <button
+            class="results__tab"
+            type="button"
+            role="tab"
+            id={tabId}
+            aria-controls={panelId}
+            aria-selected={index === 0 ? 'true' : 'false'}
+            tabindex={index === 0 ? 0 : -1}
+          >
+            <ClientMark name={project.client} mark={project.mark} />
+            <span class="results__track" aria-hidden="true">
+              <span class="results__progress" data-results-progress></span>
+            </span>
+          </button>
+        ))}
+      </div>
+
+      {/* Shown by client-results.ts once autoplay can run */}
+      <button
+        class="results__toggle"
+        type="button"
+        aria-label={results.labels.pause}
+        data-label-pause={results.labels.pause}
+        data-label-play={results.labels.play}
+        data-results-toggle
+        hidden
+      >
+        <Icon name="pause" size={16} strokeWidth={2} class="results__toggle-pause" />
+        <Icon name="play" size={16} strokeWidth={2} class="results__toggle-play" />
+      </button>
+    </div>
+  </div>
+</Section>
+
+<script>
+  import { initClientResults } from '../../scripts/client-results';
+  initClientResults();
+</script>
+
+<style>
+  .results {
+    /* Time each project stays up while autoplay runs */
+    --results-interval: 8s;
+    /* Mockup viewport shape: keep in step with MOCKUP_RATIO above */
+    --results-mockup-ratio: 4 / 3;
+    --results-hint-size: 3rem;
+    --results-hint-glow: color-mix(in srgb, var(--color-accent) 60%, transparent);
+    --results-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+    --results-gap: var(--space-3xl);
+    --results-stagger: calc(var(--duration-fast) / 2);
+    --results-avatar: 2.75rem;
+    --results-quote-mark: 1.75rem;
+    --results-track: 0.125rem;
+    --results-tab-min: 10rem;
+
+    overflow: hidden;
+    isolation: isolate;
+  }
+
+  /* Stage ------------------------------------------------------------------ */
+  .results__panels {
+    display: grid;
+  }
+
+  /* All panels share one cell. A hidden panel stays laid out (so the cell
+     keeps the tallest panel's height) but is invisible and out of the
+     accessibility tree. */
+  .results__panel {
+    grid-area: 1 / 1;
+    display: grid;
+    grid-template-columns: var(--results-columns);
+    /* Both columns span the row, so the quote can sit at the mockup's foot */
+    align-items: stretch;
+    gap: var(--results-gap);
+    border-radius: var(--radius-lg);
+  }
+
+  .results__panel[hidden] {
+    display: grid;
+    visibility: hidden;
+    opacity: 0;
+    transition:
+      opacity var(--duration-fast) var(--ease-standard),
+      visibility 0s linear var(--duration-fast);
+  }
+
+  .results__panel:focus-visible {
+    outline-offset: var(--space-s);
+  }
+
+  /* Incoming project: the mockup rises in, then the story line by line */
+  .results__panel:not([hidden]) .results__media {
+    animation: results-media-in var(--duration-slower) var(--ease-out) var(--duration-fast) both;
+  }
+
+  .results__panel:not([hidden]) .results__step {
+    animation: results-rise var(--duration-slow) var(--ease-out) both;
+    animation-delay: calc(var(--duration-fast) + var(--step) * var(--results-stagger));
+  }
+
+  /* Media ------------------------------------------------------------------ */
+  .results__media {
+    position: relative;
+    align-self: start;
+  }
+
+  .results__media :global(.results__mockup) {
+    box-shadow: var(--shadow-lg);
+  }
+
+  .results__media :global(.browser) {
+    --browser-ratio: var(--results-mockup-ratio);
+  }
+
+  /* A screenshot taller than the mockup scrolls inside it, from the top */
+  .results__media--scroll :global(.browser__viewport) {
+    display: block;
+    padding: 0;
+    overflow-y: auto;
+    scrollbar-width: none;
+  }
+
+  .results__media--scroll :global(.browser__viewport::-webkit-scrollbar) {
+    display: none;
+  }
+
+  .results__media--scroll :global(.browser__viewport img) {
+    position: static;
+    display: block;
+    height: auto;
+  }
+
+  /* Scroll hint: a glowing mouse that fades in on hover and goes once the
+     visitor scrolls the screenshot (client-results.ts sets .is-scrolled) */
+  .results__scroll-hint {
+    position: absolute;
+    left: 50%;
+    bottom: var(--space-l);
+    display: grid;
+    place-items: center;
+    width: var(--results-hint-size);
+    height: var(--results-hint-size);
+    border-radius: var(--radius-pill);
+    background-color: var(--color-surface-ink-glass);
+    box-shadow: inset 0 0 0 var(--border-width) var(--color-border-inverse);
+    backdrop-filter: blur(var(--blur-glass));
+    color: var(--color-text-inverse);
+    opacity: 0;
+    translate: -50% var(--space-2xs);
+    pointer-events: none;
+    transition:
+      opacity var(--duration-base) var(--ease-out),
+      translate var(--duration-base) var(--ease-out);
+  }
+
+  .results__scroll-hint svg {
+    width: 55%;
+    height: 55%;
+  }
+
+  .results__media:hover .results__scroll-hint {
+    opacity: 1;
+    translate: -50% 0;
+    animation: results-glow var(--duration-ambient) var(--ease-in-out) infinite;
+  }
+
+  .results__media.is-scrolled .results__scroll-hint {
+    opacity: 0;
+    animation: none;
+  }
+
+  .results__scroll-wheel {
+    animation: results-wheel var(--duration-ambient) var(--ease-in-out) infinite;
+  }
+
+  /* Details ---------------------------------------------------------------- */
+  .results__details {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .results__headline {
+    font-size: var(--font-size-h3);
+    font-weight: var(--font-weight-regular);
+    line-height: var(--line-height-heading);
+    letter-spacing: var(--letter-spacing-heading);
+    text-wrap: balance;
+  }
+
+  .results__summary {
+    margin-top: var(--space-m);
+    margin-bottom: var(--space-l);
+    font-size: var(--copy-size);
+    line-height: var(--copy-line-height-relaxed);
+    color: var(--color-text-inverse-soft);
+  }
+
+  /* Quote: the mark on the left, the italic quote beside it, the person
+     underneath, back at the left edge under the mark */
+  .results__quote {
+    display: grid;
+    grid-template-columns: var(--results-quote-mark) minmax(0, 1fr);
+    align-items: start;
+    gap: var(--space-m) var(--space-s);
+    width: 100%;
+    /* Pushed to the bottom of the column, level with the mockup's foot */
+    margin: auto 0 0;
+    padding-top: var(--space-l);
+    border-top: var(--border-thin-inverse);
+  }
+
+  .results__quote-mark {
+    width: 100%;
+    height: auto;
+    fill: var(--color-accent);
+  }
+
+  .results__quote-text {
+    margin: 0;
+    font-size: var(--font-size-h5);
+    font-style: italic;
+    font-weight: var(--font-weight-regular);
+    line-height: var(--line-height-snug);
+    color: var(--color-text-inverse-soft);
+    text-wrap: pretty;
+  }
+
+  .results__author {
+    grid-column: 1 / -1;
+    display: flex;
+    align-items: center;
+    gap: var(--space-xs);
+  }
+
+  .results__author :global(.results__avatar) {
+    flex-shrink: 0;
+    display: grid;
+    place-items: center;
+    width: var(--results-avatar);
+    height: var(--results-avatar);
+    border-radius: var(--radius-pill);
+    background: var(--color-surface-glass-strong);
+    color: var(--color-text);
+    font-size: var(--font-size-small);
+    font-weight: var(--font-weight-semibold);
+    object-fit: cover;
+  }
+
+  .results__person {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3xs);
+  }
+
+  .results__name {
+    font-weight: var(--font-weight-medium);
+    line-height: var(--line-height-snug);
+  }
+
+  .results__role {
+    font-size: var(--font-size-small);
+    line-height: var(--line-height-snug);
+    color: var(--color-text-inverse-muted);
+  }
+
+  .results__services {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2xs);
+    margin: 0 0 var(--space-l);
+  }
+
+  /* Logo tabs -------------------------------------------------------------- */
+  .results__nav {
+    display: flex;
+    align-items: center;
+    gap: var(--space-m);
+    margin-top: var(--space-3xl);
+  }
+
+  .results__tabs {
+    flex: 1;
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(var(--results-tab-min), 1fr);
+    gap: var(--space-m);
+    min-width: 0;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .results__tabs::-webkit-scrollbar {
+    display: none;
+  }
+
+  .results__tab {
+    display: grid;
+    justify-items: center;
+    gap: var(--space-m);
+    padding-top: var(--space-xs);
+    color: var(--color-text-inverse-muted);
+    transition: color var(--duration-base) var(--ease-standard);
+  }
+
+  .results__tab :global(.client-mark) {
+    color: inherit;
+    transition: transform var(--duration-base) var(--ease-out);
+  }
+
+  .results__tab:hover,
+  .results__tab[aria-selected='true'] {
+    color: var(--color-text-inverse);
+  }
+
+  .results__tab[aria-selected='true'] :global(.client-mark) {
+    transform: translateY(calc(var(--space-3xs) * -1));
+  }
+
+  .results__tab:focus-visible {
+    outline-offset: calc(var(--space-3xs) * -1);
+  }
+
+  .results__track {
+    width: 100%;
+    height: var(--results-track);
+    border-radius: var(--radius-pill);
+    background-color: var(--color-border-inverse);
+    overflow: hidden;
+  }
+
+  /* The selected tab's bar is full; with autoplay it fills over the
+     interval, and client-results.ts moves on when it ends. */
+  .results__progress {
+    display: block;
+    height: 100%;
+    background-color: var(--color-accent);
+    transform-origin: left;
+    scale: 0 1;
+    transition: scale var(--duration-base) var(--ease-out);
+  }
+
+  .results__tab[aria-selected='true'] .results__progress {
+    scale: 1 1;
+  }
+
+  [data-autoplay='on'] .results__tab[aria-selected='true'] .results__progress {
+    animation: results-progress var(--results-interval) linear both;
+    animation-play-state: var(--results-play-state, running);
+  }
+
+  [data-paused] {
+    --results-play-state: paused;
+  }
+
+  .results__toggle {
+    flex-shrink: 0;
+    display: grid;
+    place-items: center;
+    width: var(--icon-button-size);
+    height: var(--icon-button-size);
+    border: var(--border-thin-inverse);
+    border-radius: var(--radius-pill);
+    color: var(--color-text-inverse);
+    transition:
+      background-color var(--duration-base) var(--ease-standard),
+      color var(--duration-base) var(--ease-standard);
+  }
+
+  .results__toggle[hidden] {
+    display: none;
+  }
+
+  .results__toggle:hover {
+    background-color: var(--color-button-secondary-bg);
+    color: var(--color-text);
+  }
+
+  [data-autoplay='on'] .results__toggle :global(.results__toggle-play),
+  [data-autoplay='off'] .results__toggle :global(.results__toggle-pause) {
+    display: none;
+  }
+
+  /* Motion ----------------------------------------------------------------- */
+  @keyframes results-media-in {
+    from {
+      opacity: 0;
+      translate: 0 var(--space-l);
+    }
+  }
+
+  @keyframes results-rise {
+    from {
+      opacity: 0;
+      translate: 0 var(--space-s);
+    }
+  }
+
+  @keyframes results-glow {
+    50% {
+      box-shadow:
+        inset 0 0 0 var(--border-width) var(--color-accent),
+        0 0 var(--space-l) var(--results-hint-glow);
+    }
+  }
+
+  @keyframes results-wheel {
+    0% {
+      opacity: 0;
+      translate: 0 calc(var(--space-3xs) * -0.5);
+    }
+
+    30% {
+      opacity: 1;
+    }
+
+    80%,
+    100% {
+      opacity: 0;
+      translate: 0 var(--space-3xs);
+    }
+  }
+
+  @keyframes results-progress {
+    from {
+      scale: 0 1;
+    }
+
+    to {
+      scale: 1 1;
+    }
+  }
+
+  /* Responsive ------------------------------------------------------------- */
+  @media (max-width: 1180px) {
+    .results {
+      --results-gap: var(--space-2xl);
+    }
+  }
+
+  @media (max-width: 1024px) {
+    .results {
+      --results-columns: minmax(0, 1fr);
+      --results-gap: var(--space-3xl);
+    }
+
+    .results__nav {
+      margin-top: var(--space-2xl);
+    }
+  }
+
+  @media (max-width: 767px) {
+    .results {
+      --results-gap: var(--space-2xl);
+      --results-tab-min: 9rem;
+    }
+
+    .results__nav {
+      gap: var(--space-s);
+      margin-top: var(--space-xl);
+    }
+
+    /* The strip scrolls here: fade its ends so cut-off logos read as more */
+    .results__tabs {
+      gap: var(--space-s);
+      mask-image: linear-gradient(
+        90deg,
+        transparent,
+        var(--color-bg-inverse) var(--space-l),
+        var(--color-bg-inverse) calc(100% - var(--space-l)),
+        transparent
+      );
+    }
+  }
+</style>

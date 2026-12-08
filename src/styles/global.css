@@ -4,8 +4,12 @@
    ========================================================================== */
 
 @import '@fontsource-variable/instrument-sans/wdth.css';
+/* True italic (quotes); the browser fetches it only where italic is used */
+@import '@fontsource-variable/instrument-sans/wdth-italic.css';
+@import '@fontsource/ibm-plex-sans/300.css';
 @import '@fontsource/ibm-plex-sans/400.css';
 @import '@fontsource/ibm-plex-sans/500.css';
+@import '@fontsource/ibm-plex-sans/600.css';
 
 @import './tokens.css';
 @import './base.css';

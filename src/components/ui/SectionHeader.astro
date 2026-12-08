@@ -12,6 +12,9 @@ interface Props {
   titleTag?: 'h1' | 'h2' | 'h3';
   /** Use the large display size instead of h2. */
   display?: boolean;
+  /** Let the title run the full width (one line on desktop); the
+   *  description keeps its reading width. */
+  wide?: boolean;
   id?: string;
   class?: string;
 }
@@ -24,6 +27,7 @@ const {
   tone = 'default',
   titleTag: Title = 'h2',
   display = false,
+  wide = false,
   id,
   class: className,
 } = Astro.props;
@@ -32,11 +36,17 @@ const hasActions = Astro.slots.has('actions');
 ---
 
 <header
-  class:list={['section-header', `section-header--${align}`, `section-header--${tone}`, className]}
+  class:list={[
+    'section-header',
+    `section-header--${align}`,
+    `section-header--${tone}`,
+    wide && 'section-header--wide',
+    className,
+  ]}
   data-reveal
 >
   <div class="section-header__text">
-    {eyebrow && <p class="section-header__eyebrow eyebrow">{eyebrow}</p>}
+    {eyebrow && <p class="section-header__eyebrow eyebrow eyebrow--slash">{eyebrow}</p>}
     <Title id={id} class:list={['section-header__title', display && 'text-display']}>
       {title}
     </Title>
@@ -51,6 +61,10 @@ const hasActions = Astro.slots.has('actions');
 
 <style>
   .section-header {
+    /* Reading width of the intro; a wide header frees the title from it */
+    --section-header-measure: 50rem;
+    --section-header-text-max: var(--section-header-measure);
+
     display: flex;
     align-items: flex-end;
     justify-content: space-between;
@@ -62,7 +76,7 @@ const hasActions = Astro.slots.has('actions');
     display: flex;
     flex-direction: column;
     gap: var(--space-xs);
-    max-width: 50rem;
+    max-width: var(--section-header-text-max);
   }
 
   .section-header__eyebrow {
@@ -83,8 +97,13 @@ const hasActions = Astro.slots.has('actions');
   }
 
   .section-header__description {
+    max-width: var(--section-header-measure);
     color: var(--color-text);
     font-size: var(--copy-size);
+  }
+
+  .section-header--wide {
+    --section-header-text-max: none;
   }
 
   .section-header--center {

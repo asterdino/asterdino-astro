@@ -1,0 +1,215 @@
+---
+/**
+ * The control line under a carousel: an optional note at the left; at the
+ * right a translucent pill with one dash per card (the cards in view filled
+ * in), the "03 / 05" counter and the two arrows.
+ *
+ * Place it inside a [data-carousel] root (see scripts/carousel.ts, which
+ * drives the arrows, the dashes and the counter). The controls hide when
+ * every card already fits; the note stays.
+ *
+ *   <CarouselControls count={5} visible={3} note="Optional small print" />
+ *
+ * `visible` is the server-rendered state, before the script measures: the
+ * cards in view on desktop.
+ */
+import Icon from './Icon.astro';
+import { twoDigits } from '../../lib/text';
+
+interface Props {
+  count: number;
+  /** Cards in view on desktop: the starting state until measured */
+  visible: number;
+  /** Small print at the left of the line */
+  note?: string;
+  tone?: 'light' | 'inverse';
+  previous?: string;
+  next?: string;
+  class?: string;
+}
+
+const {
+  count,
+  visible,
+  note,
+  tone = 'light',
+  previous = 'Previous slide',
+  next = 'Next slide',
+  class: className,
+} = Astro.props;
+const seen = Math.min(visible, count);
+---
+
+<div class:list={['carousel-controls', `carousel-controls--${tone}`, className]}>
+  {note && <p class="carousel-controls__note">{note}</p>}
+  <div class="carousel-controls__nav" data-carousel-controls>
+    <span class="carousel-controls__dots" aria-hidden="true">
+      {Array.from({ length: count }, (_, index) => (
+        <span class="carousel-controls__dot" data-carousel-dot data-on={index < seen ? '' : undefined} />
+      ))}
+    </span>
+    <span class="carousel-controls__count" aria-hidden="true" data-carousel-count>
+      {twoDigits(seen)} / {twoDigits(count)}
+    </span>
+    <button class="carousel-controls__arrow" type="button" aria-label={previous} data-carousel-prev>
+      <Icon name="arrow-left" size={18} strokeWidth={1.75} />
+    </button>
+    <button class="carousel-controls__arrow" type="button" aria-label={next} data-carousel-next>
+      <Icon name="arrow-right" size={18} strokeWidth={1.75} />
+    </button>
+  </div>
+</div>
+
+<style>
+  /* Sizes and colours live in the custom properties below; the phone and
+     inverse variants only swap values, never the rules. */
+  .carousel-controls {
+    /* Dashes: off and in-view lengths (flex-basis), how they share leftover
+       room in the pill (flex-grow), and their thickness */
+    --carousel-dot: 1rem;
+    --carousel-dot-on: 1.75rem;
+    --carousel-dot-grow: 0;
+    --carousel-dot-grow-on: 0;
+    --carousel-dot-height: 0.15625rem; /* 2.5px */
+    --carousel-dot-track: var(--color-border-strong);
+    --carousel-dot-fill: var(--color-accent);
+    /* Whether the arrow group and its dash pill stretch across the row */
+    --carousel-nav-grow: 0;
+    /* The note: beside the controls, or on its own line under them */
+    --carousel-note-basis: 0;
+    --carousel-note-order: 0;
+    --carousel-count: var(--color-text-muted);
+    --carousel-disabled-bg: var(--color-bg-muted);
+    --carousel-disabled-text: var(--color-text-placeholder);
+
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-s) var(--space-l);
+    margin-top: var(--space-l);
+  }
+
+  .carousel-controls--inverse {
+    --carousel-dot-track: var(--color-surface-inverse-glass-hover);
+    --carousel-dot-fill: var(--color-text-inverse);
+    --carousel-count: var(--color-text-inverse-muted);
+    --carousel-disabled-bg: var(--color-surface-inverse-glass);
+    --carousel-disabled-text: var(--color-text-inverse-muted);
+  }
+
+  /* In a wide row the note still starts where the section title does: the
+     inset is half of what the row is wider than the standard container */
+  .carousel-controls__note {
+    flex: 1 1 var(--carousel-note-basis);
+    order: var(--carousel-note-order);
+    min-width: 0;
+    padding-left: max(0rem, (100% - var(--container-max)) / 2);
+    font-size: var(--copy-size-sm);
+  }
+
+  /* Pushed to the right; when it grows it fills the row instead */
+  .carousel-controls__nav {
+    display: flex;
+    flex: var(--carousel-nav-grow) 1 auto;
+    align-items: center;
+    gap: var(--space-2xs);
+    margin-left: auto;
+  }
+
+  .carousel-controls__nav[hidden] {
+    display: none;
+  }
+
+  /* The dash pill: the outline button's wash, so it reads on any surface */
+  .carousel-controls__dots {
+    display: flex;
+    flex: var(--carousel-nav-grow) 1 auto;
+    align-items: center;
+    gap: var(--space-3xs);
+    min-width: 0;
+    height: var(--icon-button-size);
+    margin-right: var(--space-2xs);
+    padding-inline: var(--space-s);
+    border-radius: var(--radius-pill);
+    background-color: var(--button-outline-wash);
+    -webkit-backdrop-filter: blur(var(--blur-glass));
+    backdrop-filter: blur(var(--blur-glass));
+  }
+
+  .carousel-controls__dot {
+    --dot-grow: var(--carousel-dot-grow);
+    --dot-basis: var(--carousel-dot);
+    --dot-colour: var(--carousel-dot-track);
+
+    flex: var(--dot-grow) 0 var(--dot-basis);
+    height: var(--carousel-dot-height);
+    border-radius: var(--radius-pill);
+    background-color: var(--dot-colour);
+    transition:
+      flex-grow var(--duration-slow) var(--ease-out),
+      flex-basis var(--duration-slow) var(--ease-out),
+      background-color var(--duration-slow) var(--ease-out);
+  }
+
+  .carousel-controls__dot[data-on] {
+    --dot-grow: var(--carousel-dot-grow-on);
+    --dot-basis: var(--carousel-dot-on);
+    --dot-colour: var(--carousel-dot-fill);
+  }
+
+  .carousel-controls__count {
+    flex-shrink: 0;
+    margin-right: var(--space-2xs);
+    font-size: var(--font-size-small);
+    font-variant-numeric: tabular-nums;
+    color: var(--carousel-count);
+  }
+
+  /* Ink on light sections, paper on dark ones (the secondary button) */
+  .carousel-controls__arrow {
+    display: grid;
+    flex-shrink: 0;
+    place-items: center;
+    width: var(--icon-button-size);
+    height: var(--icon-button-size);
+    border-radius: var(--radius-pill);
+    background-color: var(--button-secondary-bg);
+    color: var(--button-secondary-text);
+    transition:
+      background-color var(--duration-base) var(--ease-standard),
+      color var(--duration-base) var(--ease-standard);
+  }
+
+  .carousel-controls__arrow:hover:not(:disabled) {
+    background-color: var(--color-accent);
+    color: var(--color-on-accent);
+  }
+
+  .carousel-controls__arrow:disabled {
+    background-color: var(--carousel-disabled-bg);
+    color: var(--carousel-disabled-text);
+    cursor: default;
+  }
+
+  /* Phones: the controls run full width, the dash pill taking all the room
+     left of the counter (its dashes stretch to fill it, those in view twice
+     as long) and the arrows at the right edge; the note drops underneath */
+  @media (max-width: 767px) {
+    .carousel-controls {
+      --carousel-dot: 0rem;
+      --carousel-dot-on: 0rem;
+      --carousel-dot-grow: 1;
+      --carousel-dot-grow-on: 2;
+      --carousel-nav-grow: 1;
+      --carousel-note-basis: 100%;
+      --carousel-note-order: 1;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .carousel-controls__dot {
+      transition: none;
+    }
+  }
+</style>

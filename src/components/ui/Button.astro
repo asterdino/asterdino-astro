@@ -1,28 +1,50 @@
 ---
 /**
- * Pill button / link.
+ * Pill button / link with a long arrow after the label.
  * Renders an <a> when `href` is set, otherwise a <button>.
  *
- * Variants
- *  - primary    black pill → brand blue on hover (main CTA)
- *  - secondary  white pill with hairline border
- *  - glass      translucent white pill for use on imagery
- *  - outline-inverse  transparent pill with light border, for dark surfaces
- *  - light      white pill for dark surfaces
+ * Variants (emphasis)
+ *  - primary    the main call to action
+ *  - secondary  the quieter one beside it
+ *  - outline    no fill, just a hairline: dark on light surfaces, light on
+ *               dark and brand ones; a faint wash on hover
+ *
+ * Colours come from the surface the button sits on, not from the variant:
+ * the nearest `data-surface` ancestor ("light" by default, "dark" for black,
+ * "brand" for the blue hero) sets the --button-primary-* / --button-secondary-*
+ * tokens (tokens.css, section 12). Pass `surface` to set it on the button
+ * itself. So:
+ *  - light  primary is accent, secondary is black
+ *  - dark   primary is accent, secondary is paper
+ *  - brand  primary is black, secondary is paper; the hover is a flat swap
+ *           instead of a gradient, which would melt into the blue
+ *
+ * Hover / focus / press: "wrap and push". The arrow's tail holds while its
+ * tip stretches out through the right end of the pill and comes back in at
+ * the left, as if the button were a loop. The new tip pushes the label
+ * right, the leftover tail runs out on the right, and the arrow shrinks back
+ * to its normal length at the start. The hover colour fades in behind.
+ * Leaving: the arrow shoots on to the right, through the label as it slides
+ * home, back to its rest spot. Each time the tail lands it bounces a touch.
+ * The button never changes width.
+ *
+ * The drawing and timing are CSS; scripts/button.ts keeps the arrow going
+ * forward on leave (without it, leaving plays the way in backwards).
  */
 import type { HTMLAttributes } from 'astro/types';
-import Icon from './Icon.astro';
-import type { IconName } from '../../lib/icons';
 
-type Variant = 'primary' | 'secondary' | 'glass' | 'outline-inverse' | 'light';
+type Variant = 'primary' | 'secondary' | 'outline';
 type Size = 'md' | 'sm';
+type Surface = 'light' | 'dark' | 'brand';
 
 type Props = {
   variant?: Variant;
   size?: Size;
+  /** Override the surface read from the page */
+  surface?: Surface;
   href?: string;
-  /** Trailing icon; defaults to an arrow. Pass `null` for none. */
-  icon?: IconName | null;
+  /** Show the arrow. Pass `false` for a plain label (phone, email). */
+  arrow?: boolean;
   type?: 'button' | 'submit' | 'reset';
   class?: string;
 } & Omit<HTMLAttributes<'a'>, 'type'> &
@@ -31,124 +53,337 @@ type Props = {
 const {
   variant = 'primary',
   size = 'md',
+  surface,
   href,
-  icon = 'arrow-right',
+  arrow = true,
   type = 'button',
   class: className,
   ...rest
 } = Astro.props;
 
 const Tag = href ? 'a' : 'button';
-const classes = ['button', `button--${variant}`, `button--${size}`, className];
+const classes = ['button', `button--${variant}`, `button--${size}`, arrow && 'button--arrow', className];
 ---
 
-<Tag class:list={classes} href={href} type={href ? undefined : type} {...rest}>
+<Tag class:list={classes} href={href} type={href ? undefined : type} data-surface={surface} {...rest}>
+  {arrow && (
+    /* Two lanes, each one button wide: the second sits one width to the
+         left, so whatever leaves the right end of the first enters at the
+         left end of the second. Both draw the same arrow. */
+    <span class="button__arrows" aria-hidden="true">
+      {['main', 'wrap'].map((lane) => (
+        <span class:list={['button__lane', `button__lane--${lane}`]}>
+          <span class="button__arrow">
+            <svg class="button__shaft" viewBox="0 0 1 24" preserveAspectRatio="none">
+              <path d="M0 12 H1" />
+            </svg>
+            <svg class="button__head" viewBox="0 0 24 24">
+              <path d="M13.5 6 L19.5 12 L13.5 18" />
+            </svg>
+          </span>
+        </span>
+      ))}
+    </span>
+  )}
   <span class="button__label">
     <slot />
   </span>
-  {icon && (
-    <span class="button__icon">
-      <Icon name={icon} size={size === 'sm' ? 16 : 20} strokeWidth={1.75} />
-    </span>
-  )}
 </Tag>
 
-<style>
-  .button {
-    --button-bg: var(--color-button-primary-bg);
-    --button-text: var(--color-button-primary-text);
-    --button-border: var(--color-button-primary-bg);
-    --button-bg-hover: var(--color-button-primary-bg-hover);
-    --button-text-hover: var(--color-on-accent);
-    --button-border-hover: var(--button-bg-hover);
-    --button-shadow: var(--shadow-xs);
+<script>
+  import { initButtons } from '../../scripts/button';
+  initButtons();
+</script>
 
+<style>
+  /* Registered so they can transition. Each counts laps round the loop:
+     whole numbers are the rest spot, halves the active spot, so 0 → 0.5 is
+     the way in and 0.5 → 1 the way back. The tip leads and the tail follows:
+     the arrow stretches by the gap between them, and squashes a touch when
+     the tail overshoots the tip on landing. */
+  @property --button-tip {
+    syntax: '<number>';
+    inherits: true;
+    initial-value: 0;
+  }
+
+  @property --button-tail {
+    syntax: '<number>';
+    inherits: true;
+    initial-value: 0;
+  }
+
+  .button {
+    /* Read from the surface (tokens.css, section 12) */
+    --_bg: var(--button-primary-bg);
+    --_text: var(--button-primary-text);
+    --_text-active: var(--button-primary-text-active);
+    --_hover-from: var(--button-primary-hover-from);
+    --_hover-to: var(--button-primary-hover-to);
+    --_hover-edge: var(--button-primary-hover-edge);
+
+    /* Geometry: a fixed height; the rest in em so it follows the font size.
+       The arrow sits as far from the end of the pill as from top and bottom. */
+    --_h: var(--button-height);
+    --_icon-size: 1.4em;
+    --_pad-icon: calc((var(--_h) - var(--_icon-size)) / 2);
+    --_pad-x: 1.4em;
+    --_gap: 0.6em;
+    /* How far the arrow travels: from the right end, round the loop, to
+       the matching spot at the left end */
+    --_travel: calc(2 * var(--_pad-icon) + var(--_icon-size));
+    /* Arrow drawing, in its 24-unit view box: the line runs from x 2.5 to
+       the head's point at x 19.5 */
+    --_view: 24;
+    --_unit: calc(var(--_icon-size) / var(--_view));
+    --_stroke: 2;
+    --_shaft-length: calc(17 * var(--_unit));
+    --_shaft-end: calc(4.5 * var(--_unit));
+    /* Hover gradient: the top colour holds for the first stretch */
+    --_hover-stop: 8%;
+
+    /* Where tip and tail are in their lap, as progress along each leg:
+       "in" runs 0 → 1 on the way in, "out" 0 → 1 on the way back */
+    --_tip-lap: round(down, var(--button-tip), 1);
+    --_tail-lap: round(down, var(--button-tail), 1);
+    --_tip-in: min(2 * (var(--button-tip) - var(--_tip-lap)), 1);
+    --_tip-out: max(2 * (var(--button-tip) - var(--_tip-lap)) - 1, 0);
+    --_tail-in: min(2 * (var(--button-tail) - var(--_tail-lap)), 1);
+    --_tail-out: max(2 * (var(--button-tail) - var(--_tail-lap)) - 1, 0);
+
+    /* Motion: quick. The tip whips off at once; the tail follows a beat
+       later, lands last and bounces: past the tip into the head, a touch
+       back, settled. */
+    --_tip-ease: cubic-bezier(0.7, 0, 0.2, 1);
+    --_tail-ease: linear(
+      0,
+      0.03 8%,
+      0.12 17%,
+      0.3 27%,
+      0.56 37%,
+      0.8 47%,
+      0.96 56%,
+      1.06 64%,
+      1.08 70%,
+      1.03 78%,
+      0.98 86%,
+      0.995 93%,
+      1
+    );
+    --_enter-tip: 300ms var(--_tip-ease) 0ms;
+    --_enter-tail: 400ms var(--_tail-ease) 110ms;
+    --_leave-tip: 340ms var(--_tip-ease) 0ms;
+    --_leave-tail: 420ms var(--_tail-ease) 80ms;
+
+    /* State: --_p is 0 at rest, 1 when active. Timings live in variables so
+       each direction uses its own: a transition runs with the timing of the
+       state being entered. */
+    --_p: 0;
+    --button-tip: 0;
+    --button-tail: 0;
+    --_tip-t: var(--_leave-tip);
+    --_tail-t: var(--_leave-tail);
+
+    position: relative;
+    isolation: isolate;
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    gap: var(--space-xs);
-    padding: var(--button-pad-y) var(--button-pad-x);
-    border: 0.5px solid var(--button-border);
+    overflow: hidden;
+    height: var(--_h);
+    padding: 0 var(--_pad-x);
+    border: 0;
     border-radius: var(--radius-pill);
-    background-color: var(--button-bg);
-    color: var(--button-text);
-    box-shadow: var(--button-shadow);
+    background-color: var(--_bg);
+    color: var(--_text);
     font-family: var(--font-sans);
     font-size: var(--font-size-button);
     font-weight: var(--font-weight-medium);
-    line-height: var(--line-height-heading);
+    line-height: var(--line-height-tight);
+    letter-spacing: var(--letter-spacing-heading);
     white-space: nowrap;
     text-decoration: none;
     cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
     transition:
-      background-color var(--duration-base) var(--ease-standard),
-      color var(--duration-base) var(--ease-standard),
-      border-color var(--duration-base) var(--ease-standard),
-      box-shadow var(--duration-base) var(--ease-standard);
+      --button-tip var(--_tip-t),
+      --button-tail var(--_tail-t),
+      color var(--duration-base) var(--ease-out);
   }
 
-  .button:hover,
-  .button:focus-visible {
-    background-color: var(--button-bg-hover);
-    color: var(--button-text-hover);
-    border-color: var(--button-border-hover);
-  }
-
-  .button__icon {
-    display: inline-flex;
-    transition: transform var(--duration-base) var(--ease-out);
-  }
-
-  .button:hover .button__icon,
-  .button:focus-visible .button__icon {
-    transform: translateX(0.1875rem);
+  .button--arrow {
+    padding-right: var(--_pad-icon);
   }
 
   .button--sm {
-    padding: var(--button-sm-pad-y) var(--button-sm-pad-x);
-    font-size: var(--font-size-small);
+    --_h: var(--button-sm-height);
+    --_pad-x: 1.2em;
+
+    font-size: var(--font-size-button-sm);
   }
 
-  /* Variants ------------------------------------------------------------- */
   .button--secondary {
-    --button-bg: var(--color-button-secondary-bg);
-    --button-text: var(--color-button-secondary-text);
-    --button-border: var(--color-border);
-    --button-bg-hover: var(--color-button-primary-bg);
-    --button-text-hover: var(--color-button-primary-text);
-    --button-border-hover: var(--color-button-primary-bg);
-    --button-shadow: var(--shadow-card);
+    --_bg: var(--button-secondary-bg);
+    --_text: var(--button-secondary-text);
+    --_text-active: var(--button-secondary-text-active);
+    --_hover-from: var(--button-secondary-hover-from);
+    --_hover-to: var(--button-secondary-hover-to);
+    --_hover-edge: var(--button-secondary-hover-edge);
   }
 
-  .button--glass {
-    --button-bg: var(--color-surface-glass-strong);
-    --button-text: var(--color-text);
-    --button-border: var(--color-surface-glass);
-    --button-bg-hover: var(--color-button-secondary-bg);
-    --button-text-hover: var(--color-text);
-    --button-border-hover: var(--color-button-secondary-bg);
-    --button-shadow: var(--shadow-glass);
+  /* No fill: the hairline is drawn at rest, and the hover layer is a wash */
+  .button--outline {
+    --_bg: transparent;
+    --_text: var(--button-outline-text);
+    --_text-active: var(--button-outline-text);
+    --_hover-from: var(--button-outline-wash);
+    --_hover-to: var(--button-outline-wash);
+    --_hover-edge: var(--button-outline-edge);
 
-    backdrop-filter: blur(var(--blur-glass));
-    -webkit-backdrop-filter: blur(var(--blur-glass));
+    box-shadow: inset 0 0 0 var(--border-width) var(--button-outline-edge);
   }
 
-  .button--outline-inverse {
-    --button-bg: transparent;
-    --button-text: var(--color-text-inverse);
-    --button-border: var(--color-border-inverse);
-    --button-bg-hover: var(--color-button-secondary-bg);
-    --button-text-hover: var(--color-text);
-    --button-border-hover: var(--color-button-secondary-bg);
-    --button-shadow: none;
+  /* Hover colour: a layer that fades in, since gradients can't transition */
+  .button::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: var(--z-below);
+    border-radius: inherit;
+    background: linear-gradient(to bottom, var(--_hover-from) var(--_hover-stop), var(--_hover-to));
+    box-shadow: inset 0 0 0 var(--border-width) var(--_hover-edge);
+    opacity: var(--_p);
+    transition: opacity var(--duration-base) var(--ease-out);
   }
 
-  .button--light {
-    --button-bg: var(--color-button-secondary-bg);
-    --button-text: var(--color-text);
-    --button-border: var(--color-button-secondary-bg);
-    --button-bg-hover: var(--color-accent);
-    --button-text-hover: var(--color-on-accent);
-    --button-shadow: none;
+  .button:focus-visible {
+    outline: var(--focus-ring);
+    outline-offset: var(--focus-ring-offset);
+  }
+
+  /* Label ------------------------------------------------------------------
+     Way in: pushed by the tip once it comes in at the left, one gap ahead
+     of it, which leaves it mirroring the rest layout when the arrow lands at
+     the start. Way back: slides home as the tip shoots across it. */
+  .button--arrow .button__label {
+    margin-right: calc(var(--_icon-size) + var(--_gap));
+    translate: calc(
+        max(0px, var(--_tip-in) * var(--_travel) - var(--_pad-icon) + var(--_gap) - var(--_pad-x)) *
+          (1 - var(--_tip-out))
+      )
+      0;
+  }
+
+  /* Lanes + arrow ---------------------------------------------------------- */
+  .button__arrows,
+  .button__lane {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+  }
+
+  .button__lane--wrap {
+    translate: -100% 0;
+  }
+
+  /* One lane wide (so 100% is the button's width) and moved with the tip:
+     on the way in by the travel, on the way back by the rest of the width */
+  .button__arrow {
+    position: absolute;
+    inset: 0;
+    translate: calc(var(--_tip-in) * var(--_travel) + var(--_tip-out) * (100% - var(--_travel))) 0;
+  }
+
+  /* The head's box: at rest at the right end, padded like top and bottom.
+     Flat: no tile, just the stroke in the label's colour. */
+  .button__head {
+    position: absolute;
+    top: 50%;
+    right: var(--_pad-icon);
+    width: var(--_icon-size);
+    height: var(--_icon-size);
+    margin-top: calc(var(--_icon-size) / -2);
+    overflow: visible;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: var(--_stroke);
+    stroke-linecap: butt;
+    stroke-linejoin: miter;
+  }
+
+  /* The line runs back from the head's point to the tail. Its length is
+     the rest length plus how far the tip is ahead of the tail along the loop
+     (whole laps, way-back legs and way-in legs, each at its own scale; 100%
+     is the button's width). When the tail overshoots on landing it squashes
+     by the overshoot, measured at the way-in scale so the bounce is the same
+     size either way, and never to less than half.
+     Drawn like the head: a stroke on the middle line of a box the head's
+     size, so both have the same weight and centre wherever the button lands
+     on the pixel grid (a thin box would snap to 1 or 2 whole pixels and
+     drift off centre). The box stretches to the length; the stroke keeps
+     its weight. */
+  .button__shaft {
+    --_ahead: calc(
+      (var(--_tip-lap) - var(--_tail-lap) + var(--_tip-out) - var(--_tail-out)) * 100% +
+        (var(--_tip-in) - var(--_tail-in) - var(--_tip-out) + var(--_tail-out)) * var(--_travel)
+    );
+    --_squash: calc(max(0, var(--button-tail) - var(--button-tip)) * 2 * var(--_travel));
+
+    position: absolute;
+    top: 50%;
+    right: calc(var(--_pad-icon) + var(--_shaft-end));
+    width: max(var(--_shaft-length) / 2, var(--_shaft-length) + max(0px, var(--_ahead)) - var(--_squash));
+    height: var(--_icon-size);
+    margin-top: calc(var(--_icon-size) / -2);
+    overflow: visible;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: calc(var(--_stroke) * var(--_unit));
+    stroke-linecap: butt;
+  }
+
+  .button__shaft path {
+    vector-effect: non-scaling-stroke;
+  }
+
+  /* Active: hover, keyboard focus and press --------------------------------
+     The script moves the values on from wherever they are; these values are
+     the no-script fallback. */
+  .button:is(:focus-visible, :active) {
+    --_p: 1;
+    --button-tip: 0.5;
+    --button-tail: 0.5;
+    --_tip-t: var(--_enter-tip);
+    --_tail-t: var(--_enter-tail);
+
+    color: var(--_text-active);
+  }
+
+  /* Hover only where it's real, so taps don't leave a sticky state */
+  @media (hover: hover) {
+    .button:hover {
+      --_p: 1;
+      --button-tip: 0.5;
+      --button-tail: 0.5;
+      --_tip-t: var(--_enter-tip);
+      --_tail-t: var(--_enter-tail);
+
+      color: var(--_text-active);
+    }
+  }
+
+  /* Without motion: no travel, the state simply swaps */
+  @media (prefers-reduced-motion: reduce) {
+    .button,
+    .button::before {
+      transition: none;
+    }
+  }
+
+  /* Windows high contrast: keep a visible boundary */
+  @media (forced-colors: active) {
+    .button {
+      border: var(--border-width) solid ButtonText;
+    }
   }
 </style>

@@ -53,7 +53,7 @@ const canonical = new URL(Astro.url.pathname, Astro.site ?? site.url).href;
     </a>
     {!bare && <Header />}
     <div class="page">
-      <main id="main" class="page__main">
+      <main id="main" class="page__main" tabindex="-1">
         <slot />
       </main>
       {!bare && <Footer />}
@@ -73,7 +73,7 @@ const canonical = new URL(Astro.url.pathname, Astro.site ?? site.url).href;
   }
 
   /*
-   * Main content scrolls over the footer, which is revealed underneath.
+   * Main sits above the footer, which tucks under the last section's notch.
    * Main is painted opaque so sub-pixel seams between sections never let the
    * dark footer bleed through; the last notch-overlap stays transparent so
    * the final section's bottom notch still reveals the footer.
@@ -83,5 +83,11 @@ const canonical = new URL(Astro.url.pathname, Astro.site ?? site.url).href;
     z-index: var(--z-base);
     background: linear-gradient(var(--color-bg), var(--color-bg)) top / 100% calc(100% - var(--notch-overlap))
       no-repeat;
+  }
+
+  /* Focus lands here from "Back to top" and the skip link; main itself is
+     not a control, so no ring */
+  .page__main:focus {
+    outline: none;
   }
 </style>

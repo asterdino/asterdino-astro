@@ -4,25 +4,34 @@
  * Each direct child of the default slot becomes a slide. Arrow buttons
  * scroll by one slide; keyboard and touch scrolling work natively.
  *
+ * Under the track runs the control line (CarouselControls): an optional
+ * note, a dash per slide (those in view filled), the "04 / 06" counter and
+ * the arrows.
+ *
  * Slides per view are controlled with CSS custom properties so callers can
  * tune them per breakpoint:
  *   --carousel-per-view, --carousel-gap
  */
-import Icon from './Icon.astro';
+import CarouselControls from './CarouselControls.astro';
 
 interface Props {
   label: string;
+  /** Number of slides, for the counter */
+  count: number;
+  /** Small print at the left of the control line */
+  note?: string;
   tone?: 'light' | 'inverse';
-  /** Position of the arrow controls. */
-  controls?: 'end' | 'center';
   class?: string;
 }
 
-const { label, tone = 'light', controls = 'end', class: className } = Astro.props;
+const { label, count, note, tone = 'light', class: className } = Astro.props;
+
+/** Slides in view on desktop: keep in step with --carousel-per-view */
+const PER_VIEW = 4;
 ---
 
 <div
-  class:list={['carousel', `carousel--${tone}`, `carousel--controls-${controls}`, className]}
+  class:list={['carousel', className]}
   role="region"
   aria-roledescription="carousel"
   aria-label={label}
@@ -32,14 +41,7 @@ const { label, tone = 'light', controls = 'end', class: className } = Astro.prop
     <slot />
   </div>
 
-  <div class="carousel__controls">
-    <button class="carousel__button" type="button" aria-label="Previous slide" data-carousel-prev>
-      <Icon name="arrow-left" size={18} strokeWidth={1.75} />
-    </button>
-    <button class="carousel__button" type="button" aria-label="Next slide" data-carousel-next>
-      <Icon name="arrow-right" size={18} strokeWidth={1.75} />
-    </button>
-  </div>
+  <CarouselControls count={count} visible={PER_VIEW} note={note} tone={tone} />
 </div>
 
 <script>
@@ -49,6 +51,7 @@ const { label, tone = 'light', controls = 'end', class: className } = Astro.prop
 
 <style>
   .carousel {
+    /* Keep the desktop value in step with PER_VIEW above */
     --carousel-per-view: 4;
     --carousel-gap: var(--grid-gap);
 
@@ -81,53 +84,6 @@ const { label, tone = 'light', controls = 'end', class: className } = Astro.prop
 
   .carousel__track:focus-visible {
     outline-offset: var(--space-2xs);
-  }
-
-  .carousel__controls {
-    display: flex;
-    justify-content: flex-end;
-    gap: var(--space-2xs);
-    margin-top: var(--space-l);
-  }
-
-  .carousel--controls-center .carousel__controls {
-    justify-content: center;
-  }
-
-  .carousel__button {
-    display: grid;
-    place-items: center;
-    width: var(--icon-button-size);
-    height: var(--icon-button-size);
-    border-radius: var(--radius-pill);
-    background-color: var(--color-bg-subtle);
-    color: var(--color-text);
-    box-shadow: var(--shadow-card);
-    transition:
-      background-color var(--duration-base) var(--ease-standard),
-      color var(--duration-base) var(--ease-standard),
-      opacity var(--duration-base) var(--ease-standard);
-  }
-
-  .carousel__button:hover:not(:disabled) {
-    background-color: var(--color-button-primary-bg);
-    color: var(--color-button-primary-text);
-  }
-
-  .carousel__button:disabled {
-    opacity: 0.4;
-    cursor: default;
-  }
-
-  .carousel--inverse .carousel__button {
-    background-color: var(--color-surface-inverse-glass);
-    color: var(--color-text-inverse);
-    box-shadow: none;
-  }
-
-  .carousel--inverse .carousel__button:hover:not(:disabled) {
-    background-color: var(--color-surface);
-    color: var(--color-text);
   }
 
   @media (max-width: 1024px) {

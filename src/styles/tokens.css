@@ -24,17 +24,17 @@
      1. Colour primitives
      ------------------------------------------------------------------------ */
 
-  /* Brand — derived from the logo colour #2A3BFF */
-  --palette-brand-50: #f3f4ff;
-  --palette-brand-100: #e7e9ff;
-  --palette-brand-200: #d5d9ff;
-  --palette-brand-300: #aeb5ff;
-  --palette-brand-400: #6b78ff;
-  --palette-brand-500: #2a3bff;
-  --palette-brand-600: #1f2ce0;
-  --palette-brand-700: #1822b0;
-  --palette-brand-800: #121a80;
-  --palette-brand-900: #0b104d;
+  /* Brand — accent #2F7EF7 */
+  --palette-brand-50: #f5f9ff;
+  --palette-brand-100: #e8f1fe;
+  --palette-brand-200: #d5e5fd;
+  --palette-brand-300: #accbfc;
+  --palette-brand-400: #69a2f9;
+  --palette-brand-500: #2f7ef7;
+  --palette-brand-600: #296eda;
+  --palette-brand-700: #225cb9;
+  --palette-brand-800: #1a4590;
+  --palette-brand-900: #12306a;
 
   /* Neutrals */
   --palette-black: #000000;
@@ -42,7 +42,7 @@
   --palette-ink-700: #384052;
   --palette-ink-500: #6b7280;
   --palette-white: #ffffff;
-  --palette-paper-50: #faf9f7;
+  --palette-smoke-100: #f7f7f7;
   --palette-paper-100: #f3efe6;
   --palette-mist-100: #ecedf3;
   --palette-mist-200: #e2e4ee;
@@ -52,6 +52,7 @@
   --palette-black-a07: rgb(0 0 0 / 0.07);
   --palette-black-a10: rgb(0 0 0 / 0.1);
   --palette-black-a20: rgb(0 0 0 / 0.2);
+  --palette-black-a45: rgb(0 0 0 / 0.45);
   --palette-black-a60: rgb(0 0 0 / 0.6);
   --palette-white-a10: rgb(255 255 255 / 0.1);
   --palette-white-a20: rgb(255 255 255 / 0.2);
@@ -59,11 +60,20 @@
   --palette-white-a60: rgb(255 255 255 / 0.6);
   --palette-white-a80: rgb(255 255 255 / 0.8);
 
-  /* Project card tints (stacking projects section) */
-  --palette-tint-blue: #c9d0ff;
-  --palette-tint-sky: #b4dcff;
-  --palette-tint-mint: #a6ecc0;
-  --palette-tint-lilac: #dcd0ff;
+  /* Deep ocean — hero gradient */
+  --palette-ocean-950: #04153f;
+  --palette-ocean-700: #0a3fb0;
+  --palette-ocean-500: #0b6bea;
+  --palette-ocean-200: #8ccbff;
+
+  /* Deep navy — top of the accent button's hover gradient */
+  --palette-midnight-950: #05062a;
+
+  /* Status green — "online now" dots */
+  --palette-green-400: #34d399;
+
+  /* Rating gold — review stars */
+  --palette-amber-400: #f5a524;
 
   /* ------------------------------------------------------------------------
      2. Semantic colours
@@ -77,8 +87,13 @@
   --color-on-accent: var(--palette-white);
 
   --color-bg: var(--palette-white);
-  --color-bg-subtle: var(--palette-paper-50);
+  /* Light surfaces share one cool off-white (mist): cards, light bands, the
+     AI solutions section. Sunken is a step deeper, for what sits on them. */
+  --color-bg-subtle: var(--palette-mist-100);
   --color-bg-muted: var(--palette-mist-100);
+  --color-bg-sunken: var(--palette-mist-200);
+  /* A whisper of neutral grey: a light section that sits beside a white one */
+  --color-bg-soft: var(--palette-smoke-100);
   --color-bg-inverse: var(--palette-black);
   --color-surface: var(--palette-white);
   --color-surface-glass-soft: var(--palette-white-a40);
@@ -92,23 +107,46 @@
   --color-text-strong: var(--palette-ink-900);
   --color-text-muted: var(--palette-black-a60);
   --color-text-inverse: var(--palette-white);
+  --color-text-inverse-soft: var(--palette-white-a80);
   --color-text-inverse-muted: var(--palette-white-a60);
   --color-text-accent: var(--color-accent);
+  --color-text-placeholder: var(--palette-black-a45);
   --color-eyebrow: var(--palette-black);
   --color-eyebrow-inverse: var(--color-text-inverse);
+  --color-client-logo: var(--palette-ink-500);
 
   --color-border: var(--palette-black-a10);
   --color-border-strong: var(--palette-black-a20);
+  --color-border-hover: var(--palette-black-a45);
   --color-border-inverse: var(--palette-white-a20);
   --color-border-glass: var(--palette-white-a80);
   --color-focus-ring: var(--palette-brand-400);
+  --color-status-online: var(--palette-green-400);
+  --color-rating-star: var(--palette-amber-400);
 
-  /* Hero "signal grid" — tinted so the white notch tab, dots and glass read */
-  --color-hero-bg: var(--palette-brand-100);
-  --color-hero-grid: var(--palette-white);
-  --color-hero-grid-lit: var(--palette-brand-300);
-  --color-hero-wire: var(--palette-brand-300);
-  --color-hero-signal: var(--color-accent);
+  /* Header logo: white while it sits over the hero, the logo's black elsewhere */
+  --color-logo: var(--palette-black);
+  --color-logo-inverse: var(--palette-white);
+
+  /* Hero "signal flow" — deep blue gradient carrying white copy */
+  --color-hero-text: var(--color-text-inverse);
+  --color-hero-wire: var(--palette-white);
+  --color-hero-signal: var(--palette-ocean-200);
+  --gradient-hero: linear-gradient(
+    155deg,
+    var(--palette-ocean-950) 0%,
+    var(--palette-ocean-700) 42%,
+    var(--palette-ocean-500) 70%,
+    var(--palette-ocean-200) 100%
+  );
+
+  /* "See what's possible" — glow where the two hands almost touch */
+  --color-solutions-spark: color-mix(in srgb, var(--palette-brand-400) 45%, transparent);
+  /* "AI" edge light: the colours that sweep around AI elements */
+  --color-ai-glow-strong: var(--palette-brand-500);
+  --color-ai-glow-deep: var(--palette-ocean-700);
+  --color-ai-glow-soft: var(--palette-ocean-200);
+  --color-ai-glow-light: var(--palette-brand-100);
 
   --color-button-primary-bg: var(--palette-black);
   --color-button-primary-text: var(--palette-white);
@@ -121,13 +159,36 @@
   --gradient-menu-aside: linear-gradient(180deg, var(--palette-brand-100) 0%, var(--palette-white) 100%);
   --gradient-avatar: linear-gradient(135deg, var(--palette-brand-400) 0%, var(--palette-brand-700) 100%);
   --gradient-text-accent: linear-gradient(90deg, var(--palette-brand-300) 0%, var(--palette-white) 100%);
-  --gradient-media-overlay: linear-gradient(
-    180deg,
-    color-mix(in srgb, var(--palette-black) 55%, transparent) 0%,
-    transparent 35%,
-    transparent 45%,
-    color-mix(in srgb, var(--palette-black) 85%, transparent) 100%
+  /* Lifts the bottom edge of dark media so its notch reads on a black section */
+  --gradient-media-edge: linear-gradient(
+    0deg,
+    color-mix(in srgb, var(--palette-brand-700) 45%, transparent) 0%,
+    transparent 25%
   );
+
+  /* Black cards: a soft accent light from the top-right corner */
+  --gradient-ink-glow: radial-gradient(
+    120% 90% at 100% 0%,
+    color-mix(in srgb, var(--color-accent) 32%, transparent) 0%,
+    transparent 60%
+  );
+  /* Dark photo cards: the photo fades to black under the copy at the bottom */
+  --gradient-photo-shade: linear-gradient(
+    0deg,
+    var(--palette-black) 0%,
+    color-mix(in srgb, var(--palette-black) 90%, transparent) 45%,
+    transparent 90%
+  );
+  /* Ground of a media card before its video or image paints */
+  /* Footer's giant wordmark: one quiet tone on black, and the dino's lit eye */
+  --color-footer-mark: color-mix(in srgb, var(--palette-white) 16%, var(--palette-black));
+  --color-footer-mark-eye: color-mix(in srgb, var(--color-accent) 78%, var(--palette-white));
+  --color-media-ground: color-mix(in srgb, var(--color-accent) 22%, var(--palette-ink-900));
+
+  /* Textures — grayscale film grain, tiled. Blend it over colour: overlay on
+     mid-tone colour (hero), multiply on near-white surfaces (service cards). */
+  --texture-noise-size: 10rem;
+  --texture-noise: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
 
   /* ------------------------------------------------------------------------
      3. Typography
@@ -137,6 +198,8 @@
     Roboto, sans-serif;
   --font-mono: 'IBM Plex Sans', ui-sans-serif, system-ui, sans-serif;
 
+  /* Light: IBM Plex Sans only (--font-mono); Instrument Sans stops at 400 */
+  --font-weight-light: 300;
   --font-weight-regular: 400;
   --font-weight-medium: 500;
   --font-weight-semibold: 600;
@@ -154,7 +217,8 @@
   --font-size-body: 1rem; /* 16 */
   --font-size-nav: 0.9375rem; /* 15 */
   --font-size-small: 0.875rem; /* 14 */
-  --font-size-button: clamp(0.875rem, 0.831rem + 0.188vw, 1rem); /* 14 → 16 */
+  --font-size-button: 0.9375rem; /* 15 */
+  --font-size-button-sm: 0.875rem; /* 14 */
   --font-size-eyebrow: 0.75rem; /* 12 */
 
   /* Section titles (the display title in each section header).
@@ -204,6 +268,9 @@
   /* Rhythm between page sections */
   --section-space: clamp(3.75rem, 2.43rem + 5.63vw, 7.5rem); /* 60 → 120 */
   --section-space-sm: clamp(2.5rem, 1.68rem + 3.52vw, 5rem); /* 40 → 80 */
+  /* Fixed padding on a notched edge, notch included, at every width */
+  --section-notch-pad-top: 11.5rem; /* 184 */
+  --section-notch-pad-bottom: 5.25rem; /* 84 */
   --section-heading-gap: clamp(1.875rem, 1.43rem + 1.88vw, 3.125rem); /* 30 → 50 */
 
   /* ------------------------------------------------------------------------
@@ -234,9 +301,13 @@
      7. Borders & shadows
      ------------------------------------------------------------------------ */
   --border-width: 1px;
+  --border-width-thick: 2px;
   --border-hairline: 0.5px solid var(--color-border);
   --border-thin: var(--border-width) solid var(--color-border);
   --border-thin-inverse: var(--border-width) solid var(--color-border-inverse);
+  --border-dashed: var(--border-width) dashed var(--color-border-strong);
+  --focus-ring: 2px solid var(--color-focus-ring);
+  --focus-ring-offset: 3px;
 
   --shadow-xs: 0 1px 4px 0 var(--palette-black-a20);
   --shadow-sm: 0 2px 8px 0 var(--palette-black-a07);
@@ -244,6 +315,13 @@
   --shadow-lg: 0 24px 60px -12px var(--palette-black-a20);
   --shadow-card: 0 1px 0 0 var(--palette-black-a07);
   --shadow-ledge: 0 3px 0 0 var(--palette-mist-200);
+  /* Soft accent halo round a focused form field */
+  --shadow-focus-halo: 0 0 0 4px var(--color-accent-subtle);
+  /* Solid buttons: a lit top edge and a soft drop, so they sit slightly
+     raised off the page */
+  --shadow-button:
+    inset 0 1px 0 0 var(--palette-white-a20), 0 1px 2px 0 var(--palette-black-a10),
+    0 6px 16px -6px var(--palette-black-a20);
 
   /* Liquid-glass edge highlight used on floating glass panels */
   --shadow-glass:
@@ -263,6 +341,7 @@
   --duration-base: 300ms;
   --duration-slow: 600ms;
   --duration-slower: 900ms;
+  --duration-ambient: 2400ms; /* slow looping glows and pulses */
 
   /* ------------------------------------------------------------------------
      9. Z-index scale
@@ -287,7 +366,7 @@
   --notch-radius-y: 2.375rem; /* outer corner radius, vertical        (38px) */
   --notch-overlap: calc(var(--notch-depth) + var(--notch-radius-y));
 
-  /* Small notch used on media cards (industries, blog) */
+  /* Small notch used on media cards (industries, services, the FAQ person card) */
   --notch-sm-depth: 2rem; /* 32px */
   --notch-sm-tab: 5.875rem; /* 94px */
   --notch-sm-run: 3.4375rem; /* 55px */
@@ -296,10 +375,8 @@
   /* ------------------------------------------------------------------------
      11. Component tokens
      ------------------------------------------------------------------------ */
-  --button-pad-y: 1.0625rem; /* 17px */
-  --button-pad-x: 1.5625rem; /* 25px */
-  --button-sm-pad-y: var(--space-xs);
-  --button-sm-pad-x: var(--space-m);
+  --button-height: 3.125rem; /* 50px */
+  --button-sm-height: 2.5rem; /* 40px */
   --icon-button-size: 2.75rem; /* 44px — round carousel / utility buttons */
   --icon-tile-size: 2.75rem; /* 44px — square icon tiles in menus */
   --icon-feature-size: 5rem; /* 80px — large feature icons on cards */
@@ -307,10 +384,118 @@
   --card-pad: var(--space-l);
 }
 
+/* --------------------------------------------------------------------------
+   12. Surface contexts
+   Buttons take their colours from the surface they sit on, so the same
+   <Button> works anywhere. Mark a container with data-surface="dark" (black)
+   or "brand" (the blue hero); everything else is light. Section sets "dark"
+   itself for tone="inverse". The values inherit, so a light panel nested in
+   a dark one can reset with data-surface="light".
+
+   Three looks, assigned per surface:
+     accent  solid accent; hover deepens it from a navy top
+     ink     black; hover runs black into accent
+     paper   cream, for dark grounds; hover runs black into accent
+
+   -bg / -text             resting look (the arrow follows the text colour)
+   -text-active            label colour on hover / focus / press
+   -hover-from / -to       top and bottom of the hover layer
+   -hover-edge             the hairline round it
+
+   The outline variant has no fill: a hairline in the text colour, dark on
+   light surfaces and light on dark and brand ones, and a faint wash of
+   that colour on hover.
+     --button-outline-text / -edge / -wash
+
+   The blue hero is the exception: a gradient into accent would melt into
+   it, so there the hover is a flat swap (black ↔ white).
+   -------------------------------------------------------------------------- */
+:root {
+  /* The three looks, referenced by the surfaces below */
+  --button-accent-bg: var(--color-accent);
+  --button-accent-text: var(--palette-paper-100);
+  --button-accent-text-active: var(--palette-paper-100);
+  --button-accent-hover-from: color-mix(in srgb, var(--color-accent) 22%, var(--palette-midnight-950));
+  --button-accent-hover-to: var(--color-accent);
+  --button-accent-hover-edge: color-mix(in srgb, var(--color-accent) 70%, var(--palette-midnight-950));
+
+  --button-ink-bg: var(--palette-black);
+  --button-ink-text: var(--palette-paper-100);
+  --button-ink-text-active: var(--palette-paper-100);
+  --button-ink-hover-from: var(--palette-black);
+  --button-ink-hover-to: var(--color-accent);
+  --button-ink-hover-edge: color-mix(in srgb, var(--color-accent) 55%, var(--palette-black));
+
+  --button-paper-bg: var(--palette-paper-100);
+  --button-paper-text: var(--palette-black);
+  --button-paper-text-active: var(--palette-paper-100);
+  --button-paper-hover-from: var(--palette-black);
+  --button-paper-hover-to: var(--color-accent);
+  --button-paper-hover-edge: color-mix(in srgb, var(--color-accent) 55%, var(--palette-black));
+}
+
+/* Light surfaces: accent primary, ink secondary */
+:root,
+[data-surface='light'] {
+  --button-primary-bg: var(--button-accent-bg);
+  --button-primary-text: var(--button-accent-text);
+  --button-primary-text-active: var(--button-accent-text-active);
+  --button-primary-hover-from: var(--button-accent-hover-from);
+  --button-primary-hover-to: var(--button-accent-hover-to);
+  --button-primary-hover-edge: var(--button-accent-hover-edge);
+
+  --button-secondary-bg: var(--button-ink-bg);
+  --button-secondary-text: var(--button-ink-text);
+  --button-secondary-text-active: var(--button-ink-text-active);
+  --button-secondary-hover-from: var(--button-ink-hover-from);
+  --button-secondary-hover-to: var(--button-ink-hover-to);
+  --button-secondary-hover-edge: var(--button-ink-hover-edge);
+
+  --button-outline-text: var(--palette-black);
+  --button-outline-edge: var(--palette-black);
+  --button-outline-wash: color-mix(in srgb, var(--palette-black) 6%, transparent);
+}
+
+/* Black surfaces (footer, inverse sections): ink would vanish, so the
+   secondary turns paper */
+[data-surface='dark'] {
+  --button-secondary-bg: var(--button-paper-bg);
+  --button-secondary-text: var(--button-paper-text);
+  --button-secondary-text-active: var(--button-paper-text-active);
+  --button-secondary-hover-from: var(--button-paper-hover-from);
+  --button-secondary-hover-to: var(--button-paper-hover-to);
+  --button-secondary-hover-edge: var(--button-paper-hover-edge);
+
+  --button-outline-text: var(--palette-paper-100);
+  --button-outline-edge: var(--palette-paper-100);
+  --button-outline-wash: color-mix(in srgb, var(--palette-paper-100) 12%, transparent);
+}
+
+/* Brand blue (hero, and the header CTA over it): accent would vanish into
+   it, so primary goes ink and secondary paper, and the hover is flat:
+   ink turns white, paper turns black */
+[data-surface='brand'] {
+  --button-primary-bg: var(--button-ink-bg);
+  --button-primary-text: var(--button-ink-text);
+  --button-primary-text-active: var(--palette-black);
+  --button-primary-hover-from: var(--palette-white);
+  --button-primary-hover-to: var(--palette-white);
+  --button-primary-hover-edge: transparent;
+
+  --button-secondary-bg: var(--button-paper-bg);
+  --button-secondary-text: var(--button-paper-text);
+  --button-secondary-text-active: var(--palette-paper-100);
+  --button-secondary-hover-from: var(--palette-black);
+  --button-secondary-hover-to: var(--palette-black);
+  --button-secondary-hover-edge: transparent;
+
+  --button-outline-text: var(--palette-paper-100);
+  --button-outline-edge: var(--palette-paper-100);
+  --button-outline-wash: color-mix(in srgb, var(--palette-paper-100) 12%, transparent);
+}
+
 @media (max-width: 1024px) {
   :root {
-    --button-pad-y: 0.9375rem; /* 15px */
-    --button-pad-x: 1.375rem; /* 22px */
     --header-height: 3.75rem; /* 60px */
     --notch-depth: 2.75rem;
     --notch-tab: 6.25rem;
@@ -326,7 +511,6 @@
     --button-pad-x: 1.25rem; /* 20px */
     --card-pad: var(--space-m);
     --font-size-section-title: var(--font-size-h1);
-    --font-weight-section-title: var(--font-weight-regular);
     --line-height-section-title: var(--line-height-heading);
     --copy-size-sm: var(--font-size-body);
     --copy-size: var(--font-size-body);
@@ -340,5 +524,6 @@
     --notch-run: 3.5rem;
     --notch-radius-x: 1.25rem;
     --notch-radius-y: 1rem;
+    --section-notch-pad-top: 6.25rem; /* 100 */
   }
 }

@@ -24,11 +24,23 @@ const marks: Record<ClientMarkShape, string[]> = {
   wave: ['M3 18c4-8 7-8 11 0s7 8 11 0v6H3v-6Z', 'M3 10c4-6 7-6 11 0s7 6 11 0v3c-4 6-7 6-11 0s-7-6-11 0v-3Z'],
   orbit: ['M14 4a10 10 0 1 1 0 20 10 10 0 0 1 0-20Zm0 5a5 5 0 1 0 0 10 5 5 0 0 0 0-10Z'],
   arch: ['M5 24V14a9 9 0 0 1 18 0v10h-6V14a3 3 0 0 0-6 0v10H5Z', 'M11 3h6v4h-6z'],
+  wing: ['M2 20C8 8 16 4 26 4c-2 6-6 10-12 11l6 1c-4 4-10 5-18 4Z'],
+  diamond: ['M14 2 26 14 14 26 2 14 14 2Zm0 7-5 5 5 5 5-5-5-5Z'],
+  hex: ['M14 2 25 8.5v11L14 26 3 19.5v-11L14 2Zm0 7-5 3v5l5 3 5-3v-5l-5-3Z'],
+  leaf: ['M4 24C4 12 12 4 24 4c0 12-8 20-20 20Zm3-3 12-12-1-1L6 20l1 1Z'],
+  stack: ['M3 5h22v5H3z', 'M6 12h16v5H6z', 'M9 19h10v5H9z'],
+  frame: ['M3 3h22v22H3V3Zm6 6v10h10V9H9Z', 'M12 12h4v4h-4z'],
 };
 ---
 
 <span class="client-mark">
-  <svg class="client-mark__glyph" viewBox="0 0 28 28" aria-hidden="true" focusable="false">
+  <svg
+    class="client-mark__glyph"
+    viewBox="0 0 28 28"
+    fill-rule="evenodd"
+    aria-hidden="true"
+    focusable="false"
+  >
     {marks[mark].map((d) => (
       <path d={d} />
     ))}
@@ -43,7 +55,7 @@ const marks: Record<ClientMarkShape, string[]> = {
     display: inline-flex;
     align-items: center;
     gap: var(--space-2xs);
-    color: var(--color-text-strong);
+    color: var(--color-client-logo);
     font-size: var(--font-size-h5);
     font-weight: var(--font-weight-semibold);
     letter-spacing: var(--letter-spacing-heading);

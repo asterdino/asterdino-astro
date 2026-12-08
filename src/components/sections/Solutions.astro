@@ -1,147 +1,1079 @@
 ---
 /**
- * "See what's possible" — glass cards describing typical builds, floating
- * over parallax glass blocks.
+ * "See what's possible": AI for business owners who are not sure where it
+ * fits. Instead of a list of services, the visitor picks a problem they
+ * recognise ("What eats most of your week?") and sees what AI does about it.
+ *
+ * - Problem chips are tabs that cycle on their own (scripts/solutions.ts on
+ *   top of tabs.ts + tabs-autoplay.ts); picking one stops the cycle, and the
+ *   round toggle plays or pauses it.
+ * - The answer card sits between two hands: a robotic hand from the left
+ *   page edge and a human one from the right, with a beam of light running
+ *   from each fingertip into the card. Its edge glows with a slowly turning
+ *   gradient (the "AI" light). Each answer strikes through how it goes today,
+ *   states the AI fix, shows it as a three-step flow (trigger → AI → result)
+ *   with light travelling along it, and ends with the outcome, the service
+ *   behind it and a link to plan it.
+ *
+ * Hand images live in src/assets/solutions/ as `robot-hand.*` and
+ * `human-hand.*` (png, webp, avif or jpg). They are looked up with a glob so
+ * the build still passes while a file is missing; a missing hand is simply
+ * not rendered. Images on a white background are fine: the hands layer is
+ * multiplied into the section surface, so the white disappears.
+ *
+ * Layout: each hand is placed by its index fingertip, not its edges. The
+ * fingertip lands one beam length outside the card, level with the card's
+ * flow row (measured by scripts/solutions.ts), and the line carries on inside
+ * the card to the first and last step. On wide screens, where that would
+ * leave a gap at the page edge, the hand is pinned to the edge instead and
+ * its beam stretches to the card.
+ * From tablet down the hands move to a strip above the card and point at
+ * each other across a glow.
+ *
+ * Content: `solutions` in src/data/home.ts.
  */
+import { Image } from 'astro:assets';
 import Section from '../layout/Section.astro';
 import SectionHeader from '../ui/SectionHeader.astro';
-import Tag from '../ui/Tag.astro';
 import Icon from '../ui/Icon.astro';
-import GlassBlocks from '../art/GlassBlocks.astro';
 import { solutions } from '../../data/home';
+import { findImage } from '../../lib/images';
+
+const robotHand = findImage('solutions', 'robot-hand');
+const humanHand = findImage('solutions', 'human-hand');
+
+const handWidths = [480, 640, 960, 1280];
+
+/** Index fingertip position inside each image, as fractions of its width and
+ *  height. Measured from the current files: re-measure if an image changes. */
+const fingertips = {
+  robot: { x: 0.8956, y: 0.3917 },
+  human: { x: 0.1302, y: 0.4269 },
+};
+
+const tipStyle = (tip: { x: number; y: number }) =>
+  `--tip-x: ${tip.x}; --tip-y: ${(tip.y * 100).toFixed(2)}%`;
+
+const { labels } = solutions;
+const scenarios = solutions.scenarios.map((scenario, index) => ({
+  scenario,
+  tabId: `solutions-tab-${index}`,
+  panelId: `solutions-panel-${index}`,
+}));
 ---
 
 <Section id="solutions" tone="muted" notch="both" class="solutions" aria-labelledby="solutions-title">
-  <GlassBlocks preset="float" class="solutions__art" />
-
   <div class="container solutions__inner">
     <SectionHeader
       id="solutions-title"
       eyebrow={solutions.eyebrow}
       title={solutions.title}
       description={solutions.description}
+      align="center"
       display
     />
+  </div>
 
-    <ul class="solutions__grid" role="list" data-reveal-group>
-      {solutions.items.map((item) => (
-        <li class="solution-card" data-reveal>
-          <div class="solution-card__tags">
-            {item.tags.map((tag) => (
-              <Tag>{tag}</Tag>
-            ))}
+  <div class="solutions__finder" data-tabs data-solutions>
+    {/* The question and the problem chips (the tabs) */}
+    <div class="container solutions__ask" data-reveal>
+      <p class="solutions__question" id="solutions-question">
+        <Icon name="sparkle" size={16} class="solutions__question-icon" />
+        {solutions.question}
+      </p>
+      <div class="solutions__chips-row">
+        <div class="solutions__chips" role="tablist" aria-label={labels.tabs}>
+          {scenarios.map(({ scenario, tabId, panelId }, index) => (
+            <button
+              class="solutions__chip"
+              type="button"
+              role="tab"
+              id={tabId}
+              aria-controls={panelId}
+              aria-selected={index === 0 ? 'true' : 'false'}
+              tabindex={index === 0 ? 0 : -1}
+            >
+              <span class="solutions__chip-progress" aria-hidden="true" data-solutions-progress></span>
+              {scenario.pain}
+            </button>
+          ))}
+        </div>
+
+        {/* Shown by tabs-autoplay.ts once autoplay can run */}
+        <button
+          class="solutions__toggle"
+          type="button"
+          aria-label={labels.pause}
+          data-label-pause={labels.pause}
+          data-label-play={labels.play}
+          data-solutions-toggle
+          hidden
+        >
+          <Icon name="pause" size={14} strokeWidth={2} class="solutions__toggle-pause" />
+          <Icon name="play" size={14} strokeWidth={2} class="solutions__toggle-play" />
+        </button>
+      </div>
+    </div>
+
+    {/* The hands and the answer card */}
+    <div class="solutions__stage" data-solutions-stage>
+      <div class="solutions__hands" aria-hidden="true">
+        <span class="solutions__glow"></span>
+        {robotHand && (
+          <div class="solutions__hand solutions__hand--robot" style={tipStyle(fingertips.robot)} data-reveal>
+            <Image src={robotHand} alt="" widths={handWidths} sizes="36rem" loading="lazy" />
           </div>
-          <h3 class="solution-card__title">{item.title}</h3>
-          <dl class="solution-card__rows">
-            <div class="solution-card__row">
-              <dt class="eyebrow">{solutions.rowLabels.goal}</dt>
-              <dd>{item.goal}</dd>
+        )}
+        {humanHand && (
+          <div class="solutions__hand solutions__hand--human" style={tipStyle(fingertips.human)} data-reveal>
+            <Image src={humanHand} alt="" widths={handWidths} sizes="27rem" loading="lazy" />
+          </div>
+        )}
+      </div>
+
+      <span
+        class="solutions__beam solutions__beam--robot"
+        style={tipStyle(fingertips.robot)}
+        aria-hidden="true"
+      ></span>
+      <span
+        class="solutions__beam solutions__beam--human"
+        style={tipStyle(fingertips.human)}
+        aria-hidden="true"
+      ></span>
+
+      <div class="solutions__spark" data-reveal="zoom">
+        <div class="solutions__card">
+          {scenarios.map(({ scenario, tabId, panelId }, index) => (
+            <div
+              class="solutions__panel"
+              role="tabpanel"
+              id={panelId}
+              aria-labelledby={tabId}
+              tabindex="0"
+              hidden={index !== 0}
+            >
+              <div class="solutions__intro">
+                <p class="solutions__service eyebrow solutions__rise" style="--step: 0">
+                  <span class="solutions__service-icon">
+                    <Icon name={scenario.serviceIcon} size={14} strokeWidth={1.75} />
+                  </span>
+                  {scenario.service}
+                </p>
+
+                <p class="solutions__today solutions__rise" style="--step: 1">
+                  <span class="solutions__today-label">{labels.today}</span>{' '}
+                  <s class="solutions__today-text">{scenario.today}</s>
+                </p>
+
+                <h3 class="solutions__fix solutions__rise" style="--step: 2">
+                  {scenario.fix}
+                </h3>
+              </div>
+
+              <ol
+                class="solutions__flow"
+                aria-label={labels.flow}
+                data-solutions-flow={index === 0 ? '' : undefined}
+              >
+                {scenario.flow.map((step, stepIndex) => (
+                  <li
+                    class:list={['solutions__node', stepIndex === 1 && 'solutions__node--ai']}
+                    style={`--step: ${3 + stepIndex}`}
+                  >
+                    <span class="solutions__node-icon">
+                      <Icon name={step.icon} size={18} strokeWidth={1.75} />
+                    </span>
+                    <span class="solutions__node-label">{step.label}</span>
+                  </li>
+                ))}
+              </ol>
+
+              <div class="solutions__foot solutions__rise" style="--step: 6">
+                <p class="solutions__outcome">
+                  <Icon name="check" size={18} strokeWidth={2} class="solutions__outcome-icon" />
+                  {scenario.outcome}
+                </p>
+                <a class="solutions__plan" href={labels.plan.href}>
+                  {labels.plan.label}
+                  <Icon name="arrow-right" size={16} strokeWidth={2} class="solutions__plan-icon" />
+                </a>
+              </div>
             </div>
-            <div class="solution-card__row">
-              <dt class="eyebrow">{solutions.rowLabels.build}</dt>
-              <dd>{item.build.join(' → ')}</dd>
-            </div>
-            <div class="solution-card__row solution-card__row--result">
-              <dt class="eyebrow">{solutions.rowLabels.result}</dt>
-              <dd>
-                <Icon name="sparkle" size={16} />
-                {item.result}
-              </dd>
-            </div>
-          </dl>
-        </li>
-      ))}
-    </ul>
+          ))}
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="container">
+    <p class="solutions__talk" data-reveal>
+      {solutions.talk.label}
+      <a href={solutions.talk.link.href}>{solutions.talk.link.label}</a>
+    </p>
   </div>
 </Section>
 
-<style>
-  .solutions {
-    --solution-label-width: 4.5rem;
+<script>
+  import { initSolutions } from '../../scripts/solutions';
+  initSolutions();
+</script>
 
-    overflow: hidden;
-    isolation: isolate;
+<style>
+  /* The angle the card's edge light has turned to (animated below) */
+  @property --solutions-angle {
+    syntax: '<angle>';
+    inherits: true;
+    initial-value: 0deg;
   }
 
-  .solutions :global(.solutions__art) {
-    z-index: var(--z-below);
+  .solutions {
+    /* Hand sizes. The robot image is wide and short, the human one closer to
+       square, so they get different widths to look the same scale. */
+    --solutions-robot-width: 36rem;
+    --solutions-human-width: 27rem;
+    /* Space each hand claims beside the card, and the beam that runs from
+       its fingertip to the card edge. */
+    --solutions-reach: 18rem;
+    --solutions-beam: var(--space-3xl);
+    --solutions-panel-min: 36rem;
+    --solutions-panel-max: 50rem;
+    --solutions-panel-width: clamp(
+      var(--solutions-panel-min),
+      100vw - 2 * var(--solutions-reach),
+      var(--solutions-panel-max)
+    );
+    /* Time each example stays up while autoplay runs */
+    --solutions-interval: 7s;
+    --solutions-card-pad: var(--space-xl);
+    /* Card edge light */
+    --solutions-edge: 2px;
+    --solutions-edge-blur: var(--space-l);
+    --solutions-edge-glow: 0.6;
+    --solutions-spin: 8s;
+    --solutions-aurora-size: 70% 90%;
+    /* Answer flow */
+    --solutions-flow-gap: var(--space-xl);
+    --solutions-node-icon: 2.25rem;
+    --solutions-particle: 0.375rem;
+    --solutions-node-glow: color-mix(in srgb, var(--color-accent) 45%, transparent);
+    --solutions-stagger: calc(var(--duration-fast) / 2);
+    /* Beam pulse and hand entrance */
+    --solutions-pulse-size: var(--space-2xs);
+    --solutions-hand-slide: var(--space-3xl);
+    /* Breathing glow behind the card */
+    --solutions-glow-size: 84rem;
+    --solutions-glow-dim: 0.55;
+    --solutions-glow-scale-min: 0.9;
+    --solutions-glow-scale-max: 1.05;
+
+    overflow: hidden;
   }
 
   .solutions__inner {
     position: relative;
+    z-index: var(--z-base);
   }
 
-  .solutions__grid {
+  /* The title runs on one line wherever the container is wide enough */
+  .solutions__inner :global(.section-header__text) {
+    max-width: none;
+  }
+
+  /* Question and problem chips --------------------------------------------- */
+  .solutions__ask {
+    position: relative;
+    z-index: var(--z-base);
     display: grid;
-    grid-template-columns: repeat(3, 1fr);
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: center;
     gap: var(--space-m);
-    margin: 0;
+    margin-bottom: var(--space-2xl);
+    text-align: center;
   }
 
-  .solution-card {
-    display: flex;
-    flex-direction: column;
-    padding: var(--space-l);
-    border-radius: var(--radius-lg);
-    background-color: var(--color-surface-glass);
-    box-shadow: var(--shadow-glass);
-    backdrop-filter: blur(var(--blur-glass-strong));
-    -webkit-backdrop-filter: blur(var(--blur-glass-strong));
-  }
-
-  .solution-card__tags {
-    display: flex;
-    gap: var(--space-2xs);
-    margin-bottom: var(--space-m);
-  }
-
-  .solution-card__title {
-    padding-bottom: var(--space-m);
-    margin-bottom: var(--space-m);
-    border-bottom: var(--border-thin);
-    font-size: var(--font-size-h5);
-    font-weight: var(--font-weight-medium);
-  }
-
-  .solution-card__rows {
-    display: grid;
-    gap: var(--space-xs);
-    margin: 0;
-  }
-
-  .solution-card__row {
-    display: grid;
-    grid-template-columns: var(--solution-label-width) 1fr;
-    align-items: center;
-    gap: var(--space-s);
-    font-size: var(--font-size-small);
-  }
-
-  .solution-card__row dt {
-    color: var(--color-text-muted);
-  }
-
-  .solution-card__row dd {
+  .solutions__question {
     display: inline-flex;
     align-items: center;
     gap: var(--space-2xs);
-    margin: 0;
+    font-size: var(--font-size-h5);
+    font-weight: var(--font-weight-medium);
+    line-height: var(--line-height-snug);
+    color: var(--color-text-strong);
   }
 
-  .solution-card__row--result dd {
+  .solutions__question :global(.solutions__question-icon) {
     color: var(--color-accent);
+  }
+
+  .solutions__chips-row {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-s);
+    max-width: 100%;
+  }
+
+  .solutions__chips {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: var(--space-2xs);
+    min-width: 0;
+  }
+
+  .solutions__chip {
+    position: relative;
+    isolation: isolate;
+    flex-shrink: 0;
+    overflow: hidden;
+    padding: var(--space-xs) var(--space-m);
+    border: var(--border-thin);
+    border-radius: var(--radius-pill);
+    background-color: var(--color-surface);
+    font-size: var(--font-size-nav);
+    font-weight: var(--font-weight-medium);
+    line-height: var(--line-height-heading);
+    color: var(--color-text-muted);
+    white-space: nowrap;
+    transition:
+      color var(--duration-base) var(--ease-standard),
+      background-color var(--duration-base) var(--ease-standard),
+      border-color var(--duration-base) var(--ease-standard);
+  }
+
+  .solutions__chip:hover {
+    border-color: var(--color-border-strong);
+    color: var(--color-text);
+  }
+
+  .solutions__chip[aria-selected='true'] {
+    border-color: transparent;
+    background-color: var(--color-button-primary-bg);
+    color: var(--color-button-primary-text);
+  }
+
+  /* With autoplay, the selected chip fills over the interval; when the fill
+     ends, tabs-autoplay.ts moves on to the next problem */
+  .solutions__chip-progress {
+    position: absolute;
+    inset: 0;
+    z-index: var(--z-below);
+    background-color: var(--color-surface-inverse-glass-hover);
+    transform-origin: left;
+    scale: 0 1;
+  }
+
+  [data-autoplay='on'] .solutions__chip[aria-selected='true'] .solutions__chip-progress {
+    animation: solutions-progress var(--solutions-interval) linear both;
+    animation-play-state: var(--solutions-play-state, running);
+  }
+
+  [data-paused] {
+    --solutions-play-state: paused;
+  }
+
+  .solutions__toggle {
+    flex-shrink: 0;
+    display: grid;
+    place-items: center;
+    width: var(--icon-button-size);
+    height: var(--icon-button-size);
+    border: var(--border-thin);
+    border-radius: var(--radius-pill);
+    background-color: var(--color-surface);
+    color: var(--color-text);
+    transition:
+      background-color var(--duration-base) var(--ease-standard),
+      color var(--duration-base) var(--ease-standard);
+  }
+
+  .solutions__toggle[hidden] {
+    display: none;
+  }
+
+  .solutions__toggle:hover {
+    background-color: var(--color-button-primary-bg);
+    color: var(--color-button-primary-text);
+  }
+
+  [data-autoplay='on'] .solutions__toggle :global(.solutions__toggle-play),
+  [data-autoplay='off'] .solutions__toggle :global(.solutions__toggle-pause) {
+    display: none;
+  }
+
+  /* Stage ------------------------------------------------------------------ */
+  .solutions__stage {
+    position: relative;
+    display: grid;
+    justify-items: center;
+  }
+
+  /* Hands layer covers the full stage width (the section is full bleed) and
+     is multiplied into the surface on its own, so the card stays white. */
+  .solutions__hands {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    mix-blend-mode: multiply;
+  }
+
+  /* Hands, beams and glow line up with the card's flow row. Its height in the
+     stage, --solutions-line-y, is measured by scripts/solutions.ts; until
+     then they sit on the card's centre. */
+  .solutions__glow {
+    position: absolute;
+    top: var(--solutions-line-y, 50%);
+    left: 50%;
+    width: var(--solutions-glow-size);
+    aspect-ratio: 2 / 1;
+    border-radius: var(--radius-pill);
+    background: radial-gradient(closest-side, var(--color-solutions-spark), transparent);
+    translate: -50% -50%;
+    animation: solutions-breathe var(--duration-ambient) var(--ease-in-out) infinite alternate;
+  }
+
+  /* Each hand is pinned by its fingertip: the tip sits one beam length
+     outside the card, level with the flow row. */
+  .solutions__hand {
+    position: absolute;
+    top: var(--solutions-line-y, 50%);
+    translate: 0 calc(var(--tip-y) * -1);
+  }
+
+  .solutions__hand :global(img) {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+
+  /* min() / max() pin each hand to its page edge once the fingertip
+     position would leave a gap there */
+  .solutions__hand--robot {
+    width: var(--solutions-robot-width);
+    left: min(
+      0px,
+      50% - var(--solutions-panel-width) / 2 - var(--solutions-beam) - var(--solutions-robot-width) *
+        var(--tip-x)
+    );
+  }
+
+  .solutions__hand--human {
+    width: var(--solutions-human-width);
+    left: max(
+      100% - var(--solutions-human-width),
+      50% + var(--solutions-panel-width) / 2 + var(--solutions-beam) - var(--solutions-human-width) *
+        var(--tip-x)
+    );
+    --reveal-delay: var(--duration-base);
+  }
+
+  /* Hands slide in from their own side instead of rising */
+  :global(.js) .solutions__hand--robot[data-reveal] {
+    transform: translate3d(calc(var(--solutions-hand-slide) * -1), 0, 0);
+  }
+
+  :global(.js) .solutions__hand--human[data-reveal] {
+    transform: translate3d(var(--solutions-hand-slide), 0, 0);
+  }
+
+  :global(.js) .solutions__hand[data-reveal].is-revealed {
+    transform: none;
+  }
+
+  /* Beams: a hairline from each fingertip to the card edge, with a pulse of
+     light travelling inward. */
+  .solutions__beam {
+    position: absolute;
+    top: var(--solutions-line-y, 50%);
+    width: var(--solutions-beam);
+    height: var(--border-width);
+    overflow: hidden;
+    pointer-events: none;
+  }
+
+  /* Each beam spans from its (possibly edge-pinned) fingertip to the card */
+  .solutions__beam--robot {
+    right: calc(50% + var(--solutions-panel-width) / 2);
+    width: max(
+      var(--solutions-beam),
+      50% - var(--solutions-panel-width) / 2 - var(--solutions-robot-width) * var(--tip-x)
+    );
+    background: linear-gradient(to right, transparent, var(--color-accent));
+  }
+
+  .solutions__beam--human {
+    left: calc(50% + var(--solutions-panel-width) / 2);
+    width: max(
+      var(--solutions-beam),
+      50% - var(--solutions-panel-width) / 2 - var(--solutions-human-width) * (1 - var(--tip-x))
+    );
+    background: linear-gradient(to left, transparent, var(--color-accent));
+  }
+
+  .solutions__beam::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: var(--solutions-pulse-size);
+    height: 100%;
+    background: var(--color-accent);
+    box-shadow: 0 0 var(--space-2xs) var(--color-accent);
+    animation: solutions-pulse var(--duration-ambient) var(--ease-in-out) infinite;
+  }
+
+  .solutions__beam--human::after {
+    animation-direction: reverse;
+  }
+
+  /* Answer card ------------------------------------------------------------ */
+  /* The glowing edge: a turning gradient shows through the padding around
+     the white card, and a blurred copy of it glows behind. */
+  .solutions__spark {
+    --solutions-edge-light: conic-gradient(
+      from var(--solutions-angle),
+      var(--color-ai-glow-light),
+      var(--color-ai-glow-strong),
+      var(--color-ai-glow-soft),
+      var(--color-ai-glow-deep),
+      var(--color-ai-glow-light)
+    );
+
+    position: relative;
+    z-index: var(--z-base);
+    width: var(--solutions-panel-width);
+    max-width: calc(100% - 2 * var(--container-gutter));
+    padding: var(--solutions-edge);
+    border-radius: var(--radius-xl);
+    background: var(--solutions-edge-light);
+    box-shadow: var(--shadow-lg);
+    animation: solutions-spin var(--solutions-spin) linear infinite;
+  }
+
+  .solutions__spark::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: var(--z-below);
+    border-radius: inherit;
+    background: var(--solutions-edge-light);
+    filter: blur(var(--solutions-edge-blur));
+    opacity: var(--solutions-edge-glow);
+  }
+
+  /* White card with a faint aurora in its top corner, as if lit by the edge */
+  .solutions__card {
+    display: grid;
+    grid-template-rows: auto auto auto;
+    padding: var(--solutions-card-pad);
+    border-radius: calc(var(--radius-xl) - var(--solutions-edge));
+    background:
+      radial-gradient(var(--solutions-aurora-size) at 100% 0%, var(--color-accent-faint), transparent),
+      var(--color-surface);
+  }
+
+  /* All answers are stacked over the same three rows (intro, flow, foot)
+     through subgrid. The card is as tall as the longest answer and never
+     jumps, and the flow sits on the same line in every answer, so the hands'
+     beams can run straight into it. A hidden answer stays laid out but is
+     invisible and out of the accessibility tree. */
+  .solutions__panel {
+    grid-column: 1;
+    grid-row: 1 / span 3;
+    display: grid;
+    grid-template-rows: subgrid;
+    justify-items: start;
+    border-radius: var(--radius-md);
+    text-align: start;
+  }
+
+  .solutions__intro {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .solutions__panel[hidden] {
+    display: grid;
+    visibility: hidden;
+    opacity: 0;
+    transition:
+      opacity var(--duration-fast) var(--ease-standard),
+      visibility 0s linear var(--duration-fast);
+  }
+
+  .solutions__panel:focus-visible {
+    outline-offset: var(--space-s);
+  }
+
+  /* Incoming answer: line by line, then the flow node by node */
+  .solutions__panel:not([hidden]) .solutions__rise,
+  .solutions__panel:not([hidden]) .solutions__node {
+    animation: solutions-rise var(--duration-slow) var(--ease-out) both;
+    animation-delay: calc(var(--step) * var(--solutions-stagger));
+  }
+
+  .solutions__service {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2xs);
+    color: var(--color-accent);
+  }
+
+  .solutions__service-icon {
+    display: inline-flex;
+  }
+
+  .solutions__today {
+    margin-top: var(--space-l);
+    font-size: var(--copy-size);
+    line-height: var(--copy-line-height);
+    color: var(--color-text-muted);
+  }
+
+  .solutions__today-label {
     font-weight: var(--font-weight-medium);
   }
 
+  /* How it goes today gets struck through, drawn left to right */
+  .solutions__today-text {
+    text-decoration: none;
+    background-image: linear-gradient(currentColor, currentColor);
+    background-repeat: no-repeat;
+    background-position: 0 55%;
+    background-size: 0% var(--border-width);
+  }
+
+  .solutions__panel:not([hidden]) .solutions__today-text {
+    animation: solutions-strike var(--duration-slow) var(--ease-out) both;
+    animation-delay: calc(var(--duration-base) + 2 * var(--solutions-stagger));
+  }
+
+  .solutions__fix {
+    margin-top: var(--space-2xs);
+    font-size: var(--font-size-h3);
+    font-weight: var(--font-weight-regular);
+    line-height: var(--line-height-heading);
+    letter-spacing: var(--letter-spacing-heading);
+    color: var(--color-text-strong);
+    text-wrap: balance;
+  }
+
+  /* Flow: trigger → AI → result, joined by lines with light running along */
+  .solutions__flow {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--solutions-flow-gap);
+    width: 100%;
+    margin: var(--space-xl) 0 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .solutions__node {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: var(--space-xs);
+    padding: var(--space-s);
+    border: var(--border-thin);
+    border-radius: var(--radius-md);
+    background-color: var(--color-bg-subtle);
+    font-size: var(--font-size-small);
+    line-height: var(--line-height-snug);
+    color: var(--color-text-strong);
+  }
+
+  .solutions__node-icon {
+    flex-shrink: 0;
+    display: grid;
+    place-items: center;
+    width: var(--solutions-node-icon);
+    height: var(--solutions-node-icon);
+    border-radius: var(--radius-sm);
+    background-color: var(--color-accent-faint);
+    color: var(--color-accent);
+  }
+
+  /* The AI step: lit up, and breathing */
+  .solutions__node--ai {
+    border-color: transparent;
+    background-color: var(--color-accent);
+    color: var(--color-on-accent);
+  }
+
+  .solutions__node--ai .solutions__node-icon {
+    background-color: var(--color-surface-inverse-glass-hover);
+    color: var(--color-on-accent);
+  }
+
+  .solutions__panel:not([hidden]) .solutions__node--ai {
+    animation:
+      solutions-rise var(--duration-slow) var(--ease-out) both,
+      solutions-node-glow var(--duration-ambient) var(--ease-in-out) infinite alternate;
+    animation-delay: calc(var(--step) * var(--solutions-stagger)), 0s;
+  }
+
+  /* The line into each step, and a spark of light running along it */
+  .solutions__node:not(:first-child)::before,
+  .solutions__node:not(:first-child)::after {
+    content: '';
+    position: absolute;
+    top: 50%;
+    right: 100%;
+  }
+
+  .solutions__node:not(:first-child)::before {
+    width: var(--solutions-flow-gap);
+    height: var(--border-width);
+    background-color: var(--color-accent-muted);
+  }
+
+  .solutions__node:not(:first-child)::after {
+    width: var(--solutions-particle);
+    height: var(--solutions-particle);
+    margin-top: calc(var(--solutions-particle) / -2);
+    border-radius: var(--radius-pill);
+    background-color: var(--color-accent);
+    box-shadow: 0 0 var(--space-2xs) var(--color-accent);
+    animation: solutions-travel var(--duration-ambient) var(--ease-in-out) infinite;
+  }
+
+  .solutions__node:last-child::after {
+    animation-delay: calc(var(--duration-ambient) / 2);
+  }
+
+  /* Foot: the outcome and a way to act on it */
+  .solutions__foot {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-s) var(--space-l);
+    width: 100%;
+    margin-top: var(--space-l);
+    padding-top: var(--space-l);
+    border-top: var(--border-thin);
+  }
+
+  .solutions__outcome {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2xs);
+    font-size: var(--copy-size);
+    font-weight: var(--font-weight-medium);
+    line-height: var(--line-height-snug);
+    color: var(--color-text-strong);
+  }
+
+  .solutions__outcome :global(.solutions__outcome-icon) {
+    color: var(--color-accent);
+  }
+
+  .solutions__plan {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-3xs);
+    font-size: var(--copy-size-sm);
+    font-weight: var(--font-weight-medium);
+    color: var(--color-text-accent);
+    white-space: nowrap;
+  }
+
+  .solutions__plan :global(.solutions__plan-icon) {
+    transition: translate var(--duration-base) var(--ease-out);
+  }
+
+  .solutions__plan:hover :global(.solutions__plan-icon) {
+    translate: var(--space-3xs) 0;
+  }
+
+  /* Line under the card, same pattern as the process section's */
+  .solutions__talk {
+    position: relative;
+    z-index: var(--z-base);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-xs);
+    margin-top: var(--space-2xl);
+    font-size: var(--copy-size-lead);
+    font-weight: var(--copy-weight-lead);
+    text-align: center;
+  }
+
+  .solutions__talk a {
+    color: var(--color-accent);
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+    text-decoration-thickness: 1px;
+  }
+
+  .solutions__talk a:hover {
+    color: var(--color-accent-hover);
+  }
+
+  /* Motion ----------------------------------------------------------------- */
+  @keyframes solutions-spin {
+    to {
+      --solutions-angle: 360deg;
+    }
+  }
+
+  @keyframes solutions-rise {
+    from {
+      opacity: 0;
+      translate: 0 var(--space-s);
+    }
+  }
+
+  @keyframes solutions-strike {
+    to {
+      background-size: 100% var(--border-width);
+    }
+  }
+
+  @keyframes solutions-node-glow {
+    from {
+      box-shadow: 0 0 0 0 transparent;
+    }
+
+    to {
+      box-shadow: 0 0 var(--space-l) var(--solutions-node-glow);
+    }
+  }
+
+  @keyframes solutions-travel {
+    from {
+      opacity: 0;
+      translate: calc(var(--solutions-particle) - var(--solutions-flow-gap)) 0;
+    }
+
+    30%,
+    70% {
+      opacity: 1;
+    }
+
+    to {
+      opacity: 0;
+      translate: 0 0;
+    }
+  }
+
+  @keyframes solutions-travel-down {
+    from {
+      opacity: 0;
+      translate: 0 calc(var(--solutions-particle) - var(--solutions-flow-gap));
+    }
+
+    30%,
+    70% {
+      opacity: 1;
+    }
+
+    to {
+      opacity: 0;
+      translate: 0 0;
+    }
+  }
+
+  @keyframes solutions-progress {
+    from {
+      scale: 0 1;
+    }
+
+    to {
+      scale: 1 1;
+    }
+  }
+
+  @keyframes solutions-pulse {
+    from {
+      left: 0%;
+      opacity: 0;
+    }
+
+    30% {
+      opacity: 1;
+    }
+
+    to {
+      left: 100%;
+      opacity: 0;
+    }
+  }
+
+  @keyframes solutions-breathe {
+    from {
+      opacity: var(--solutions-glow-dim);
+      scale: var(--solutions-glow-scale-min);
+    }
+
+    to {
+      opacity: 1;
+      scale: var(--solutions-glow-scale-max);
+    }
+  }
+
+  /* Below desktop the chips no longer fit one row: they scroll sideways, with
+     the ends faded so cut-off chips read as more, and the toggle stays at
+     the end of the row. ---------------------------------------------------- */
+  @media (max-width: 1180px) {
+    .solutions__chips-row {
+      width: 100%;
+    }
+
+    .solutions__chips {
+      flex-wrap: nowrap;
+      justify-content: flex-start;
+      overflow-x: auto;
+      scrollbar-width: none;
+      mask-image: linear-gradient(
+        90deg,
+        transparent,
+        var(--color-bg-inverse) var(--space-s),
+        var(--color-bg-inverse) calc(100% - var(--space-l)),
+        transparent
+      );
+    }
+
+    .solutions__chips::-webkit-scrollbar {
+      display: none;
+    }
+
+    /* Clear of the faded start */
+    .solutions__chip:first-child {
+      margin-left: var(--space-s);
+    }
+
+    .solutions__chip:last-child {
+      margin-right: var(--space-l);
+    }
+  }
+
+  /* Tablet and mobile: hands in a strip above the card, pointing at each
+     other across the glow; no beams. ----------------------------------------- */
   @media (max-width: 1024px) {
-    .solutions__grid {
-      grid-template-columns: repeat(2, 1fr);
+    .solutions {
+      --solutions-robot-width: 32rem;
+      --solutions-human-width: 24rem;
+      --solutions-panel-width: 100%;
+      --solutions-strip: 19rem;
+      --solutions-tip-gap: var(--space-2xl);
+      /* How far each arm always runs past its page edge, so the cut edge of
+         the image never shows; on wider tablets this pushes the hands apart */
+      --solutions-bleed: var(--space-xl);
+      --solutions-glow-size: 40rem;
+    }
+
+    .solutions__stage {
+      padding-top: var(--solutions-strip);
+    }
+
+    .solutions__hands {
+      inset: 0 0 auto;
+      height: var(--solutions-strip);
+    }
+
+    /* Centred in the strip, away from the card */
+    .solutions__glow,
+    .solutions__hand {
+      top: 50%;
+    }
+
+    .solutions__hand--robot {
+      left: min(
+        50% - var(--solutions-tip-gap) / 2 - var(--solutions-robot-width) * var(--tip-x),
+        var(--solutions-bleed) * -1
+      );
+    }
+
+    .solutions__hand--human {
+      left: max(
+        50% + var(--solutions-tip-gap) / 2 - var(--solutions-human-width) * var(--tip-x),
+        100% - var(--solutions-human-width) + var(--solutions-bleed)
+      );
+    }
+
+    .solutions__beam {
+      display: none;
     }
   }
 
   @media (max-width: 767px) {
-    .solutions__grid {
-      grid-template-columns: 1fr;
+    .solutions {
+      --solutions-robot-width: 21rem;
+      --solutions-human-width: 15.5rem;
+      --solutions-strip: 13rem;
+      --solutions-tip-gap: var(--space-xl);
+      --solutions-bleed: var(--space-l);
+      --solutions-glow-size: 26rem;
+      --solutions-flow-gap: var(--space-m);
+    }
+
+    .solutions__ask {
+      margin-bottom: var(--space-l);
+    }
+
+    .solutions__spark {
+      border-radius: var(--radius-lg);
+    }
+
+    .solutions__card {
+      --solutions-card-pad: var(--space-m);
+
+      border-radius: calc(var(--radius-lg) - var(--solutions-edge));
+    }
+
+    .solutions__talk {
+      margin-top: var(--space-xl);
+    }
+
+    /* The flow runs top to bottom */
+    .solutions__flow {
+      grid-template-columns: minmax(0, 1fr);
+      margin-top: var(--space-l);
+    }
+
+    .solutions__node:not(:first-child)::before,
+    .solutions__node:not(:first-child)::after {
+      top: auto;
+      right: auto;
+      bottom: 100%;
+      left: calc(var(--space-s) + var(--solutions-node-icon) / 2);
+    }
+
+    .solutions__node:not(:first-child)::before {
+      width: var(--border-width);
+      height: var(--solutions-flow-gap);
+    }
+
+    .solutions__node:not(:first-child)::after {
+      margin-top: 0;
+      margin-left: calc(var(--solutions-particle) / -2);
+      animation-name: solutions-travel-down;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .solutions__glow,
+    .solutions__beam::after,
+    .solutions__spark,
+    .solutions__node::after {
+      animation: none;
+    }
+
+    .solutions__panel:not([hidden]) .solutions__rise,
+    .solutions__panel:not([hidden]) .solutions__node,
+    .solutions__panel:not([hidden]) .solutions__node--ai {
+      animation: none;
+    }
+
+    .solutions__panel:not([hidden]) .solutions__today-text {
+      animation: none;
+      background-size: 100% var(--border-width);
     }
   }
 </style>

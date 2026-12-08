@@ -27,6 +27,7 @@ const StrokeIcon = custom ? undefined : strokeIcons[name as keyof typeof strokeI
     height={size}
     viewBox={custom.viewBox}
     fill="currentColor"
+    fill-rule={'fillRule' in custom ? custom.fillRule : undefined}
     focusable="false"
     {...a11y}
   >

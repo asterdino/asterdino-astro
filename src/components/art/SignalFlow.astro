@@ -1,0 +1,91 @@
+---
+/**
+ * "Signal flow" hero background.
+ *
+ * A grainy deep-blue gradient carrying the headline's story: work is
+ * picked up, becomes a Brand, ships as a Website and keeps running as
+ * Automation (see SignalGraph and src/data/signal-flow.ts).
+ *
+ * Layers, back to front: gradient (--gradient-hero) → film grain
+ * (--texture-noise) → art board.
+ *
+ * Geometry: the board (1280 × 768) is pinned so its x = --signal-origin sits
+ * on the page's centre line. Below 768px the board is hidden and the hero
+ * shows the compact graph above its copy instead.
+ */
+import SignalGraph from './SignalGraph.astro';
+import { signalBoard } from '../../data/signal-flow';
+
+interface Props {
+  class?: string;
+}
+
+const { class: className } = Astro.props;
+---
+
+<div class:list={['signal-flow', className]} aria-hidden="true" data-signal-flow>
+  <div class="signal-flow__grain"></div>
+
+  <div class="signal-flow__board">
+    <SignalGraph layout={signalBoard} />
+  </div>
+</div>
+
+<style>
+  .signal-flow {
+    --signal-scale: 1;
+    --signal-origin: 20rem;
+    --signal-grain-size: var(--texture-noise-size);
+    --signal-grain-opacity: 0.5;
+
+    position: absolute;
+    inset: 0;
+    z-index: var(--z-below);
+    overflow: hidden;
+    background: var(--gradient-hero);
+    pointer-events: none;
+  }
+
+  /* Film grain over the colour (not over the chips) */
+  .signal-flow__grain {
+    position: absolute;
+    inset: 0;
+    background-image: var(--texture-noise);
+    background-size: var(--signal-grain-size);
+    opacity: var(--signal-grain-opacity);
+    mix-blend-mode: overlay;
+  }
+
+  .signal-flow__board {
+    position: absolute;
+    top: 0;
+    left: calc(50% - var(--signal-origin) * var(--signal-scale));
+    transform: scale(var(--signal-scale));
+    transform-origin: 0 0;
+  }
+
+  /* Responsive ------------------------------------------------------------------
+     Tablet: the copy fills the width, so the chips would collide with it; the
+     board shrinks into an ambient node graph (wires, nodes, pulses).
+     Mobile: the board goes; the hero renders the compact graph in its flow. */
+  @media (max-width: 1024px) {
+    .signal-flow {
+      --signal-scale: 0.75;
+      --signal-origin: 28rem;
+    }
+
+    .signal-flow__board {
+      opacity: 0.6;
+    }
+
+    .signal-flow__board :global(.signal-graph__chip) {
+      display: none;
+    }
+  }
+
+  @media (max-width: 767px) {
+    .signal-flow__board {
+      display: none;
+    }
+  }
+</style>

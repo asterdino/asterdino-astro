@@ -1,99 +1,370 @@
 ---
+/**
+ * Client testimonials: a flat carousel.
+ *
+ * Flat cards in a scroll-snap row: the card in front is brand blue, the rest
+ * the site's off-white. Each card: the client's mark and a "Review on
+ * <platform>" pill, the quote (key phrases bold over a marker stroke), then
+ * the person (avatar, name with the verified seal, role) and the date of the
+ * review. Under the row runs the shared control line (CarouselControls): a
+ * progress line, the "03 / 05" counter and the arrows. No autoplay.
+ *
+ * Three cards show on desktop, fewer on tablet, one with the next peeking on
+ * phones.
+ *
+ * Behaviour: src/scripts/testimonials.ts (with scripts/carousel.ts).
+ * Content: `testimonials` in src/data/home.ts. Avatars:
+ * src/assets/testimonials/<person-name>.jpg (see the README there) replaces
+ * the initials.
+ */
+import { Image } from 'astro:assets';
 import Section from '../layout/Section.astro';
-import Carousel from '../ui/Carousel.astro';
-import { testimonials } from '../../data/home';
+import SectionHeader from '../ui/SectionHeader.astro';
+import CarouselControls from '../ui/CarouselControls.astro';
+import VerifiedBadge from '../ui/VerifiedBadge.astro';
+import ClientMark from '../art/ClientMark.astro';
+import { clients, testimonials } from '../../data/home';
+import { site } from '../../data/site';
+import { findImage } from '../../lib/images';
+import { initials } from '../../lib/text';
 
-const initials = (name: string) =>
-  name
-    .split(' ')
-    .map((part) => part[0])
-    .join('')
-    .slice(0, 2)
-    .toUpperCase();
+const { labels, items, platforms } = testimonials;
+const count = items.length;
+
+const markFor = (company: string) => clients.logos.find((logo) => logo.name === company)?.mark;
+const platformFor = (name: string) => platforms.find((platform) => platform.name === name);
+
+/** "2026-03" → "Mar 2026" */
+const monthFormat = new Intl.DateTimeFormat(site.locale, {
+  month: 'short',
+  year: 'numeric',
+  timeZone: 'UTC',
+});
+const formatDate = (date: string) => monthFormat.format(new Date(`${date}-01T00:00:00Z`));
+
+/** "plain **key phrase** plain" → alternating parts; odd ones are key phrases */
+const quoteParts = (quote: string) => quote.split('**');
+
+/** Cards in view on desktop: keep in step with --testimonials-per-view */
+const PER_VIEW = 3;
 ---
 
 <Section
   id="testimonials"
   tone="light"
-  padTop="var(--space-2xl)"
-  padBottom="var(--space-2xl)"
+  notch="bottom"
+  class="testimonials"
   aria-labelledby="testimonials-title"
 >
-  <div class="container">
-    <h2 id="testimonials-title" class="testimonials__title" data-reveal>
-      {testimonials.title}
-    </h2>
-  </div>
-  <div class="container container--wide">
-    <Carousel label="Client testimonials" controls="center" class="testimonials__carousel">
-      {testimonials.items.map((item, index) => (
-        <figure class="testimonial" data-reveal style={`--reveal-delay: ${index * 80}ms`}>
-          <figcaption class="testimonial__author">
-            <span
-              class="testimonial__avatar"
-              aria-hidden="true"
-              style={`--avatar-hue-shift: ${index * 18}deg`}
-            >
-              {initials(item.name)}
-            </span>
-            <span class="testimonial__person">
-              <span class="testimonial__name">{item.name}</span>
-              <span class="testimonial__role eyebrow">{item.role}</span>
-            </span>
-          </figcaption>
-          <blockquote class="testimonial__quote">
-            <p>{item.quote}</p>
-          </blockquote>
-        </figure>
-      ))}
-    </Carousel>
+  <div class="container" data-testimonials data-carousel>
+    <SectionHeader
+      id="testimonials-title"
+      eyebrow={testimonials.eyebrow}
+      title={testimonials.title}
+      description={testimonials.description}
+      display
+    />
+
+    <ul
+      class="testimonials__track"
+      role="list"
+      aria-label={labels.list}
+      tabindex="0"
+      data-carousel-track
+      data-reveal
+    >
+      {items.map((item, index) => {
+        const mark = markFor(item.company);
+        const platform = platformFor(item.source);
+        const photo = findImage('testimonials', item.name);
+        return (
+          <li class="testimonial" data-front={index === 0 ? '' : undefined}>
+            <figure class="testimonial__figure">
+              <div class="testimonial__head">
+                {mark && <ClientMark name={item.company} mark={mark} />}
+                <p class="testimonial__source">
+                  {labels.source}
+                  {platform ? (
+                    <>
+                      <span
+                        class="testimonial__platform"
+                        style={`--platform-logo: url(${platform.logo}); --platform-ratio: ${platform.ratio}`}
+                        aria-hidden="true"
+                      />
+                      <span class="visually-hidden">{item.source}</span>
+                    </>
+                  ) : (
+                    item.source
+                  )}
+                </p>
+              </div>
+
+              <blockquote class="testimonial__quote">
+                <p>
+                  “
+                  {quoteParts(item.quote).map((part, partIndex) =>
+                    partIndex % 2 ? <strong>{part}</strong> : part,
+                  )}
+                  ”
+                </p>
+              </blockquote>
+
+              <figcaption class="testimonial__author">
+                {photo ? (
+                  <Image
+                    src={photo}
+                    alt=""
+                    widths={[96, 192]}
+                    sizes="3rem"
+                    loading="lazy"
+                    class="testimonial__avatar"
+                  />
+                ) : (
+                  <span class="testimonial__avatar" aria-hidden="true">
+                    {initials(item.name)}
+                  </span>
+                )}
+                <span class="testimonial__person">
+                  <span class="testimonial__name">
+                    {item.name}
+                    <VerifiedBadge />
+                  </span>
+                  <span class="testimonial__role">{item.role}</span>
+                </span>
+                <time class="testimonial__date" datetime={item.date}>
+                  {formatDate(item.date)}
+                </time>
+              </figcaption>
+            </figure>
+          </li>
+        );
+      })}
+    </ul>
+
+    <CarouselControls count={count} visible={PER_VIEW} previous={labels.previous} next={labels.next} />
   </div>
 </Section>
 
+<script>
+  import { initTestimonials } from '../../scripts/testimonials';
+  initTestimonials();
+</script>
+
 <style>
-  .testimonials__title {
-    margin-bottom: var(--space-xl);
-    font-size: var(--font-size-h3);
-    font-weight: var(--font-weight-medium);
-    text-align: center;
+  .testimonials {
+    /* Cards in view (a fraction shows the edge of the next one). Keep the
+       desktop value in step with PER_VIEW above. */
+    --testimonials-per-view: 3;
+    --testimonials-gap: var(--space-s);
+    --testimonials-card-width: calc(
+      (100% - (var(--testimonials-per-view) - 1) * var(--testimonials-gap)) / var(--testimonials-per-view)
+    );
+    --testimonials-card-height: 24rem;
+    --testimonials-figure-gap: var(--space-l);
+    --testimonials-avatar-size: 2.75rem;
+    --testimonials-mark-size: 1.5rem;
+    --testimonials-platform-height: 0.8125rem;
+    /* Marker under the key phrases: where its band starts, from the top */
+    --testimonials-marker-from: 56%;
+    --testimonials-swap: var(--duration-slow);
+    /* Film grain on the front card: as on the hero (--signal-grain-opacity) */
+    --testimonials-grain: 0.5;
   }
 
-  .testimonials__carousel {
-    --carousel-per-view: 2.6;
+  /* Row ---------------------------------------------------------------------- */
+  .testimonials__track {
+    /* Containing block for the cards' visually-hidden text, so it stays
+       inside the scroll area instead of widening the page */
+    position: relative;
+    display: flex;
+    gap: var(--testimonials-gap);
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x mandatory;
+    scroll-behavior: smooth;
+    scrollbar-width: none;
   }
 
+  .testimonials__track::-webkit-scrollbar {
+    display: none;
+  }
+
+  .testimonials__track:focus-visible {
+    outline: var(--focus-ring);
+    outline-offset: var(--focus-ring-offset);
+  }
+
+  /* Card ---------------------------------------------------------------------
+     Every colour on a card comes from the --testimonial-* set below: the
+     off-white card. The card in front swaps the whole set in one rule for the
+     hero's deep-blue gradient with its film grain. Gradients can't
+     transition, so the gradient and the grain are layers that fade in. */
   .testimonial {
+    --testimonial-bg: var(--color-bg-subtle);
+    --testimonial-edge: var(--color-border);
+    --testimonial-text: var(--color-text-strong);
+    --testimonial-muted: var(--color-text-muted);
+    --testimonial-logo: var(--color-client-logo);
+    --testimonial-platform: var(--color-text-strong);
+    --testimonial-chip: var(--color-bg-sunken);
+    --testimonial-marker: var(--color-accent-subtle);
+    --testimonial-avatar-bg: var(--button-ink-bg);
+    --testimonial-avatar-text: var(--button-ink-text);
+    --testimonial-art: 0;
+
+    position: relative;
+    isolation: isolate;
+    flex: 0 0 var(--testimonials-card-width);
+    min-width: 0;
+    min-height: var(--testimonials-card-height);
+    border-radius: var(--radius-lg);
+    background-color: var(--testimonial-bg);
+    box-shadow: inset 0 0 0 var(--border-width) var(--testimonial-edge);
+    color: var(--testimonial-text);
+    scroll-snap-align: start;
+    transition:
+      background-color var(--testimonials-swap) var(--ease-out),
+      box-shadow var(--testimonials-swap) var(--ease-out),
+      color var(--testimonials-swap) var(--ease-out);
+  }
+
+  .testimonial[data-front] {
+    --testimonial-bg: var(--color-accent);
+    --testimonial-edge: transparent;
+    --testimonial-text: var(--color-text-inverse);
+    --testimonial-muted: var(--color-text-inverse-soft);
+    --testimonial-logo: var(--color-text-inverse);
+    --testimonial-platform: var(--color-text-inverse);
+    --testimonial-chip: var(--color-surface-inverse-glass-hover);
+    --testimonial-marker: var(--color-surface-inverse-glass-hover);
+    --testimonial-avatar-bg: var(--color-surface);
+    --testimonial-avatar-text: var(--color-accent);
+    --testimonial-art: 1;
+    --verified-seal: var(--color-surface);
+    --verified-tick: var(--color-accent);
+  }
+
+  .testimonial::before,
+  .testimonial::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: var(--z-below);
+    border-radius: inherit;
+    pointer-events: none;
+    transition: opacity var(--testimonials-swap) var(--ease-out);
+  }
+
+  .testimonial::before {
+    background: var(--gradient-hero);
+    opacity: var(--testimonial-art);
+  }
+
+  .testimonial::after {
+    background-image: var(--texture-noise);
+    background-size: var(--texture-noise-size);
+    mix-blend-mode: overlay;
+    opacity: calc(var(--testimonial-art) * var(--testimonials-grain));
+  }
+
+  .testimonial__figure {
     display: flex;
     flex-direction: column;
-    gap: var(--space-m);
+    gap: var(--testimonials-figure-gap);
     height: 100%;
-    margin: 0;
-    padding: var(--space-l);
-    border-radius: var(--radius-lg);
-    background-color: var(--color-bg-subtle);
+    padding: var(--card-pad);
   }
 
+  .testimonial__head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-xs) var(--space-s);
+  }
+
+  .testimonial__head :global(.client-mark) {
+    --client-mark-size: var(--testimonials-mark-size);
+
+    font-size: var(--font-size-body);
+    color: var(--testimonial-logo);
+    transition: color var(--testimonials-swap) var(--ease-out);
+  }
+
+  /* "Review on <platform>" */
+  .testimonial__source {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2xs);
+    padding: var(--space-2xs) var(--space-xs);
+    border-radius: var(--radius-pill);
+    background-color: var(--testimonial-chip);
+    font-size: var(--font-size-eyebrow);
+    font-weight: var(--font-weight-medium);
+    line-height: var(--line-height-heading);
+    color: var(--testimonial-muted);
+    transition:
+      background-color var(--testimonials-swap) var(--ease-out),
+      color var(--testimonials-swap) var(--ease-out);
+  }
+
+  /* The platform's wordmark, its SVG used as a mask so it takes the text
+     colour and keeps its exact proportions */
+  .testimonial__platform {
+    display: block;
+    height: var(--testimonials-platform-height);
+    aspect-ratio: var(--platform-ratio);
+    background-color: var(--testimonial-platform);
+    mask: var(--platform-logo) center / contain no-repeat;
+    transition: background-color var(--testimonials-swap) var(--ease-out);
+  }
+
+  /* Quote: key phrases bold over a marker stroke (light blue; a soft white
+     band on the blue card) */
+  .testimonial__quote {
+    font-size: var(--font-size-h4);
+    font-weight: var(--font-weight-regular);
+    line-height: var(--line-height-snug);
+    letter-spacing: var(--letter-spacing-heading);
+  }
+
+  .testimonial__quote strong {
+    font-weight: var(--font-weight-medium);
+    background-image: linear-gradient(
+      transparent var(--testimonials-marker-from),
+      var(--testimonial-marker) var(--testimonials-marker-from)
+    );
+    -webkit-box-decoration-break: clone;
+    box-decoration-break: clone;
+  }
+
+  /* Person and date */
   .testimonial__author {
     display: flex;
     align-items: center;
     gap: var(--space-xs);
+    margin-top: auto;
   }
 
-  .testimonial__avatar {
-    --avatar-size: 2.75rem;
-
+  /* Initials or photo (the photo is an <Image>, hence :global) */
+  .testimonial__author :global(.testimonial__avatar) {
     display: grid;
+    flex-shrink: 0;
     place-items: center;
-    width: var(--avatar-size);
-    height: var(--avatar-size);
-    border-radius: var(--radius-sm);
-    background: var(--gradient-avatar);
-    filter: hue-rotate(var(--avatar-hue-shift, 0deg));
-    color: var(--color-on-accent);
+    width: var(--testimonials-avatar-size);
+    height: var(--testimonials-avatar-size);
+    border-radius: var(--radius-pill);
+    background-color: var(--testimonial-avatar-bg);
+    color: var(--testimonial-avatar-text);
     font-size: var(--font-size-small);
-    font-weight: var(--font-weight-semibold);
+    font-weight: var(--font-weight-medium);
+    object-fit: cover;
+    transition:
+      background-color var(--testimonials-swap) var(--ease-out),
+      color var(--testimonials-swap) var(--ease-out);
   }
 
+  /* Name and role: the same type as .results__person in ClientResults */
   .testimonial__person {
     display: flex;
     flex-direction: column;
@@ -101,31 +372,65 @@ const initials = (name: string) =>
   }
 
   .testimonial__name {
-    font-size: var(--font-size-h5);
     font-weight: var(--font-weight-medium);
     line-height: var(--line-height-snug);
   }
 
-  .testimonial__role {
-    color: var(--color-text-muted);
+  .testimonial__role,
+  .testimonial__date {
+    font-size: var(--font-size-small);
+    line-height: var(--line-height-snug);
+    color: var(--testimonial-muted);
+    transition: color var(--testimonials-swap) var(--ease-out);
   }
 
-  .testimonial__quote {
-    margin: 0;
-    font-size: var(--copy-size-lg);
-    line-height: var(--copy-line-height-relaxed);
-    color: var(--color-text-strong);
+  .testimonial__date {
+    flex-shrink: 0;
+    align-self: flex-end;
+    margin-left: auto;
+    white-space: nowrap;
   }
 
-  @media (max-width: 1024px) {
-    .testimonials__carousel {
-      --carousel-per-view: 1.6;
+  /* Responsive ------------------------------------------------------------- */
+  @media (max-width: 1200px) {
+    .testimonials {
+      --testimonials-per-view: 2.5;
     }
   }
 
+  @media (max-width: 1024px) {
+    .testimonials {
+      --testimonials-per-view: 1.7;
+    }
+  }
+
+  /* Phones: one card with the next peeking; the row runs to the screen edges */
   @media (max-width: 767px) {
-    .testimonials__carousel {
-      --carousel-per-view: 1.1;
+    .testimonials {
+      --testimonials-per-view: 1.12;
+      --testimonials-gap: var(--space-xs);
+      --testimonials-card-height: 22rem;
+      --testimonials-figure-gap: var(--space-m);
+      --testimonials-avatar-size: 2.5rem;
+    }
+
+    .testimonials__track {
+      margin-inline: calc(var(--container-gutter) * -1);
+      padding-inline: var(--container-gutter);
+      scroll-padding-inline: var(--container-gutter);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .testimonials__track {
+      scroll-behavior: auto;
+    }
+
+    .testimonial,
+    .testimonial::before,
+    .testimonial::after,
+    .testimonial * {
+      transition: none;
     }
   }
 </style>

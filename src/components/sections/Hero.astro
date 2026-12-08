@@ -2,9 +2,31 @@
 import Section from '../layout/Section.astro';
 import Button from '../ui/Button.astro';
 import Icon from '../ui/Icon.astro';
-import SignalGrid from '../art/SignalGrid.astro';
+import SignalFlow from '../art/SignalFlow.astro';
+import SignalGraph from '../art/SignalGraph.astro';
+import { signalCompact } from '../../data/signal-flow';
 import { hero } from '../../data/home';
 import { site } from '../../data/site';
+
+/**
+ * Dots along the bottom edge: one background layer per row, so each row can
+ * have its own dot size. Row 0 sits on the bottom edge at full size; the size
+ * shrinks linearly to --hero-dot-size-min on the last row. --hero-dot-rows
+ * (set per breakpoint) decides how many rows show; spare layers draw nothing.
+ */
+const MAX_DOT_ROWS = 9;
+const dotRows = Array.from({ length: MAX_DOT_ROWS }, (_, row) => row);
+const dotRadius = (row: number) =>
+  `calc((var(--hero-dot-size) - (var(--hero-dot-size) - var(--hero-dot-size-min)) * ${row} / (var(--hero-dot-rows) - 1)) * clamp(0, var(--hero-dot-rows) - ${row}, 1))`;
+const dotsStyle = [
+  `--hero-dot-layers: ${dotRows
+    .map((row) => {
+      const radius = dotRadius(row);
+      return `radial-gradient(circle, var(--color-surface) ${radius}, transparent calc(${radius} + var(--hero-dot-soft)))`;
+    })
+    .join(', ')}`,
+  `--hero-dot-positions: ${dotRows.map((row) => `0 calc(100% - ${row} * var(--hero-dot-gap))`).join(', ')}`,
+].join('; ');
 ---
 
 <Section
@@ -12,11 +34,11 @@ import { site } from '../../data/site';
   notch="bottom"
   class="hero"
   aria-labelledby="hero-title"
+  data-surface="brand"
   padTop="calc(var(--header-offset) + var(--space-3xl))"
-  padBottom="var(--space-3xl)"
 >
-  <SignalGrid />
-  <div class="hero__dots" aria-hidden="true"></div>
+  <SignalFlow slot="surface" />
+  <div slot="surface" class="hero__dots" style={dotsStyle}></div>
 
   <div class="container hero__content">
     <p class="hero__eyebrow">
@@ -36,20 +58,28 @@ import { site } from '../../data/site';
 
     <div class="hero__actions">
       <Button href={hero.primary.href}>{hero.primary.label}</Button>
-      <Button href={hero.secondary.href} variant="glass" icon={null}>
+      <Button href={hero.secondary.href} variant="outline" arrow={false} class="hero__secondary">
         {hero.secondary.label}
       </Button>
     </div>
 
     <p class="hero__note">{site.responseTime}</p>
+
+    <SignalGraph layout={signalCompact} size="compact" class="hero__graph" />
   </div>
 </Section>
 
 <style>
   .hero {
-    --hero-dots-height: 7.5rem;
+    /* Dots: full size on the bottom row, tiny on the top one. The rows stop
+       a couple of rows short of the notch curve. */
     --hero-dot-size: 1.5px;
+    --hero-dot-size-min: 0.25px;
+    --hero-dot-soft: 0.6px;
     --hero-dot-gap: 7px;
+    --hero-dot-rows: 7;
+    /* Title size on phones: a fixed 36px instead of the fluid display scale */
+    --hero-title-size-mobile: 2.5rem;
 
     display: flex;
     flex-direction: column;
@@ -57,26 +87,28 @@ import { site } from '../../data/site';
     min-height: min(100svh, var(--hero-max-height));
     overflow: hidden;
     isolation: isolate;
+    color: var(--color-hero-text);
   }
 
-  /* Raster dots fading in along the bottom edge */
+  /* Raster dots along the bottom edge, shrinking row by row towards the top */
   .hero__dots {
     position: absolute;
     inset: auto 0 0;
     z-index: var(--z-below);
-    height: var(--hero-dots-height);
-    background-image: radial-gradient(
-      circle,
-      var(--color-surface) var(--hero-dot-size),
-      transparent calc(var(--hero-dot-size) + 0.5px)
-    );
+    height: calc(var(--hero-dot-rows) * var(--hero-dot-gap));
+    background-image: var(--hero-dot-layers);
+    background-position: var(--hero-dot-positions);
     background-size: var(--hero-dot-gap) var(--hero-dot-gap);
-    mask-image: linear-gradient(to top, black 10%, transparent 100%);
-    -webkit-mask-image: linear-gradient(to top, black 10%, transparent 100%);
+    background-repeat: repeat-x;
   }
 
   .hero__content {
     position: relative;
+  }
+
+  /* Compact signal graph: mobile only, under the copy */
+  .hero__content :global(.hero__graph) {
+    display: none;
   }
 
   .hero__eyebrow {
@@ -87,7 +119,6 @@ import { site } from '../../data/site';
     font-size: var(--font-size-body);
     font-weight: var(--font-weight-medium);
     line-height: var(--line-height-heading);
-    color: var(--color-accent);
   }
 
   .hero__title {
@@ -126,7 +157,6 @@ import { site } from '../../data/site';
 
   .hero__note {
     font-size: var(--copy-size-sm);
-    color: var(--color-text-strong);
     animation: hero-fade-in var(--duration-slower) var(--ease-out) 750ms both;
   }
 
@@ -143,9 +173,41 @@ import { site } from '../../data/site';
     }
   }
 
+  /* Tablet and desktop: the copy keeps its original clearance above the notch
+     (the sitewide 84px would pull it down); mobile uses the sitewide value */
+  @media (min-width: 768px) {
+    .hero {
+      --section-notch-pad-bottom: calc(var(--notch-depth) + var(--space-3xl));
+    }
+  }
+
+  /* Fewer rows as the notch gets shallower */
+  @media (max-width: 1024px) {
+    .hero {
+      --hero-dot-rows: 4;
+    }
+  }
+
   @media (max-width: 767px) {
     .hero {
+      --hero-dot-rows: 3;
+
       min-height: 92svh;
+    }
+
+    .hero__title {
+      font-size: var(--hero-title-size-mobile);
+    }
+
+    /* One clear call to action on phones */
+    .hero__note,
+    .hero__actions :global(.hero__secondary) {
+      display: none;
+    }
+
+    .hero__content :global(.hero__graph) {
+      display: block;
+      margin-top: var(--space-xl);
     }
   }
 </style>

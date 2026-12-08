@@ -1,9 +1,18 @@
 ---
+/**
+ * Industries carousel. Each card links to its industry's page (`href` in
+ * src/data/home.ts); the arrow in its bottom-left notch says so, as on the
+ * service cards. Card images: src/assets/industries/<industry-title>.jpg
+ * (see the README there) replaces the card's abstract art.
+ */
+import { Image } from 'astro:assets';
 import Section from '../layout/Section.astro';
 import SectionHeader from '../ui/SectionHeader.astro';
 import Carousel from '../ui/Carousel.astro';
+import StretchArrow from '../ui/StretchArrow.astro';
 import AbstractArt from '../art/AbstractArt.astro';
 import { industries } from '../../data/home';
+import { findImage } from '../../lib/images';
 ---
 
 <Section id="industries" tone="inverse" notch="both" aria-labelledby="industries-title">
@@ -20,64 +29,131 @@ import { industries } from '../../data/home';
   </div>
 
   <div class="container container--wide">
-    <Carousel label="Industries" tone="inverse" class="industries__carousel">
-      {industries.items.map((industry) => (
-        <article class="industry-card notch-card" tabindex="0">
-          <AbstractArt variant={industry.art} seed={industry.title} class="industry-card__art" />
-          <div class="industry-card__overlay" aria-hidden="true" />
-          <h3 class="industry-card__title">{industry.title}</h3>
-          <p class="industry-card__text">{industry.text}</p>
-        </article>
-      ))}
+    <Carousel label="Industries" count={industries.items.length} note={industries.footnote} tone="inverse">
+      {industries.items.map((industry) => {
+        const image = findImage('industries', industry.title);
+        return (
+          <article>
+            <a class="industry-card__link" href={industry.href}>
+              <div class="industry-card__surface notch-card">
+                {image ? (
+                  <Image
+                    src={image}
+                    alt=""
+                    widths={[400, 640, 960]}
+                    sizes="(max-width: 767px) 80vw, 22rem"
+                    loading="lazy"
+                    class="industry-card__art industry-card__image"
+                  />
+                ) : (
+                  <AbstractArt variant={industry.art} seed={industry.title} class="industry-card__art" />
+                )}
+                <span class="industry-card__overlay" aria-hidden="true" />
+                <h3 class="industry-card__title">{industry.title}</h3>
+                <p class="industry-card__text">{industry.text}</p>
+              </div>
+              <span class="industry-card__arrow">
+                <StretchArrow />
+              </span>
+            </a>
+          </article>
+        );
+      })}
     </Carousel>
-    <p class="industries__footnote">{industries.footnote}</p>
   </div>
 </Section>
 
 <style>
   .industries__header :global(.section-header__title) {
-    color: var(--color-accent-muted);
+    color: var(--color-text-inverse);
   }
 
-  .industries__footnote {
-    margin-top: calc(var(--icon-button-size) * -1);
-    max-width: calc(100% - var(--icon-button-size) * 3);
-    min-height: var(--icon-button-size);
-    display: flex;
-    align-items: center;
-    font-size: var(--copy-size-sm);
-    color: var(--color-text-inverse-muted);
+  /* The whole card is the link. Inside it the surface keeps the notched
+     clip-path; the arrow sits in the cut-out, outside the clip. Hover and
+     focus only swap the custom properties declared on the link. */
+  .industry-card__link {
+    --industry-zoom: 1;
+    --industry-arrow-ink: var(--color-text-inverse);
+
+    position: relative;
+    display: block;
+    border-radius: var(--radius-lg);
+    color: var(--color-text-inverse);
   }
 
-  .industry-card {
+  .industry-card__link:hover,
+  .industry-card__link:focus-visible {
+    --industry-zoom: 1.06;
+    --industry-arrow-ink: var(--color-accent);
+    --stretch-arrow-reach: var(--space-s);
+  }
+
+  .industry-card__surface {
     --industry-card-ratio: 0.72;
+    --industry-card-max-height: 28.125rem; /* 450px */
 
     position: relative;
     display: flex;
     flex-direction: column;
-    justify-content: space-between;
+    gap: var(--space-2xs);
+    /* Always fill the carousel slot so the gap between cards matches every
+       other carousel; only the height is capped. Without the explicit width,
+       the height cap would shrink the width through the aspect ratio. */
+    width: 100%;
     aspect-ratio: var(--industry-card-ratio);
+    max-height: var(--industry-card-max-height);
     padding: var(--space-m);
-    color: var(--color-text-inverse);
     overflow: hidden;
     isolation: isolate;
-    outline: none;
   }
 
-  .industry-card :global(.industry-card__art) {
+  .industry-card__surface :global(.industry-card__art) {
     position: absolute;
     inset: 0;
     z-index: var(--z-below);
-    transition: transform var(--duration-slower) var(--ease-out);
+    scale: var(--industry-zoom);
+    transition: scale var(--duration-slower) var(--ease-out);
   }
 
+  .industry-card__surface :global(.industry-card__image) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  /* Dark overlay behind the white title and description: full strength until
+     the copy ends (--overlay-hold), then an eased fade to nothing by
+     --overlay-fade, so there is no visible edge on light photos. */
   .industry-card__overlay {
+    --overlay-hold: 28%;
+    --overlay-fade: 62%;
+    --overlay-mask: linear-gradient(
+      180deg,
+      black var(--overlay-hold),
+      rgb(0 0 0 / 0.8) calc(var(--overlay-hold) + (var(--overlay-fade) - var(--overlay-hold)) * 0.2),
+      rgb(0 0 0 / 0.5) calc(var(--overlay-hold) + (var(--overlay-fade) - var(--overlay-hold)) * 0.45),
+      rgb(0 0 0 / 0.22) calc(var(--overlay-hold) + (var(--overlay-fade) - var(--overlay-hold)) * 0.7),
+      rgb(0 0 0 / 0.06) calc(var(--overlay-hold) + (var(--overlay-fade) - var(--overlay-hold)) * 0.88),
+      transparent var(--overlay-fade)
+    );
+
     position: absolute;
     inset: 0;
     z-index: var(--z-below);
-    background: var(--gradient-media-overlay);
-    opacity: 0.7;
-    transition: opacity var(--duration-slow) var(--ease-out);
+    background-color: var(--color-surface-ink-glass);
+    pointer-events: none;
+    mask-image: var(--overlay-mask);
+    -webkit-mask-image: var(--overlay-mask);
+  }
+
+  /* Brand tint along the bottom edge so the notch reads on the black section */
+  .industry-card__surface::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: var(--z-below);
+    background: var(--gradient-media-edge);
+    pointer-events: none;
   }
 
   .industry-card__title {
@@ -86,48 +162,19 @@ import { industries } from '../../data/home';
   }
 
   .industry-card__text {
-    padding-bottom: var(--notch-sm-depth);
     font-size: var(--copy-size-sm);
-    color: var(--color-text-inverse);
-    opacity: 0;
-    transform: translateY(var(--space-s));
-    transition:
-      opacity var(--duration-slow) var(--ease-out),
-      transform var(--duration-slow) var(--ease-out);
   }
 
-  .industry-card:hover :global(.industry-card__art),
-  .industry-card:focus-visible :global(.industry-card__art) {
-    transform: scale(1.06);
-  }
-
-  .industry-card:hover .industry-card__overlay,
-  .industry-card:focus-visible .industry-card__overlay {
-    opacity: 1;
-  }
-
-  .industry-card:hover .industry-card__text,
-  .industry-card:focus-visible .industry-card__text {
-    opacity: 1;
-    transform: none;
-  }
-
-  /* Touch devices have no hover — always show the description */
-  @media (hover: none) {
-    .industry-card__text {
-      opacity: 1;
-      transform: none;
-    }
-
-    .industry-card__overlay {
-      opacity: 1;
-    }
-  }
-
-  @media (max-width: 767px) {
-    .industries__footnote {
-      margin-top: var(--space-m);
-      max-width: none;
-    }
+  /* In the notch: the same cut-out and arrow as the service cards */
+  .industry-card__arrow {
+    position: absolute;
+    left: 0;
+    bottom: 0;
+    display: grid;
+    place-items: center;
+    width: var(--notch-sm-tab);
+    height: var(--notch-sm-depth);
+    color: var(--industry-arrow-ink);
+    transition: color var(--duration-base) var(--ease-standard);
   }
 </style>

@@ -35,9 +35,24 @@ import { site } from '../../data/site';
 <style>
   .process {
     --process-step-min-height: 19rem;
+    /* Column shares: at the full 1280px container the outer steps are ~280px
+       and the middle two ~356px; the ratio holds as the container narrows. */
+    --process-outer-share: 280fr;
+    --process-inner-share: 356fr;
 
     display: grid;
-    grid-template-columns: repeat(4, 1fr);
+    grid-template-columns:
+      minmax(0, var(--process-outer-share)) repeat(2, minmax(0, var(--process-inner-share)))
+      minmax(0, var(--process-outer-share));
+    /* Each step spans three shared rows (number, title, text) through subgrid,
+       so every step's text starts on the same line whatever its title wraps
+       to. The title row takes up the spare height. The pattern repeats for
+       each row of steps on tablet and mobile. A subgridded step ignores its
+       own min-height, so the minimum is set on the grid, per row of steps. */
+    --process-step-rows: 1;
+
+    grid-auto-rows: auto 1fr auto;
+    min-height: calc(var(--process-step-min-height) * var(--process-step-rows));
     margin: 0;
     border: var(--border-thin);
     border-radius: var(--radius-lg);
@@ -47,9 +62,10 @@ import { site } from '../../data/site';
   }
 
   .process__step {
-    display: flex;
-    flex-direction: column;
-    min-height: var(--process-step-min-height);
+    display: grid;
+    grid-row: span 3;
+    grid-template-rows: subgrid;
+    row-gap: 0;
     padding: var(--space-l) var(--space-l) var(--space-xl);
     transition: background-color var(--duration-slow) var(--ease-out);
   }
@@ -70,7 +86,6 @@ import { site } from '../../data/site';
   }
 
   .process__title {
-    margin-bottom: auto;
     padding-bottom: var(--space-xl);
     font-size: var(--font-size-h5);
     font-weight: var(--font-weight-medium);
@@ -106,6 +121,8 @@ import { site } from '../../data/site';
 
   @media (max-width: 1024px) {
     .process {
+      --process-step-rows: 2;
+
       grid-template-columns: repeat(2, 1fr);
     }
 
@@ -120,9 +137,8 @@ import { site } from '../../data/site';
 
   @media (max-width: 767px) {
     .process {
-      --process-step-min-height: auto;
-
       grid-template-columns: 1fr;
+      min-height: auto;
     }
 
     .process__step + .process__step {

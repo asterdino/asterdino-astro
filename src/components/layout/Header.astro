@@ -108,7 +108,7 @@ import { navigation, site } from '../../data/site';
         </ul>
       </nav>
 
-      <div class="site-header__actions">
+      <div class="site-header__actions" data-header-actions>
         <Button href={site.primaryCta.href} class="site-header__cta">
           {site.primaryCta.label}
         </Button>
@@ -205,11 +205,30 @@ import { navigation, site } from '../../data/site';
     min-height: var(--header-height);
   }
 
+  /* One logo size everywhere; only the colour changes: white over dark and
+     brand sections, the logo colour elsewhere */
+  .site-header {
+    --header-logo-height: 1.5rem;
+  }
+
   .site-header__brand {
-    --logo-height: 1.5rem;
+    --logo-height: var(--header-logo-height);
+    --logo-color: var(--color-logo);
 
     display: inline-flex;
     justify-self: start;
+  }
+
+  /* Theme changes animate only once header.ts has set the first theme
+     (.is-ready), so the first paint takes its look instantly */
+  .site-header.is-ready .site-header__brand :global(.logo) {
+    transition: color var(--duration-base) var(--ease-standard);
+  }
+
+  /* Over a dark or brand section ([data-header-dark], set by Section.astro
+     and the footer), see header.ts */
+  .site-header.is-on-dark .site-header__brand {
+    --logo-color: var(--color-logo-inverse);
   }
 
   .site-header__nav {
@@ -219,12 +238,23 @@ import { navigation, site } from '../../data/site';
     border-radius: var(--radius-pill);
     background-color: var(--color-surface-glass-soft);
     backdrop-filter: blur(var(--blur-glass));
-    transition: border-color var(--duration-base) var(--ease-standard);
+  }
+
+  .site-header.is-ready .site-header__nav {
+    transition:
+      border-color var(--duration-base) var(--ease-standard),
+      background-color var(--duration-base) var(--ease-standard);
   }
 
   /* Over white sections the white edge disappears, so swap in a hairline */
   .site-header.is-scrolled .site-header__nav {
     border-color: var(--color-border);
+  }
+
+  /* Over the hero: a faint white glass pill with a matching soft edge */
+  .site-header.is-on-dark .site-header__nav {
+    border-color: var(--color-border-inverse);
+    background-color: var(--color-surface-inverse-glass);
   }
 
   .site-header__actions {
@@ -242,6 +272,14 @@ import { navigation, site } from '../../data/site';
     height: var(--icon-button-size);
     border-radius: var(--radius-pill);
     color: var(--color-text);
+  }
+
+  .site-header.is-ready .site-header__toggle {
+    transition: color var(--duration-base) var(--ease-standard);
+  }
+
+  .site-header.is-on-dark .site-header__toggle {
+    color: var(--color-text-inverse);
   }
 
   .site-header__toggle :global(.site-header__toggle-close),
@@ -277,6 +315,11 @@ import { navigation, site } from '../../data/site';
     font-weight: var(--font-weight-medium);
     line-height: var(--line-height-heading);
     color: var(--color-text);
+    /* No colour fade until .is-ready (overrides the global link transition) */
+    transition: none;
+  }
+
+  .site-header.is-ready .nav__link {
     transition:
       color var(--duration-base) var(--ease-standard),
       background-color var(--duration-base) var(--ease-standard),
@@ -288,6 +331,11 @@ import { navigation, site } from '../../data/site';
     color: var(--color-accent);
     background-color: var(--color-surface);
     box-shadow: var(--shadow-sm);
+  }
+
+  /* Over the hero the links turn white; hover keeps its white pill */
+  .site-header.is-on-dark .nav__link:not(:hover, [aria-expanded='true']) {
+    color: var(--color-text-inverse);
   }
 
   .nav__link :global(.nav__chevron) {
@@ -580,8 +628,8 @@ import { navigation, site } from '../../data/site';
   }
 
   @media (max-width: 767px) {
-    .site-header__brand {
-      --logo-height: 1.25rem;
+    .site-header {
+      --header-logo-height: 1.25rem;
     }
 
     .site-header :global(.site-header__cta) {

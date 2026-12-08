@@ -4,6 +4,8 @@
  * projects. Everything inside scales with the mockup width (container query
  * units), so it renders crisply at any size.
  *
+ * Set --browser-ratio on a parent to change the viewport shape (16 / 10 by default).
+ *
  * Pass an `image` slot to show a real screenshot instead of the illustration:
  *   <BrowserMockup url="…"><img slot="image" src={shot} alt="…" /></BrowserMockup>
  */
@@ -18,7 +20,12 @@ interface Props {
 }
 
 const { url, layout, seed = url, class: className } = Astro.props;
-const hasImage = Astro.slots.has('image');
+
+/* Render the slot rather than trust Astro.slots.has(): a conditional
+   `{shot && <img slot="image" />}` registers the slot even when it renders
+   nothing, which would leave the viewport blank. */
+const image = Astro.slots.has('image') ? (await Astro.slots.render('image')).trim() : '';
+const hasImage = image.length > 0;
 ---
 
 <figure class:list={['browser', className]} aria-label={`Preview of ${url}`}>
@@ -33,7 +40,7 @@ const hasImage = Astro.slots.has('image');
 
   <div class:list={['browser__viewport', `site--${layout}`]} aria-hidden={hasImage ? undefined : 'true'}>
     {hasImage ? (
-      <slot name="image" />
+      <Fragment set:html={image} />
     ) : (
       <>
         <div class="site__nav">
@@ -231,7 +238,7 @@ const hasImage = Astro.slots.has('image');
     flex: 1;
     display: flex;
     flex-direction: column;
-    aspect-ratio: 16 / 10;
+    aspect-ratio: var(--browser-ratio, 16 / 10);
     padding: 2.4cqi 3.2cqi;
     gap: 3cqi;
     overflow: hidden;

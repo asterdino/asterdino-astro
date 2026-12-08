@@ -1,0 +1,270 @@
+---
+/**
+ * The hero's signal graph: wires, a pulse of light relaying along them from
+ * chip to chip, and glass chips that ping as the pulse arrives. Drawn from a
+ * layout in src/data/signal-flow.ts.
+ *
+ *   <SignalGraph layout={signalBoard} />                    desktop board
+ *   <SignalGraph layout={signalCompact} size="compact" />   mobile, smaller chips
+ *
+ * The graph box is the layout's size in rem (1 board px = 1 CSS px); the
+ * parent positions and scales it. Wires may run outside the box.
+ */
+import Icon from '../ui/Icon.astro';
+import type { SignalLayout } from '../../data/signal-flow';
+import { orthogonalPath } from '../../lib/wires';
+
+interface Props {
+  layout: SignalLayout;
+  size?: 'default' | 'compact';
+  class?: string;
+}
+
+const { layout, size = 'default', class: className } = Astro.props;
+
+const ICON_SIZE = { default: 14, compact: 12 } as const;
+
+const paths = layout.wires.map((wire) => {
+  const { d, length } = orthogonalPath(wire.points, layout.radius);
+  return { d, stage: wire.stage, pulse: (layout.pulse / length).toFixed(4) };
+});
+
+const rem = (px: number) => `${px / 16}rem`;
+---
+
+<div
+  class:list={['signal-graph', `signal-graph--${size}`, className]}
+  style={`--graph-width: ${rem(layout.width)}; --graph-height: ${rem(layout.height)}`}
+  aria-hidden="true"
+>
+  <svg
+    class="signal-graph__svg"
+    viewBox={`0 0 ${layout.width} ${layout.height}`}
+    focusable="false"
+    xmlns="http://www.w3.org/2000/svg"
+  >
+    <g class="signal-graph__wires">
+      {paths.map((path) => (
+        <path d={path.d} pathLength="1" style={`--stage: ${path.stage}`} />
+      ))}
+    </g>
+    <g class="signal-graph__pulses">
+      {paths.map((path) => (
+        <path d={path.d} pathLength="1" style={`--stage: ${path.stage}; --pulse: ${path.pulse}`} />
+      ))}
+    </g>
+    <g class="signal-graph__junctions">
+      {layout.junctions.map(([x, y]) => (
+        <circle cx={x} cy={y} r="4" />
+      ))}
+    </g>
+    {/* Wire ends; hidden under the chips, they carry the graph when chips hide */}
+    <g class="signal-graph__nodes">
+      {layout.chips.map((chip) => (
+        <circle cx={chip.at[0]} cy={chip.at[1]} r="6" />
+      ))}
+    </g>
+  </svg>
+
+  {layout.chips.map((chip) => (
+    <span
+      class:list={[
+        'signal-graph__chip',
+        `signal-graph__chip--${chip.kind}`,
+        chip.align === 'start' && 'signal-graph__chip--start',
+      ]}
+      style={`--x: ${rem(chip.at[0])}; --y: ${rem(chip.at[1])}; --stage: ${chip.stage}`}
+    >
+      <span class="signal-graph__chip-icon">
+        <Icon name={chip.icon} size={ICON_SIZE[size]} strokeWidth={2} />
+      </span>
+      {chip.label}
+    </span>
+  ))}
+</div>
+
+<style>
+  .signal-graph {
+    --signal-chip-icon: 1.75rem;
+    --signal-chip-font: var(--font-size-small);
+    --signal-chip-gap: var(--space-2xs);
+    --signal-chip-pad-x: var(--space-s);
+
+    /* Relay timing: one stage per step, four stages per cycle */
+    --signal-intro: 1.6s;
+    --signal-step: 1.8s;
+    --signal-cycle: calc(var(--signal-step) * 4);
+
+    position: relative;
+    width: var(--graph-width);
+    height: var(--graph-height);
+    pointer-events: none;
+  }
+
+  .signal-graph--compact {
+    --signal-chip-icon: 1.375rem;
+    --signal-chip-font: var(--font-size-eyebrow);
+    --signal-chip-gap: var(--space-3xs);
+    --signal-chip-pad-x: var(--space-xs);
+  }
+
+  .signal-graph__svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+  }
+
+  .signal-graph__wires path {
+    fill: none;
+    stroke: var(--color-hero-wire);
+    stroke-width: 1.5;
+    stroke-dasharray: 1;
+    stroke-dashoffset: 1;
+    animation: signal-draw var(--duration-slower) var(--ease-out) both;
+    animation-delay: calc(var(--signal-intro) * 0.5 + var(--stage) * 160ms);
+  }
+
+  /* One short dash per wire; `--pulse` is its share of the wire's length */
+  .signal-graph__pulses path {
+    fill: none;
+    stroke: var(--color-hero-signal);
+    stroke-width: 3;
+    stroke-linecap: round;
+    stroke-dasharray: var(--pulse) 2;
+    filter: drop-shadow(0 0 var(--space-3xs) var(--color-hero-signal));
+    animation: signal-travel var(--signal-cycle) var(--ease-standard) infinite both;
+    animation-delay: calc(var(--signal-intro) + var(--stage) * var(--signal-step));
+  }
+
+  .signal-graph__junctions circle,
+  .signal-graph__nodes circle {
+    fill: var(--color-surface);
+    stroke: var(--color-hero-signal);
+    stroke-width: 2;
+    animation: signal-fade-in var(--duration-slower) var(--ease-out) var(--signal-intro) both;
+  }
+
+  /* Chips --------------------------------------------------------------------- */
+  .signal-graph__chip {
+    position: absolute;
+    left: var(--x);
+    top: var(--y);
+    display: inline-flex;
+    align-items: center;
+    gap: var(--signal-chip-gap);
+    padding: var(--space-3xs) var(--signal-chip-pad-x) var(--space-3xs) var(--space-3xs);
+    border: var(--border-width) solid var(--color-border-glass);
+    border-radius: var(--radius-pill);
+    background-color: var(--color-surface-glass-strong);
+    box-shadow: var(--shadow-sm);
+    backdrop-filter: blur(var(--blur-glass));
+    font-size: var(--signal-chip-font);
+    font-weight: var(--font-weight-medium);
+    line-height: var(--line-height-heading);
+    color: var(--color-text);
+    white-space: nowrap;
+    translate: -50% -50%;
+    animation: signal-chip-in var(--duration-slower) var(--ease-out) both;
+    animation-delay: calc(var(--signal-intro) * 0.6 + var(--stage) * 140ms);
+  }
+
+  /* Ring that pings when the pulse arrives */
+  .signal-graph__chip::after {
+    content: '';
+    position: absolute;
+    inset: calc(var(--border-width) * -1);
+    border-radius: inherit;
+    animation: signal-ping var(--signal-cycle) var(--ease-out) infinite backwards;
+    animation-delay: calc(var(--signal-intro) + var(--stage) * var(--signal-step));
+  }
+
+  .signal-graph__chip-icon {
+    display: grid;
+    place-items: center;
+    width: var(--signal-chip-icon);
+    height: var(--signal-chip-icon);
+    border-radius: var(--radius-pill);
+    background-color: var(--color-accent);
+    color: var(--color-on-accent);
+  }
+
+  /* Start-aligned: `at` is the icon centre, so the chip hangs off to the right */
+  .signal-graph__chip--start {
+    translate: calc((var(--border-width) + var(--space-3xs) + var(--signal-chip-icon) / 2) * -1) -50%;
+  }
+
+  /* The global svg max-width would collapse icons in the auto-width outcome
+     wrapper to zero */
+  .signal-graph__chip-icon :global(svg) {
+    max-width: none;
+  }
+
+  .signal-graph__chip--outcome {
+    padding-left: var(--space-2xs);
+    color: var(--color-text-muted);
+  }
+
+  .signal-graph__chip--outcome .signal-graph__chip-icon {
+    width: auto;
+    height: auto;
+    background: none;
+    color: var(--color-accent);
+  }
+
+  /* Keyframes ------------------------------------------------------------------ */
+  @keyframes signal-fade-in {
+    from {
+      opacity: 0;
+    }
+  }
+
+  @keyframes signal-draw {
+    to {
+      stroke-dashoffset: 0;
+    }
+  }
+
+  /* Starts at 0.25 (above every wire's --pulse) so the dash enters unseen;
+     a var() in a keyframe would make Chrome flip the offset discretely. */
+  @keyframes signal-travel {
+    0% {
+      stroke-dashoffset: 0.25;
+      opacity: 0;
+    }
+
+    3%,
+    22% {
+      opacity: 1;
+    }
+
+    25%,
+    100% {
+      stroke-dashoffset: -1;
+      opacity: 0;
+    }
+  }
+
+  @keyframes signal-chip-in {
+    from {
+      opacity: 0;
+      scale: 0.9;
+    }
+  }
+
+  @keyframes signal-ping {
+    0% {
+      box-shadow: 0 0 0 0 transparent;
+    }
+
+    1% {
+      box-shadow: 0 0 0 0 color-mix(in srgb, var(--color-hero-signal) 45%, transparent);
+    }
+
+    16%,
+    100% {
+      box-shadow: 0 0 0 var(--space-s) transparent;
+    }
+  }
+</style>
