@@ -5,8 +5,8 @@
  * The title runs on one line on desktop (the header's `wide` option).
  *
  * Comparison: two cards side by side. With the studio is white with a
- * hairline frame, and its head holds rays of light that an accent glow
- * sweeps across. Without it is off-white and muted. The cards share one grid
+ * hairline frame, and its head carries the dino mark in brand blue above
+ * the label, over rays of light that an accent glow sweeps across. Without it is off-white and muted. The cards share one grid
  * through subgrid, so each point sits on the same line as its opposite,
  * however the text wraps. Phones stack the two cards.
  *
@@ -24,6 +24,7 @@ import Section from '../layout/Section.astro';
 import SectionHeader from '../ui/SectionHeader.astro';
 import Button from '../ui/Button.astro';
 import Icon from '../ui/Icon.astro';
+import Logo from '../ui/Logo.astro';
 import { testimonials, why } from '../../data/home';
 import { findImage } from '../../lib/images';
 import { initials } from '../../lib/text';
@@ -61,12 +62,14 @@ const quotes = testimonials.items.map((item) => ({
       description={why.description}
       display
       wide
+      class="why__header"
     />
 
     <div class="why__compare" data-reveal>
       <section class="why__side why__side--us" aria-labelledby="why-us">
-        <div class="why__head">
+        <div class="why__head why__head--us">
           <span class="why__rays" aria-hidden="true"></span>
+          <Logo variant="mark" label="" class="why__mark-logo" />
           <h3 class="why__label eyebrow" id="why-us">
             {compare.us}
           </h3>
@@ -111,8 +114,9 @@ const quotes = testimonials.items.map((item) => ({
           <Image
             src={photo}
             alt=""
-            widths={[480, 960]}
-            sizes="(max-width: 767px) 100vw, 24rem"
+            widths={[800, 1200, 1678]}
+            sizes="(max-width: 767px) 45rem, 50rem"
+            quality={90}
             loading="lazy"
             class="why__photo"
           />
@@ -224,8 +228,9 @@ const quotes = testimonials.items.map((item) => ({
        logos wrap under the stars there */
     --why-platforms-rule: var(--border-thin);
     --why-platforms-indent: var(--space-m);
-    /* Head rays: the spacing of the hairlines, and the glow that sweeps
-       across them now and then */
+    /* Head of the With side: the dino mark's height, and behind it the
+       hairline rays with the glow that sweeps across them now and then */
+    --why-head-mark: 2.25rem;
     --why-ray-gap: 0.5rem;
     --why-sweep-width: 35%;
     --why-sweep-duration: 7s;
@@ -276,6 +281,12 @@ const quotes = testimonials.items.map((item) => ({
     --why-point: var(--color-text-muted);
   }
 
+  /* The description is one long sentence: let it run the full width so it
+     stays on one line on desktop (it still wraps on smaller screens) */
+  :global(.why__header) :global(.section-header__description) {
+    max-width: none;
+  }
+
   .why__head {
     position: relative;
     display: flex;
@@ -287,6 +298,21 @@ const quotes = testimonials.items.map((item) => ({
   .why__label {
     position: relative;
     color: var(--why-point);
+  }
+
+  /* With side: the dino mark at the top of the head, the label at the foot */
+  .why__head--us {
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: var(--space-s);
+  }
+
+  .why__head--us :global(.why__mark-logo) {
+    --logo-height: var(--why-head-mark);
+    --logo-color: var(--color-accent);
+
+    position: relative;
   }
 
   /* Hairline rays, fading out towards the label. The fill shows only

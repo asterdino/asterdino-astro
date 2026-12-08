@@ -7,26 +7,6 @@ import SignalGraph from '../art/SignalGraph.astro';
 import { signalCompact } from '../../data/signal-flow';
 import { hero } from '../../data/home';
 import { site } from '../../data/site';
-
-/**
- * Dots along the bottom edge: one background layer per row, so each row can
- * have its own dot size. Row 0 sits on the bottom edge at full size; the size
- * shrinks linearly to --hero-dot-size-min on the last row. --hero-dot-rows
- * (set per breakpoint) decides how many rows show; spare layers draw nothing.
- */
-const MAX_DOT_ROWS = 9;
-const dotRows = Array.from({ length: MAX_DOT_ROWS }, (_, row) => row);
-const dotRadius = (row: number) =>
-  `calc((var(--hero-dot-size) - (var(--hero-dot-size) - var(--hero-dot-size-min)) * ${row} / (var(--hero-dot-rows) - 1)) * clamp(0, var(--hero-dot-rows) - ${row}, 1))`;
-const dotsStyle = [
-  `--hero-dot-layers: ${dotRows
-    .map((row) => {
-      const radius = dotRadius(row);
-      return `radial-gradient(circle, var(--color-surface) ${radius}, transparent calc(${radius} + var(--hero-dot-soft)))`;
-    })
-    .join(', ')}`,
-  `--hero-dot-positions: ${dotRows.map((row) => `0 calc(100% - ${row} * var(--hero-dot-gap))`).join(', ')}`,
-].join('; ');
 ---
 
 <Section
@@ -38,7 +18,6 @@ const dotsStyle = [
   padTop="calc(var(--header-offset) + var(--space-3xl))"
 >
   <SignalFlow slot="surface" />
-  <div slot="surface" class="hero__dots" style={dotsStyle}></div>
 
   <div class="container hero__content">
     <p class="hero__eyebrow">
@@ -71,13 +50,6 @@ const dotsStyle = [
 
 <style>
   .hero {
-    /* Dots: full size on the bottom row, tiny on the top one. The rows stop
-       a couple of rows short of the notch curve. */
-    --hero-dot-size: 1.5px;
-    --hero-dot-size-min: 0.25px;
-    --hero-dot-soft: 0.6px;
-    --hero-dot-gap: 7px;
-    --hero-dot-rows: 7;
     /* Title size on phones: a fixed 40px instead of the fluid display scale */
     --hero-title-size-mobile: 2.5rem;
     /* Tablet and desktop: the text keeps its original clearance above the
@@ -92,18 +64,6 @@ const dotsStyle = [
     overflow: hidden;
     isolation: isolate;
     color: var(--color-hero-text);
-  }
-
-  /* Raster dots along the bottom edge, shrinking row by row towards the top */
-  .hero__dots {
-    position: absolute;
-    inset: auto 0 0;
-    z-index: var(--z-below);
-    height: calc(var(--hero-dot-rows) * var(--hero-dot-gap));
-    background-image: var(--hero-dot-layers);
-    background-position: var(--hero-dot-positions);
-    background-size: var(--hero-dot-gap) var(--hero-dot-gap);
-    background-repeat: repeat-x;
   }
 
   .hero__content {
@@ -177,16 +137,8 @@ const dotsStyle = [
     }
   }
 
-  /* Fewer rows as the notch gets shallower */
-  @media (max-width: 1024px) {
-    .hero {
-      --hero-dot-rows: 4;
-    }
-  }
-
   @media (max-width: 767px) {
     .hero {
-      --hero-dot-rows: 3;
       --section-notch-pad-bottom: inherit;
 
       min-height: 92svh;

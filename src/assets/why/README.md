@@ -11,4 +11,4 @@ resizes and compresses it, so a large original is fine.
 
 ## File names
 
-- Track record card (`why.record`): `record.jpg`
+- Track record card (`why.record`): `record.webp` (at least 1600px wide: the card crops it to fill its height, so it shows wider than the card)
