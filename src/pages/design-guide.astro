@@ -616,6 +616,15 @@ const principles = [
               wide
             />
           </div>
+          <div class="component-demo">
+            <SectionHeader
+              eyebrow="eyebrowShort: the full eyebrow on wider screens"
+              eyebrowShort="Short on phones"
+              title="A longer eyebrow"
+              description="eyebrowShort swaps in a shorter eyebrow at 767px and below."
+              titleTag="h3"
+            />
+          </div>
 
           <h3 class="guide-subtitle">Verified badge</h3>
           <p class="guide-note">A 1em seal after a reviewer's name; it sizes with the text around it.</p>
@@ -718,33 +727,42 @@ const principles = [
 
           <h3 class="guide-subtitle">Process dial</h3>
           <p class="guide-note">
-            How it works (ProcessDial, tone light) shows the process as a dial, under a centred SectionHeader
-            (align="center", like Solutions). On phones the whole header shows; above 767px only its eyebrow
-            does (the title and description stay in the page for screen readers), with the same space under it
-            as the standard space above it. The stage pins while the visitor scrolls (on desktop exactly as
-            tall as the photo, held in the middle of the screen), and the dial follows the page exactly (no
-            snapping). On the left a small ring of step numbers turns like a dial, with fine ticks seven to a
-            step, the current number level with the step title; its centre sits just off the left edge of the
-            screen at every width, so a little under half of it shows. The current number turns
-            --color-text-strong and its dot the accent with --shadow-focus-halo. The steps start on the left
-            edge of the --feature-width column (lined up with the Solutions card above; further right only
-            where the dial would reach them), the current one level with the top of the photo, which ends on
-            the content line. They rise through the stage, sharp there and blurred and faded as they move
-            away; on desktop the steps above and below stay in view, blurred, never closer than a full step.
-            Each step is an accent eyebrow (Step 01) with its timing in muted text, a one-line title
+            How it works (ProcessDial, tone light) shows the process as a dial, under a SectionHeader
+            (align="start") that starts on the same line as the steps; on phones it is centred. The eyebrow,
+            title and description show at every width, with the same space under the header as the standard
+            space above it. The stage pins while the visitor scrolls (on desktop exactly as tall as the photo,
+            held in the middle of the screen), and everything on it follows the page exactly (no snapping). On
+            the left a ring of step numbers, its centre in the middle of the screen and 0.42 of its radius off
+            the left edge, so a little over half of it shows; its radius is 21vw, at most 38svh so it stays
+            close to the stage on wide, short screens. It turns with the page, 28° a step, so the current
+            number is always due right of the centre, level with the middle of the photo, and the next numbers
+            spread down the ring. A plain solid arc (--dial-line, --color-border-strong) with a dot at each
+            number. The current dot turns the accent with --shadow-focus-halo and its number
+            --color-text-strong. Each dot and number is a button: it scrolls the page to its step. The steps
+            start on the left edge of the --feature-width column (lined up with the Solutions card above;
+            further right only where the dial would reach them); the photo ends on the content line. They rise
+            through the stage one at a time: the current one centred on the middle of the screen and sharp,
+            the others softly blurring (to 4px) and fading as they move away, to 30% a full step off. Each
+            step is an accent eyebrow (Step 01) with its timing in muted text, a one-line title
             (--font-size-h3, regular weight, at every width; written with "and", never "&"; it shrinks to fit
-            a narrow column rather than wrap), a description, what the client gets as a short list with blue
-            checks (hidden on phones) and, where tags would be, its tools as round logo discs (BrandIcon,
-            colored; wordmarks drawn larger).
+            a narrow column rather than wrap), a two-line description and, where tags would be, its tools as
+            round logo discs (BrandIcon, colored; wordmarks drawn larger). After the stage, one step's gap
+            under the last step (--dial-end-gap), comes the next move on desktop only: a primary Button
+            (howItWorks.cta) with a row of three blue checks under it in small muted text, on the steps' line.
+            The section then ends with its standard notch padding. Only where the ring would reach lower than
+            the block does --dial-end-room stretch it, just enough that the next section's notch never covers
+            the ring.
           </p>
           <p class="guide-note">
             On the right a fixed photo frame (.notch-card) changes with the dial: WebGL ripples the next photo
             out from the centre, with a thin --color-accent light on the wavefront, and a mouse over the frame
             stirs small rings. Without WebGL, or with reduced motion, the photos crossfade. Below 1024px the
-            dial becomes an arc across the top, the photo sits under it and the steps slide within their own
-            band under the photo, as tall as the longest step; the photo takes the rest of the screen, so the
-            last step leads straight into the next section. Every dimension is a --dial-* custom property at
-            the top of the component; the breakpoints only swap those. Photos live in src/assets/how-it-works.{' '}
+            dial becomes an arc across the top that turns with the page (17° a step), the photo sits under it
+            and the steps slide within their own band under the photo, as tall as the longest step; the photo
+            takes the rest of the screen (on phones less --dial-layout-end, --space-2xl, left under the step
+            text), so the last step leads straight into the next section. Every dimension is a --dial-* custom
+            property at the top of the component; the breakpoints only swap those. Photos live in
+            src/assets/how-it-works.{' '}
             <a class="link-underline guide-text-link" href="/#process">
               See it on the homepage
             </a>

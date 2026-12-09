@@ -249,14 +249,12 @@ export interface DialStep {
   /** When it happens, beside the step number */
   time: string;
   text: string;
-  /** What the client has at the end of the step, with blue checks */
-  points: string[];
   tools: DialTool[];
 }
 
 export const howItWorks = {
-  eyebrow: 'It’s easy to get started with us: 4 steps to launch',
-  title: 'From first call to launch',
+  eyebrow: 'It’s easy to get started with us',
+  title: '4 steps to launch',
   description:
     'Four clear steps, a fixed quote before any work starts, and a team that stays on after go-live.',
   /** Each step's photo is src/assets/how-it-works/<title as a slug>.jpg (see
@@ -266,11 +264,6 @@ export const howItWorks = {
       title: 'Intro call',
       time: 'Day 1',
       text: 'A free 30-minute call about your goals, audience, budget and timeline. Bring a site or a rough idea, and we’ll tell you honestly if we’re a fit.',
-      points: [
-        'Your goals, audience and budget mapped',
-        'A straight answer on fit',
-        'No pitch, no obligation',
-      ],
       tools: [
         { name: 'Cal.com', icon: 'Caldotcom', wordmark: true },
         { name: 'Zoom', icon: 'Zoom', wordmark: true },
@@ -281,11 +274,6 @@ export const howItWorks = {
       title: 'Scope and quote',
       time: 'Week 1',
       text: 'We write down every page, feature and milestone, then give you a fixed quote and timeline to approve before any work starts. No surprises later.',
-      points: [
-        'Sitemap and feature list',
-        'Fixed price and milestones',
-        'Shared Trello board and Slack channel',
-      ],
       tools: [
         { name: 'Notion', icon: 'Notion' },
         { name: 'Google Docs', icon: 'Googledocs' },
@@ -297,11 +285,6 @@ export const howItWorks = {
       title: 'Design and build',
       time: 'Weeks 2–4',
       text: 'You click through the designs in Figma before any code is written. Then we build, post updates in Slack and test on every screen and browser.',
-      points: [
-        'Clickable Figma prototype',
-        'Two rounds of design feedback',
-        'Tested on phone, tablet and desktop',
-      ],
       tools: [
         { name: 'Figma', icon: 'Figma' },
         { name: 'Webflow', icon: 'Webflow' },
@@ -313,11 +296,6 @@ export const howItWorks = {
       title: 'Launch and support',
       time: 'Week 5 onward',
       text: 'We go live with no downtime, set up analytics and check speed and SEO. After launch we stay on hand for fixes, updates and new features.',
-      points: [
-        'Speed and SEO checks before go-live',
-        'Analytics and Search Console set up',
-        'A walkthrough of your new site',
-      ],
       tools: [
         { name: 'Cloudflare', icon: 'Cloudflare' },
         { name: 'Google Analytics', icon: 'Googleanalytics' },
@@ -325,6 +303,13 @@ export const howItWorks = {
       ],
     },
   ],
+  /** The call to action one step's gap after the last step (desktop), with
+   *  blue checks under the button */
+  cta: {
+    label: 'Book a 30-Minute Strategy Call',
+    href: '#contact',
+    points: ['30 minutes', 'No pressure', 'We’ll tell you if we’re not a fit'],
+  },
 };
 
 /* ---------------------------------------------------------------------------

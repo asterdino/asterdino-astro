@@ -7,9 +7,10 @@
  * has scrolled, so it moves exactly with the page (no snapping):
  *  - the wheel turns by f steps (--dial-progress)
  *  - each step sits (i - f) steps from the centre (--dial-offset), fading
- *    and blurring with the distance (--dial-dist, --dial-soft); the steps
- *    either side stay in view, blurred
+ *    and blurring with the distance (--dial-dist, --dial-soft) until it is
+ *    all but gone a step away, so one step shows at a time
  *  - the photo frame shows photo floor(f) turning into the next one
+ * Each number on the dial is a button that scrolls to its step.
  */
 import { clamp, prefersReducedMotion } from './utils';
 import { createWave, type Wave } from './process-dial-wave';
@@ -54,13 +55,13 @@ function setup(track: HTMLElement): void {
     steps.forEach((step, i) => {
       const offset = i - f;
       const away = Math.abs(offset);
-      // sharp for the last stretch into the centre, then softening; the
-      // neighbours one step away sit at 1, two away at 2
-      const soft = clamp((away - 0.15) / 0.85, 0, 2);
+      // fading from the centre out; sharp for the last stretch into the
+      // centre, then blurring until it is fully soft a step away
+      const soft = clamp((away - 0.18) / 0.82, 0, 1);
       step.style.setProperty('--dial-offset', offset.toFixed(4));
-      step.style.setProperty('--dial-dist', Math.min(away, 2).toFixed(4));
+      step.style.setProperty('--dial-dist', Math.min(away, 1).toFixed(4));
       step.style.setProperty('--dial-soft', soft.toFixed(4));
-      step.toggleAttribute('data-far', away > 2.2);
+      step.toggleAttribute('data-far', away > 1.5);
     });
 
     photos.forEach((photo, i) =>
@@ -76,6 +77,17 @@ function setup(track: HTMLElement): void {
       if (counter) counter.textContent = pad(now + 1);
     }
   };
+
+  // A step's number on the dial scrolls the page to that step
+  const goTo = (index: number) => {
+    const pinAt = parseFloat(getComputedStyle(stage).top) || 0;
+    const top =
+      track.getBoundingClientRect().top + window.scrollY - pinAt + (index / last) * runway.offsetHeight;
+    window.scrollTo({ top, behavior: prefersReducedMotion() ? 'auto' : 'smooth' });
+  };
+  track
+    .querySelectorAll<HTMLElement>('[data-dial-go]')
+    .forEach((button) => button.addEventListener('click', () => goTo(Number(button.dataset.dialGo))));
 
   let queued = false;
   const queueRender = () => {

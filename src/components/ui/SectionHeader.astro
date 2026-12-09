@@ -5,6 +5,8 @@
  */
 interface Props {
   eyebrow?: string;
+  /** A shorter eyebrow shown on phones (≤ 767px) in place of `eyebrow` */
+  eyebrowShort?: string;
   title: string;
   description?: string;
   align?: 'start' | 'center';
@@ -21,6 +23,7 @@ interface Props {
 
 const {
   eyebrow,
+  eyebrowShort,
   title,
   description,
   align = 'start',
@@ -46,7 +49,18 @@ const hasActions = Astro.slots.has('actions');
   data-reveal
 >
   <div class="section-header__text">
-    {eyebrow && <p class="section-header__eyebrow eyebrow eyebrow--slash">{eyebrow}</p>}
+    {eyebrow && (
+      <p class="section-header__eyebrow eyebrow eyebrow--slash">
+        {eyebrowShort ? (
+          <>
+            <span class="section-header__eyebrow-full">{eyebrow}</span>
+            <span class="section-header__eyebrow-short">{eyebrowShort}</span>
+          </>
+        ) : (
+          eyebrow
+        )}
+      </p>
+    )}
     <Title id={id} class:list={['section-header__title', display && 'text-display']}>
       {title}
     </Title>
@@ -64,6 +78,8 @@ const hasActions = Astro.slots.has('actions');
     /* Reading width of the intro; a wide header frees the title from it */
     --section-header-measure: 50rem;
     --section-header-text-max: var(--section-header-measure);
+    --section-header-eyebrow-full: inline;
+    --section-header-eyebrow-short: none;
 
     display: flex;
     align-items: flex-end;
@@ -81,6 +97,15 @@ const hasActions = Astro.slots.has('actions');
 
   .section-header__eyebrow {
     color: var(--color-eyebrow);
+  }
+
+  /* With eyebrowShort: the full eyebrow, or the short one on phones */
+  .section-header__eyebrow-full {
+    display: var(--section-header-eyebrow-full);
+  }
+
+  .section-header__eyebrow-short {
+    display: var(--section-header-eyebrow-short);
   }
 
   .section-header__title {
@@ -134,6 +159,9 @@ const hasActions = Astro.slots.has('actions');
 
   @media (max-width: 767px) {
     .section-header {
+      --section-header-eyebrow-full: none;
+      --section-header-eyebrow-short: inline;
+
       flex-direction: column;
       align-items: flex-start;
     }
