@@ -747,7 +747,7 @@ const principles = [
             (--font-size-h3, regular weight, at every width; written with "and", never "&"; it shrinks to fit
             a narrow column rather than wrap), a two-line description and, where tags would be, its tools as
             round logo discs (BrandIcon, colored; wordmarks drawn larger). After the stage, one step's gap
-            under the last step (--dial-end-gap), comes the next move on desktop only: a primary Button
+            under the last step (--dial-end-gap), comes the next move at every width: a primary Button
             (howItWorks.cta) with a row of three blue checks under it in small muted text, on the steps' line.
             The section then ends with its standard notch padding. Only where the ring would reach lower than
             the block does --dial-end-room stretch it, just enough that the next section's notch never covers
@@ -759,10 +759,11 @@ const principles = [
             stirs small rings. Without WebGL, or with reduced motion, the photos crossfade. Below 1024px the
             dial becomes an arc across the top that turns with the page (17° a step), the photo sits under it
             and the steps slide within their own band under the photo, as tall as the longest step; the photo
-            takes the rest of the screen (on phones less --dial-layout-end, --space-2xl, left under the step
-            text), so the last step leads straight into the next section. Every dimension is a --dial-* custom
-            property at the top of the component; the breakpoints only swap those. Photos live in
-            src/assets/how-it-works.{' '}
+            takes the rest of the screen less --dial-layout-end (--space-3xl) left under the step text, which
+            is also the gap before the call to action. The stage keeps the header's height free at its top,
+            since the header comes back as soon as the visitor scrolls up; the photo gives way instead. Every
+            dimension is a --dial-* custom property at the top of the component; the breakpoints only swap
+            those. Photos live in src/assets/how-it-works.{' '}
             <a class="link-underline guide-text-link" href="/#process">
               See it on the homepage
             </a>

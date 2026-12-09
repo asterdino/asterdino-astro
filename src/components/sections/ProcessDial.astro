@@ -9,14 +9,16 @@
  *  - in the middle, the steps rise through the centre of the screen, one at
  *    a time: sharp there, blurring and fading out as they move away
  *  - after the stage, one step's gap under the last step: a call to action
- *    with blue checks (desktop), which also keeps the next section's notch
+ *    with blue checks, which on desktop also keeps the next section's notch
  *    off the ring
  *  - on the right, a fixed photo frame changes with the dial, the next
  *    photo rippling out from the centre like a wave through water
  *    (scripts/process-dial-wave.ts, WebGL; a crossfade without it)
  *
  * Phones and tablets (≤ 1024px): the dial becomes an arc across the top,
- * the photo sits under it and the step text under the photo.
+ * the photo sits under it and the step text under the photo. The header
+ * hides as the page scrolls down but comes back on the way up, so the
+ * stage keeps its room at the top; the photo gives way instead.
  *
  * Content: `howItWorks` in src/data/home.ts. Photos: src/assets/how-it-works
  * (see the README there).
@@ -144,7 +146,6 @@ const widthsFor = (width: number) => [
       </div>
     </div>
     <div class="dial__runway" style={`--dial-count: ${steps.length}`} data-dial-runway></div>
-    <div class="dial__tail"></div>
   </div>
 
   <div class="container dial__end">
@@ -212,7 +213,6 @@ const widthsFor = (width: number) => [
     --dial-stage-top: calc((100svh - var(--dial-stage-height)) / 2);
     --dial-stage-pad: 0px;
     --dial-body-overflow-y: visible;
-    --dial-tail: 0px;
 
     /* Steps: how far apart they sit, and how blurred and faded each step
        away from the centre. One shows at a time: a step a full step away is
@@ -251,7 +251,7 @@ const widthsFor = (width: number) => [
     --dial-frame-align: start;
     --dial-tool: var(--icon-button-size);
 
-    /* After the stage: the call to action and its checks (desktop). It sits
+    /* After the stage: the call to action and its checks. On desktop it sits
        one step's gap under the last step: the gap between two steps
        (--dial-spread less a step's height) less what the stage already
        leaves under the centred last step. --dial-step-half is about half a
@@ -259,7 +259,6 @@ const widthsFor = (width: number) => [
        section running just far enough past the stage that the next
        section's notch stays clear of where the ring leaves the screen; on
        most screens the block itself is taller, so it adds nothing */
-    --dial-end-display: flex;
     --dial-step-half: 6.5rem;
     --dial-end-gap: max(0px, var(--dial-spread) - var(--dial-stage-height) / 2 - var(--dial-step-half));
     --dial-end-room: calc(
@@ -267,7 +266,8 @@ const widthsFor = (width: number) => [
         var(--section-notch-pad-bottom) + var(--space-xs)
     );
 
-    /* Phones: room under the step text, which shortens the photo above it */
+    /* Tablets and phones: room under the step text, which shortens the
+       photo above it and is the call to action's gap */
     --dial-layout-end: 0px;
 
     /* How far the dial and its numbers reach in from the screen edge, how far
@@ -300,18 +300,13 @@ const widthsFor = (width: number) => [
   }
 
   /* Track: the stage pins while the runway scrolls past, one
-     --dial-step-scroll per step. On phones the tail keeps it pinned a little
-     longer after the last step, so the next section's notch stays out of view */
+     --dial-step-scroll per step */
   .dial__track {
     position: relative;
   }
 
   .dial__runway {
     height: calc((var(--dial-count) - 1) * var(--dial-step-scroll));
-  }
-
-  .dial__tail {
-    height: var(--dial-tail);
   }
 
   .dial__stage {
@@ -535,10 +530,10 @@ const widthsFor = (width: number) => [
     color: var(--color-text-strong);
   }
 
-  /* After the last step, once the stage lets go (desktop): the next move, a
-     primary button with a row of blue checks under it, on the steps' line */
+  /* After the last step, once the stage lets go: the next move, a primary
+     button with a row of blue checks under it, on the steps' line */
   .dial__end {
-    display: var(--dial-end-display);
+    display: flex;
     flex-direction: column;
     align-items: flex-start;
     gap: var(--space-m);
@@ -619,7 +614,6 @@ const widthsFor = (width: number) => [
 
   /* Without JS: a plain list of steps beside the first photo */
   :global(html:not(.js)) .dial__runway,
-  :global(html:not(.js)) .dial__tail,
   :global(html:not(.js)) .dial__dial {
     display: none;
   }
@@ -665,7 +659,6 @@ const widthsFor = (width: number) => [
         var(--section-notch-pad-top) - var(--notch-overlap) - var(--header-height) - var(--space-l)
       );
       --dial-body-overflow-y: clip;
-      --dial-tail: var(--notch-overlap);
 
       --dial-num-size: var(--font-size-h4);
       --dial-spread: 40svh;
@@ -684,8 +677,11 @@ const widthsFor = (width: number) => [
       --dial-frame-width: 100%;
       --dial-frame-ratio: auto;
       --dial-frame-align: stretch;
-      /* the last step leads straight into the next section here */
-      --dial-end-display: none;
+      /* the call to action follows the stage straight away: the room under
+         the step text is its gap, and the arc never reaches the next section */
+      --dial-end-gap: 0px;
+      --dial-end-room: 0px;
+      --dial-layout-end: var(--space-3xl);
     }
 
     .dial__body {
@@ -701,7 +697,6 @@ const widthsFor = (width: number) => [
       --dial-head-text-align: center;
       --dial-head-gap: var(--section-heading-gap);
       --dial-tool: var(--button-sm-height);
-      --dial-layout-end: var(--space-2xl);
     }
   }
 </style>
