@@ -20,6 +20,7 @@ import VerifiedBadge from '../components/ui/VerifiedBadge.astro';
 import ToggleMark from '../components/ui/ToggleMark.astro';
 import SegmentedSwitch from '../components/ui/SegmentedSwitch.astro';
 import ServiceCard from '../components/ui/ServiceCard.astro';
+import ClientProof from '../components/ui/ClientProof.astro';
 import GuideSection from '../components/guide/GuideSection.astro';
 import TokenName from '../components/guide/TokenName.astro';
 import TokenTable from '../components/guide/TokenTable.astro';
@@ -729,6 +730,34 @@ const principles = [
             ))}
           </ul>
 
+          <h3 class="guide-subtitle">Client proof</h3>
+          <p class="guide-note">
+            ClientProof: a stack of avatars (the studio's mark on top, then testimonial authors, each tucked
+            under the one before and ringed in the surface's colour) over the 5.0 stars and “250+ reviews on”
+            Fiverr, linking to the profile. Hovering, focusing or tapping an avatar nudges it right and opens
+            a white card with the person's name, LinkedIn, position and company (scripts/client-proof.ts).
+            tone="inverse" on the blue hero, "light" elsewhere; cards="left" when the stack sits at the right
+            of its row, "right" when it sits at the left. The hero runs the rating on one line on phones by
+            swapping --proof-rating-direction. Used in the hero; content is hero.proof in src/data/home.ts.
+          </p>
+          <div class="component-demo">
+            <ClientProof id="guide-proof" cards="right" />
+          </div>
+
+          <h3 class="guide-subtitle">Back to top</h3>
+          <p class="guide-note">
+            BackToTop: a round white button (--color-surface, a hairline, --shadow-md) fixed at the bottom
+            right of every page, 40px and --space-l in from the corner (--space-m on phones), on --z-sticky.
+            It rises in on --ease-spring once the visitor has scrolled a third of the screen's height. Inside,
+            water fills it as the page scrolls: empty at the top, full at the foot. Two waves, a pale one
+            behind (--color-accent-muted) and the accent in front; the arrow-up Icon turns --color-on-accent
+            where the front wave covers it. Scrolling rocks the water like a glass moved gently: the surface
+            is one soft curve that tips and sways back level in a few easy swings, the back wave a beat
+            behind; hovering nudges it (scripts/back-to-top.ts). With reduced motion the level still follows
+            the page, without sloshing. A click scrolls to the top and moves focus to main. BaseLayout renders
+            it once (not on bare pages); see the one at the bottom right of this page.
+          </p>
+
           <h3 class="guide-subtitle">Process dial</h3>
           <p class="guide-note">
             How it works (ProcessDial, tone light) shows the process as a dial, under a SectionHeader
@@ -874,6 +903,34 @@ const principles = [
             Two full-bleed pieces belong to set places and are not used elsewhere: the grainy blue backdrop
             behind the homepage hero and every PageHero (HeroBackdrop), and the glowing wordmark at the foot
             of the footer (GlowWordmark, visible at the bottom of this page).
+          </p>
+
+          <h3 class="guide-subtitle">Header</h3>
+          <p class="guide-note">
+            The header is fixed and transparent at the top of the page. It turns white over dark and brand
+            sections, hides while the visitor scrolls down and comes back when they scroll up
+            (scripts/header.ts). On desktop the nav sits in a glass pill in the middle. At 1180px and below
+            the nav folds into a menu: the CTA, then a round 40px toggle (--button-sm-height) with the same
+            glass edges as the pill. The toggle has three 1.5px bars of staggered length (full, 55%, 78%),
+            which a mouse draws out to full length one after another. Opening glides the outer bars together
+            as the middle one shrinks away, then turns them into an X with a slight overshoot. Closing turns
+            them back level, then parts them. When the collapsed header comes back on scroll up, it sits on a
+            white bar (--color-surface, --shadow-card and --shadow-sm) in its light theme, and the bar fades
+            out again at the very top. On phones the CTA is the small size.
+          </p>
+
+          <h3 class="guide-subtitle">Footer</h3>
+          <p class="guide-note">
+            The footer (black, at the bottom of this page) opens with a call to action: a statement at h1 size
+            whose text fades from white to the muted white toward its end (--footer-headline-fade), and the
+            secondary Button, flipped: at rest it wears its hover look on black (black rising into blue), and
+            on hover ice fades in (pale blue rising into white, navy text). Beside it sit the “Ask AI” icons
+            and the Google button. Then four columns: the brand (logo, tagline, one line, socials), Agency,
+            Services (the five categories) and Get in touch (email, phone, the address and the markets as
+            inverse Tags), each under a “/ eyebrow” label. The AI and social logos sit in transparent circles
+            with a subtle hairline that brightens on hover. Hairlines between the parts fade out toward both
+            ends (--footer-rule). The copyright sits one --space-2xl under the last hairline, and the
+            GlowWordmark closes it.
           </p>
         </GuideSection>
       </div>

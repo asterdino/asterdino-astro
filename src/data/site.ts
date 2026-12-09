@@ -122,14 +122,6 @@ export const navigation: NavItem[] = [
   { label: 'Contact', href: '/#contact' },
 ];
 
-/** A studio shown in the footer: flag image in public/flags/<flag>.svg */
-export interface Studio {
-  city: string;
-  country: string;
-  address: string[];
-  flag: 'bd' | 'gb';
-}
-
 /* "Ask AI about Asterdino": each link opens the assistant with a ready-made
    prompt, using the public "new chat with a query" link each one supports */
 const aiPrompt = encodeURIComponent(
@@ -137,19 +129,18 @@ const aiPrompt = encodeURIComponent(
 );
 
 /**
- * Footer content. The service menus come from src/data/services.
- * PLACEHOLDER: the studio addresses and the legal company name.
+ * Footer content. The service categories come from src/data/services.
+ * PLACEHOLDER: the address.
  */
 export const footer = {
-  company: 'Asterdino Ltd.',
-  madeIn: 'Made in Dhaka & London',
+  rights: 'All rights reserved',
   labels: {
     nav: 'Footer',
-    connect: 'Connect',
-    studios: 'Our studios',
+    contact: 'Get in touch',
     agency: 'Agency',
+    services: 'Services',
+    markets: 'Markets',
     ai: `Ask AI about ${site.name}`,
-    backToTop: 'Back to top',
   },
   agency: [
     { label: 'Services', href: servicesHref },
@@ -165,35 +156,26 @@ export const footer = {
     { icon: 'gemini', label: 'Gemini', href: `https://www.google.com/search?udm=50&q=${aiPrompt}` },
     { icon: 'grok', label: 'Grok', href: `https://grok.com/?q=${aiPrompt}` },
   ] satisfies (NavLink & { icon: IconName })[],
+  /** The footer opens with this: the title fades out toward its end */
+  cta: {
+    title: 'Let’s build what’s next.',
+    link: { label: 'Book a 30-Minute Strategy Call', href: '/#contact' },
+  },
+  /** One line under the logo and tagline */
+  about:
+    'Websites, AI automation, branding and growth marketing for ambitious businesses, from Dhaka and London.',
   /** Google "preferred sources": lets readers favour the site in Top Stories */
   googleSource: {
     label: `Add ${site.name} on Google`,
     href: 'https://www.google.com/preferences/source?q=asterdino.com',
   },
-  studios: [
-    {
-      city: 'Dhaka',
-      country: 'Bangladesh',
-      address: ['Level 7, House 42, Road 11', 'Banani, Dhaka 1213'],
-      flag: 'bd',
-    },
-    {
-      city: 'London',
-      country: 'United Kingdom',
-      address: ['2nd Floor, 18 Clerkenwell Road', 'London EC1M 5PQ'],
-      flag: 'gb',
-    },
-  ] satisfies Studio[],
+  address: 'Level 7, House 42, Road 11, Banani, Dhaka 1213, Bangladesh',
+  /** The regions we work with, as pills under the address */
+  markets: ['America', 'Europe', 'Middle East'],
   social: [
     { label: 'X', href: 'https://x.com', icon: 'x' },
     { label: 'LinkedIn', href: 'https://linkedin.com', icon: 'linkedin' },
     { label: 'Facebook', href: 'https://facebook.com', icon: 'facebook' },
     { label: 'Instagram', href: 'https://instagram.com', icon: 'instagram' },
-    { label: 'YouTube', href: 'https://youtube.com', icon: 'youtube' },
   ] satisfies SocialLink[],
-  legal: [
-    { label: 'Privacy', href: '/privacy' },
-    { label: 'Terms', href: '/terms' },
-    { label: 'Cookies', href: '/cookies' },
-  ],
 };

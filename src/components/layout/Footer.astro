@@ -1,21 +1,27 @@
 ---
 /**
  * Site footer (black):
- *   top      the logo │ "Ask AI about Asterdino" icons and "Add Asterdino on
- *            Google" (as wide as the icon row)
- *   columns  Connect (email, phone, socials, the two studios) │ breathing room │
- *            six menus in two rows: Agency + one per service category
- *   bar      copyright, legal links, back to top
+ *   top      a call to action (its title fading out toward the end, and the
+ *            call button) │ "Ask AI about Asterdino" icons and "Add Asterdino
+ *            on Google" (as wide as the icon row). The AI and social icons are
+ *            white discs, like the tool logos on the process steps
+ *   columns  the brand (logo, tagline, one line, socials) │ Agency │ Services
+ *            (the five categories) │ Get in touch (email, phone, address,
+ *            market pills)
+ *   bar      the copyright
  *   mark     the giant wordmark: its letters rise as you reach the very bottom,
  *            then the dino's eye opens and blinks now and then
- * It tucks under the last section's bottom notch, like every section does.
+ * Hairlines between the parts fade out toward both ends. It tucks under the
+ * last section's bottom notch, like every section does.
  *
  * Behaviour: src/scripts/footer.ts. Content: `footer` and `site` in
- * src/data/site.ts; the service menus come from src/data/services.
+ * src/data/site.ts; the service categories come from src/data/services.
  */
 import Logo from '../ui/Logo.astro';
 import Icon from '../ui/Icon.astro';
 import BrandIcon from '../ui/BrandIcon.astro';
+import Button from '../ui/Button.astro';
+import Tag from '../ui/Tag.astro';
 import GlowWordmark from '../art/GlowWordmark.astro';
 import { footer, site } from '../../data/site';
 import { serviceCategories } from '../../data/services';
@@ -36,11 +42,16 @@ const newTab = '(opens in a new tab)';
 
 <footer class="site-footer" data-footer data-surface="dark" data-header-dark>
   <div class="container">
-    {/* Top: brand │ AI overview */}
+    {/* Top: call to action │ AI overview */}
     <div class="site-footer__top">
-      <a class="site-footer__logo" href="/" aria-label={`${site.name} — home`}>
-        <Logo label="" />
-      </a>
+      <section class="site-footer__cta" aria-labelledby="footer-cta-title">
+        <h2 class="site-footer__headline" id="footer-cta-title">
+          <span class="site-footer__headline-text">{footer.cta.title}</span>
+        </h2>
+        <Button href={footer.cta.link.href} variant="secondary">
+          {footer.cta.link.label}
+        </Button>
+      </section>
 
       <section class="site-footer__ai" aria-labelledby="footer-ai-title">
         <h2 class="site-footer__kicker" id="footer-ai-title">
@@ -59,7 +70,7 @@ const newTab = '(opens in a new tab)';
                   aria-label={`Ask ${assistant.label} about ${site.name} ${newTab}`}
                   title={assistant.label}
                 >
-                  <Icon name={assistant.icon} size={20} />
+                  <Icon name={assistant.icon} size={22} />
                 </a>
               </li>
             ))}
@@ -78,117 +89,89 @@ const newTab = '(opens in a new tab)';
       </section>
     </div>
 
-    {/* Columns: Connect │ space │ six menus (two rows of three) */}
+    {/* Columns: brand │ Agency │ Services │ Get in touch */}
     <div class="site-footer__grid">
-      <section class="site-footer__connect" aria-labelledby="footer-connect">
-        <h2 class="site-footer__label eyebrow eyebrow--slash" id="footer-connect">
-          {labels.connect}
-        </h2>
-        <ul class="site-footer__lines" role="list">
-          <li>
-            <a class="site-footer__line" href={site.contact.emailHref}>
-              <Icon name="mail" size={18} />
-              <span>{site.contact.email}</span>
-            </a>
-          </li>
-          <li>
-            <a class="site-footer__line" href={site.contact.phoneHref}>
-              <Icon name="phone" size={18} />
-              <span>{site.contact.phone}</span>
-            </a>
-          </li>
-        </ul>
-
+      <section class="site-footer__brand" aria-label={site.name}>
+        <a class="site-footer__logo" href="/" aria-label={`${site.name} — home`}>
+          <Logo label="" />
+        </a>
+        <p class="site-footer__tagline">{site.tagline}</p>
+        <p class="site-footer__about">{footer.about}</p>
         <ul class="site-footer__socials" role="list">
           {footer.social.map((social) => (
             <li>
               <a
-                class="site-footer__icon-button site-footer__icon-button--social"
+                class="site-footer__icon-button"
                 href={social.href}
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label={`${social.label} ${newTab}`}
               >
-                <BrandIcon name={brandIconName[social.icon]} size={16} />
+                <BrandIcon name={brandIconName[social.icon]} size={22} />
               </a>
-            </li>
-          ))}
-        </ul>
-
-        <h2 class="site-footer__label site-footer__label--studios eyebrow eyebrow--slash">
-          {labels.studios}
-        </h2>
-        <ul class="site-footer__studios" role="list">
-          {footer.studios.map((studio) => (
-            <li>
-              <p class="site-footer__city">
-                <img
-                  class="site-footer__flag"
-                  src={`/flags/${studio.flag}.svg`}
-                  alt=""
-                  width="18"
-                  height="11"
-                />
-                {studio.city}
-              </p>
-              <address class="site-footer__address">
-                {studio.address.map((line) => (
-                  <span>{line}</span>
-                ))}
-                <span>{studio.country}</span>
-              </address>
             </li>
           ))}
         </ul>
       </section>
 
-      <div class="site-footer__spacer" aria-hidden="true"></div>
+      <nav class="site-footer__menu" aria-labelledby="footer-agency">
+        <h2 class="site-footer__label eyebrow eyebrow--slash" id="footer-agency">
+          {labels.agency}
+        </h2>
+        <ul class="site-footer__links" role="list">
+          {footer.agency.map((link) => (
+            <li>
+              <a href={link.href}>{link.label}</a>
+            </li>
+          ))}
+        </ul>
+      </nav>
 
-      <div class="site-footer__menus">
-        <nav class="site-footer__menu" aria-labelledby="footer-agency">
-          <h2 class="site-footer__label eyebrow eyebrow--slash" id="footer-agency">
-            {labels.agency}
-          </h2>
-          <ul class="site-footer__links" role="list">
-            {footer.agency.map((link) => (
+      <nav class="site-footer__menu" aria-labelledby="footer-services">
+        <h2 class="site-footer__label eyebrow eyebrow--slash" id="footer-services">
+          {labels.services}
+        </h2>
+        <ul class="site-footer__links" role="list">
+          {serviceCategories.map((category) => (
+            <li>
+              <a href={category.href}>{category.label}</a>
+            </li>
+          ))}
+        </ul>
+      </nav>
+
+      <section class="site-footer__contact" aria-labelledby="footer-contact">
+        <h2 class="site-footer__label eyebrow eyebrow--slash" id="footer-contact">
+          {labels.contact}
+        </h2>
+        <ul class="site-footer__links site-footer__links--contact" role="list">
+          <li>
+            <a href={site.contact.emailHref}>{site.contact.email}</a>
+          </li>
+          <li>
+            <a href={site.contact.phoneHref}>{site.contact.phone}</a>
+          </li>
+        </ul>
+        <address class="site-footer__address">{footer.address}</address>
+        <div class="site-footer__markets">
+          <h3 class="site-footer__markets-label eyebrow" id="footer-markets">
+            {labels.markets}
+          </h3>
+          <ul class="site-footer__market-list" role="list" aria-labelledby="footer-markets">
+            {footer.markets.map((market) => (
               <li>
-                <a href={link.href}>{link.label}</a>
+                <Tag variant="inverse">{market}</Tag>
               </li>
             ))}
           </ul>
-        </nav>
-
-        {serviceCategories.map((category) => (
-          <nav class="site-footer__menu" aria-labelledby={`footer-${category.slug}`}>
-            <h2 class="site-footer__label eyebrow eyebrow--slash" id={`footer-${category.slug}`}>
-              {category.label}
-            </h2>
-            <ul class="site-footer__links" role="list">
-              {category.services.map((service) => (
-                <li>
-                  <a href={service.href}>{service.title}</a>
-                </li>
-              ))}
-            </ul>
-          </nav>
-        ))}
-      </div>
+        </div>
+      </section>
     </div>
 
     <div class="site-footer__bar">
       <p>
-        © {year} {footer.company} · {footer.madeIn}
+        © {year} {site.name} · {footer.rights}
       </p>
-      <ul class="site-footer__legal" role="list">
-        {footer.legal.map((link) => (
-          <li>
-            <a href={link.href}>{link.label}</a>
-          </li>
-        ))}
-      </ul>
-      <a class="site-footer__to-top" href="#main" data-footer-top>
-        {labels.backToTop} <span aria-hidden="true">↑</span>
-      </a>
     </div>
 
     <div class="site-footer__mark" data-footer-mark>
@@ -207,58 +190,64 @@ const newTab = '(opens in a new tab)';
   /* Sizes, colours and the layout live in the custom properties below; hover
      states and breakpoints only swap their values. */
   .site-footer {
-    /* The logo's width in the top row */
-    --footer-logo-width: clamp(9.5rem, 6.5rem + 8vw, 15rem);
-    --footer-social-size: 2.5rem;
+    --footer-logo-width: clamp(8.5rem, 6.5rem + 4vw, 11rem);
+    /* The line under the tagline wraps at about this width */
+    --footer-about-width: 28rem;
     --footer-google-mark: 1.125rem;
-    --footer-flag-width: 1.125rem;
-    --footer-flag-height: 0.6875rem;
+    /* Space above the content, below the part tucked under the last
+       section's notch: 60px + 100px; phones set the whole top padding to
+       160px */
+    --footer-pad-top: calc(var(--space-2xl) + 6.25rem);
+    /* The logo inside each round AI and social button */
+    --footer-icon-glyph: 1rem;
+    /* Hairlines between the parts: the inverse border colour, fading out
+       toward both ends */
+    --footer-rule: linear-gradient(
+      90deg,
+      transparent,
+      var(--color-border-inverse) 20%,
+      var(--color-border-inverse) 80%,
+      transparent
+    );
+    /* The call to action's title: full white, fading to the muted white
+       toward its end */
+    --footer-headline-fade: linear-gradient(
+      90deg,
+      var(--color-text-inverse) 45%,
+      var(--color-text-inverse-muted)
+    );
     /* The giant wordmark tucks about a third of its height below the footer's
        edge (a share of its width: the logo is ~15.5% as tall as it is wide),
        so only its smeared foot is cut off */
     --footer-mark-tuck: -4.6%;
-    /* Layout: desktop splits the top row and sets Connect │ space │ menus
-       side by side; tablets and phones stack everything */
-    --footer-top-columns: 1fr auto;
+    /* Layout: desktop sets the call to action beside the AI block and the
+       four columns side by side (the brand a little wider); tablets and
+       phones stack the top and fold the columns */
+    --footer-top-columns: minmax(0, 1fr) auto;
     --footer-ai-align: end;
-    --footer-grid-columns: minmax(0, 1.25fr) minmax(0, 0.35fr) minmax(0, 3fr);
-    --footer-spacer: block;
-    /* Menus: three columns as wide as their links, spread so the last one
-       ends at the right edge; two even columns on phones */
-    --footer-menu-columns: repeat(3, auto);
-    --footer-legal-push: auto;
+    --footer-grid-columns: minmax(0, 1.9fr) repeat(2, minmax(0, 1fr)) minmax(0, 1.3fr);
+    --footer-brand-span: 1;
+    --footer-contact-span: 1;
     /* How far a link's hover underline has drawn in */
     --footer-underline: 0%;
 
     position: relative;
     z-index: 0;
     margin-top: calc(var(--notch-overlap) * -1);
-    padding-top: calc(var(--notch-overlap) + var(--space-xl));
+    padding-top: calc(var(--notch-overlap) + var(--footer-pad-top));
     overflow: hidden;
     background-color: var(--color-bg-inverse);
     color: var(--color-text-inverse);
   }
 
-  /* The "Ask AI" heading: a step bigger than the column labels */
-  .site-footer__kicker {
-    font-size: var(--font-size-body);
-    font-weight: var(--font-weight-medium);
-    line-height: var(--line-height-snug);
-    letter-spacing: var(--letter-spacing-eyebrow);
-    text-transform: uppercase;
-    color: var(--color-text-inverse-muted);
-  }
-
-  /* Framed buttons (AI, social, Google). Hover: no fill, the frame
-     brightens and the icon lifts a touch */
+  /* AI and social icons: round, transparent, with a subtle hairline; the
+     Google button is a framed pill. Hover: the frame brightens and the icon
+     lifts a touch */
   .site-footer__icon-button,
   .site-footer__google {
     --footer-frame: var(--color-border-inverse);
     --footer-lift: 0rem;
     --footer-lift-scale: 1;
-    border-radius: var(--radius-sm);
-    box-shadow: inset 0 0 0 var(--border-width) var(--footer-frame);
-    transition: box-shadow var(--duration-base) var(--ease-out);
   }
 
   .site-footer__icon-button:hover,
@@ -275,41 +264,93 @@ const newTab = '(opens in a new tab)';
   }
 
   .site-footer__icon-button {
-    --footer-icon-size: var(--icon-button-size);
     display: grid;
     place-items: center;
-    width: var(--footer-icon-size);
-    height: var(--footer-icon-size);
+    width: var(--button-sm-height);
+    aspect-ratio: 1;
+    border-radius: var(--radius-pill);
+    box-shadow: inset 0 0 0 var(--border-width) var(--footer-frame);
+    color: var(--color-text-inverse);
+    transition: box-shadow var(--duration-base) var(--ease-out);
   }
 
-  .site-footer__icon-button--social {
-    --footer-icon-size: var(--footer-social-size);
+  .site-footer__icon-button > :global(svg) {
+    width: var(--footer-icon-glyph);
+    height: var(--footer-icon-glyph);
   }
 
-  /* Top: brand │ AI overview ------------------------------------------------ */
+  /* The fading hairline under the top and over the bar */
+  .site-footer__top::after,
+  .site-footer__bar::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    height: var(--border-width);
+    background-image: var(--footer-rule);
+  }
+
+  /* Top: call to action │ AI overview ------------------------------------- */
   .site-footer__top {
+    position: relative;
     display: grid;
     grid-template-columns: var(--footer-top-columns);
-    align-items: start;
+    align-items: end;
+    gap: var(--space-xl);
+    padding-bottom: var(--space-2xl);
+  }
+
+  .site-footer__top::after {
+    bottom: 0;
+  }
+
+  .site-footer__cta {
+    display: grid;
+    justify-items: start;
     gap: var(--space-l);
-    padding-bottom: var(--space-l);
-    border-bottom: var(--border-thin-inverse);
   }
 
-  /* Beside the AI block, the logo sits level with its middle */
-  .site-footer__logo {
-    display: block;
-    align-self: center;
-    justify-self: start;
+  /* The call button, flipped: at rest it wears the secondary's hover look
+     on black (black rising into blue, white text); on hover the ice look
+     (pale blue rising into white, navy text) fades in */
+  .site-footer__cta :global(.button.button--secondary) {
+    --_text: var(--button-paper-text-active);
+    --_text-active: var(--button-ice-text-active);
+    --_hover-from: var(--button-ice-hover-from);
+    --_hover-to: var(--button-ice-hover-to);
+    --_hover-edge: var(--button-ice-hover-edge);
+
+    background: linear-gradient(
+      to top,
+      var(--button-paper-hover-from) var(--_hover-stop),
+      var(--button-paper-hover-to)
+    );
+    box-shadow: inset 0 0 0 var(--border-width) var(--button-paper-hover-edge);
   }
 
-  .site-footer__logo :global(.logo) {
-    --logo-color: var(--color-text-inverse);
+  /* A big statement; the text fades toward its end */
+  .site-footer__headline {
+    font-size: var(--font-size-h1);
+    font-weight: var(--font-weight-medium);
+    line-height: var(--line-height-heading);
+    letter-spacing: var(--letter-spacing-h1);
   }
 
-  .site-footer__logo :global(.logo svg) {
-    width: var(--footer-logo-width);
-    height: auto;
+  .site-footer__headline-text {
+    background-image: var(--footer-headline-fade);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+
+  /* The "Ask AI" heading: small caps label, muted */
+  .site-footer__kicker {
+    font-size: var(--font-size-small);
+    font-weight: var(--font-weight-medium);
+    line-height: var(--line-height-snug);
+    letter-spacing: var(--letter-spacing-eyebrow);
+    text-transform: uppercase;
+    color: var(--color-text-inverse-muted);
   }
 
   .site-footer__ai {
@@ -338,8 +379,11 @@ const newTab = '(opens in a new tab)';
     gap: var(--space-xs);
     min-height: var(--icon-button-size);
     padding: var(--space-2xs) var(--space-m);
+    border-radius: var(--radius-pill);
+    box-shadow: inset 0 0 0 var(--border-width) var(--footer-frame);
     font-size: var(--font-size-small);
     font-weight: var(--font-weight-medium);
+    transition: box-shadow var(--duration-base) var(--ease-out);
   }
 
   /* Google's own four-colour G (an image, so its brand colours stay out of
@@ -354,53 +398,77 @@ const newTab = '(opens in a new tab)';
   .site-footer__grid {
     display: grid;
     grid-template-columns: var(--footer-grid-columns);
-    gap: var(--space-xl);
+    gap: var(--space-xl) var(--space-l);
     padding-block: var(--space-2xl);
   }
 
-  .site-footer__spacer {
-    display: var(--footer-spacer);
+  /* Brand: logo, tagline, one line and the socials */
+  .site-footer__brand {
+    display: grid;
+    grid-column: span var(--footer-brand-span);
+    align-content: start;
+    justify-items: start;
+    gap: var(--space-s);
   }
 
-  /* Column labels: the site's "/ eyebrow" in full white, a step brighter than
-     the softer links under it, with the slash in brand blue */
+  .site-footer__logo {
+    display: block;
+    margin-bottom: var(--space-2xs);
+  }
+
+  .site-footer__logo :global(.logo) {
+    --logo-color: var(--color-text-inverse);
+  }
+
+  .site-footer__logo :global(.logo svg) {
+    width: var(--footer-logo-width);
+    height: auto;
+  }
+
+  .site-footer__tagline {
+    font-size: var(--font-size-small);
+    color: var(--color-text-inverse-muted);
+  }
+
+  .site-footer__about {
+    max-width: var(--footer-about-width);
+    font-size: var(--font-size-small);
+    color: var(--color-text-inverse-soft);
+  }
+
+  .site-footer__socials {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2xs);
+    margin-top: var(--space-s);
+  }
+
+  /* Column labels: the site's "/ eyebrow" in the muted white, the slash in
+     brand blue */
   .site-footer__label {
-    margin-bottom: var(--space-s);
-    color: var(--color-eyebrow-inverse);
+    margin-bottom: var(--space-m);
+    color: var(--color-text-inverse-muted);
   }
 
   .site-footer__label::before {
     color: var(--color-accent-soft);
   }
 
-  /* Six menus: two rows of three (two columns on phones) */
-  .site-footer__menus {
-    display: grid;
-    grid-template-columns: var(--footer-menu-columns);
-    justify-content: space-between;
-    gap: var(--space-xl) var(--space-m);
-  }
-
-  /* Menu links: a softer white a step under body size, spaced so the lists
-     scan easily */
+  /* Menu links: white, a step under body size, spaced so the lists scan
+     easily */
   .site-footer__links {
     --footer-link-ink: var(--color-text-inverse-soft);
     display: grid;
+    justify-items: start;
     gap: var(--space-xs);
     font-size: var(--font-size-nav);
+    font-weight: var(--font-weight-medium);
     line-height: var(--line-height-snug);
-  }
-
-  .site-footer__lines {
-    --footer-link-ink: var(--color-text-inverse);
-    display: grid;
-    gap: var(--space-2xs);
   }
 
   /* Links take their ink from --footer-link-ink; on hover it turns full white
      and an underline draws in */
-  .site-footer__links a,
-  .site-footer__line span {
+  .site-footer__links a {
     color: var(--footer-link-ink);
     background: linear-gradient(currentColor, currentColor) 0 100% / var(--footer-underline)
       var(--border-width) no-repeat;
@@ -409,89 +477,54 @@ const newTab = '(opens in a new tab)';
       background-size var(--duration-base) var(--ease-out);
   }
 
-  .site-footer__links a:hover,
-  .site-footer__line:hover {
+  .site-footer__links a:hover {
     --footer-link-ink: var(--color-text-inverse);
     --footer-underline: 100%;
   }
 
-  /* Connect ---------------------------------------------------------------- */
-  .site-footer__line {
-    display: inline-flex;
-    align-items: center;
-    gap: var(--space-xs);
-  }
-
-  .site-footer__line :global(.icon) {
-    color: var(--color-text-inverse-muted);
-  }
-
-  .site-footer__socials {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--space-2xs);
-    margin-top: var(--space-m);
-  }
-
-  /* Studios: small, side by side */
-  .site-footer__label--studios {
-    margin-top: var(--space-l);
-  }
-
-  .site-footer__studios {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, max-content));
-    gap: var(--space-l);
-  }
-
-  .site-footer__city {
-    display: flex;
-    align-items: center;
-    gap: var(--space-2xs);
-    margin-bottom: var(--space-2xs);
-    font-size: var(--font-size-small);
-    font-weight: var(--font-weight-semibold);
-    letter-spacing: var(--letter-spacing-eyebrow);
-    text-transform: uppercase;
-  }
-
-  .site-footer__flag {
-    flex: none;
-    width: var(--footer-flag-width);
-    height: var(--footer-flag-height);
-    border-radius: var(--border-width);
+  /* Get in touch: email and phone, the address, then the market pills */
+  .site-footer__contact {
+    grid-column: span var(--footer-contact-span);
   }
 
   .site-footer__address {
-    display: grid;
+    margin-top: var(--space-l);
     font-size: var(--font-size-small);
     font-style: normal;
     line-height: var(--line-height-body);
     color: var(--color-text-inverse-muted);
   }
 
-  /* Bottom bar ------------------------------------------------------------- */
-  .site-footer__bar {
+  .site-footer__markets {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    justify-content: space-between;
-    gap: var(--space-s) var(--space-l);
-    padding-block: var(--space-s);
-    border-top: var(--border-thin-inverse);
+    gap: var(--space-xs);
+    margin-top: var(--space-m);
+  }
+
+  .site-footer__markets-label {
+    margin-right: var(--space-2xs);
+    color: var(--color-text-inverse-muted);
+  }
+
+  .site-footer__market-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2xs);
+  }
+
+  /* Bottom bar: the copyright, as far under its fading hairline as the
+     columns sit above it */
+  .site-footer__bar {
+    position: relative;
+    padding-top: var(--space-2xl);
     font-size: var(--font-size-small);
     color: var(--color-text-inverse-muted);
   }
 
-  .site-footer__legal {
-    display: flex;
-    gap: var(--space-m);
-    margin-left: var(--footer-legal-push);
-  }
-
-  .site-footer__bar a:hover,
-  .site-footer__to-top {
-    color: var(--color-text-inverse);
+  .site-footer__bar::before {
+    top: 0;
   }
 
   /* Giant wordmark: within the content width, tucked below the footer's edge */
@@ -511,15 +544,17 @@ const newTab = '(opens in a new tab)';
     .site-footer {
       --footer-top-columns: minmax(0, 1fr);
       --footer-ai-align: start;
-      --footer-grid-columns: minmax(0, 1fr);
-      --footer-spacer: none;
+      --footer-grid-columns: repeat(3, minmax(0, 1fr));
+      --footer-brand-span: 3;
     }
   }
 
   @media (max-width: 767px) {
     .site-footer {
-      --footer-menu-columns: repeat(2, minmax(0, 1fr));
-      --footer-legal-push: 0rem;
+      --footer-grid-columns: repeat(2, minmax(0, 1fr));
+      --footer-brand-span: 2;
+      --footer-contact-span: 2;
+      --footer-pad-top: calc(10rem - var(--notch-overlap));
     }
   }
 </style>

@@ -1,0 +1,361 @@
+---
+/**
+ * Client proof: a stack of avatars (the studio's mark on top, then
+ * testimonial authors, each tucked under the one before) over the Fiverr
+ * rating, which links to the profile. Hovering an avatar nudges it right; a
+ * person's avatar also opens a speech-bubble card (name and LinkedIn on top,
+ * position and company below) on hover, keyboard focus or a tap
+ * (scripts/client-proof.ts handles taps and Escape).
+ *
+ * Used in the hero (tone inverse, on the blue) and the contact section
+ * (tone light). `cards` says which way the person cards grow from their
+ * avatar: "left" when the stack sits at the right of its row, "right" when
+ * it sits at the left. A parent can still swap the --proof-* custom
+ * properties at its own breakpoints (the hero does on phones).
+ *
+ * Content: `hero.proof` in src/data/home.ts. Avatar photos come from
+ * src/assets/testimonials (initials until then).
+ */
+import { Image } from 'astro:assets';
+import Icon from './Icon.astro';
+import Logo from './Logo.astro';
+import { hero } from '../../data/home';
+import { findImage } from '../../lib/images';
+import { initials } from '../../lib/text';
+
+interface Props {
+  /** Prefix for the person cards' ids, unique on the page */
+  id: string;
+  tone?: 'inverse' | 'light';
+  /** Which way the person cards grow from their avatar */
+  cards?: 'left' | 'right';
+  class?: string;
+}
+
+const { id, tone = 'light', cards = 'left', class: className } = Astro.props;
+const { proof } = hero;
+const people = proof.people.map((person) => ({ ...person, photo: findImage('testimonials', person.name) }));
+---
+
+<div class:list={['client-proof', `client-proof--${tone}`, `client-proof--cards-${cards}`, className]}>
+  {/* Each avatar sits one layer below the one before it
+      (--proof-avatar-layer), so the studio's mark is on top */}
+  <ul class="client-proof__avatars" role="list" aria-label={proof.label}>
+    <li class="client-proof__person" style="--proof-avatar-layer: 0" aria-hidden="true">
+      <span class="client-proof__avatar client-proof__avatar--brand">
+        <Logo variant="mark" label="" class="client-proof__mark" />
+      </span>
+    </li>
+    {people.map((person, index) => (
+      <li class="client-proof__person" style={`--proof-avatar-layer: ${index + 1}`} data-proof-person>
+        <button
+          type="button"
+          class="client-proof__avatar"
+          aria-label={person.name}
+          aria-expanded="false"
+          aria-controls={`${id}-person-${index}`}
+        >
+          {person.photo ? (
+            <Image src={person.photo} alt="" widths={[80, 160]} sizes="2.5rem" class="client-proof__photo" />
+          ) : (
+            <span aria-hidden="true">{initials(person.name)}</span>
+          )}
+        </button>
+
+        <div class="client-proof__card" id={`${id}-person-${index}`}>
+          <p class="client-proof__card-head">
+            <span class="client-proof__card-name">{person.name}</span>
+            <a
+              class="client-proof__card-link"
+              href={person.linkedin}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label={`${person.name} ${proof.linkedin}`}
+            >
+              <Icon name="linkedin" size={16} />
+            </a>
+          </p>
+          <p class="client-proof__card-role">
+            {person.position}, {person.company}
+          </p>
+        </div>
+      </li>
+    ))}
+  </ul>
+  <a
+    class="client-proof__rating"
+    href={proof.rating.href}
+    target="_blank"
+    rel="noopener noreferrer"
+    aria-label={proof.rating.label}
+  >
+    <span class="client-proof__score">
+      <span class="client-proof__stars">
+        {Array.from({ length: proof.rating.outOf }, () => (
+          <Icon name="star" size={14} />
+        ))}
+      </span>
+      {proof.rating.score}
+    </span>
+    <span class="client-proof__source">
+      <span class="client-proof__reviews">{proof.rating.reviews}</span>
+      <span
+        class="client-proof__platform"
+        style={`--proof-platform: url(${proof.rating.logo}); --proof-platform-ratio: ${proof.rating.ratio}`}
+        aria-hidden="true"
+      ></span>
+    </span>
+  </a>
+</div>
+
+<script>
+  import { initClientProof } from '../../scripts/client-proof';
+  initClientProof();
+</script>
+
+<style>
+  .client-proof {
+    /* Avatar stack: each circle, how far it tucks under the one before, and
+       the narrow ring (in the surface's colour) that separates them */
+    --proof-avatar-size: 2.5rem;
+    --proof-avatar-overlap: -0.625rem;
+    --proof-avatar-ring: var(--border-width);
+    --proof-avatar-ring-color: var(--color-bg-subtle);
+    --proof-avatar-mark: 1.125rem;
+    /* Rating lines: stacked under the avatars, or on one row */
+    --proof-rating-direction: column;
+    --proof-rating-align: flex-start;
+    /* Fiverr wordmark height beside "250+ reviews on" */
+    --proof-platform-height: 0.875rem;
+    /* How far a hovered avatar slides right */
+    --proof-avatar-nudge: 0.375rem;
+    /* Person card: its width, the gap down to the avatar, the arrow's size,
+       how far the card reaches past the avatar's outer edge (so the arrow
+       sits clear of the card's rounded corner and the LinkedIn icon), and
+       where the arrow sits (always under the avatar's centre) */
+    --proof-card-width: 14rem;
+    --proof-card-gap: 0.875rem;
+    --proof-card-arrow: 0.75rem;
+    --proof-card-shift: var(--space-m);
+    --proof-card-arrow-offset: calc(
+      (var(--proof-avatar-size) - var(--proof-card-arrow)) / 2 + var(--proof-card-shift)
+    );
+    /* The card grows leftward from the avatar */
+    --proof-card-left: auto;
+    --proof-card-right: calc(var(--proof-card-shift) * -1);
+    --proof-card-arrow-left: auto;
+    --proof-card-arrow-right: var(--proof-card-arrow-offset);
+
+    display: grid;
+    justify-items: start;
+    gap: var(--space-2xs);
+  }
+
+  /* On the blue hero the ring is the hero's white text colour */
+  .client-proof--inverse {
+    --proof-avatar-ring-color: var(--color-hero-text);
+  }
+
+  /* The card grows rightward from the avatar */
+  .client-proof--cards-right {
+    --proof-card-left: calc(var(--proof-card-shift) * -1);
+    --proof-card-right: auto;
+    --proof-card-arrow-left: var(--proof-card-arrow-offset);
+    --proof-card-arrow-right: auto;
+  }
+
+  .client-proof__avatars {
+    display: flex;
+  }
+
+  /* Stacked from the left: each one a layer below the one before. The
+     active one (hovered, focused or opened) slides right, keeping its
+     layer, and shows its card */
+  .client-proof__person {
+    --proof-person-shift: 0;
+    --proof-card-visibility: hidden;
+    --proof-card-opacity: 0;
+    --proof-card-lift: var(--space-2xs);
+
+    position: relative;
+    z-index: calc(var(--z-raised) - var(--proof-avatar-layer));
+    transform: translateX(var(--proof-person-shift));
+    transition: transform var(--duration-base) var(--ease-out);
+  }
+
+  .client-proof__person[data-open],
+  .client-proof__person:has(:focus-visible):not([data-dismissed]) {
+    --proof-person-shift: var(--proof-avatar-nudge);
+    --proof-card-visibility: visible;
+    --proof-card-opacity: 1;
+    --proof-card-lift: 0;
+  }
+
+  @media (hover: hover) {
+    .client-proof__person:hover:not([data-dismissed]) {
+      --proof-person-shift: var(--proof-avatar-nudge);
+      --proof-card-visibility: visible;
+      --proof-card-opacity: 1;
+      --proof-card-lift: 0;
+    }
+  }
+
+  /* Each one tucks under the one before it */
+  .client-proof__person + .client-proof__person {
+    margin-left: var(--proof-avatar-overlap);
+  }
+
+  .client-proof__avatar {
+    display: grid;
+    place-items: center;
+    width: var(--proof-avatar-size);
+    height: var(--proof-avatar-size);
+    overflow: hidden;
+    border-radius: var(--radius-pill);
+    background-color: var(--color-bg-inverse);
+    box-shadow: 0 0 0 var(--proof-avatar-ring) var(--proof-avatar-ring-color);
+    color: var(--color-text-inverse);
+    font-size: var(--font-size-eyebrow);
+    font-weight: var(--font-weight-medium);
+  }
+
+  .client-proof__avatar--brand {
+    background-color: var(--color-accent);
+  }
+
+  .client-proof__avatar :global(.client-proof__mark) {
+    --logo-height: var(--proof-avatar-mark);
+    --logo-color: var(--color-text-inverse);
+  }
+
+  .client-proof__avatar :global(.client-proof__photo) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  /* Person card: a white speech bubble above the avatar, its arrow pointing
+     down at the person */
+  .client-proof__card {
+    position: absolute;
+    bottom: calc(100% + var(--proof-card-gap));
+    left: var(--proof-card-left);
+    right: var(--proof-card-right);
+    display: grid;
+    gap: var(--space-3xs);
+    width: var(--proof-card-width);
+    padding: var(--space-s);
+    border-radius: var(--radius-md);
+    background-color: var(--color-surface);
+    box-shadow: var(--shadow-lg);
+    color: var(--color-text-strong);
+    text-align: left;
+    visibility: var(--proof-card-visibility);
+    opacity: var(--proof-card-opacity);
+    transform: translateY(var(--proof-card-lift));
+    transition:
+      opacity var(--duration-fast) var(--ease-out),
+      transform var(--duration-base) var(--ease-out),
+      visibility var(--duration-fast);
+  }
+
+  /* Keeps the hover alive while the pointer crosses the gap to the card */
+  .client-proof__card::before {
+    content: '';
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    height: var(--proof-card-gap);
+  }
+
+  .client-proof__card::after {
+    content: '';
+    position: absolute;
+    top: 100%;
+    left: var(--proof-card-arrow-left);
+    right: var(--proof-card-arrow-right);
+    width: var(--proof-card-arrow);
+    height: var(--proof-card-arrow);
+    background-color: inherit;
+    transform: translateY(-50%) rotate(45deg);
+  }
+
+  .client-proof__card-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-xs);
+  }
+
+  .client-proof__card-name {
+    font-size: var(--font-size-body);
+    font-weight: var(--font-weight-medium);
+    line-height: var(--line-height-heading);
+  }
+
+  /* LinkedIn in ink, never in its brand blue */
+  .client-proof__card-link {
+    display: grid;
+    place-items: center;
+    color: var(--color-text-strong);
+    transition: color var(--duration-fast) var(--ease-out);
+  }
+
+  .client-proof__card-link:hover {
+    color: var(--color-text-muted);
+  }
+
+  .client-proof__card-role {
+    color: var(--color-text-muted);
+    font-size: var(--font-size-small);
+    line-height: var(--line-height-heading);
+  }
+
+  /* Rating: stars and score, then "250+ reviews on" (always underlined)
+     and the Fiverr wordmark; the whole block links to the profile */
+  .client-proof__rating {
+    display: flex;
+    flex-direction: var(--proof-rating-direction);
+    flex-wrap: wrap;
+    align-items: var(--proof-rating-align);
+    gap: var(--space-3xs) var(--space-xs);
+    color: inherit;
+    font-size: var(--paragraph-size-sm);
+    font-weight: var(--font-weight-regular);
+    text-decoration: none;
+  }
+
+  .client-proof__score {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2xs);
+    font-weight: var(--font-weight-medium);
+  }
+
+  .client-proof__stars {
+    display: flex;
+    color: var(--color-rating-star);
+  }
+
+  .client-proof__source {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2xs);
+  }
+
+  .client-proof__reviews {
+    text-decoration: underline;
+    text-underline-offset: var(--space-3xs);
+  }
+
+  /* The Fiverr wordmark in the text colour (white on the hero, ink on light
+     sections), drawn through a mask */
+  .client-proof__platform {
+    display: block;
+    height: var(--proof-platform-height);
+    aspect-ratio: var(--proof-platform-ratio);
+    background-color: currentColor;
+    mask: var(--proof-platform) center / contain no-repeat;
+  }
+</style>

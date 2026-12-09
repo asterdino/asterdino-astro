@@ -1,17 +1,18 @@
 /**
- * Person cards in the hero's avatar stack.
+ * Person cards in the client proof's avatar stack (components/ui/ClientProof.astro,
+ * in the hero and the contact section).
  *
- * Markup: each [data-hero-person] holds a button (aria-controls → its card).
+ * Markup: each [data-proof-person] holds a button (aria-controls → its card).
  * CSS opens the card on hover (pointer devices) and on keyboard focus; this
  * adds what CSS can't:
  *  - A click or tap on the avatar pins the card open (data-open), which is
  *    how phones open it. Opening one closes the others; a click elsewhere
- *    closes them all.
+ *    closes them all (across every stack on the page).
  *  - Escape closes the open card and hides a hovered or focused one
  *    (data-dismissed) until the pointer or focus leaves that person.
  */
-export function initHeroPeople(): void {
-  const people = [...document.querySelectorAll<HTMLElement>('[data-hero-person]')];
+export function initClientProof(): void {
+  const people = [...document.querySelectorAll<HTMLElement>('[data-proof-person]')];
   if (!people.length || people[0].dataset.ready) return;
 
   const setOpen = (person: HTMLElement, open: boolean) => {

@@ -3,7 +3,9 @@
  *  - desktop dropdowns open on hover (fine pointers) and on click/keyboard
  *  - Escape / outside click closes menus
  *  - mobile panel toggle
- *  - hides while scrolling down, reappears when scrolling up
+ *  - hides while scrolling down, reappears when scrolling up; on the
+ *    collapsed header (≤ 1180px) it comes back on a white bar (`is-solid`),
+ *    always in its light theme, and the bar fades away again at the very top
  *  - `is-on-dark` while a `[data-header-dark]` section sits behind the
  *    header (Section.astro marks every dark or brand section; the footer
  *    is marked too), so the logo, nav and menu toggle turn white; the CTA
@@ -12,6 +14,8 @@
 const HOVER_CLOSE_DELAY = 160;
 const SCROLL_HIDE_THRESHOLD = 140;
 const SCROLL_DELTA = 6;
+/** Below this, the page counts as "at the top" */
+const SCROLL_TOP = 10;
 
 export function initHeader(): void {
   const header = document.querySelector<HTMLElement>('[data-header]');
@@ -131,8 +135,10 @@ function initMobileNav(header: HTMLElement): void {
 function initScrollState(header: HTMLElement): void {
   const darkSections = Array.from(document.querySelectorAll<HTMLElement>('[data-header-dark]'));
   const actions = header.querySelector<HTMLElement>('[data-header-actions]');
+  const collapsed = window.matchMedia('(max-width: 1180px)');
   let lastY = window.scrollY;
   let ticking = false;
+  let solid = false;
 
   const update = () => {
     const y = window.scrollY;
@@ -140,18 +146,26 @@ function initScrollState(header: HTMLElement): void {
     const menuOpen =
       header.classList.contains('is-menu-open') || header.querySelector('[aria-expanded="true"]') !== null;
 
-    header.classList.toggle('is-scrolled', y > 10);
-    const behind = darkSectionBehind(header, darkSections);
-    header.classList.toggle('is-on-dark', Boolean(behind));
-    // The CTA takes the surface of the section behind it (the hero is
-    // "brand"), so it is black over the hero and accent elsewhere
-    if (actions) actions.dataset.surface = behind?.dataset.surface ?? 'light';
+    header.classList.toggle('is-scrolled', y > SCROLL_TOP);
 
     if (Math.abs(delta) > SCROLL_DELTA) {
       const hide = delta > 0 && y > SCROLL_HIDE_THRESHOLD && !menuOpen;
       header.classList.toggle('is-hidden', hide);
+      // White bar while scrolling up; kept while sliding away so it never
+      // fades mid-slide, dropped when scrolling down near the top
+      if (delta < 0) solid = true;
+      else if (!hide) solid = false;
       lastY = y;
     }
+    if (y <= SCROLL_TOP || !collapsed.matches) solid = false;
+    header.classList.toggle('is-solid', solid);
+
+    // On the white bar the header keeps its light theme
+    const behind = solid ? undefined : darkSectionBehind(header, darkSections);
+    header.classList.toggle('is-on-dark', Boolean(behind));
+    // The CTA takes the surface of the section behind it (the hero is
+    // "brand"), so it is black over the hero and accent elsewhere
+    if (actions) actions.dataset.surface = behind?.dataset.surface ?? 'light';
     ticking = false;
   };
 

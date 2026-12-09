@@ -1,7 +1,10 @@
 ---
 /**
  * Full-width header: logo left, glass nav pill centred, CTA right. Desktop
- * dropdowns / mega menu and a mobile panel.
+ * dropdowns / mega menu and a mobile panel. Collapsed (≤ 1180px) the CTA
+ * sits before a round menu toggle whose three bars morph into an X; on
+ * phones the CTA is the small size. Scrolling up there brings the header
+ * back on a white bar (.is-solid).
  * Behaviour (hover/click/keyboard menus, hide-on-scroll) lives in
  * `src/scripts/header.ts`.
  */
@@ -112,6 +115,9 @@ import { navigation, site } from '../../data/site';
         <Button href={site.primaryCta.href} class="site-header__cta">
           {site.primaryCta.label}
         </Button>
+        <Button href={site.primaryCta.href} size="sm" class="site-header__cta site-header__cta--compact">
+          {site.primaryCta.label}
+        </Button>
         <button
           class="site-header__toggle"
           type="button"
@@ -120,8 +126,11 @@ import { navigation, site } from '../../data/site';
           aria-label="Open menu"
           data-mobile-toggle
         >
-          <Icon name="menu" size={24} class="site-header__toggle-open" />
-          <Icon name="close" size={24} class="site-header__toggle-close" />
+          <span class="site-header__lines" aria-hidden="true">
+            <span class="site-header__line site-header__line--top"></span>
+            <span class="site-header__line site-header__line--middle"></span>
+            <span class="site-header__line site-header__line--bottom"></span>
+          </span>
         </button>
       </div>
     </div>
@@ -186,6 +195,20 @@ import { navigation, site } from '../../data/site';
     z-index: var(--z-header);
     padding: var(--space-2xs) var(--container-gutter);
     transition: transform var(--duration-slow) var(--ease-out);
+  }
+
+  .site-header.is-ready {
+    transition:
+      transform var(--duration-slow) var(--ease-out),
+      background-color var(--duration-base) var(--ease-standard),
+      box-shadow var(--duration-base) var(--ease-standard);
+  }
+
+  /* Scrolling up on the collapsed header: a white bar with a hairline and a
+     soft shadow under it (header.ts sets .is-solid only at ≤ 1180px) */
+  .site-header.is-solid {
+    background-color: var(--color-surface);
+    box-shadow: var(--shadow-card), var(--shadow-sm);
   }
 
   .site-header.is-hidden {
@@ -264,31 +287,142 @@ import { navigation, site } from '../../data/site';
     gap: var(--space-2xs);
   }
 
+  /* Menu toggle: a 40px glass circle, the same height as the small CTA
+     beside it, with three hairline bars of staggered length. Hovering
+     draws them out to full length one after another. Opening is two
+     beats: the outer bars glide together as the middle one shrinks away,
+     then they turn into an X with a slight overshoot. Closing plays the
+     beats the other way: they turn back level, then part, settling with a
+     touch of spring. */
   .site-header__toggle {
+    --toggle-size: var(--button-sm-height);
+    --toggle-bars-width: 1.125rem; /* 18px */
+    --toggle-bar-thickness: 0.09375rem; /* 1.5px */
+    --toggle-bar-gap: 0.3125rem; /* 5px, centre to centre */
+    /* Resting lengths, as a share of the bars' width */
+    --toggle-middle-length: 55%;
+    --toggle-bottom-length: 78%;
+    --toggle-glide-time: 260ms;
+    --toggle-turn-time: 520ms;
+    --toggle-beat: 200ms;
+    --toggle-stagger: 45ms;
+    --toggle-glide-ease: var(--ease-in-out);
+    --toggle-turn-ease: cubic-bezier(0.34, 1.45, 0.64, 1);
+
     display: none;
+    flex-shrink: 0;
     align-items: center;
     justify-content: center;
-    width: var(--icon-button-size);
-    height: var(--icon-button-size);
+    width: var(--toggle-size);
+    height: var(--toggle-size);
+    border: var(--border-width) solid var(--color-border-glass);
     border-radius: var(--radius-pill);
+    background-color: var(--color-surface-glass-soft);
+    backdrop-filter: blur(var(--blur-glass));
     color: var(--color-text);
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
   }
 
   .site-header.is-ready .site-header__toggle {
-    transition: color var(--duration-base) var(--ease-standard);
+    transition:
+      color var(--duration-base) var(--ease-standard),
+      border-color var(--duration-base) var(--ease-standard),
+      background-color var(--duration-base) var(--ease-standard);
+  }
+
+  /* Same edges as the nav pill: a hairline over white, soft white over dark */
+  .site-header.is-scrolled .site-header__toggle {
+    border-color: var(--color-border);
   }
 
   .site-header.is-on-dark .site-header__toggle {
     color: var(--color-text-inverse);
+    border-color: var(--color-border-inverse);
+    background-color: var(--color-surface-inverse-glass);
   }
 
-  .site-header__toggle :global(.site-header__toggle-close),
-  .site-header__toggle[aria-expanded='true'] :global(.site-header__toggle-open) {
-    display: none;
+  .site-header__toggle:focus-visible {
+    outline: var(--focus-ring);
+    outline-offset: var(--focus-ring-offset);
   }
 
-  .site-header__toggle[aria-expanded='true'] :global(.site-header__toggle-close) {
-    display: block;
+  .site-header__lines {
+    position: relative;
+    width: var(--toggle-bars-width);
+    height: calc(var(--toggle-bar-gap) * 2 + var(--toggle-bar-thickness));
+  }
+
+  .site-header__line {
+    /* Closed: lengths and parting glide back after the X has turned level */
+    --_length: 100%;
+    --_shift: 0;
+    --_turn: 0deg;
+    --_delay: 0ms;
+    --_glide: var(--toggle-glide-time) var(--toggle-turn-ease) calc(var(--toggle-beat) + var(--_delay));
+    --_turn-t: var(--toggle-glide-time) var(--toggle-glide-ease) 0ms;
+
+    position: absolute;
+    top: 50%;
+    left: 0;
+    width: var(--_length);
+    height: var(--toggle-bar-thickness);
+    margin-top: calc(var(--toggle-bar-thickness) / -2);
+    border-radius: var(--radius-pill);
+    background-color: currentColor;
+    translate: 0 var(--_shift);
+    rotate: var(--_turn);
+    transition:
+      width var(--_glide),
+      translate var(--_glide),
+      rotate var(--_turn-t),
+      scale var(--_glide),
+      opacity var(--_glide);
+  }
+
+  .site-header__line--top {
+    --_shift: calc(var(--toggle-bar-gap) * -1);
+  }
+
+  .site-header__line--middle {
+    --_length: var(--toggle-middle-length);
+    --_delay: var(--toggle-stagger);
+  }
+
+  .site-header__line--bottom {
+    --_length: var(--toggle-bottom-length);
+    --_shift: var(--toggle-bar-gap);
+    --_delay: calc(var(--toggle-stagger) * 2);
+  }
+
+  /* Hover: the bars draw out to full length, one after another */
+  @media (hover: hover) and (pointer: fine) {
+    .site-header__toggle:hover .site-header__line {
+      --_length: 100%;
+      --_glide: var(--toggle-glide-time) var(--toggle-glide-ease) var(--_delay);
+    }
+  }
+
+  /* Open: the outer bars glide to the centre at full length and the middle
+     one shrinks away, then they turn into the X */
+  .site-header__toggle[aria-expanded='true'] .site-header__line {
+    --_length: 100%;
+    --_shift: 0;
+    --_glide: var(--toggle-glide-time) var(--toggle-glide-ease) 0ms;
+    --_turn-t: var(--toggle-turn-time) var(--toggle-turn-ease) var(--toggle-beat);
+  }
+
+  .site-header__toggle[aria-expanded='true'] .site-header__line--top {
+    --_turn: 45deg;
+  }
+
+  .site-header__toggle[aria-expanded='true'] .site-header__line--bottom {
+    --_turn: -45deg;
+  }
+
+  .site-header__toggle[aria-expanded='true'] .site-header__line--middle {
+    opacity: 0;
+    scale: 0 1;
   }
 
   /* ----------------------------------------------------------------------
@@ -627,6 +761,11 @@ import { navigation, site } from '../../data/site';
     }
   }
 
+  /* The small CTA only shows on phones, in place of the full one */
+  .site-header :global(.site-header__cta--compact) {
+    display: none;
+  }
+
   @media (max-width: 767px) {
     .site-header {
       --header-logo-height: 1.25rem;
@@ -634,6 +773,10 @@ import { navigation, site } from '../../data/site';
 
     .site-header :global(.site-header__cta) {
       display: none;
+    }
+
+    .site-header :global(.site-header__cta--compact) {
+      display: inline-flex;
     }
   }
 </style>

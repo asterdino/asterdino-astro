@@ -755,14 +755,24 @@ export const techStack = {
    --------------------------------------------------------------------------- */
 export const contact = {
   eyebrow: 'Get started',
-  title: 'Talk to an expert, not sales',
+  title: 'Talk to an expert, not sales.',
   callText:
-    '30 minutes to explore your goals. No pitch, no pressure—just a focused conversation about your website.',
+    '30 minutes to explore what’s possible for your business. Bring us a challenge, an idea or a website that needs work. We’ll bring an honest perspective, practical ideas and a clear sense of what to do next.',
   benefits: [
-    'Identify quick wins on your current site',
-    'Discuss scope, stack and integrations',
-    'Get a ballpark timeline and budget',
+    'Identify opportunities to improve your current website',
+    'Explore the right approach, technology and integrations',
+    'Understand potential timelines, costs and priorities',
   ],
+  /** Under the benefits: what happens once the form is sent, as three stops
+   *  on a dashed path, each with its icon */
+  next: {
+    title: 'What happens next',
+    steps: [
+      { icon: 'send', text: 'A personal reply within one business day' },
+      { icon: 'messages', text: '30 minutes of honest, expert input' },
+      { icon: 'file-text', text: 'A clear scope, timeline & fixed quote' },
+    ] satisfies { icon: IconName; text: string }[],
+  },
   /* The form card. Its service pills are the category labels of `services` above. */
   form: {
     fields: {
@@ -785,7 +795,7 @@ export const contact = {
     ],
     budgets: ['<$2k', '$2k–$5k', '$5k–$10k', '$10k–$20k', 'Not sure'],
     attach: {
-      title: 'Attach a brief, mockup or idea',
+      title: 'Attachments (optional)',
       hint: 'Optional · up to 3 files, 10 MB total · PDF, Office, images or ZIP',
       remove: 'Remove',
       maxFiles: 3,

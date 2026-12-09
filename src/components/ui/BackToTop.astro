@@ -1,0 +1,138 @@
+---
+/**
+ * Back to top: a round 40px button fixed at the bottom right of every page,
+ * filled with water. It appears once the visitor has scrolled a third of the
+ * screen's height.
+ *  - the water level is how far down the page the visitor is: empty at the
+ *    top, brim-full at the foot
+ *  - scrolling rocks it like a glass moved gently: one soft curve that tips
+ *    and sways back level in a few easy swings
+ *  - two waves: a pale one behind (--color-accent-muted) and the accent in
+ *    front; the arrow turns white where the front wave covers it
+ * The waves are clip-path shapes drawn by scripts/back-to-top.ts. With
+ * reduced motion the level still follows the page, without the sloshing.
+ * Rendered once, by BaseLayout.
+ */
+import Icon from './Icon.astro';
+---
+
+<button type="button" class="back-to-top" aria-label="Back to top" data-back-to-top>
+  <span class="back-to-top__water back-to-top__water--back" data-back-to-top-wave="back"></span>
+  <span class="back-to-top__arrow">
+    <Icon name="arrow-up" size={16} />
+  </span>
+  <span class="back-to-top__water back-to-top__water--front" data-back-to-top-wave="front">
+    <span class="back-to-top__arrow back-to-top__arrow--on-water">
+      <Icon name="arrow-up" size={16} />
+    </span>
+  </span>
+</button>
+
+<script>
+  import { initBackToTop } from '../../scripts/back-to-top';
+  initBackToTop();
+</script>
+
+<style>
+  .back-to-top {
+    /* 40px circle, 30px in from the corner; closer on phones */
+    --back-to-top-size: 2.5rem;
+    --back-to-top-inset: var(--space-l);
+    /* Hidden: a little lower and smaller */
+    --back-to-top-hidden-shift: var(--space-s);
+    --back-to-top-hidden-scale: 0.8;
+    /* Hover: the arrows rise */
+    --back-to-top-arrow-lift: calc(var(--space-3xs) * -1);
+
+    position: fixed;
+    right: max(var(--back-to-top-inset), env(safe-area-inset-right));
+    bottom: max(var(--back-to-top-inset), env(safe-area-inset-bottom));
+    z-index: var(--z-sticky);
+    display: block;
+    width: var(--back-to-top-size);
+    height: var(--back-to-top-size);
+    padding: 0;
+    overflow: hidden;
+    color: var(--color-text-strong);
+    cursor: pointer;
+    background-color: var(--color-surface);
+    border: var(--border-thin);
+    border-radius: var(--radius-pill);
+    box-shadow: var(--shadow-md);
+    /* Isolate the clip and stacking from the page */
+    isolation: isolate;
+    opacity: 0;
+    visibility: hidden;
+    translate: 0 var(--back-to-top-hidden-shift);
+    scale: var(--back-to-top-hidden-scale);
+    transition:
+      opacity var(--duration-base) var(--ease-out),
+      translate var(--duration-base) var(--ease-out),
+      scale var(--duration-base) var(--ease-out),
+      box-shadow var(--duration-fast) var(--ease-standard),
+      visibility 0s linear var(--duration-base);
+  }
+
+  .back-to-top[data-visible] {
+    opacity: 1;
+    visibility: visible;
+    translate: 0 0;
+    scale: 1;
+    transition:
+      opacity var(--duration-base) var(--ease-out),
+      translate var(--duration-slow) var(--ease-spring),
+      scale var(--duration-slow) var(--ease-spring),
+      box-shadow var(--duration-fast) var(--ease-standard),
+      visibility 0s linear 0s;
+  }
+
+  .back-to-top:hover {
+    box-shadow: var(--shadow-lg);
+  }
+
+  .back-to-top:focus-visible {
+    outline: var(--focus-ring);
+    outline-offset: var(--focus-ring-offset);
+  }
+
+  /* A water layer covers the whole circle; its clip-path is the wave */
+  .back-to-top__water {
+    position: absolute;
+    inset: 0;
+    /* Empty until the script draws the first wave */
+    clip-path: inset(100% 0 0 0);
+  }
+
+  .back-to-top__water--back {
+    background-color: var(--color-accent-muted);
+  }
+
+  .back-to-top__water--front {
+    color: var(--color-on-accent);
+    background-color: var(--color-accent);
+  }
+
+  .back-to-top__arrow {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    transition: translate var(--duration-fast) var(--ease-out);
+  }
+
+  .back-to-top:hover .back-to-top__arrow,
+  .back-to-top:focus-visible .back-to-top__arrow {
+    translate: 0 var(--back-to-top-arrow-lift);
+  }
+
+  /* Hidden without JavaScript: nothing would show it or scroll */
+  :global(html:not(.js)) .back-to-top {
+    display: none;
+  }
+
+  @media (max-width: 767px) {
+    .back-to-top {
+      --back-to-top-inset: var(--space-m);
+    }
+  }
+</style>

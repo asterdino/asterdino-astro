@@ -500,6 +500,13 @@
   --button-night-hover-from: var(--palette-black);
   --button-night-hover-to: var(--palette-brand-900);
   --button-night-hover-edge: var(--palette-brand-800);
+
+  /* Ice: pale blue at the bottom rising into white, with navy text (the
+     secondary's hover on the hero; the footer CTA's hover) */
+  --button-ice-text-active: var(--palette-brand-900);
+  --button-ice-hover-from: var(--palette-brand-300);
+  --button-ice-hover-to: var(--palette-white);
+  --button-ice-hover-edge: var(--palette-brand-200);
 }
 
 /* Light surfaces: accent primary, ink secondary */
@@ -544,11 +551,6 @@
    rising into navy, with white text. Secondary goes paper and hovers to
    ice: pale blue at the bottom rising into white, with navy text */
 [data-surface='brand'] {
-  --button-ice-text-active: var(--palette-brand-900);
-  --button-ice-hover-from: var(--palette-brand-300);
-  --button-ice-hover-to: var(--palette-white);
-  --button-ice-hover-edge: var(--palette-brand-200);
-
   --button-primary-bg: var(--button-snow-bg);
   --button-primary-text: var(--button-snow-text);
   --button-primary-text-active: var(--button-night-text-active);

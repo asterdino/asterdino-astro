@@ -37,6 +37,7 @@ const serviceChoices = formText.serviceOrder.map(getCategory);
             </li>
           ))}
         </ul>
+
         <div class="contact__channels">
           <a class="contact__channel" href={site.contact.phoneHref}>
             <span class="eyebrow">Call us at:</span>
@@ -46,6 +47,22 @@ const serviceChoices = formText.serviceOrder.map(getCategory);
             <span class="eyebrow">Email us:</span>
             <span class="contact__channel-value">{site.contact.email}</span>
           </a>
+        </div>
+
+        <div class="contact__next">
+          <p class="eyebrow contact__next-title" id="contact-next-title">
+            {contact.next.title}
+          </p>
+          <ol class="contact__steps" aria-labelledby="contact-next-title">
+            {contact.next.steps.map((step) => (
+              <li class="contact__step">
+                <span class="contact__step-icon" aria-hidden="true">
+                  <Icon name={step.icon} size={18} strokeWidth={1.75} />
+                </span>
+                <span class="contact__step-text">{step.text}</span>
+              </li>
+            ))}
+          </ol>
         </div>
       </div>
     </div>
@@ -223,7 +240,8 @@ const serviceChoices = formText.serviceOrder.map(getCategory);
   }
 
   /* Intro: no panel of its own, it sits straight on the section's tint.
-     Title, call text, benefits and channels stack from the top. */
+     Title, call text, benefits, the channels and what happens next stack
+     from the top. */
   .contact__intro {
     display: flex;
     flex-direction: column;
@@ -252,7 +270,7 @@ const serviceChoices = formText.serviceOrder.map(getCategory);
   .contact__benefits {
     display: grid;
     gap: var(--space-xs);
-    margin: 0 0 var(--space-xl);
+    margin: 0;
     font-size: var(--font-size-small);
     color: var(--color-text-muted);
   }
@@ -267,8 +285,94 @@ const serviceChoices = formText.serviceOrder.map(getCategory);
     color: var(--color-accent);
   }
 
+  /* What happens next: a white panel with three stops on a dashed path,
+     left to right (top to bottom on phones). Each stop is an icon in a ring;
+     the first is filled blue, where the visitor is now. */
+  .contact__next {
+    --contact-step-icon: 2.5rem;
+    --contact-step-columns: 3;
+    --contact-step-gap: var(--space-s);
+    /* Each stop: icon over its text, or beside it on phones */
+    --contact-step-direction: column;
+    --contact-step-align: flex-start;
+    /* The dash to the next stop: across from the icon's right edge to the
+       next icon, or down from the icon's bottom to the next one on phones */
+    --contact-path-top: calc(var(--contact-step-icon) / 2);
+    --contact-path-left: calc(var(--contact-step-icon) + var(--space-2xs));
+    --contact-path-right: calc(var(--space-2xs) - var(--contact-step-gap));
+    --contact-path-bottom: auto;
+    --contact-path-across: var(--border-width);
+    --contact-path-down: 0;
+
+    display: grid;
+    gap: var(--space-m);
+    margin-top: var(--space-s);
+    padding: var(--space-m);
+    border: var(--border-thin);
+    border-radius: var(--radius-md);
+    background-color: var(--color-surface);
+  }
+
+  .contact__next-title {
+    color: var(--color-text-muted);
+  }
+
+  .contact__steps {
+    display: grid;
+    grid-template-columns: repeat(var(--contact-step-columns), minmax(0, 1fr));
+    gap: var(--contact-step-gap);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .contact__step {
+    position: relative;
+    display: flex;
+    flex-direction: var(--contact-step-direction);
+    align-items: var(--contact-step-align);
+    gap: var(--space-s);
+  }
+
+  .contact__step:not(:last-child)::after {
+    content: '';
+    position: absolute;
+    top: var(--contact-path-top);
+    left: var(--contact-path-left);
+    right: var(--contact-path-right);
+    bottom: var(--contact-path-bottom);
+    border-color: var(--color-border-strong);
+    border-style: dashed;
+    border-width: var(--contact-path-across) 0 0 var(--contact-path-down);
+  }
+
+  .contact__step-icon {
+    display: grid;
+    flex-shrink: 0;
+    place-items: center;
+    width: var(--contact-step-icon);
+    aspect-ratio: 1;
+    border: var(--border-thin);
+    border-radius: var(--radius-pill);
+    background-color: var(--color-bg-subtle);
+    color: var(--color-text-strong);
+  }
+
+  .contact__step:first-child .contact__step-icon {
+    border-color: var(--color-accent);
+    background-color: var(--color-accent);
+    color: var(--color-on-accent);
+  }
+
+  .contact__step-text {
+    font-size: var(--font-size-small);
+    line-height: var(--line-height-snug);
+    color: var(--color-text-strong);
+  }
+
   .contact__channels {
     display: grid;
+    margin-top: var(--space-xl);
     grid-template-columns: repeat(2, 1fr);
     gap: var(--space-s);
   }
@@ -281,11 +385,6 @@ const serviceChoices = formText.serviceOrder.map(getCategory);
     border: var(--border-thin);
     border-radius: var(--radius-md);
     background-color: var(--color-surface);
-    transition: border-color var(--duration-base) var(--ease-standard);
-  }
-
-  .contact__channel:hover {
-    border-color: var(--color-text-strong);
   }
 
   .contact__channel .eyebrow {
@@ -665,6 +764,18 @@ const serviceChoices = formText.serviceOrder.map(getCategory);
     .form,
     .contact__channels {
       grid-template-columns: 1fr;
+    }
+
+    .contact__next {
+      --contact-step-columns: 1;
+      --contact-step-direction: row;
+      --contact-step-align: center;
+      --contact-path-top: calc(var(--contact-step-icon) + var(--space-3xs));
+      --contact-path-left: calc(var(--contact-step-icon) / 2);
+      --contact-path-right: auto;
+      --contact-path-bottom: calc(var(--space-3xs) - var(--contact-step-gap));
+      --contact-path-across: 0;
+      --contact-path-down: var(--border-width);
     }
   }
 </style>

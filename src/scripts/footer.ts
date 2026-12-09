@@ -1,9 +1,6 @@
 /**
  * Footer behaviour (Footer.astro).
  *
- * Always on:
- *   - "Back to top": scrolls to the top and moves focus to <main>
- *
  * Motion (skipped with reduced motion; runs only while the footer is near the
  * viewport), with plain rAF and the Web Animations API:
  *   - The giant wordmark (GlowWordmark.astro): its letters rise one after
@@ -49,17 +46,7 @@ const BLINK_SCALE = 0.08;
 export function initFooter(): void {
   const root = document.querySelector<HTMLElement>('[data-footer]');
   if (!root) return;
-  setupBackToTop(root);
   if (!prefersReducedMotion()) setupMark(root);
-}
-
-function setupBackToTop(root: HTMLElement): void {
-  const link = root.querySelector<HTMLAnchorElement>('[data-footer-top]');
-  link?.addEventListener('click', (event) => {
-    event.preventDefault();
-    window.scrollTo({ top: 0, behavior: prefersReducedMotion() ? 'auto' : 'smooth' });
-    document.getElementById('main')?.focus({ preventScroll: true });
-  });
 }
 
 function setupMark(root: HTMLElement): void {
