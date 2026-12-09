@@ -18,6 +18,7 @@ import Contact from '../../../components/sections/Contact.astro';
 import Faq from '../../../components/sections/Faq.astro';
 import {
   allServices,
+  serviceCard,
   getCategory,
   servicesHref,
   servicePageText,
@@ -96,13 +97,7 @@ const siblings = category.services.filter((sibling) => sibling.slug !== service.
     title={text.related.title}
     description={category.summary}
     label={`More ${category.label} services`}
-    cards={siblings.map((sibling) => ({
-      title: sibling.title,
-      description: sibling.summary,
-      icon: sibling.icon,
-      href: sibling.href,
-      image: sibling.slug,
-    }))}
+    cards={siblings.map(serviceCard)}
     more={{ label: text.related.all(category.label), href: category.href }}
   />
   <Contact selected={category.slug} />

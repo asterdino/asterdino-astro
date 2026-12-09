@@ -7,7 +7,8 @@
  * or closes only its own panel, so nothing above it moves.
  * Sits directly under the hero and fills the hero's notch with its raised tab.
  *
- * Each card (ServiceCard) links to its service page. Card photos:
+ * Each card (ServiceCard) shows the service's first few deliverables and a
+ * button to its page, labelled with the client's next step. Card photos:
  * src/assets/services/<service-slug>.jpg (see the README there); without one
  * the icon shows.
  */
@@ -18,6 +19,7 @@ import ServiceCard from '../ui/ServiceCard.astro';
 import ToggleMark from '../ui/ToggleMark.astro';
 import ClientMark from '../art/ClientMark.astro';
 import { clients, services } from '../../data/home';
+import { serviceCard } from '../../data/services';
 
 /** Each card reveals this long after the one before it */
 const STAGGER_MS = 80;
@@ -118,14 +120,7 @@ const STAGGER_MS = 80;
           >
             <Carousel label={`${category.label} services`} count={category.services.length}>
               {category.services.map((service, index) => (
-                <ServiceCard
-                  title={service.title}
-                  description={service.summary}
-                  icon={service.icon}
-                  href={service.href}
-                  image={service.slug}
-                  delay={index * STAGGER_MS}
-                />
+                <ServiceCard {...serviceCard(service)} delay={index * STAGGER_MS} />
               ))}
             </Carousel>
           </div>

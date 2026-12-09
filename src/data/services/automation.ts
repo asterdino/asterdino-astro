@@ -6,6 +6,7 @@ export const automation: CategoryContent = {
   label: 'AI & Automation',
   icon: 'bot',
   summary: 'Practical AI and automation that takes repetitive work off your team every week.',
+  action: 'Explore AI and automation',
   tagline: 'Save hours every week',
   seo: {
     title: 'AI Automation & Chatbot Services',
@@ -63,6 +64,7 @@ export const automation: CategoryContent = {
       title: 'AI Strategy & Consulting',
       icon: 'brain',
       summary: 'A clear, costed plan for where AI fits your business and pays off first.',
+      action: 'Map your AI plan',
       seo: {
         title: 'AI Strategy & Consulting Services',
         description:
@@ -126,6 +128,7 @@ export const automation: CategoryContent = {
       title: 'AI Agents & Chatbots',
       icon: 'bot',
       summary: 'Assistants trained on your business that answer, qualify and book around the clock.',
+      action: 'Meet your AI assistant',
       seo: {
         title: 'AI Agents & Chatbot Development',
         description:
@@ -189,6 +192,7 @@ export const automation: CategoryContent = {
       title: 'Workflow & CRM Automation',
       icon: 'workflow',
       summary: 'Your tools connected, so leads, data and follow-ups move on their own.',
+      action: 'Automate the busywork',
       seo: {
         title: 'Workflow & CRM Automation Services',
         description:
@@ -252,6 +256,7 @@ export const automation: CategoryContent = {
       title: 'AI-Powered Business Solutions',
       icon: 'sparkles',
       summary: 'Custom AI tools for documents, data and search, built into how you already work.',
+      action: 'Put AI to work',
       seo: {
         title: 'Custom AI Solutions for Business',
         description:

@@ -10,16 +10,7 @@ import SectionHeader from '../ui/SectionHeader.astro';
 import Carousel from '../ui/Carousel.astro';
 import ServiceCard from '../ui/ServiceCard.astro';
 import Button from '../ui/Button.astro';
-import type { IconName } from '../../lib/icons';
-
-interface Card {
-  title: string;
-  description: string;
-  icon: IconName;
-  href: string;
-  /** Card photo name in src/assets/services */
-  image?: string;
-}
+import type { ServiceCardContent } from '../../data/services';
 
 interface Props {
   id: string;
@@ -27,7 +18,8 @@ interface Props {
   eyebrow: string;
   title: string;
   description?: string;
-  cards: Card[];
+  /** serviceCard() / categoryCard() from src/data/services */
+  cards: ServiceCardContent[];
   layout?: 'grid' | 'carousel';
   /** The carousel's accessible name */
   label: string;

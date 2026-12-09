@@ -10,7 +10,9 @@
  * progress line, the "03 / 05" counter and the arrows. No autoplay.
  *
  * Three cards show on desktop, fewer on tablet, one with the next peeking on
- * phones.
+ * phones. The row runs on to the right screen edge; on the left it ends
+ * where the first card starts, under the title. The controls stay in the
+ * container.
  *
  * Behaviour: src/scripts/testimonials.ts (with scripts/carousel.ts).
  * Content: `testimonials` in src/data/home.ts. Avatars:
@@ -56,93 +58,95 @@ const PER_VIEW = 3;
   class="testimonials"
   aria-labelledby="testimonials-title"
 >
-  <div class="container" data-testimonials data-carousel>
-    <SectionHeader
-      id="testimonials-title"
-      eyebrow={testimonials.eyebrow}
-      title={testimonials.title}
-      description={testimonials.description}
-      display
-      wide
-    />
+  <div class="testimonials__frame">
+    <div class="container" data-testimonials data-carousel>
+      <SectionHeader
+        id="testimonials-title"
+        eyebrow={testimonials.eyebrow}
+        title={testimonials.title}
+        description={testimonials.description}
+        display
+        wide
+      />
 
-    <ul
-      class="testimonials__track"
-      role="list"
-      aria-label={labels.list}
-      tabindex="0"
-      data-carousel-track
-      data-reveal
-    >
-      {items.map((item, index) => {
-        const mark = markFor(item.company);
-        const platform = platformFor(item.source);
-        const photo = findImage('testimonials', item.name);
-        return (
-          <li class="testimonial" data-front={index === 0 ? '' : undefined}>
-            <figure class="testimonial__figure">
-              <div class="testimonial__head">
-                {mark && <ClientMark name={item.company} mark={mark} />}
-                <p class="testimonial__source">
-                  {labels.source}
-                  {platform ? (
-                    <>
-                      <span
-                        class="testimonial__platform"
-                        style={`--platform-logo: url(${platform.logo}); --platform-ratio: ${platform.ratio}`}
-                        aria-hidden="true"
-                      />
-                      <span class="visually-hidden">{item.source}</span>
-                    </>
+      <ul
+        class="testimonials__track"
+        role="list"
+        aria-label={labels.list}
+        tabindex="0"
+        data-carousel-track
+        data-reveal
+      >
+        {items.map((item, index) => {
+          const mark = markFor(item.company);
+          const platform = platformFor(item.source);
+          const photo = findImage('testimonials', item.name);
+          return (
+            <li class="testimonial" data-front={index === 0 ? '' : undefined}>
+              <figure class="testimonial__figure">
+                <div class="testimonial__head">
+                  {mark && <ClientMark name={item.company} mark={mark} />}
+                  <p class="testimonial__source">
+                    {labels.source}
+                    {platform ? (
+                      <>
+                        <span
+                          class="testimonial__platform"
+                          style={`--platform-logo: url(${platform.logo}); --platform-ratio: ${platform.ratio}`}
+                          aria-hidden="true"
+                        />
+                        <span class="visually-hidden">{item.source}</span>
+                      </>
+                    ) : (
+                      item.source
+                    )}
+                  </p>
+                </div>
+
+                <blockquote class="testimonial__quote">
+                  <p>
+                    “
+                    {quoteParts(item.quote).map((part, partIndex) =>
+                      partIndex % 2 ? <strong>{part}</strong> : part,
+                    )}
+                    ”
+                  </p>
+                </blockquote>
+
+                <figcaption class="testimonial__author">
+                  {photo ? (
+                    <Image
+                      src={photo}
+                      alt=""
+                      widths={[96, 192]}
+                      sizes="3rem"
+                      loading="lazy"
+                      class="testimonial__avatar"
+                    />
                   ) : (
-                    item.source
+                    <span class="testimonial__avatar" aria-hidden="true">
+                      {initials(item.name)}
+                    </span>
                   )}
-                </p>
-              </div>
-
-              <blockquote class="testimonial__quote">
-                <p>
-                  “
-                  {quoteParts(item.quote).map((part, partIndex) =>
-                    partIndex % 2 ? <strong>{part}</strong> : part,
-                  )}
-                  ”
-                </p>
-              </blockquote>
-
-              <figcaption class="testimonial__author">
-                {photo ? (
-                  <Image
-                    src={photo}
-                    alt=""
-                    widths={[96, 192]}
-                    sizes="3rem"
-                    loading="lazy"
-                    class="testimonial__avatar"
-                  />
-                ) : (
-                  <span class="testimonial__avatar" aria-hidden="true">
-                    {initials(item.name)}
+                  <span class="testimonial__person">
+                    <span class="testimonial__name">
+                      {item.name}
+                      <VerifiedBadge />
+                    </span>
+                    <span class="testimonial__role">{item.role}</span>
                   </span>
-                )}
-                <span class="testimonial__person">
-                  <span class="testimonial__name">
-                    {item.name}
-                    <VerifiedBadge />
-                  </span>
-                  <span class="testimonial__role">{item.role}</span>
-                </span>
-                <time class="testimonial__date" datetime={item.date}>
-                  {formatDate(item.date)}
-                </time>
-              </figcaption>
-            </figure>
-          </li>
-        );
-      })}
-    </ul>
+                  <time class="testimonial__date" datetime={item.date}>
+                    {formatDate(item.date)}
+                  </time>
+                </figcaption>
+              </figure>
+            </li>
+          );
+        })}
+      </ul>
 
-    <CarouselControls count={count} visible={PER_VIEW} previous={labels.previous} next={labels.next} />
+      <CarouselControls count={count} visible={PER_VIEW} previous={labels.previous} next={labels.next} />
+    </div>
   </div>
 </Section>
 
@@ -157,8 +161,14 @@ const PER_VIEW = 3;
        desktop value in step with PER_VIEW above. */
     --testimonials-per-view: 3;
     --testimonials-gap: var(--space-s);
+    /* The container's content width, and the room from it to the right
+       screen edge, both from the section's width (100cqi on
+       .testimonials__frame) */
+    --testimonials-row: min(var(--container-max), 100cqi - var(--container-gutter) * 2);
+    --testimonials-bleed: calc((100cqi - var(--testimonials-row)) / 2);
     --testimonials-card-width: calc(
-      (100% - (var(--testimonials-per-view) - 1) * var(--testimonials-gap)) / var(--testimonials-per-view)
+      (var(--testimonials-row) - (var(--testimonials-per-view) - 1) * var(--testimonials-gap)) /
+        var(--testimonials-per-view)
     );
     --testimonials-card-height: 24rem;
     --testimonials-figure-gap: var(--space-l);
@@ -172,13 +182,26 @@ const PER_VIEW = 3;
     --testimonials-grain: 0.5;
   }
 
-  /* Row ---------------------------------------------------------------------- */
+  /* Measures the section's width for the row (container query units), so
+     the row can reach the screen edge without 100vw and its scrollbar */
+  .testimonials__frame {
+    container-type: inline-size;
+  }
+
+  /* Row ----------------------------------------------------------------------
+     Wider than the container by the bleed on the right only: cards run on
+     to the right screen edge, while on the left they disappear where the
+     first card starts, under the title. At the end of the row the last card
+     rests at the container's right edge. */
   .testimonials__track {
     /* Containing block for the cards' visually-hidden text, so it stays
        inside the scroll area instead of widening the page */
     position: relative;
     display: flex;
     gap: var(--testimonials-gap);
+    margin-inline-end: calc(var(--testimonials-bleed) * -1);
+    padding-inline-end: var(--testimonials-bleed);
+    scroll-padding-inline-end: var(--testimonials-bleed);
     overflow-x: auto;
     overscroll-behavior-x: contain;
     scroll-snap-type: x mandatory;
@@ -405,7 +428,7 @@ const PER_VIEW = 3;
     }
   }
 
-  /* Phones: one card with the next peeking; the row runs to the screen edges */
+  /* Phones: one card with the next peeking */
   @media (max-width: 767px) {
     .testimonials {
       --testimonials-per-view: 1.12;
@@ -413,12 +436,6 @@ const PER_VIEW = 3;
       --testimonials-card-height: 22rem;
       --testimonials-figure-gap: var(--space-m);
       --testimonials-avatar-size: 2.5rem;
-    }
-
-    .testimonials__track {
-      margin-inline: calc(var(--container-gutter) * -1);
-      padding-inline: var(--container-gutter);
-      scroll-padding-inline: var(--container-gutter);
     }
   }
 

@@ -6,6 +6,7 @@ export const brand: CategoryContent = {
   label: 'Brand & Creative',
   icon: 'pen',
   summary: 'Brand strategy, identity and visuals that make you instantly recognisable.',
+  action: 'Explore brand and creative',
   tagline: 'Look unmistakable',
   seo: {
     title: 'Branding & Visual Identity Services',
@@ -63,6 +64,7 @@ export const brand: CategoryContent = {
       title: 'Brand Strategy & Positioning',
       icon: 'target',
       summary: 'Positioning, messaging and personality that set you apart from day one.',
+      action: 'Sharpen your position',
       seo: {
         title: 'Brand Strategy & Positioning Services',
         description:
@@ -126,6 +128,7 @@ export const brand: CategoryContent = {
       title: 'Logo & Visual Identity',
       icon: 'pen',
       summary: 'Logos, type and colour systems that make you instantly recognisable.',
+      action: 'Shape your identity',
       seo: {
         title: 'Logo Design & Visual Identity',
         description:
@@ -189,6 +192,7 @@ export const brand: CategoryContent = {
       title: 'Brand Guidelines',
       icon: 'book',
       summary: 'Clear rules and ready-made assets so every touchpoint stays on brand.',
+      action: 'Get your brand book',
       seo: {
         title: 'Brand Guidelines & Style Guide Design',
         description:
@@ -252,6 +256,7 @@ export const brand: CategoryContent = {
       title: 'Motion & Illustration',
       icon: 'film',
       summary: 'Animations and custom illustrations that bring your brand to life.',
+      action: 'Bring your brand to life',
       seo: {
         title: 'Motion Design & Illustration Services',
         description:

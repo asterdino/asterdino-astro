@@ -6,6 +6,7 @@ export const care: CategoryContent = {
   label: 'Care & Support',
   icon: 'shield',
   summary: 'Maintenance, upgrades and dedicated developers, long after launch.',
+  action: 'Explore care and support',
   tagline: 'Secure, fast, improving',
   seo: {
     title: 'Website Maintenance & Support Plans',
@@ -62,6 +63,7 @@ export const care: CategoryContent = {
       title: 'Web Care & Security',
       icon: 'shield',
       summary: 'Updates, backups, monitoring and security that keep your site safe and fast.',
+      action: 'Keep your site safe',
       seo: {
         title: 'Website Maintenance & Security Plans',
         description:
@@ -131,6 +133,7 @@ export const care: CategoryContent = {
       title: 'AI & Automation Support',
       icon: 'gauge',
       summary: 'Monitoring, tuning and fixes that keep your AI assistants and automations reliable.',
+      action: 'Keep your AI sharp',
       seo: {
         title: 'AI & Automation Support Services',
         description:
@@ -194,6 +197,7 @@ export const care: CategoryContent = {
       title: 'Feature Sprints & Upgrades',
       icon: 'zap',
       summary: 'Focused sprints to add features, upgrade platforms and improve what you have.',
+      action: 'Ship a new feature',
       seo: {
         title: 'Feature Sprints & Website Upgrades',
         description:
@@ -257,6 +261,7 @@ export const care: CategoryContent = {
       title: 'Dedicated Dev Retainers',
       icon: 'code',
       summary: 'A senior developer or small team on your projects every month, at a fixed cost.',
+      action: 'Get your own dev team',
       seo: {
         title: 'Dedicated Developer Retainers',
         description:

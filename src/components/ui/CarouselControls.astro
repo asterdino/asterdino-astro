@@ -64,7 +64,7 @@ const seen = Math.min(visible, count);
   /* Sizes and colours live in the custom properties below; the phone and
      inverse variants only swap values, never the rules. */
   .carousel-controls {
-    /* Dashes: off and in-view lengths (flex-basis), how they share leftover
+    /* Dashes: off and in-view lengths (width), how they share leftover
        room in the pill (flex-grow), and their thickness */
     --carousel-dot: 1rem;
     --carousel-dot-on: 1.75rem;
@@ -132,7 +132,7 @@ const seen = Math.min(visible, count);
     margin-right: var(--space-2xs);
     padding-inline: var(--space-s);
     border-radius: var(--radius-pill);
-    background-color: var(--button-outline-wash);
+    background-color: var(--carousel-disabled-bg);
     -webkit-backdrop-filter: blur(var(--blur-glass));
     backdrop-filter: blur(var(--blur-glass));
   }
@@ -142,13 +142,16 @@ const seen = Math.min(visible, count);
     --dot-basis: var(--carousel-dot);
     --dot-colour: var(--carousel-dot-track);
 
-    flex: var(--dot-grow) 0 var(--dot-basis);
+    /* A real width, not only flex-basis: Firefox sizes the pill from its
+       dashes' widths and would otherwise let them spill over the counter */
+    flex: var(--dot-grow) 0 auto;
+    width: var(--dot-basis);
     height: var(--carousel-dot-height);
     border-radius: var(--radius-pill);
     background-color: var(--dot-colour);
     transition:
       flex-grow var(--duration-slow) var(--ease-out),
-      flex-basis var(--duration-slow) var(--ease-out),
+      width var(--duration-slow) var(--ease-out),
       background-color var(--duration-slow) var(--ease-out);
   }
 

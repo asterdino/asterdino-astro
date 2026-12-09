@@ -30,6 +30,9 @@ export interface ServiceContent {
   icon: IconName;
   /** One line for cards and lists */
   summary: string;
+  /** The card's button: the client's next step, verb first ("Launch your
+   *  store"), never "View service" */
+  action: string;
   seo: Seo;
   /** The page's h1, with the service's main search phrase in it */
   headline: string;
@@ -50,6 +53,8 @@ export interface CategoryContent {
   icon: IconName;
   /** One line for cards and lists */
   summary: string;
+  /** The card's button ("Explore …") */
+  action: string;
   /** A few words under the label in the header menu */
   tagline: string;
   seo: Seo;

@@ -6,6 +6,7 @@ export const growth: CategoryContent = {
   label: 'Growth Marketing',
   icon: 'chart-line',
   summary: 'SEO, paid ads and funnels that bring in steady leads and sales.',
+  action: 'Explore growth marketing',
   tagline: 'Get found and chosen',
   seo: {
     title: 'Growth Marketing Services: SEO, Ads & CRO',
@@ -63,6 +64,7 @@ export const growth: CategoryContent = {
       title: 'Search Engine Optimization',
       icon: 'search',
       summary: 'Technical, on-page and content SEO that grows organic traffic month after month.',
+      action: 'Climb the rankings',
       seo: {
         title: 'SEO Services: Technical, On-Page & Content',
         description:
@@ -133,6 +135,7 @@ export const growth: CategoryContent = {
       title: 'Conversion Rate Optimization',
       icon: 'chart-bar',
       summary: 'Research-led tests that turn more of your visitors into leads and sales.',
+      action: 'Turn visits into sales',
       seo: {
         title: 'Conversion Rate Optimization (CRO) Services',
         description:
@@ -195,6 +198,7 @@ export const growth: CategoryContent = {
       title: 'Paid Advertising',
       icon: 'megaphone',
       summary: 'Google, Meta and LinkedIn ads managed for leads and sales, not vanity clicks.',
+      action: 'Launch your ads',
       seo: {
         title: 'Paid Advertising: Google, Meta & LinkedIn Ads',
         description:
@@ -265,6 +269,7 @@ export const growth: CategoryContent = {
       title: 'Lead Generation Funnels',
       icon: 'funnel',
       summary: 'Lead magnets, nurture emails and CRM handoff that turn strangers into sales calls.',
+      action: 'Build your funnel',
       seo: {
         title: 'Lead Generation Funnel Services',
         description:

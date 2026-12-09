@@ -6,6 +6,7 @@ export const websites: CategoryContent = {
   label: 'Websites & Apps',
   icon: 'app-window',
   summary: 'Websites, stores and apps that load fast, are easy to run and turn visitors into customers.',
+  action: 'Explore websites and apps',
   tagline: 'Sites, stores and apps',
   seo: {
     title: 'Website & App Development Services',
@@ -63,6 +64,7 @@ export const websites: CategoryContent = {
       title: 'Business & Corporate Websites',
       icon: 'layout',
       summary: 'Credible, fast company websites that explain what you do and win enquiries.',
+      action: 'Launch your website',
       seo: {
         title: 'Business & Corporate Website Design',
         description:
@@ -126,6 +128,7 @@ export const websites: CategoryContent = {
       title: 'E-commerce Development',
       icon: 'bag',
       summary: 'Shopify and WooCommerce stores with fast product pages and a checkout that converts.',
+      action: 'Launch your store',
       seo: {
         title: 'E-commerce Website Development',
         description:
@@ -189,6 +192,7 @@ export const websites: CategoryContent = {
       title: 'Custom Web Applications',
       icon: 'app-window',
       summary: 'Portals, dashboards and SaaS products built around how your business works.',
+      action: 'Build your web app',
       seo: {
         title: 'Custom Web Application Development',
         description:
@@ -252,6 +256,7 @@ export const websites: CategoryContent = {
       title: 'Mobile App Development',
       icon: 'smartphone',
       summary: 'iOS and Android apps from one codebase, designed for real thumbs and real users.',
+      action: 'Start your app',
       seo: {
         title: 'Mobile App Development for iOS & Android',
         description:
@@ -315,6 +320,7 @@ export const websites: CategoryContent = {
       title: 'WordPress & Webflow',
       icon: 'layers',
       summary: 'Custom WordPress and Webflow sites your marketing team can update with ease.',
+      action: 'Get a site you can edit',
       seo: {
         title: 'WordPress & Webflow Development',
         description:
@@ -378,6 +384,7 @@ export const websites: CategoryContent = {
       title: 'Website Redesign & Migration',
       icon: 'refresh',
       summary: 'A modern redesign or platform move that keeps your rankings and content intact.',
+      action: 'Refresh your site',
       seo: {
         title: 'Website Redesign & Migration Services',
         description:

@@ -10,6 +10,7 @@
  * Each category's copy lives in its own file beside this one. URLs end in a
  * slash, as the built pages' canonical links do.
  */
+import type { IconName } from '../../lib/icons';
 import type { CategoryContent, Faq, Point, Seo, ServiceContent } from './types';
 import { websites } from './websites';
 import { automation } from './automation';
@@ -62,6 +63,52 @@ export function getService(slug: string): Service {
   const service = allServices.find((item) => item.slug === slug);
   if (!service) throw new Error(`Unknown service "${slug}"`);
   return service;
+}
+
+/* ---------------------------------------------------------------------------
+   Service cards (components/ui/ServiceCard.astro)
+   --------------------------------------------------------------------------- */
+/** What a service card shows */
+export interface ServiceCardContent {
+  title: string;
+  description: string;
+  icon: IconName;
+  href: string;
+  /** Card photo name in src/assets/services */
+  image: string;
+  /** A short list under the description */
+  points: string[];
+  /** The button's label */
+  action: string;
+}
+
+/** How many points a card lists */
+const CARD_POINTS = 3;
+
+/** A service as a card: its first few deliverables are the points */
+export function serviceCard(service: Service): ServiceCardContent {
+  return {
+    title: service.title,
+    description: service.summary,
+    icon: service.icon,
+    href: service.href,
+    image: service.slug,
+    points: service.includes.slice(0, CARD_POINTS).map((point) => point.title),
+    action: service.action,
+  };
+}
+
+/** A category as a card: its first few services are the points */
+export function categoryCard(category: ServiceCategory): ServiceCardContent {
+  return {
+    title: category.label,
+    description: category.summary,
+    icon: category.icon,
+    href: category.href,
+    image: category.slug,
+    points: category.services.slice(0, CARD_POINTS).map((service) => service.title),
+    action: category.action,
+  };
 }
 
 /* ---------------------------------------------------------------------------

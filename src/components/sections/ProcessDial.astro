@@ -9,7 +9,7 @@
  *  - in the middle, the steps rise through the centre of the screen, one at
  *    a time: sharp there, blurring and fading out as they move away
  *  - after the stage, one step's gap under the last step: a call to action
- *    with blue checks, which on desktop also keeps the next section's notch
+ *    and one line under it, which on desktop also keeps the next section's notch
  *    off the ring
  *  - on the right, a fixed photo frame changes with the dial, the next
  *    photo rippling out from the centre like a wave through water
@@ -150,14 +150,7 @@ const widthsFor = (width: number) => [
 
   <div class="container dial__end">
     <Button href={cta.href}>{cta.label}</Button>
-    <ul class="dial__checks" role="list">
-      {cta.points.map((point) => (
-        <li class="dial__check">
-          <Icon name="check" size={18} strokeWidth={2} />
-          {point}
-        </li>
-      ))}
-    </ul>
+    <p class="dial__note">{cta.note}</p>
   </div>
 </Section>
 
@@ -251,7 +244,7 @@ const widthsFor = (width: number) => [
     --dial-frame-align: start;
     --dial-tool: var(--icon-button-size);
 
-    /* After the stage: the call to action and its checks. On desktop it sits
+    /* After the stage: the call to action and its line. On desktop it sits
        one step's gap under the last step: the gap between two steps
        (--dial-spread less a step's height) less what the stage already
        leaves under the centred last step. --dial-step-half is about half a
@@ -531,7 +524,7 @@ const widthsFor = (width: number) => [
   }
 
   /* After the last step, once the stage lets go: the next move, a primary
-     button with a row of blue checks under it, on the steps' line */
+     button with one short muted line under it, on the steps' line */
   .dial__end {
     display: flex;
     flex-direction: column;
@@ -542,25 +535,9 @@ const widthsFor = (width: number) => [
     padding-inline-start: var(--dial-start);
   }
 
-  .dial__checks {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--space-xs) var(--space-l);
-    margin: 0;
-    padding: 0;
-    list-style: none;
+  .dial__note {
     font-size: var(--font-size-small);
     color: var(--color-text-muted);
-  }
-
-  .dial__check {
-    display: flex;
-    align-items: center;
-    gap: var(--space-xs);
-  }
-
-  .dial__check :global(.icon) {
-    color: var(--color-accent);
   }
 
   /* The photo frame: fixed in place, the photo inside changes */

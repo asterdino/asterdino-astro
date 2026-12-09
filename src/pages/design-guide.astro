@@ -26,7 +26,7 @@ import TokenTable from '../components/guide/TokenTable.astro';
 import { strokeIcons, customIcons, type IconName } from '../lib/icons';
 import type { ArtVariant } from '../lib/art';
 import { clients, techStack } from '../data/home';
-import { getService, servicesHref } from '../data/services';
+import { categoryCard, getCategory, getService, serviceCard, servicesHref } from '../data/services';
 import {
   guideNav,
   paletteGroups,
@@ -53,7 +53,11 @@ import {
 
 const iconNames = [...Object.keys(strokeIcons), ...Object.keys(customIcons)] as IconName[];
 // One card with a photo, one without, to show both media states
-const demoServices = [getService('ecommerce-development'), getService('mobile-app-development')];
+const demoServiceCards = [
+  serviceCard(getService('ecommerce-development')),
+  serviceCard(getService('mobile-app-development')),
+  categoryCard(getCategory('ai-and-automation')),
+];
 const artVariants: ArtVariant[] = ['bars', 'prism', 'orbs', 'rings', 'grid', 'waves', 'ribbons'];
 const principles = [
   {
@@ -705,22 +709,22 @@ const principles = [
 
           <h3 class="guide-subtitle">Service card</h3>
           <p class="guide-note">
-            One card per service or category (ServiceCard): a media tile, then the title and one line. The
-            whole card is a link, and the StretchArrow sits in the notch at the bottom left. The tile shows
-            src/assets/services/&lt;slug&gt;.jpg when it exists, otherwise the icon on the soft blue tile
-            (--gradient-icon-tile). Used in the homepage Services carousels, the category grids and the “more
-            services” carousels.
+            One card per service or category (ServiceCard), on --color-bg-subtle with a hairline and
+            --radius-lg: the media tile with the notch at its bottom left, then the title, one line, a short
+            list (three items, the line's muted colour, each after a small dot of the same colour, --space-2xs
+            apart) and an outline Button (size sm) at the bottom, so the buttons line up across a row. The
+            tile shows src/assets/services/&lt;slug&gt;.jpg when it exists, otherwise the icon on the soft
+            blue tile (--gradient-icon-tile) with film grain. A service lists its first deliverables, a
+            category its first services. The button is the client's next step, verb first and different on
+            every card ("Launch your store", "Automate the busywork"; categories "Explore …"), never "View
+            service": the `action` of each service and category in src/data/services. serviceCard() and
+            categoryCard() build the props. Used in the homepage Services carousels, the category grids and
+            the “more services” carousels.
           </p>
           <ul class="service-card-demo" role="list">
-            {demoServices.map((service) => (
+            {demoServiceCards.map((card) => (
               <li>
-                <ServiceCard
-                  title={service.title}
-                  description={service.summary}
-                  icon={service.icon}
-                  href={service.href}
-                  image={service.slug}
-                />
+                <ServiceCard {...card} />
               </li>
             ))}
           </ul>
@@ -748,7 +752,7 @@ const principles = [
             a narrow column rather than wrap), a two-line description and, where tags would be, its tools as
             round logo discs (BrandIcon, colored; wordmarks drawn larger). After the stage, one step's gap
             under the last step (--dial-end-gap), comes the next move at every width: a primary Button
-            (howItWorks.cta) with a row of three blue checks under it in small muted text, on the steps' line.
+            (howItWorks.cta) with one short line under it (cta.note) in small muted text, on the steps' line.
             The section then ends with its standard notch padding. Only where the ring would reach lower than
             the block does --dial-end-room stretch it, just enough that the next section's notch never covers
             the ring.

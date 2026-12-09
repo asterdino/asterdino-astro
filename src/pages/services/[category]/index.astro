@@ -14,6 +14,8 @@ import ServiceSteps from '../../../components/services/ServiceSteps.astro';
 import Contact from '../../../components/sections/Contact.astro';
 import Faq from '../../../components/sections/Faq.astro';
 import {
+  categoryCard,
+  serviceCard,
   serviceCategories,
   servicesHref,
   servicePageText,
@@ -64,13 +66,7 @@ const others = serviceCategories.filter((other) => other.slug !== category.slug)
     title={category.offer.title}
     description={category.offer.description}
     label={`${category.label} services`}
-    cards={category.services.map((service) => ({
-      title: service.title,
-      description: service.summary,
-      icon: service.icon,
-      href: service.href,
-      image: service.slug,
-    }))}
+    cards={category.services.map(serviceCard)}
   />
   <ServiceSteps
     eyebrow={text.process.eyebrow}
@@ -87,13 +83,7 @@ const others = serviceCategories.filter((other) => other.slug !== category.slug)
     title={text.others.title}
     description={text.others.description}
     label={text.others.title}
-    cards={others.map((other) => ({
-      title: other.label,
-      description: other.summary,
-      icon: other.icon,
-      href: other.href,
-      image: other.slug,
-    }))}
+    cards={others.map(categoryCard)}
   />
   <Contact selected={category.slug} />
   <Faq

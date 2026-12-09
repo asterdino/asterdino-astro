@@ -303,12 +303,12 @@ export const howItWorks = {
       ],
     },
   ],
-  /** The call to action one step's gap after the last step (desktop), with
-   *  blue checks under the button */
+  /** The call to action one step's gap after the last step, with one
+   *  short line under the button */
   cta: {
     label: 'Book a 30-Minute Strategy Call',
     href: '#contact',
-    points: ['30 minutes', 'No pressure', 'We’ll tell you if we’re not a fit'],
+    note: '— Good ideas don’t build businesses. Execution does. Let’s talk.',
   },
 };
 

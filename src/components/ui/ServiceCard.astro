@@ -1,18 +1,18 @@
 ---
 /**
- * A service card: a media tile on top (a photo from
- * src/assets/services/<slug>.jpg, or else the icon on the soft blue tile
- * with film grain), then the title and one line. The whole card is a link;
- * the stretch arrow sits in the notch at the bottom left and reaches out on
- * hover. Used by the homepage Services carousels and the service pages.
+ * A service card: the media tile (a photo from
+ * src/assets/services/<image>.jpg, or else the icon on the soft blue tile
+ * with film grain) with the notch at its bottom left, then the title, one
+ * line, a short list with small dots in the same muted colour and an
+ * outline button with the client's next step ("Launch your store"). The
+ * button keeps to the bottom, so the buttons line up across a row.
  *
- * A plain rounded outline wraps the card. Inside it the surface keeps its
- * notched clip-path, so the bottom-left cut-out shows the page colour, and
- * the arrow sits in that cut-out within the outline.
+ * Content: serviceCard() / categoryCard() in src/data/services. Used by
+ * the homepage Services carousels and the service pages.
  */
 import { Image } from 'astro:assets';
 import Icon from './Icon.astro';
-import StretchArrow from './StretchArrow.astro';
+import Button from './Button.astro';
 import type { IconName } from '../../lib/icons';
 import { findImage } from '../../lib/images';
 
@@ -23,6 +23,10 @@ interface Props {
   href: string;
   /** Looks for src/assets/services/<image>.jpg; without one the icon shows */
   image?: string;
+  /** A short list under the description */
+  points?: string[];
+  /** The button's label: the next step, verb first */
+  action: string;
   /** Reveal stagger, in ms */
   delay?: number;
   titleTag?: 'h2' | 'h3';
@@ -35,6 +39,8 @@ const {
   icon,
   href,
   image,
+  points = [],
+  action,
   delay = 0,
   titleTag: Title = 'h3',
   class: className,
@@ -43,73 +49,65 @@ const photo = image ? findImage('services', image) : undefined;
 ---
 
 <article class:list={['service-card', className]} data-reveal style={`--reveal-delay: ${delay}ms`}>
-  <a class="service-card__link" href={href}>
-    <div class="service-card__surface notch-card">
-      <div class:list={['service-card__media', photo && 'service-card__media--image']}>
-        {photo ? (
-          <Image
-            src={photo}
-            alt=""
-            widths={[400, 640, 960]}
-            sizes="(max-width: 767px) 85vw, 24rem"
-            loading="lazy"
-            class="service-card__image"
-          />
-        ) : (
-          <Icon name={icon} size={56} strokeWidth={0.9} class="service-card__icon" />
-        )}
-      </div>
-      <div class="service-card__body">
-        <Title class="service-card__title">{title}</Title>
-        <p class="service-card__text">{description}</p>
-      </div>
-    </div>
-    <span class="service-card__arrow">
-      <StretchArrow />
-    </span>
-  </a>
+  <div class:list={['service-card__media notch-card', photo && 'service-card__media--image']}>
+    {photo ? (
+      <Image
+        src={photo}
+        alt=""
+        widths={[400, 640, 960]}
+        sizes="(max-width: 767px) 85vw, 24rem"
+        loading="lazy"
+        class="service-card__image"
+      />
+    ) : (
+      <Icon name={icon} size={56} strokeWidth={0.9} class="service-card__icon" />
+    )}
+  </div>
+  <div class="service-card__body">
+    <Title class="service-card__title">{title}</Title>
+    <p class="service-card__text">{description}</p>
+    {points.length > 0 && (
+      <ul class="service-card__points" aria-label="What’s included">
+        {points.map((point) => (
+          <li class="service-card__point">{point}</li>
+        ))}
+      </ul>
+    )}
+    <Button
+      href={href}
+      variant="outline"
+      size="sm"
+      class="service-card__link"
+      aria-label={`${action}: ${title}`}
+    >
+      {action}
+    </Button>
+  </div>
 </article>
 
 <style>
   .service-card {
-    --service-media-height: 16rem;
+    --service-media-height: 13rem;
+    --service-pad: var(--space-xs);
+    --service-body-pad: var(--space-s);
+    --service-grain-opacity: 0.35;
+    --service-dot: 0.3125rem; /* 5px */
 
-    height: 100%;
-  }
-
-  .service-card__link {
-    --service-arrow-ink: var(--color-text);
-
-    position: relative;
-    display: block;
-    height: 100%;
-    border: var(--border-thin);
-    border-radius: var(--radius-lg);
-    overflow: hidden;
-  }
-
-  .service-card__link:hover,
-  .service-card__link:focus-visible {
-    --service-arrow-ink: var(--color-accent);
-    --stretch-arrow-reach: var(--space-s);
-  }
-
-  .service-card__surface {
     display: flex;
     flex-direction: column;
+    gap: var(--space-l);
     height: 100%;
-    padding: var(--space-xs) var(--space-xs) calc(var(--notch-sm-depth) + var(--space-s));
-    background-color: var(--color-bg-subtle);
+    padding: var(--service-pad) var(--service-pad) var(--space-l);
+    border: var(--border-thin);
+    border-radius: var(--radius-lg);
   }
 
   .service-card__media {
-    --service-grain-opacity: 0.35;
-
     position: relative;
     display: grid;
     place-items: center;
+    flex-shrink: 0;
     height: var(--service-media-height);
-    margin-bottom: var(--space-m);
     border-radius: var(--radius-md);
     background: var(--gradient-icon-tile);
     color: var(--color-text);
@@ -130,27 +128,11 @@ const photo = image ? findImage('services', image) : undefined;
     pointer-events: none;
   }
 
-  .service-card__media::after {
-    content: '';
-    position: absolute;
-    inset: 0;
-    background: radial-gradient(60% 60% at 50% 40%, var(--color-accent-muted) 0%, transparent 70%);
-    opacity: 0;
-    transition: opacity var(--duration-slow) var(--ease-out);
-  }
-
-  .service-card__link:hover .service-card__media::after {
-    opacity: 0.6;
-  }
-
-  /* With a photo: no gradient, grain or glow, just the image */
+  /* With a photo: no gradient or grain, just the image */
   .service-card__media--image {
-    background: var(--color-bg-sunken);
-  }
+    --service-grain-opacity: 0;
 
-  .service-card__media--image::before,
-  .service-card__media--image::after {
-    display: none;
+    background: var(--color-bg-sunken);
   }
 
   .service-card__media :global(.service-card__image) {
@@ -160,26 +142,22 @@ const photo = image ? findImage('services', image) : undefined;
     transition: transform var(--duration-slower) var(--ease-out);
   }
 
-  .service-card__link:hover :global(.service-card__image) {
+  .service-card:hover :global(.service-card__image) {
     transform: scale(1.05);
   }
 
   .service-card__media :global(.service-card__icon) {
     position: relative;
     z-index: var(--z-base);
-    transition:
-      transform var(--duration-slow) var(--ease-out),
-      color var(--duration-base) var(--ease-standard);
   }
 
-  .service-card__link:hover :global(.service-card__icon) {
-    color: var(--color-accent);
-    transform: scale(1.08);
-  }
-
+  /* The title, line and list, then the button, kept to the bottom */
   .service-card__body {
+    display: flex;
     flex: 1;
-    padding-inline: var(--space-xs);
+    flex-direction: column;
+    align-items: flex-start;
+    padding-inline: var(--service-body-pad);
   }
 
   .service-card__title {
@@ -189,25 +167,45 @@ const photo = image ? findImage('services', image) : undefined;
   }
 
   .service-card__text {
+    margin-bottom: var(--space-l);
     font-size: var(--paragraph-size-sm);
     color: var(--color-text-muted);
   }
 
-  .service-card__arrow {
-    position: absolute;
-    left: 0;
-    bottom: 0;
+  /* A short list in the line's muted colour, each item after a small dot
+     of the same colour */
+  .service-card__points {
     display: grid;
-    place-items: center;
-    width: var(--notch-sm-tab);
-    height: var(--notch-sm-depth);
-    color: var(--service-arrow-ink);
-    transition: color var(--duration-base) var(--ease-standard);
+    gap: var(--space-3xs);
+    margin: 0 0 var(--space-l);
+    padding: 0;
+    list-style: none;
+    font-size: var(--font-size-small);
+    color: var(--color-text-muted);
+  }
+
+  .service-card__point {
+    display: flex;
+    align-items: center;
+    gap: var(--space-xs);
+  }
+
+  .service-card__point::before {
+    content: '';
+    flex-shrink: 0;
+    width: var(--service-dot);
+    aspect-ratio: 1;
+    border-radius: var(--radius-pill);
+    background-color: currentColor;
+  }
+
+  .service-card__body :global(.service-card__link) {
+    margin-top: auto;
   }
 
   @media (max-width: 767px) {
     .service-card {
-      --service-media-height: 12rem;
+      --service-media-height: 11rem;
     }
   }
 </style>
