@@ -128,10 +128,8 @@
   --color-logo: var(--palette-black);
   --color-logo-inverse: var(--palette-white);
 
-  /* Hero "signal flow" — deep blue gradient carrying white text */
+  /* Hero — deep blue gradient carrying white text */
   --color-hero-text: var(--color-text-inverse);
-  --color-hero-wire: var(--palette-white);
-  --color-hero-signal: var(--palette-ocean-200);
   --gradient-hero: linear-gradient(
     155deg,
     var(--palette-ocean-950) 0%,
@@ -292,7 +290,7 @@
   --grid-gap: var(--space-m);
 
   --header-height: 4.75rem; /* 76px header row */
-  --hero-max-height: 48rem; /* 768px — desktop hero, notch included */
+  --hero-max-height: 48rem; /* 768px — cap on the hero's height, which trims its own bottom gap from it */
   --header-offset: calc(var(--header-height) + var(--space-m));
 
   /* ------------------------------------------------------------------------
@@ -446,10 +444,11 @@
    itself for tone="inverse". The values inherit, so a light panel nested in
    a dark one can reset with data-surface="light".
 
-   Three looks, assigned per surface:
+   The looks, assigned per surface:
      accent  solid accent; hover deepens it from a navy bottom
      ink     black; hover runs black into accent
      paper   cream, for dark grounds; hover runs black into accent
+     snow    pure white, for the blue hero; hover is night, black into navy
 
    -bg / -text             resting look (the arrow follows the text colour)
    -text-active            label colour on hover / focus / press
@@ -461,12 +460,14 @@
    that colour on hover.
      --button-outline-text / -edge / -wash
 
-   The blue hero is the exception: a gradient into accent would melt into
-   it, so there the hover turns light: "ice", pale blue at the bottom
+   The blue hero is the exception: accent would melt into it. There the
+   primary is "snow", pure white with black text, and its hover turns dark:
+   "night", black at the bottom rising into navy, with white text. The
+   secondary stays paper and hovers to "ice", pale blue at the bottom
    rising into white, with navy text.
    -------------------------------------------------------------------------- */
 :root {
-  /* The three looks, referenced by the surfaces below */
+  /* The looks, referenced by the surfaces below */
   --button-accent-bg: var(--color-accent);
   --button-accent-text: var(--palette-paper-100);
   --button-accent-text-active: var(--palette-paper-100);
@@ -487,6 +488,14 @@
   --button-paper-hover-from: var(--palette-black);
   --button-paper-hover-to: var(--color-accent);
   --button-paper-hover-edge: color-mix(in srgb, var(--color-accent) 55%, var(--palette-black));
+
+  /* Snow at rest, night on hover: the primary on the blue hero */
+  --button-snow-bg: var(--palette-white);
+  --button-snow-text: var(--palette-black);
+  --button-night-text-active: var(--palette-white);
+  --button-night-hover-from: var(--palette-black);
+  --button-night-hover-to: var(--palette-brand-900);
+  --button-night-hover-edge: var(--palette-brand-800);
 }
 
 /* Light surfaces: accent primary, ink secondary */
@@ -527,20 +536,21 @@
 }
 
 /* Brand blue (hero, and the header CTA over it): accent would vanish into
-   it, so primary goes ink and secondary paper, and both hover to ice:
-   pale blue at the bottom rising into white, with navy text */
+   it, so primary goes snow (white) and hovers to night: black at the bottom
+   rising into navy, with white text. Secondary goes paper and hovers to
+   ice: pale blue at the bottom rising into white, with navy text */
 [data-surface='brand'] {
   --button-ice-text-active: var(--palette-brand-900);
   --button-ice-hover-from: var(--palette-brand-300);
   --button-ice-hover-to: var(--palette-white);
   --button-ice-hover-edge: var(--palette-brand-200);
 
-  --button-primary-bg: var(--button-ink-bg);
-  --button-primary-text: var(--button-ink-text);
-  --button-primary-text-active: var(--button-ice-text-active);
-  --button-primary-hover-from: var(--button-ice-hover-from);
-  --button-primary-hover-to: var(--button-ice-hover-to);
-  --button-primary-hover-edge: var(--button-ice-hover-edge);
+  --button-primary-bg: var(--button-snow-bg);
+  --button-primary-text: var(--button-snow-text);
+  --button-primary-text-active: var(--button-night-text-active);
+  --button-primary-hover-from: var(--button-night-hover-from);
+  --button-primary-hover-to: var(--button-night-hover-to);
+  --button-primary-hover-edge: var(--button-night-hover-edge);
 
   --button-secondary-bg: var(--button-paper-bg);
   --button-secondary-text: var(--button-paper-text);

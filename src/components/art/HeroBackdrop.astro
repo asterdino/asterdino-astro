@@ -1,0 +1,40 @@
+---
+/**
+ * Hero background: a grainy deep-blue gradient under white text.
+ *
+ * Layers, back to front: gradient (--gradient-hero) → film grain
+ * (--texture-noise).
+ */
+interface Props {
+  class?: string;
+}
+
+const { class: className } = Astro.props;
+---
+
+<div class:list={['hero-backdrop', className]} aria-hidden="true">
+  <div class="hero-backdrop__grain"></div>
+</div>
+
+<style>
+  .hero-backdrop {
+    --hero-grain-opacity: 0.5;
+
+    position: absolute;
+    inset: 0;
+    z-index: var(--z-below);
+    overflow: hidden;
+    background: var(--gradient-hero);
+    pointer-events: none;
+  }
+
+  /* Film grain over the colour */
+  .hero-backdrop__grain {
+    position: absolute;
+    inset: 0;
+    background-image: var(--texture-noise);
+    background-size: var(--texture-noise-size);
+    opacity: var(--hero-grain-opacity);
+    mix-blend-mode: overlay;
+  }
+</style>

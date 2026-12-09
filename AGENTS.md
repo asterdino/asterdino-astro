@@ -20,6 +20,7 @@ The design guide at `/design-guide` (`src/pages/design-guide.astro`, data in `sr
 - **Breakpoints.** Use only `max-width: 1180px` (navigation), `1024px` (tablet) and `767px` (mobile).
 - **Icons.** Use `<Icon name>` from the `src/lib/icons.ts` registry. Use the blue `check` for positive points.
 - **Keep the guide in sync.** When you add a token, a section tone, a component or a variant, add it to the design guide in the same change. Anything not in the guide is not part of the design system.
+- **Point to the CSS you changed.** In your reply, link every rule you added or changed as `[path:line](path:line)` (e.g. `[Hero.astro:349](src/components/sections/Hero.astro:349)`), so the user can open it and make small tweaks themselves. Name the property and custom property involved.
 - **Before calling work done:** run `npm run build` (astro check plus build, 0 errors/warnings) and `npx prettier --check .`, then compare the page with `/design-guide` in the browser at 1440px, 1024px and 375px wide.
 
 ## Documentation

@@ -18,6 +18,7 @@ import CarouselControls from '../components/ui/CarouselControls.astro';
 import StretchArrow from '../components/ui/StretchArrow.astro';
 import VerifiedBadge from '../components/ui/VerifiedBadge.astro';
 import ToggleMark from '../components/ui/ToggleMark.astro';
+import SegmentedSwitch from '../components/ui/SegmentedSwitch.astro';
 import GuideSection from '../components/guide/GuideSection.astro';
 import TokenName from '../components/guide/TokenName.astro';
 import TokenTable from '../components/guide/TokenTable.astro';
@@ -433,7 +434,7 @@ const principles = [
         <GuideSection
           id="buttons"
           title="Buttons"
-          intro="Flat pill buttons with a long arrow after the label. Three variants: primary, secondary and outline (no fill, just a hairline); their colours come from the surface they sit on (data-surface: light, dark or brand). On hover the arrow stretches out through the right end, comes back in at the left and pushes the label over as the hover colour fades in; on leave it shoots on through the label back to the right. On the blue hero the hover is ice: pale blue at the bottom rising into white, with navy text, so it never melts into the blue."
+          intro="Flat pill buttons with a long arrow after the label. Three variants: primary, secondary and outline (no fill, just a hairline); their colours come from the surface they sit on (data-surface: light, dark or brand). On hover the arrow stretches out through the right end, comes back in at the left and pushes the label over as the hover colour fades in; on leave it shoots on through the label back to the right. On the blue hero the primary is pure white and hovers to night: black at the bottom rising into navy, with white text. The secondary there hovers to ice: pale blue at the bottom rising into white, with navy text. Neither melts into the blue."
         >
           <div class="demo-panel">
             <Button>Primary</Button>
@@ -637,6 +638,29 @@ const principles = [
             </span>
           </div>
 
+          <h3 class="guide-subtitle">Segmented switch</h3>
+          <p class="guide-note">
+            A two-way pill switch for showing one of two views where both cannot sit side by side. A white
+            thumb slides under the chosen option, and the switch writes its value to the target's data-show
+            attribute; the section's CSS shows or hides from that. An option can carry the Asterdino mark,
+            blue while chosen. Why us uses it on phones to show one comparison card at a time; keep it
+            phone-only there and let wider screens show both.
+          </p>
+          <div class="demo-panel switch-demo">
+            <SegmentedSwitch
+              label="Compare"
+              target="guide-switch-demo"
+              options={[
+                { value: 'us', label: 'Asterdino', mark: true },
+                { value: 'them', label: 'Others' },
+              ]}
+            />
+            <p id="guide-switch-demo" class="switch-demo__output" data-show="us">
+              <span data-for="us">Showing the Asterdino side</span>
+              <span data-for="them">Showing the other side</span>
+            </p>
+          </div>
+
           <h3 class="guide-subtitle">Tabs that become an accordion</h3>
           <p class="guide-note">
             Tabs that run off a phone screen hide their remaining tabs. On phones, show them as an accordion
@@ -699,9 +723,9 @@ const principles = [
 
           <h3 class="guide-subtitle">Signature art</h3>
           <p class="guide-note">
-            Two full-bleed pieces appear once each and are not reused: the signal flow behind the hero
-            (SignalFlow, with its data in src/data/signal-flow.ts) and the glowing wordmark at the foot of the
-            footer (GlowWordmark, visible at the bottom of this page).
+            Two full-bleed pieces appear once each and are not reused: the grainy blue backdrop behind the
+            hero (HeroBackdrop) and the glowing wordmark at the foot of the footer (GlowWordmark, visible at
+            the bottom of this page).
           </p>
         </GuideSection>
       </div>
@@ -1469,6 +1493,28 @@ const principles = [
     align-items: center;
     gap: var(--space-2xs);
     font-weight: var(--font-weight-medium);
+  }
+
+  .switch-demo {
+    --switch-demo-width: 22rem;
+
+    display: grid;
+    gap: var(--space-s);
+    justify-items: start;
+  }
+
+  .switch-demo :global(.segmented-switch) {
+    width: min(100%, var(--switch-demo-width));
+  }
+
+  .switch-demo__output {
+    font-size: var(--paragraph-size-sm);
+    color: var(--color-text-muted);
+  }
+
+  .switch-demo__output[data-show='us'] [data-for='them'],
+  .switch-demo__output[data-show='them'] [data-for='us'] {
+    display: none;
   }
 
   .toggle-demo--open {

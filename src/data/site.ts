@@ -45,7 +45,6 @@ export const site = {
   url: 'https://asterdino.com',
   locale: 'en',
   themeColor: '#2F7EF7',
-  responseTime: 'Typical response: 1 business day',
   contact: {
     phone: '+1 (234) 567-890',
     phoneHref: 'tel:+1234567890',
@@ -56,7 +55,7 @@ export const site = {
     /** Set a form endpoint (e.g. Formspree) to enable real submissions. */
     formEndpoint: '',
   },
-  primaryCta: { label: 'Book a 30-Minute Strategy Call', href: '/#contact' },
+  primaryCta: { label: 'Talk to us', href: '/#contact' },
 } as const;
 
 export const navigation: NavItem[] = [

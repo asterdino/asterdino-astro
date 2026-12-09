@@ -1,0 +1,142 @@
+---
+/**
+ * A two-way pill switch: a white thumb slides under the chosen option.
+ * Use it to show one of two views of the same content where both cannot fit
+ * side by side (Why us on phones shows "Asterdino" or "Others").
+ *
+ * The switch writes the chosen value to its target's data-show attribute;
+ * the section's CSS shows or hides its parts from that. Behaviour:
+ * scripts/segmented-switch.ts. The options are buttons with aria-pressed.
+ *
+ *   <SegmentedSwitch
+ *     label="Compare"
+ *     target="why-compare"
+ *     options={[
+ *       { value: 'us', label: 'Asterdino', mark: true },
+ *       { value: 'them', label: 'Others' },
+ *     ]}
+ *   />
+ *   <div id="why-compare" data-show="us">…</div>
+ *
+ * The first option starts selected. `mark` puts the Asterdino mark before
+ * the label, in brand blue while selected.
+ */
+import Logo from './Logo.astro';
+
+interface Option {
+  value: string;
+  label: string;
+  mark?: boolean;
+}
+
+interface Props {
+  /** Accessible name of the group. */
+  label: string;
+  /** Id of the element whose data-show the switch sets. */
+  target: string;
+  options: [Option, Option];
+  class?: string;
+}
+
+const { label, target, options, class: className } = Astro.props;
+---
+
+<div
+  class:list={['segmented-switch', className]}
+  role="group"
+  aria-label={label}
+  data-segmented-switch
+  data-target={target}
+  data-selected="0"
+>
+  <span class="segmented-switch__thumb" aria-hidden="true"></span>
+  {options.map((option, index) => (
+    <button
+      type="button"
+      class="segmented-switch__option"
+      aria-pressed={index === 0 ? 'true' : 'false'}
+      aria-controls={target}
+      data-value={option.value}
+    >
+      {option.mark && <Logo variant="mark" label="" class="segmented-switch__mark" />}
+      {option.label}
+    </button>
+  ))}
+</div>
+
+<script>
+  import { initSegmentedSwitches } from '../../scripts/segmented-switch';
+  initSegmentedSwitches();
+</script>
+
+<style>
+  .segmented-switch {
+    --switch-pad: var(--space-3xs);
+    --switch-mark-height: 1rem;
+
+    position: relative;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    padding: var(--switch-pad);
+    border: var(--border-thin);
+    border-radius: var(--radius-pill);
+    background-color: var(--color-bg-subtle);
+  }
+
+  /* Half the track, slid across to the chosen option */
+  .segmented-switch__thumb {
+    position: absolute;
+    inset-block: var(--switch-pad);
+    left: var(--switch-pad);
+    width: calc(50% - var(--switch-pad));
+    border-radius: var(--radius-pill);
+    background-color: var(--color-surface);
+    box-shadow: var(--shadow-sm);
+    transition: translate var(--duration-base) var(--ease-standard);
+  }
+
+  .segmented-switch[data-selected='1'] .segmented-switch__thumb {
+    translate: 100% 0;
+  }
+
+  .segmented-switch__option {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-xs);
+    padding: var(--space-xs) var(--space-m);
+    border-radius: var(--radius-pill);
+    font-size: var(--font-size-nav);
+    font-weight: var(--font-weight-medium);
+    line-height: var(--line-height-heading);
+    color: var(--color-text-muted);
+    white-space: nowrap;
+    transition: color var(--duration-base) var(--ease-standard);
+  }
+
+  .segmented-switch__option:hover {
+    color: var(--color-text);
+  }
+
+  .segmented-switch__option[aria-pressed='true'] {
+    color: var(--color-text-strong);
+  }
+
+  .segmented-switch__option :global(.segmented-switch__mark) {
+    --logo-height: var(--switch-mark-height);
+    --logo-color: currentColor;
+
+    transition: color var(--duration-base) var(--ease-standard);
+  }
+
+  .segmented-switch__option[aria-pressed='true'] :global(.segmented-switch__mark) {
+    --logo-color: var(--color-accent);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .segmented-switch__thumb {
+      transition: none;
+    }
+  }
+</style>

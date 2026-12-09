@@ -13,10 +13,50 @@ import type { ArtVariant } from '../lib/art';
    --------------------------------------------------------------------------- */
 export const hero = {
   eyebrow: 'AI-Driven Solutions for Modern Business',
-  titleLines: ['We build brands, launch websites', '& automate businesses.'],
+  /* **word** gets the marker that sweeps in under it after the title lands */
+  titleLines: ['We build **brands**, launch **websites**', '& **automate** businesses.'],
   lead: 'Everything your business needs to stand out, convert leads, and run smarter.',
   primary: { label: 'Book a 30-Minute Strategy Call', href: '#contact' },
   secondary: { label: 'View projects', href: '#results' },
+  /* Top right: the studio's live local time, the same for every visitor.
+     `zone` is an IANA time zone; `place` shows under the time */
+  clock: { label: 'Our local time', zone: 'Asia/Dhaka', place: 'Dhaka, Bangladesh' },
+  /* Bottom right: the studio's mark, then avatars of these testimonial
+     authors (photos from src/assets/testimonials, initials until then).
+     Hovering or focusing one opens a card with their position, company and
+     LinkedIn. PLACEHOLDER: the LinkedIn links point at the site's home.
+     Under the avatars, the Fiverr rating, linking to the profile. */
+  proof: {
+    label: 'Some of our clients',
+    linkedin: 'on LinkedIn',
+    rating: {
+      score: '5.0',
+      outOf: 5,
+      reviews: '250+ reviews on',
+      platform: 'Fiverr',
+      /** White wordmark for the blue hero; ratio is its width ÷ height */
+      logo: '/brand/platforms/fiverr-white.svg',
+      ratio: 87 / 27,
+      href: 'https://www.fiverr.com/shahriar_nipun/',
+      /** The link's name for screen readers */
+      label: 'Rated 5.0 out of 5 from 250+ reviews on Fiverr',
+    },
+    people: [
+      { name: 'Alex Rivera', position: 'COO', company: 'Northwind', linkedin: 'https://www.linkedin.com/' },
+      {
+        name: 'Sarah Jenkins',
+        position: 'Founder',
+        company: 'Lumen & Co',
+        linkedin: 'https://www.linkedin.com/',
+      },
+      {
+        name: 'Michael Chen',
+        position: 'VP Marketing',
+        company: 'Vertex Labs',
+        linkedin: 'https://www.linkedin.com/',
+      },
+    ],
+  },
 };
 
 /* ---------------------------------------------------------------------------
@@ -709,6 +749,8 @@ export const why = {
   compare: {
     us: 'With Asterdino',
     them: 'Without Asterdino',
+    /* The switch that picks a side on phones */
+    switch: { label: 'Compare', us: 'Asterdino', them: 'Others' },
     rows: [
       {
         title: 'Agency quality, without agency prices',

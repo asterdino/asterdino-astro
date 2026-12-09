@@ -1,6 +1,8 @@
 # Testimonial avatars
 
-A square headshot, around 200 × 200 px. It replaces the initials tile.
+A square headshot, around 200 × 200 px. It replaces the initials tile on the
+testimonial card, and for the first three people also in the hero's avatar
+stack.
 
 Drop an image here named exactly as listed below (any of .jpg, .jpeg,
 .png, .webp or .avif) and it replaces the built-in artwork on the next dev

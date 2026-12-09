@@ -1,14 +1,19 @@
 ---
 /**
- * "Why Asterdino", under the video reviews.
+ * "Why Asterdino", between Client results and the video reviews.
  *
  * The title runs on one line on desktop (the header's `wide` option).
  *
  * Comparison: two cards side by side. With the studio is white with a
  * hairline frame, and its head carries the dino mark in brand blue above
- * the label, over rays of light that an accent glow sweeps across. Without it is off-white and muted. The cards share one grid
- * through subgrid, so each point sits on the same line as its opposite,
- * however the text wraps. Phones stack the two cards.
+ * the label, over rays of light that an accent glow sweeps across.
+ * Without it is off-white and muted. The cards share one grid through
+ * subgrid, so each point sits on the same line as its opposite, however
+ * the text wraps. On phones a switch (SegmentedSwitch: "Asterdino" against
+ * "Others", no mark, as the With card's head already carries it) shows one
+ * card at a time: both cards sit in the same cell and keep sharing rows,
+ * so each point lands exactly where its opposite was. Without JS the two
+ * cards stack.
  *
  * Track record, underneath: a dark notched card (photo, headline, "Read
  * reviews" down to the testimonials), then four headline numbers. Under a
@@ -25,6 +30,7 @@ import SectionHeader from '../ui/SectionHeader.astro';
 import Button from '../ui/Button.astro';
 import Icon from '../ui/Icon.astro';
 import Logo from '../ui/Logo.astro';
+import SegmentedSwitch from '../ui/SegmentedSwitch.astro';
 import { testimonials, why } from '../../data/home';
 import { findImage } from '../../lib/images';
 import { initials } from '../../lib/text';
@@ -48,7 +54,7 @@ const quotes = testimonials.items.map((item) => ({
 
 <Section
   id="why"
-  tone="light"
+  tone="soft"
   notch="both"
   class="why"
   style={`--why-rows: ${compare.rows.length}`}
@@ -65,7 +71,18 @@ const quotes = testimonials.items.map((item) => ({
       class="why__header"
     />
 
-    <div class="why__compare" data-reveal>
+    <div class="why__switch" data-reveal>
+      <SegmentedSwitch
+        label={compare.switch.label}
+        target="why-compare"
+        options={[
+          { value: 'us', label: compare.switch.us },
+          { value: 'them', label: compare.switch.them },
+        ]}
+      />
+    </div>
+
+    <div class="why__compare" id="why-compare" data-show="us" data-reveal>
       <section class="why__side why__side--us" aria-labelledby="why-us">
         <div class="why__head why__head--us">
           <span class="why__rays" aria-hidden="true"></span>
@@ -217,6 +234,7 @@ const quotes = testimonials.items.map((item) => ({
     --why-compare-rows: auto repeat(var(--why-rows), auto);
     --why-compare-row-gap: 0;
     --why-side-span: 1 / -1;
+    --why-side-column: auto;
     --why-list-span: 2 / -1;
     --why-side-rows: subgrid;
     --why-head-height: 7.25rem;
@@ -249,6 +267,11 @@ const quotes = testimonials.items.map((item) => ({
   }
 
   /* Comparison ------------------------------------------------------------- */
+  /* The side switch: phones only (see the media query) */
+  .why__switch {
+    display: none;
+  }
+
   .why__compare {
     display: grid;
     grid-template-columns: repeat(var(--why-compare-columns), minmax(0, 1fr));
@@ -259,6 +282,7 @@ const quotes = testimonials.items.map((item) => ({
   .why__side {
     display: grid;
     grid-row: var(--why-side-span);
+    grid-column: var(--why-side-column);
     grid-template-rows: var(--why-side-rows);
     overflow: hidden;
     border-radius: var(--radius-lg);
@@ -619,6 +643,28 @@ const quotes = testimonials.items.map((item) => ({
       --why-quotes-fade: var(--space-l);
       --why-platforms-rule: none;
       --why-platforms-indent: 0;
+    }
+
+    /* With JS, the switch shows one card at a time. Both cards stay in one
+       cell on the shared rows, so the taller of each pair sets the row and
+       a point sits where its opposite was; the other card is hidden. */
+    :global(.js) .why {
+      --why-compare-rows: auto repeat(var(--why-rows), auto);
+      --why-compare-row-gap: 0;
+      --why-side-span: 1 / -1;
+      --why-side-column: 1;
+      --why-list-span: 2 / -1;
+      --why-side-rows: subgrid;
+    }
+
+    :global(.js) .why__switch {
+      display: block;
+      margin-bottom: var(--space-m);
+    }
+
+    :global(.js) .why__compare[data-show='us'] .why__side--them,
+    :global(.js) .why__compare[data-show='them'] .why__side--us {
+      visibility: hidden;
     }
   }
 </style>

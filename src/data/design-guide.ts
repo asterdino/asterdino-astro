@@ -116,8 +116,8 @@ export const semanticGroups: TokenGroup[] = [
     ],
   },
   {
-    title: 'Hero signal flow',
-    tokens: [{ name: '--color-hero-text' }, { name: '--color-hero-wire' }, { name: '--color-hero-signal' }],
+    title: 'Hero',
+    tokens: [{ name: '--color-hero-text' }],
   },
   {
     title: 'Text & lines',
@@ -167,7 +167,7 @@ export const semanticGroups: TokenGroup[] = [
 ];
 
 export const gradients = [
-  { name: '--gradient-hero', use: 'Hero background, under the signal flow art' },
+  { name: '--gradient-hero', use: 'Hero background (HeroBackdrop)' },
   { name: '--gradient-icon-tile', use: 'Service and menu icon tiles' },
   { name: '--gradient-menu-aside', use: 'Mega menu side panel' },
   { name: '--gradient-avatar', use: 'Testimonial initials' },
@@ -291,7 +291,10 @@ export const layoutTokens = [
   { name: '--grid-gap', use: 'Gap between cards in grids and carousels' },
   { name: '--header-height', use: 'Floating header pill' },
   { name: '--header-offset', use: 'Space reserved under the fixed header' },
-  { name: '--hero-max-height', use: 'Tallest the desktop hero grows, notch included' },
+  {
+    name: '--hero-max-height',
+    use: 'Cap on the hero height, notch included; the hero trims its own bottom gap from it',
+  },
 ];
 
 export const breakpoints = [
@@ -367,10 +370,13 @@ export const sectionTones = [
 ];
 
 export const buttonSurfaceTokens = [
-  { name: '--button-primary-bg', use: 'Primary fill: accent on light and dark, black on the brand hero' },
+  { name: '--button-primary-bg', use: 'Primary fill: accent on light and dark, white on the brand hero' },
   { name: '--button-primary-text', use: 'Primary label' },
   { name: '--button-primary-hover-from', use: 'Start of the primary hover gradient' },
   { name: '--button-primary-hover-to', use: 'End of the primary hover gradient' },
+  { name: '--button-snow-bg', use: 'Brand hero primary at rest: pure white' },
+  { name: '--button-night-hover-from', use: 'Brand hero primary hover: black at the bottom…' },
+  { name: '--button-night-hover-to', use: '…rising into navy at the top, with white text' },
   { name: '--button-secondary-bg', use: 'Secondary fill: black on light, paper on dark and brand' },
   { name: '--button-secondary-text', use: 'Secondary label' },
   { name: '--button-outline-text', use: 'Outline label and arrow' },

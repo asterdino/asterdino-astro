@@ -1,12 +1,41 @@
 ---
+/**
+ * Hero: the grainy blue backdrop (HeroBackdrop) under white text.
+ *
+ * Top row: the eyebrow on the left; on the right, the studio's live local
+ * time over its city and country, the same for every visitor
+ * (scripts/hero-clock.ts; hidden without JS). Bottom row: the calls to
+ * action on the left; on the right, a stack of avatars (the studio's mark
+ * on top, then testimonial authors, each tucked under the one before) over
+ * the Fiverr rating, which links to the profile. Hovering an avatar nudges it right; a person's avatar
+ * also opens a speech-bubble card (name and LinkedIn on top, position and
+ * company below) on hover, keyboard focus or a tap
+ * (scripts/hero-people.ts handles taps and Escape). Both right-hand pieces share the container's right
+ * edge. Phones drop the clock and put the avatars under the single call to
+ * action.
+ *
+ * Content: `hero` in src/data/home.ts. Avatar photos come from
+ * src/assets/testimonials (initials until then).
+ */
+import { Image } from 'astro:assets';
 import Section from '../layout/Section.astro';
 import Button from '../ui/Button.astro';
 import Icon from '../ui/Icon.astro';
-import SignalFlow from '../art/SignalFlow.astro';
-import SignalGraph from '../art/SignalGraph.astro';
-import { signalCompact } from '../../data/signal-flow';
+import Logo from '../ui/Logo.astro';
+import HeroBackdrop from '../art/HeroBackdrop.astro';
 import { hero } from '../../data/home';
-import { site } from '../../data/site';
+import { findImage } from '../../lib/images';
+import { initials } from '../../lib/text';
+
+const { clock, proof } = hero;
+
+/* Title lines split on ** into plain parts and marked words, each marked
+   word numbered across the whole title so the sweeps run in reading order */
+let markCount = 0;
+const titleLines = hero.titleLines.map((line) =>
+  line.split('**').map((text, index) => ({ text, mark: index % 2 === 1 ? markCount++ : undefined })),
+);
+const people = proof.people.map((person) => ({ ...person, photo: findImage('testimonials', person.name) }));
 ---
 
 <Section
@@ -17,50 +46,197 @@ import { site } from '../../data/site';
   data-surface="brand"
   padTop="calc(var(--header-offset) + var(--space-3xl))"
 >
-  <SignalFlow slot="surface" />
+  <HeroBackdrop slot="surface" />
 
   <div class="container hero__content">
-    <p class="hero__eyebrow">
-      <Icon name="sparkle" size={30} />
-      {hero.eyebrow}
-    </p>
+    <div class="hero__top">
+      <p class="hero__eyebrow">
+        <Icon name="sparkle" size={30} />
+        {hero.eyebrow}
+      </p>
+
+      <p class="hero__clock" data-hero-clock data-zone={clock.zone} hidden>
+        <span class="visually-hidden">{clock.label}:</span>
+        <time class="hero__time" data-hero-clock-time></time>
+        <span class="hero__place">{clock.place}</span>
+      </p>
+    </div>
 
     <h1 id="hero-title" class="hero__title text-display">
-      {hero.titleLines.map((line, index) => (
+      {titleLines.map((parts, index) => (
         <span class="hero__line" style={`--line-index: ${index}`}>
-          <span class="hero__line-inner">{line}</span>
+          <span class="hero__line-inner">
+            {parts.map((part) =>
+              part.mark === undefined ? (
+                part.text
+              ) : (
+                <span class="hero__mark" style={`--mark-index: ${part.mark}`}>
+                  {part.text}
+                </span>
+              ),
+            )}
+          </span>
         </span>
       ))}
     </h1>
 
     <p class="hero__lead">{hero.lead}</p>
 
-    <div class="hero__actions">
-      <Button href={hero.primary.href}>{hero.primary.label}</Button>
-      <Button href={hero.secondary.href} variant="outline" arrow={false} class="hero__secondary">
-        {hero.secondary.label}
-      </Button>
+    <div class="hero__bottom">
+      <div class="hero__actions">
+        <Button href={hero.primary.href}>{hero.primary.label}</Button>
+        <Button href={hero.secondary.href} variant="outline" arrow={false} class="hero__secondary">
+          {hero.secondary.label}
+        </Button>
+      </div>
+
+      <div class="hero__proof">
+        {/* Each avatar sits one layer below the one before it
+            (--hero-avatar-layer), so the studio's mark is on top */}
+        <ul class="hero__avatars" role="list" aria-label={proof.label}>
+          <li class="hero__person" style="--hero-avatar-layer: 0" aria-hidden="true">
+            <span class="hero__avatar hero__avatar--brand">
+              <Logo variant="mark" label="" class="hero__avatar-mark" />
+            </span>
+          </li>
+          {people.map((person, index) => (
+            <li class="hero__person" style={`--hero-avatar-layer: ${index + 1}`} data-hero-person>
+              <button
+                type="button"
+                class="hero__avatar"
+                aria-label={person.name}
+                aria-expanded="false"
+                aria-controls={`hero-person-${index}`}
+              >
+                {person.photo ? (
+                  <Image
+                    src={person.photo}
+                    alt=""
+                    widths={[80, 160]}
+                    sizes="2.5rem"
+                    class="hero__avatar-photo"
+                  />
+                ) : (
+                  <span aria-hidden="true">{initials(person.name)}</span>
+                )}
+              </button>
+
+              <div class="hero__card" id={`hero-person-${index}`}>
+                <p class="hero__card-head">
+                  <span class="hero__card-name">{person.name}</span>
+                  <a
+                    class="hero__card-link"
+                    href={person.linkedin}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label={`${person.name} ${proof.linkedin}`}
+                  >
+                    <Icon name="linkedin" size={16} />
+                  </a>
+                </p>
+                <p class="hero__card-role">
+                  {person.position}, {person.company}
+                </p>
+              </div>
+            </li>
+          ))}
+        </ul>
+        <a
+          class="hero__rating"
+          href={proof.rating.href}
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label={proof.rating.label}
+        >
+          <span class="hero__rating-score">
+            <span class="hero__stars">
+              {Array.from({ length: proof.rating.outOf }, () => (
+                <Icon name="star" size={14} />
+              ))}
+            </span>
+            {proof.rating.score}
+          </span>
+          <span class="hero__rating-source">
+            <span class="hero__rating-reviews">{proof.rating.reviews}</span>
+            <img
+              src={proof.rating.logo}
+              alt=""
+              width={Math.round(proof.rating.ratio * 14)}
+              height="14"
+              decoding="async"
+              class="hero__rating-logo"
+            />
+          </span>
+        </a>
+      </div>
     </div>
-
-    <p class="hero__note">{site.responseTime}</p>
-
-    <SignalGraph layout={signalCompact} size="compact" class="hero__graph" />
   </div>
 </Section>
+
+<script>
+  import { initHeroClock } from '../../scripts/hero-clock';
+  import { initHeroPeople } from '../../scripts/hero-people';
+  initHeroClock();
+  initHeroPeople();
+</script>
 
 <style>
   .hero {
     /* Title size on phones: a fixed 40px instead of the fluid display scale */
     --hero-title-size-mobile: 2.5rem;
-    /* Tablet and desktop: the text keeps its original clearance above the
-       notch (the sitewide 84px would pull it down); phones go back to the
-       sitewide value */
-    --section-notch-pad-bottom: calc(var(--notch-depth) + var(--space-3xl));
+    /* The bottom padding is the sitewide notch clearance. The hero is
+       shorter by what that saves against the clearance the text was laid
+       out with (a notch plus 2xl), so the text keeps its place under the nav */
+    --hero-height-trim: calc(var(--notch-depth) + var(--space-2xl) - var(--section-notch-pad-bottom));
+    /* Avatar stack: each circle, how far it tucks under the one before, and
+       the narrow white ring that separates them */
+    --hero-avatar-size: 2.5rem;
+    --hero-avatar-overlap: -0.625rem;
+    --hero-avatar-ring: var(--border-width);
+    --hero-avatar-mark: 1.125rem;
+    /* Bottom row: the proof block sits out of the flow with its bottom edge
+       level with the buttons' bottom edge, rising above them. The row keeps
+       the height of the avatars plus one line of text, so the text above
+       stays put. Phones stack the proof under the button in the flow */
+    --hero-proof-position: absolute;
+    --hero-bottom-height: calc(var(--hero-avatar-size) + var(--space-2xs) + var(--hero-rating-line));
+    /* One line of the rating, at its text size */
+    --hero-rating-line: calc(var(--paragraph-size-sm) * var(--line-height-body));
+    /* Rating lines: stacked here, one row on phones */
+    --hero-rating-direction: column;
+    --hero-rating-align: flex-start;
+    /* Fiverr wordmark height beside "250+ reviews on" */
+    --hero-rating-logo: 0.875rem;
+    /* How far a hovered avatar slides right */
+    --hero-avatar-nudge: 0.375rem;
+    /* Person card: its width, the gap down to the avatar, the arrow's size,
+       how far the card reaches past the avatar's outer edge (so the arrow
+       sits clear of the card's rounded corner and the LinkedIn icon), and
+       where the arrow sits (always under the avatar's centre). The card
+       grows leftward from the avatar here; phones flip it to grow rightward */
+    --hero-card-width: 14rem;
+    --hero-card-gap: 0.875rem;
+    --hero-card-arrow: 0.75rem;
+    --hero-card-shift: var(--space-m);
+    --hero-card-arrow-offset: calc(
+      (var(--hero-avatar-size) - var(--hero-card-arrow)) / 2 + var(--hero-card-shift)
+    );
+    --hero-card-left: auto;
+    --hero-card-right: calc(var(--hero-card-shift) * -1);
+    --hero-card-arrow-left: auto;
+    --hero-card-arrow-right: var(--hero-card-arrow-offset);
+    /* Title markers: the band's top and bottom within each word's box, when
+       the first one starts (after both lines have landed) and the gap
+       before each next one */
+    --hero-mark-from: 58%;
+    --hero-mark-to: 94%;
+    --hero-mark-start: 1100ms;
+    --hero-mark-step: 140ms;
 
     display: flex;
     flex-direction: column;
     justify-content: flex-end;
-    min-height: min(100svh, var(--hero-max-height));
+    min-height: calc(min(100svh, var(--hero-max-height)) - var(--hero-height-trim));
     overflow: hidden;
     isolation: isolate;
     color: var(--color-hero-text);
@@ -70,24 +246,60 @@ import { site } from '../../data/site';
     position: relative;
   }
 
-  /* Compact signal graph: mobile only, under the text */
-  .hero__content :global(.hero__graph) {
-    display: none;
+  /* Rows with a right-hand piece -------------------------------------------- */
+  .hero__top,
+  .hero__bottom {
+    display: flex;
+    justify-content: space-between;
+    gap: var(--space-l);
+  }
+
+  .hero__top {
+    align-items: center;
+    margin-bottom: var(--space-2xl);
+  }
+
+  .hero__bottom {
+    position: relative;
+    align-items: flex-start;
+    min-height: var(--hero-bottom-height);
   }
 
   .hero__eyebrow {
     display: inline-flex;
     align-items: center;
     gap: var(--space-2xs);
-    margin-bottom: var(--space-l);
     font-size: var(--font-size-body);
-    font-weight: var(--font-weight-medium);
+    font-weight: var(--font-weight-regular);
     line-height: var(--line-height-heading);
   }
 
+  /* Local time over the city, right-aligned, both at regular weight */
+  .hero__clock:not([hidden]) {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    flex-shrink: 0;
+    font-size: var(--font-size-body);
+    font-weight: var(--font-weight-regular);
+    line-height: var(--line-height-heading);
+    text-align: right;
+    animation: hero-fade-in var(--duration-slower) var(--ease-out) 300ms both;
+  }
+
+  .hero__time {
+    font-size: var(--font-size-body);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .hero__place {
+    color: var(--color-text-inverse-muted);
+  }
+
   .hero__title {
-    margin-bottom: var(--space-l);
+    margin-bottom: var(--space-s);
     max-width: 18em;
+    line-height: var(--line-height-tight);
   }
 
   .hero__line {
@@ -103,10 +315,27 @@ import { site } from '../../data/site';
     animation-delay: calc(150ms + var(--line-index) * 120ms);
   }
 
+  /* A soft white band, as on the blue testimonial card, drawn left to right
+     under each marked word once the title has landed */
+  .hero__mark {
+    background-image: linear-gradient(
+      transparent var(--hero-mark-from),
+      var(--color-surface-inverse-glass-hover) var(--hero-mark-from),
+      var(--color-surface-inverse-glass-hover) var(--hero-mark-to),
+      transparent var(--hero-mark-to)
+    );
+    background-repeat: no-repeat;
+    background-size: 100% 100%;
+    -webkit-box-decoration-break: clone;
+    box-decoration-break: clone;
+    animation: hero-mark-in var(--duration-slow) var(--ease-out) both;
+    animation-delay: calc(var(--hero-mark-start) + var(--mark-index) * var(--hero-mark-step));
+  }
+
   .hero__lead {
-    margin-bottom: var(--space-l);
+    margin-bottom: var(--space-3xl);
     font-size: var(--paragraph-size-lead);
-    font-weight: var(--paragraph-weight-lead);
+    font-weight: var(--font-weight-regular);
     line-height: var(--paragraph-line-height);
     animation: hero-fade-in var(--duration-slower) var(--ease-out) 450ms both;
   }
@@ -115,18 +344,221 @@ import { site } from '../../data/site';
     display: flex;
     flex-wrap: wrap;
     gap: var(--space-s);
-    margin-bottom: var(--space-m);
     animation: hero-fade-in var(--duration-slower) var(--ease-out) 600ms both;
   }
 
-  .hero__note {
-    font-size: var(--paragraph-size-sm);
+  /* Proof: avatars over the rating ------------------------------------------ */
+  .hero__proof {
+    position: var(--hero-proof-position);
+    right: 0;
+    bottom: calc(100% - var(--button-height));
+    display: grid;
+    flex-shrink: 0;
+    justify-items: start;
+    gap: var(--space-2xs);
     animation: hero-fade-in var(--duration-slower) var(--ease-out) 750ms both;
+  }
+
+  .hero__avatars {
+    display: flex;
+  }
+
+  /* Stacked from the left: each one a layer below the one before. The
+     active one (hovered, focused or opened) slides right, keeping its
+     layer, and shows its card */
+  .hero__person {
+    --hero-person-shift: 0;
+    --hero-card-visibility: hidden;
+    --hero-card-opacity: 0;
+    --hero-card-lift: var(--space-2xs);
+
+    position: relative;
+    z-index: calc(var(--z-raised) - var(--hero-avatar-layer));
+    transform: translateX(var(--hero-person-shift));
+    transition: transform var(--duration-base) var(--ease-out);
+  }
+
+  .hero__person[data-open],
+  .hero__person:has(:focus-visible):not([data-dismissed]) {
+    --hero-person-shift: var(--hero-avatar-nudge);
+    --hero-card-visibility: visible;
+    --hero-card-opacity: 1;
+    --hero-card-lift: 0;
+  }
+
+  @media (hover: hover) {
+    .hero__person:hover:not([data-dismissed]) {
+      --hero-person-shift: var(--hero-avatar-nudge);
+      --hero-card-visibility: visible;
+      --hero-card-opacity: 1;
+      --hero-card-lift: 0;
+    }
+  }
+
+  /* Each one tucks under the one before it */
+  .hero__person + .hero__person {
+    margin-left: var(--hero-avatar-overlap);
+  }
+
+  .hero__avatar {
+    display: grid;
+    place-items: center;
+    width: var(--hero-avatar-size);
+    height: var(--hero-avatar-size);
+    overflow: hidden;
+    border-radius: var(--radius-pill);
+    background-color: var(--color-bg-inverse);
+    box-shadow: 0 0 0 var(--hero-avatar-ring) var(--color-hero-text);
+    color: var(--color-text-inverse);
+    font-size: var(--font-size-eyebrow);
+    font-weight: var(--font-weight-medium);
+  }
+
+  .hero__avatar--brand {
+    background-color: var(--color-accent);
+  }
+
+  .hero__avatar :global(.hero__avatar-mark) {
+    --logo-height: var(--hero-avatar-mark);
+    --logo-color: var(--color-text-inverse);
+  }
+
+  .hero__avatar :global(.hero__avatar-photo) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  /* Person card: a white speech bubble above the avatar, its arrow pointing
+     down at the person */
+  .hero__card {
+    position: absolute;
+    bottom: calc(100% + var(--hero-card-gap));
+    left: var(--hero-card-left);
+    right: var(--hero-card-right);
+    display: grid;
+    gap: var(--space-3xs);
+    width: var(--hero-card-width);
+    padding: var(--space-s);
+    border-radius: var(--radius-md);
+    background-color: var(--color-surface);
+    box-shadow: var(--shadow-lg);
+    color: var(--color-text-strong);
+    text-align: left;
+    visibility: var(--hero-card-visibility);
+    opacity: var(--hero-card-opacity);
+    transform: translateY(var(--hero-card-lift));
+    transition:
+      opacity var(--duration-fast) var(--ease-out),
+      transform var(--duration-base) var(--ease-out),
+      visibility var(--duration-fast);
+  }
+
+  /* Keeps the hover alive while the pointer crosses the gap to the card */
+  .hero__card::before {
+    content: '';
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    height: var(--hero-card-gap);
+  }
+
+  .hero__card::after {
+    content: '';
+    position: absolute;
+    top: 100%;
+    left: var(--hero-card-arrow-left);
+    right: var(--hero-card-arrow-right);
+    width: var(--hero-card-arrow);
+    height: var(--hero-card-arrow);
+    background-color: inherit;
+    transform: translateY(-50%) rotate(45deg);
+  }
+
+  .hero__card-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-xs);
+  }
+
+  .hero__card-name {
+    font-size: var(--font-size-body);
+    font-weight: var(--font-weight-medium);
+    line-height: var(--line-height-heading);
+  }
+
+  /* LinkedIn in ink, never in its brand blue */
+  .hero__card-link {
+    display: grid;
+    place-items: center;
+    color: var(--color-text-strong);
+    transition: color var(--duration-fast) var(--ease-out);
+  }
+
+  .hero__card-link:hover {
+    color: var(--color-text-muted);
+  }
+
+  .hero__card-role {
+    color: var(--color-text-muted);
+    font-size: var(--font-size-small);
+    line-height: var(--line-height-heading);
+  }
+
+  /* Rating: stars and score, then "250+ reviews on" (always underlined)
+     and the Fiverr wordmark; the whole block links to the profile. Two
+     lines under the avatars; phones run it on one line */
+  .hero__rating {
+    display: flex;
+    flex-direction: var(--hero-rating-direction);
+    flex-wrap: wrap;
+    align-items: var(--hero-rating-align);
+    gap: var(--space-3xs) var(--space-xs);
+    color: inherit;
+    font-size: var(--paragraph-size-sm);
+    font-weight: var(--font-weight-regular);
+    text-decoration: none;
+  }
+
+  .hero__rating-score {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2xs);
+    font-weight: var(--font-weight-medium);
+  }
+
+  .hero__stars {
+    display: flex;
+    color: var(--color-rating-star);
+  }
+
+  .hero__rating-source {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2xs);
+  }
+
+  .hero__rating-reviews {
+    text-decoration: underline;
+    text-underline-offset: var(--space-3xs);
+  }
+
+  .hero__rating-logo {
+    width: auto;
+    height: var(--hero-rating-logo);
   }
 
   @keyframes hero-line-in {
     from {
       transform: translateY(105%);
+    }
+  }
+
+  @keyframes hero-mark-in {
+    from {
+      background-size: 0% 100%;
     }
   }
 
@@ -138,8 +570,16 @@ import { site } from '../../data/site';
   }
 
   @media (max-width: 767px) {
+    /* The avatars sit on the left here, so the card grows rightward */
     .hero {
-      --section-notch-pad-bottom: inherit;
+      --hero-card-left: calc(var(--hero-card-shift) * -1);
+      --hero-card-right: auto;
+      --hero-card-arrow-left: var(--hero-card-arrow-offset);
+      --hero-card-arrow-right: auto;
+      --hero-proof-position: static;
+      --hero-bottom-height: auto;
+      --hero-rating-direction: row;
+      --hero-rating-align: center;
 
       min-height: 92svh;
     }
@@ -148,15 +588,14 @@ import { site } from '../../data/site';
       font-size: var(--hero-title-size-mobile);
     }
 
-    /* One clear call to action on phones */
-    .hero__note,
+    /* One clear call to action on phones, with the proof under it */
+    .hero__clock:not([hidden]),
     .hero__actions :global(.hero__secondary) {
       display: none;
     }
 
-    .hero__content :global(.hero__graph) {
-      display: block;
-      margin-top: var(--space-xl);
+    .hero__bottom {
+      flex-direction: column;
     }
   }
 </style>
