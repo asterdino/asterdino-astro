@@ -42,6 +42,9 @@ const canonical = new URL(Astro.url.pathname, Astro.site ?? site.url).href;
     <meta property="og:url" content={canonical} />
     <meta name="twitter:card" content="summary_large_image" />
 
+    <!-- Page-specific head tags, e.g. structured data (<JsonLd slot="head" />) -->
+    <slot name="head" />
+
     <!-- Flag JS availability before first paint so reveal animations never hide content without JS -->
     <script is:inline>
       document.documentElement.classList.add('js');

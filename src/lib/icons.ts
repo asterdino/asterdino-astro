@@ -2,7 +2,7 @@
  * Icon registry.
  *
  * UI icons come from Lucide (stroke icons). A few bespoke glyphs that Lucide
- * does not ship (filled sparkle, LinkedIn) are defined as raw SVG paths.
+ * does not ship (filled sparkle, LinkedIn, Slack) are defined as raw SVG paths.
  * Always render icons through `<Icon name="…" />` so sizing and a11y stay
  * consistent.
  */
@@ -47,6 +47,8 @@ import MousePointerClick from '@lucide/astro/icons/mouse-pointer-click';
 import RefreshCw from '@lucide/astro/icons/refresh-cw';
 import Rocket from '@lucide/astro/icons/rocket';
 import Search from '@lucide/astro/icons/search';
+import Smartphone from '@lucide/astro/icons/smartphone';
+import Funnel from '@lucide/astro/icons/funnel';
 import Send from '@lucide/astro/icons/send';
 import Server from '@lucide/astro/icons/server';
 import Sparkles from '@lucide/astro/icons/sparkles';
@@ -55,6 +57,11 @@ import Workflow from '@lucide/astro/icons/workflow';
 import Wrench from '@lucide/astro/icons/wrench';
 import Zap from '@lucide/astro/icons/zap';
 import X from '@lucide/astro/icons/x';
+import User from '@lucide/astro/icons/user';
+import TextAlignStart from '@lucide/astro/icons/text-align-start';
+import SquareCheck from '@lucide/astro/icons/square-check';
+import Ellipsis from '@lucide/astro/icons/ellipsis';
+import ImageIcon from '@lucide/astro/icons/image';
 
 export const strokeIcons = {
   'arrow-left': ArrowLeft,
@@ -99,6 +106,8 @@ export const strokeIcons = {
   refresh: RefreshCw,
   rocket: Rocket,
   search: Search,
+  smartphone: Smartphone,
+  funnel: Funnel,
   send: Send,
   server: Server,
   sparkles: Sparkles,
@@ -106,6 +115,12 @@ export const strokeIcons = {
   workflow: Workflow,
   wrench: Wrench,
   zap: Zap,
+  user: User,
+  /* Task-card details: description, checklist, the list menu */
+  'text-lines': TextAlignStart,
+  checklist: SquareCheck,
+  ellipsis: Ellipsis,
+  image: ImageIcon,
 } as const;
 
 export interface CustomIcon {
@@ -162,6 +177,30 @@ export const customIcons = {
       'M9.27 15.29l7.978-5.897c.391-.29.95-.177 1.137.272.98 2.369.542 5.215-1.41 7.169-1.951 1.954-4.667 2.382-7.149 1.406l-2.711 1.257c3.889 2.661 8.611 2.003 11.562-.953 2.341-2.344 3.066-5.539 2.388-8.42l.006.007c-.983-4.232.242-5.924 2.75-9.383.06-.082.12-.164.179-.248l-3.301 3.305v-.01L9.267 15.292M7.623 16.723c-2.792-2.67-2.31-6.801.071-9.184 1.761-1.763 4.647-2.483 7.166-1.425l2.705-1.25a7.808 7.808 0 00-1.829-1A8.975 8.975 0 005.984 5.83c-2.533 2.536-3.33 6.436-1.962 9.764 1.022 2.487-.653 4.246-2.34 6.022-.599.63-1.199 1.259-1.682 1.925l7.62-6.815',
     ],
     fillRule: 'evenodd',
+  },
+  /** The video-call camera: a body with two rounded corners and a lens
+   *  that widens to the right. The box is the round badge it sits in, so
+   *  drawn at the badge's full size it keeps the camera's proportions */
+  'video-solid': {
+    viewBox: '8 8 112 112',
+    paths: [
+      'M27 48.5Q27 46.5 29 46.5L61.5 46.5Q75 46.5 75 60L75 79.5Q75 81.5 73 81.5L40.5 81.5Q27 81.5 27 68Z',
+      'M80 56.5L97.5 47.5Q100 46 100 49L100 79Q100 82 97.5 80.5L80 71.5Z',
+    ],
+  },
+  /** The Slack mark, in one colour (Simple Icons no longer carries it) */
+  slack: {
+    viewBox: '73.6 73.6 122.8 122.8',
+    paths: [
+      'M99.4 151.2c0 7.1-5.8 12.9-12.9 12.9s-12.9-5.8-12.9-12.9 5.8-12.9 12.9-12.9h12.9v12.9Z',
+      'M105.9 151.2c0-7.1 5.8-12.9 12.9-12.9s12.9 5.8 12.9 12.9v32.3c0 7.1-5.8 12.9-12.9 12.9s-12.9-5.8-12.9-12.9v-32.3Z',
+      'M118.8 99.4c-7.1 0-12.9-5.8-12.9-12.9s5.8-12.9 12.9-12.9 12.9 5.8 12.9 12.9v12.9h-12.9Z',
+      'M118.8 105.9c7.1 0 12.9 5.8 12.9 12.9s-5.8 12.9-12.9 12.9H86.5c-7.1 0-12.9-5.8-12.9-12.9s5.8-12.9 12.9-12.9h32.3Z',
+      'M170.6 118.8c0-7.1 5.8-12.9 12.9-12.9s12.9 5.8 12.9 12.9-5.8 12.9-12.9 12.9h-12.9v-12.9Z',
+      'M164.1 118.8c0 7.1-5.8 12.9-12.9 12.9s-12.9-5.8-12.9-12.9V86.5c0-7.1 5.8-12.9 12.9-12.9s12.9 5.8 12.9 12.9v32.3Z',
+      'M151.2 170.6c7.1 0 12.9 5.8 12.9 12.9s-5.8 12.9-12.9 12.9-12.9-5.8-12.9-12.9v-12.9h12.9Z',
+      'M151.2 164.1c-7.1 0-12.9-5.8-12.9-12.9s5.8-12.9 12.9-12.9h32.3c7.1 0 12.9 5.8 12.9 12.9s-5.8 12.9-12.9 12.9h-32.3Z',
+    ],
   },
   linkedin: {
     viewBox: '0 0 24 24',

@@ -1,0 +1,110 @@
+---
+/**
+ * How a project runs, on black: four numbered steps side by side (two on
+ * tablet, one on phones), each under a white hairline, then the booking
+ * button. Used on the category and service pages; the steps come from the
+ * category (`process` in its data file).
+ */
+import Section from '../layout/Section.astro';
+import SectionHeader from '../ui/SectionHeader.astro';
+import Button from '../ui/Button.astro';
+import type { Point } from '../../data/services';
+import { twoDigits } from '../../lib/text';
+
+interface Props {
+  eyebrow: string;
+  title: string;
+  description: string;
+  steps: Point[];
+  cta: { label: string; href: string };
+}
+
+const { eyebrow, title, description, steps, cta } = Astro.props;
+
+/** Each step reveals this long after the one before it */
+const STAGGER_MS = 120;
+---
+
+<Section id="how-we-work" tone="inverse" notch="both" aria-labelledby="steps-title">
+  <div class="container">
+    <SectionHeader
+      id="steps-title"
+      eyebrow={eyebrow}
+      title={title}
+      description={description}
+      tone="inverse"
+      display
+      wide
+    />
+
+    <ol class="steps" role="list">
+      {steps.map((step, index) => (
+        <li class="step" data-reveal style={`--reveal-delay: ${index * STAGGER_MS}ms`}>
+          <span class="step__index eyebrow" aria-hidden="true">
+            {twoDigits(index + 1)}
+          </span>
+          <h3 class="step__title">{step.title}</h3>
+          <p class="step__text">{step.text}</p>
+        </li>
+      ))}
+    </ol>
+
+    <div class="steps__cta" data-reveal>
+      <Button href={cta.href}>{cta.label}</Button>
+    </div>
+  </div>
+</Section>
+
+<style>
+  .steps {
+    --steps-columns: 4;
+
+    display: grid;
+    grid-template-columns: repeat(var(--steps-columns), minmax(0, 1fr));
+    gap: var(--space-xl) var(--grid-gap);
+    margin: 0;
+  }
+
+  .step {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-xs);
+    padding-top: var(--space-m);
+    border-top: var(--border-thin-inverse);
+  }
+
+  .step__index {
+    margin-bottom: var(--space-l);
+    color: var(--color-accent-soft);
+  }
+
+  .step__title {
+    font-size: var(--font-size-h4);
+    font-weight: var(--font-weight-medium);
+    line-height: var(--line-height-heading);
+    letter-spacing: var(--letter-spacing-heading);
+    color: var(--color-text-inverse);
+  }
+
+  .step__text {
+    font-size: var(--paragraph-size);
+    line-height: var(--paragraph-line-height);
+    color: var(--color-text-inverse-soft);
+  }
+
+  .steps__cta {
+    margin-top: var(--space-2xl);
+  }
+
+  @media (max-width: 1024px) {
+    .steps {
+      --steps-columns: 2;
+    }
+  }
+
+  @media (max-width: 767px) {
+    .steps {
+      --steps-columns: 1;
+    }
+  }
+</style>

@@ -7,6 +7,7 @@
  */
 import type { IconName } from '../lib/icons';
 import type { ArtVariant } from '../lib/art';
+import { serviceCategories } from './services';
 
 /* ---------------------------------------------------------------------------
    Hero
@@ -98,238 +99,15 @@ export const clients = {
 };
 
 /* ---------------------------------------------------------------------------
-   Services
+   Services: a tab per category. The categories and services themselves live
+   in src/data/services (shared with the menus, footer and service pages).
    --------------------------------------------------------------------------- */
-export interface Service {
-  title: string;
-  description: string;
-  icon: IconName;
-  href: string;
-}
-
-export interface ServiceCategory {
-  id: string;
-  label: string;
-  items: Service[];
-}
-
 export const services = {
   eyebrow: 'What we do',
   title: 'Everything your business needs to grow online',
   description:
     'From branding to intelligent automation, we bring everything together to help your business grow.',
-  categories: [
-    {
-      id: 'websites',
-      label: 'Websites & Apps',
-      items: [
-        {
-          title: 'Web Design',
-          description: 'Conversion-focused interfaces crafted around your brand and your buyers.',
-          icon: 'layout',
-          href: '#contact',
-        },
-        {
-          title: 'Web Development',
-          description: 'Fast, accessible, scalable builds on modern frameworks like Astro.',
-          icon: 'code',
-          href: '#contact',
-        },
-        {
-          title: 'E-commerce',
-          description: 'Storefronts that make browsing effortless and checkout frictionless.',
-          icon: 'bag',
-          href: '#contact',
-        },
-        {
-          title: 'Web Apps & Portals',
-          description: 'Custom dashboards, client portals and tools your team actually enjoys using.',
-          icon: 'app-window',
-          href: '#contact',
-        },
-        {
-          title: 'Landing Pages',
-          description: 'Campaign pages built fast, tested often and tuned to convert.',
-          icon: 'rocket',
-          href: '#contact',
-        },
-        {
-          title: 'CMS & Headless',
-          description: 'Content setups your team can edit safely, from WordPress to headless CMS.',
-          icon: 'layers',
-          href: '#contact',
-        },
-      ],
-    },
-    {
-      id: 'automation',
-      label: 'AI & Automation',
-      items: [
-        {
-          title: 'Workflow Automation',
-          description: 'Connect your tools and remove repetitive admin with Zapier, Make or n8n.',
-          icon: 'workflow',
-          href: '#contact',
-        },
-        {
-          title: 'AI Chatbots & Assistants',
-          description: 'Assistants trained on your content that answer, qualify and book 24/7.',
-          icon: 'bot',
-          href: '#contact',
-        },
-        {
-          title: 'CRM & Integrations',
-          description: 'Forms, CRM, payments and inboxes wired together without the copy-paste.',
-          icon: 'plug',
-          href: '#contact',
-        },
-        {
-          title: 'Lead Automation',
-          description: 'Instant follow-ups, scoring and routing so no enquiry goes cold.',
-          icon: 'zap',
-          href: '#contact',
-        },
-        {
-          title: 'AI Content Workflows',
-          description: 'On-brand drafting, tagging and publishing pipelines that save hours.',
-          icon: 'sparkles',
-          href: '#contact',
-        },
-        {
-          title: 'Dashboards & Reporting',
-          description: 'Live reports that pull your numbers together automatically.',
-          icon: 'database',
-          href: '#contact',
-        },
-      ],
-    },
-    {
-      id: 'brand',
-      label: 'Brand & Creative',
-      items: [
-        {
-          title: 'Brand Strategy',
-          description: 'Positioning, messaging and personality that set you apart from day one.',
-          icon: 'target',
-          href: '#contact',
-        },
-        {
-          title: 'Logo & Identity',
-          description: 'Logos, type and colour systems that make you instantly recognisable.',
-          icon: 'pen',
-          href: '#contact',
-        },
-        {
-          title: 'Brand Guidelines',
-          description: 'Clear rules and ready-made assets so every touchpoint stays on brand.',
-          icon: 'book',
-          href: '#contact',
-        },
-        {
-          title: 'UI/UX Design',
-          description: 'User flows, wireframes and prototypes tested before a line of code.',
-          icon: 'pointer',
-          href: '#contact',
-        },
-        {
-          title: 'Copywriting',
-          description: 'Website and campaign copy that is clear, persuasive and sounds like you.',
-          icon: 'file-text',
-          href: '#contact',
-        },
-        {
-          title: 'Motion & Illustration',
-          description: 'Animations and custom illustrations that bring your brand to life.',
-          icon: 'film',
-          href: '#contact',
-        },
-      ],
-    },
-    {
-      id: 'growth',
-      label: 'Growth Marketing',
-      items: [
-        {
-          title: 'SEO',
-          description: 'Technical, on-page and content SEO that compounds month after month.',
-          icon: 'search',
-          href: '#contact',
-        },
-        {
-          title: 'Performance',
-          description: 'Core Web Vitals tuning for pages that load fast on every device.',
-          icon: 'gauge',
-          href: '#contact',
-        },
-        {
-          title: 'Conversion Optimisation',
-          description: 'Research-led A/B tests that turn more visitors into leads and sales.',
-          icon: 'chart-line',
-          href: '#contact',
-        },
-        {
-          title: 'Analytics & Tracking',
-          description: 'Clean GA4, tag and event setups so every decision is backed by data.',
-          icon: 'chart-bar',
-          href: '#contact',
-        },
-        {
-          title: 'Email Marketing',
-          description: 'Newsletters and lifecycle flows that nurture leads into loyal customers.',
-          icon: 'mail',
-          href: '#contact',
-        },
-        {
-          title: 'Content Marketing',
-          description: 'Articles and resources that earn attention, links and trust.',
-          icon: 'megaphone',
-          href: '#contact',
-        },
-      ],
-    },
-    {
-      id: 'care',
-      label: 'Care & Support',
-      items: [
-        {
-          title: 'Care & Maintenance',
-          description: 'Updates, fixes and backups so your site never falls behind.',
-          icon: 'wrench',
-          href: '#contact',
-        },
-        {
-          title: 'Hosting & Monitoring',
-          description: 'Fast, managed hosting with uptime alerts around the clock.',
-          icon: 'cloud',
-          href: '#contact',
-        },
-        {
-          title: 'Security',
-          description: 'Hardening, SSL and malware protection that keep you and your users safe.',
-          icon: 'shield',
-          href: '#contact',
-        },
-        {
-          title: 'Ongoing Improvements',
-          description: 'A monthly design and dev budget to keep shipping improvements.',
-          icon: 'refresh',
-          href: '#contact',
-        },
-        {
-          title: 'Site Migrations',
-          description: 'Move platforms or hosts without losing rankings, content or data.',
-          icon: 'server',
-          href: '#contact',
-        },
-        {
-          title: 'Priority Support',
-          description: 'A direct line to the team that built your site, with fast response times.',
-          icon: 'messages',
-          href: '#contact',
-        },
-      ],
-    },
-  ] satisfies ServiceCategory[],
+  categories: serviceCategories,
 };
 
 /* ---------------------------------------------------------------------------
@@ -352,9 +130,9 @@ export interface AiScenario {
   today: string;
   /** The AI fix, in one line: the headline */
   fix: string;
-  /** The service that delivers it */
+  /** The service that delivers it, by its slug in src/data/services (its
+   *  name and icon show above the card) */
   service: string;
-  serviceIcon: IconName;
   /** Trigger → AI step → result */
   flow: [AiFlowStep, AiFlowStep, AiFlowStep];
   outcome: string;
@@ -383,8 +161,7 @@ export const solutions = {
       pain: 'Repeating the same answers',
       today: 'You reply to the same questions by hand, all day long.',
       fix: 'An assistant trained on your business answers instantly, day or night.',
-      service: 'AI Agents & Chatbots',
-      serviceIcon: 'bot',
+      service: 'ai-agents-chatbots',
       flow: [
         { label: 'A customer asks a question at 11\u00A0pm', icon: 'messages' },
         { label: 'AI checks your FAQs, prices and calendar', icon: 'sparkles' },
@@ -396,8 +173,7 @@ export const solutions = {
       pain: 'Chasing leads',
       today: 'New leads sit in an inbox until someone has time to look.',
       fix: 'Every lead is scored, researched and followed up within minutes.',
-      service: 'AI Automation',
-      serviceIcon: 'workflow',
+      service: 'workflow-crm-automation',
       flow: [
         { label: 'Someone fills in your contact form', icon: 'pointer' },
         { label: 'AI scores the lead and researches the company', icon: 'sparkles' },
@@ -409,8 +185,7 @@ export const solutions = {
       pain: 'Copy-pasting data',
       today: 'Someone retypes invoices and orders from one system into another.',
       fix: 'AI reads the documents and fills in your tools for you.',
-      service: 'AI Integrations',
-      serviceIcon: 'plug',
+      service: 'workflow-crm-automation',
       flow: [
         { label: 'An invoice arrives by email', icon: 'mail' },
         { label: 'AI reads the PDF and checks the numbers', icon: 'sparkles' },
@@ -422,8 +197,7 @@ export const solutions = {
       pain: 'Guessing what works',
       today: 'Your numbers live in five dashboards and nobody joins them up.',
       fix: 'AI pulls it all together and tells you what changed, and why.',
-      service: 'Data & Insights',
-      serviceIcon: 'chart-line',
+      service: 'ai-business-solutions',
       flow: [
         { label: 'Sales, ads and website data', icon: 'layers' },
         { label: 'AI spots the trends and the outliers', icon: 'sparkles' },
@@ -435,8 +209,7 @@ export const solutions = {
       pain: 'Visitors who don’t buy',
       today: 'Visitors search your site, find nothing useful and leave.',
       fix: 'Your site understands what people mean and shows the right thing first.',
-      service: 'AI-Powered Websites',
-      serviceIcon: 'app-window',
+      service: 'ai-business-solutions',
       flow: [
         { label: 'A visitor types “gift for a runner”', icon: 'search' },
         { label: 'AI understands what they are after', icon: 'sparkles' },
@@ -448,8 +221,7 @@ export const solutions = {
       pain: 'Not sure where to start',
       today: 'You know AI matters, but not where it fits in your business.',
       fix: 'We map how your week runs and show where AI pays off first.',
-      service: 'AI Consultation',
-      serviceIcon: 'brain',
+      service: 'ai-strategy-consulting',
       flow: [
         { label: 'A relaxed 45-minute call', icon: 'phone-call' },
         { label: 'We map your workflows and find the quick wins', icon: 'sparkles' },
@@ -461,32 +233,98 @@ export const solutions = {
 };
 
 /* ---------------------------------------------------------------------------
-   Process
+   How it works — the process dial (ProcessDial.astro)
    --------------------------------------------------------------------------- */
-export const process = {
-  eyebrow: 'How we work',
-  title: 'A process built for results',
+/** A tool logo under a step: a Simple Icons name (`Figma`, `Caldotcom`) or a
+ *  custom glyph from src/lib/icons.ts (`slack`) */
+export interface DialTool {
+  name: string;
+  icon: string;
+  /** A wordmark (Cal.com, Zoom): drawn larger so the lettering stays legible */
+  wordmark?: boolean;
+}
+
+export interface DialStep {
+  title: string;
+  /** When it happens, beside the step number */
+  time: string;
+  text: string;
+  /** What the client has at the end of the step, with blue checks */
+  points: string[];
+  tools: DialTool[];
+}
+
+export const howItWorks = {
+  eyebrow: 'It’s easy to get started with us: 4 steps to launch',
+  title: 'From first call to launch',
   description:
-    'Clear milestones, constant communication, and zero guesswork. Here’s how we get from idea to launch.',
-  steps: [
+    'Four clear steps, a fixed quote before any work starts, and a team that stays on after go-live.',
+  /** Each step's photo is src/assets/how-it-works/<title as a slug>.jpg (see
+   *  the README there); its tools show as logos under the text */
+  steps: <DialStep[]>[
     {
-      title: 'Discovery + Strategy + Planning',
-      text: 'We map your goals, audience and competitors, then define clear metrics for what success looks like.',
+      title: 'Intro call',
+      time: 'Day 1',
+      text: 'A free 30-minute call about your goals, audience, budget and timeline. Bring a site or a rough idea, and we’ll tell you honestly if we’re a fit.',
+      points: [
+        'Your goals, audience and budget mapped',
+        'A straight answer on fit',
+        'No pitch, no obligation',
+      ],
+      tools: [
+        { name: 'Cal.com', icon: 'Caldotcom', wordmark: true },
+        { name: 'Zoom', icon: 'Zoom', wordmark: true },
+        { name: 'Google Meet', icon: 'Googlemeet' },
+      ],
     },
     {
-      title: 'UX + Visual Design',
-      text: 'Sitemaps, wireframes and high-fidelity designs you can click through. You give feedback early and often.',
+      title: 'Scope and quote',
+      time: 'Week 1',
+      text: 'We write down every page, feature and milestone, then give you a fixed quote and timeline to approve before any work starts. No surprises later.',
+      points: [
+        'Sitemap and feature list',
+        'Fixed price and milestones',
+        'Shared Trello board and Slack channel',
+      ],
+      tools: [
+        { name: 'Notion', icon: 'Notion' },
+        { name: 'Google Docs', icon: 'Googledocs' },
+        { name: 'Trello', icon: 'Trello' },
+        { name: 'Slack', icon: 'slack' },
+      ],
     },
     {
-      title: 'Build + Test + QA',
-      text: 'We develop in weekly iterations, test across devices and browsers, and audit accessibility and speed.',
+      title: 'Design and build',
+      time: 'Weeks 2–4',
+      text: 'You click through the designs in Figma before any code is written. Then we build, post updates in Slack and test on every screen and browser.',
+      points: [
+        'Clickable Figma prototype',
+        'Two rounds of design feedback',
+        'Tested on phone, tablet and desktop',
+      ],
+      tools: [
+        { name: 'Figma', icon: 'Figma' },
+        { name: 'Webflow', icon: 'Webflow' },
+        { name: 'WordPress', icon: 'Wordpress' },
+        { name: 'React', icon: 'React' },
+      ],
     },
     {
-      title: 'Launch + Measure + Grow',
-      text: 'Go live confidently. We monitor performance, track conversions and keep improving based on data.',
+      title: 'Launch and support',
+      time: 'Week 5 onward',
+      text: 'We go live with no downtime, set up analytics and check speed and SEO. After launch we stay on hand for fixes, updates and new features.',
+      points: [
+        'Speed and SEO checks before go-live',
+        'Analytics and Search Console set up',
+        'A walkthrough of your new site',
+      ],
+      tools: [
+        { name: 'Cloudflare', icon: 'Cloudflare' },
+        { name: 'Google Analytics', icon: 'Googleanalytics' },
+        { name: 'Google Search Console', icon: 'Googlesearchconsole' },
+      ],
     },
   ],
-  talk: { label: 'Prefer to talk first?' },
 };
 
 /* ---------------------------------------------------------------------------
@@ -774,7 +612,7 @@ export const why = {
       },
       {
         title: 'Websites built to win customers',
-        detail: 'custom design, fast code, SEO ready',
+        detail: 'websites, online stores and apps',
         without: 'Template sites that look fine but never sell',
       },
       {
@@ -784,12 +622,12 @@ export const why = {
       },
       {
         title: 'AI that saves you real hours',
-        detail: 'chatbots, lead follow-up and reporting',
+        detail: 'AI agents, chatbots and CRM automation',
         without: 'AI hype with nothing you can actually use',
       },
       {
         title: 'Marketing that keeps leads coming',
-        detail: 'SEO, analytics and conversion tweaks',
+        detail: 'SEO, paid ads and landing pages',
         without: 'A launch, then nobody finds the site',
       },
     ] as WhyRow[],
@@ -933,10 +771,6 @@ export const techStack = {
 export const contact = {
   eyebrow: 'Get started',
   title: 'Talk to an expert, not sales',
-  intro: [
-    'Book a 30-minute strategy call or send us a message.',
-    'We’ll get back to you within one business day.',
-  ],
   callText:
     '30 minutes to explore your goals. No pitch, no pressure—just a focused conversation about your website.',
   benefits: [
@@ -956,8 +790,14 @@ export const contact = {
         placeholder: 'Your goal, your timeline, anything we should know',
       },
     },
-    /** Order of the service pills, by `services` category id */
-    serviceOrder: ['websites', 'automation', 'brand', 'growth', 'care'],
+    /** Order of the service pills, by category slug (src/data/services) */
+    serviceOrder: [
+      'websites-and-apps',
+      'ai-and-automation',
+      'brand-and-creative',
+      'growth-marketing',
+      'care-and-support',
+    ],
     budgets: ['<$2k', '$2k–$5k', '$5k–$10k', '$10k–$20k', 'Not sure'],
     attach: {
       title: 'Attach a brief, mockup or idea',

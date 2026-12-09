@@ -19,12 +19,14 @@ import StretchArrow from '../components/ui/StretchArrow.astro';
 import VerifiedBadge from '../components/ui/VerifiedBadge.astro';
 import ToggleMark from '../components/ui/ToggleMark.astro';
 import SegmentedSwitch from '../components/ui/SegmentedSwitch.astro';
+import ServiceCard from '../components/ui/ServiceCard.astro';
 import GuideSection from '../components/guide/GuideSection.astro';
 import TokenName from '../components/guide/TokenName.astro';
 import TokenTable from '../components/guide/TokenTable.astro';
 import { strokeIcons, customIcons, type IconName } from '../lib/icons';
 import type { ArtVariant } from '../lib/art';
 import { clients, techStack } from '../data/home';
+import { getService, servicesHref } from '../data/services';
 import {
   guideNav,
   paletteGroups,
@@ -50,6 +52,8 @@ import {
 } from '../data/design-guide';
 
 const iconNames = [...Object.keys(strokeIcons), ...Object.keys(customIcons)] as IconName[];
+// One card with a photo, one without, to show both media states
+const demoServices = [getService('ecommerce-development'), getService('mobile-app-development')];
 const artVariants: ArtVariant[] = ['bars', 'prism', 'orbs', 'rings', 'grid', 'waves', 'ribbons'];
 const principles = [
   {
@@ -66,7 +70,7 @@ const principles = [
   },
   {
     title: 'Interlocking sections',
-    text: 'Every homepage section after the hero uses notch="both", so each one tucks under the last with the same spacing. Do not mix in plain or bottom-only sections.',
+    text: 'On every page, each section after the hero uses notch="both", so each one tucks under the last with the same spacing. Do not mix in plain or bottom-only sections.',
   },
   {
     title: 'Scoped specifics',
@@ -690,6 +694,63 @@ const principles = [
             <CarouselControls count={5} visible={1} tone="inverse" />
           </div>
 
+          <h3 class="guide-subtitle">Service card</h3>
+          <p class="guide-note">
+            One card per service or category (ServiceCard): a media tile, then the title and one line. The
+            whole card is a link, and the StretchArrow sits in the notch at the bottom left. The tile shows
+            src/assets/services/&lt;slug&gt;.jpg when it exists, otherwise the icon on the soft blue tile
+            (--gradient-icon-tile). Used in the homepage Services carousels, the category grids and the “more
+            services” carousels.
+          </p>
+          <ul class="service-card-demo" role="list">
+            {demoServices.map((service) => (
+              <li>
+                <ServiceCard
+                  title={service.title}
+                  description={service.summary}
+                  icon={service.icon}
+                  href={service.href}
+                  image={service.slug}
+                />
+              </li>
+            ))}
+          </ul>
+
+          <h3 class="guide-subtitle">Process dial</h3>
+          <p class="guide-note">
+            How it works (ProcessDial, tone light) shows the process as a dial, under a centred SectionHeader
+            (align="center", like Solutions). On phones the whole header shows; above 767px only its eyebrow
+            does (the title and description stay in the page for screen readers), with the same space under it
+            as the standard space above it. The stage pins while the visitor scrolls (on desktop exactly as
+            tall as the photo, held in the middle of the screen), and the dial follows the page exactly (no
+            snapping). On the left a small ring of step numbers turns like a dial, with fine ticks seven to a
+            step, the current number level with the step title; its centre sits just off the left edge of the
+            screen at every width, so a little under half of it shows. The current number turns
+            --color-text-strong and its dot the accent with --shadow-focus-halo. The steps start on the left
+            edge of the --feature-width column (lined up with the Solutions card above; further right only
+            where the dial would reach them), the current one level with the top of the photo, which ends on
+            the content line. They rise through the stage, sharp there and blurred and faded as they move
+            away; on desktop the steps above and below stay in view, blurred, never closer than a full step.
+            Each step is an accent eyebrow (Step 01) with its timing in muted text, a one-line title
+            (--font-size-h3, regular weight, at every width; written with "and", never "&"; it shrinks to fit
+            a narrow column rather than wrap), a description, what the client gets as a short list with blue
+            checks (hidden on phones) and, where tags would be, its tools as round logo discs (BrandIcon,
+            colored; wordmarks drawn larger).
+          </p>
+          <p class="guide-note">
+            On the right a fixed photo frame (.notch-card) changes with the dial: WebGL ripples the next photo
+            out from the centre, with a thin --color-accent light on the wavefront, and a mouse over the frame
+            stirs small rings. Without WebGL, or with reduced motion, the photos crossfade. Below 1024px the
+            dial becomes an arc across the top, the photo sits under it and the steps slide within their own
+            band under the photo, as tall as the longest step; the photo takes the rest of the screen, so the
+            last step leads straight into the next section. Every dimension is a --dial-* custom property at
+            the top of the component; the breakpoints only swap those. Photos live in src/assets/how-it-works.{' '}
+            <a class="link-underline guide-text-link" href="/#process">
+              See it on the homepage
+            </a>
+            .
+          </p>
+
           <h3 class="guide-subtitle">Client marks</h3>
           <p class="guide-note">Placeholder logos. Swap for real client logos when available.</p>
           <ul class="client-marks" role="list">
@@ -702,6 +763,70 @@ const principles = [
 
           <h3 class="guide-subtitle">Component tokens</h3>
           <TokenTable tokens={componentTokens} caption="Component tokens" />
+        </GuideSection>
+
+        {/* Inner pages ---------------------------------------------------- */}
+        <GuideSection
+          id="pages"
+          title="Inner pages"
+          intro="Pages other than the homepage open with PageHero, then use the same notched sections, headers and components. The service pages are the model to follow."
+        >
+          <h3 class="guide-subtitle">Page hero</h3>
+          <p class="guide-note">
+            PageHero is the hero of every inner page: the brand-blue HeroBackdrop with notch="bottom", a
+            breadcrumb trail, an eyebrow with the sparkle, the page’s only h1, a lead and the two hero
+            buttons. On the right, an optional glass panel links to the pages beside this one and marks the
+            current one (aria-current). Below 1024px the panel moves under the text; on phones the panel and
+            the secondary button are hidden so the call to action stays in view. See it on{' '}
+            <a class="link-underline guide-text-link" href={servicesHref}>
+              the services page
+            </a>
+            .
+          </p>
+
+          <h3 class="guide-subtitle">Service sections</h3>
+          <p class="guide-note">
+            The service sections live in src/components/services, each a notched Section with a display, wide
+            SectionHeader:
+          </p>
+          <ul class="guide-list" role="list">
+            <li>
+              <strong>ServiceIncludes</strong> (light): six numbered cards on --color-bg-subtle, three across,
+              two on tablet, one on phones.
+            </li>
+            <li>
+              <strong>ServiceOutcomes</strong> (soft): outcomes with blue checks between hairlines, beside a
+              white card of Tags for the tools used.
+            </li>
+            <li>
+              <strong>ServiceSteps</strong> (inverse): four steps in a row with accent numbers, then the
+              primary Button.
+            </li>
+            <li>
+              <strong>ServiceCards</strong> (light or soft): service cards as a grid or a Carousel, with an
+              optional secondary Button to the parent page.
+            </li>
+            <li>
+              <strong>ServiceIndex</strong> (light, services page only): one row per category, with an icon
+              tile, count, title and summary on the left and its services as icon links on the right.
+            </li>
+          </ul>
+          <p class="guide-note">
+            A service page runs PageHero → ServiceIncludes → ServiceOutcomes → ServiceSteps → ServiceCards
+            (related) → Contact (its category pre-ticked) → Faq (its own questions). A category page swaps the
+            first two for a ServiceCards grid of its services and ends its cards with the other categories.
+          </p>
+
+          <h3 class="guide-subtitle">Content and SEO</h3>
+          <p class="guide-note">
+            All service copy lives in src/data/services, one file per category; index.ts adds the links. Add a
+            service there and its page, menu and footer links, sitemap entry and structured data follow. Page
+            addresses are /services/&lt;category&gt;/&lt;service&gt;/ and always end in a slash, like their
+            canonical links. Each page sets its own title and description and adds JSON-LD through &lt;JsonLd
+            slot="head"&gt; (src/lib/schema.ts): Service, BreadcrumbList and FAQPage on service pages, a
+            Service with an OfferCatalog on category pages, Organization and WebSite on the homepage.
+            /sitemap.xml and /robots.txt are built from the same data.
+          </p>
         </GuideSection>
 
         {/* Art ------------------------------------------------------------ */}
@@ -723,9 +848,9 @@ const principles = [
 
           <h3 class="guide-subtitle">Signature art</h3>
           <p class="guide-note">
-            Two full-bleed pieces appear once each and are not reused: the grainy blue backdrop behind the
-            hero (HeroBackdrop) and the glowing wordmark at the foot of the footer (GlowWordmark, visible at
-            the bottom of this page).
+            Two full-bleed pieces belong to set places and are not used elsewhere: the grainy blue backdrop
+            behind the homepage hero and every PageHero (HeroBackdrop), and the glowing wordmark at the foot
+            of the footer (GlowWordmark, visible at the bottom of this page).
           </p>
         </GuideSection>
       </div>
@@ -1527,6 +1652,15 @@ const principles = [
     font-size: var(--font-size-h4);
   }
 
+  .service-card-demo {
+    --service-card-demo-columns: 3;
+
+    display: grid;
+    grid-template-columns: repeat(var(--service-card-demo-columns), minmax(0, 1fr));
+    gap: var(--grid-gap);
+    margin: 0 0 var(--space-s);
+  }
+
   .client-marks {
     display: flex;
     flex-wrap: wrap;
@@ -1536,6 +1670,20 @@ const principles = [
     padding: var(--space-l);
     border-radius: var(--radius-xl);
     background-color: var(--color-bg-subtle);
+  }
+
+  /* Inner pages ------------------------------------------------------------ */
+  .guide-list {
+    display: grid;
+    gap: var(--space-2xs);
+    margin: 0 0 var(--space-s);
+    font-size: var(--font-size-small);
+    color: var(--color-text-muted);
+  }
+
+  .guide-list strong {
+    font-weight: var(--font-weight-medium);
+    color: var(--color-text);
   }
 
   /* Art -------------------------------------------------------------------- */
@@ -1611,6 +1759,10 @@ const principles = [
     .shadow-grid {
       grid-template-columns: repeat(2, minmax(0, 1fr));
     }
+
+    .service-card-demo {
+      --service-card-demo-columns: 2;
+    }
   }
 
   @media (max-width: 767px) {
@@ -1647,6 +1799,10 @@ const principles = [
     .shadow-grid,
     .notch-cards {
       grid-template-columns: minmax(0, 1fr);
+    }
+
+    .service-card-demo {
+      --service-card-demo-columns: 1;
     }
   }
 </style>

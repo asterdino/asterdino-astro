@@ -1,0 +1,126 @@
+---
+/**
+ * "What changes for your business": a service's outcomes as rows between
+ * hairlines, each with the blue check, two columns wide; beside them a white
+ * card of the tools and platforms used, as tags. The card drops under the
+ * list from tablet down, and the list goes to one column on phones.
+ */
+import Section from '../layout/Section.astro';
+import SectionHeader from '../ui/SectionHeader.astro';
+import Icon from '../ui/Icon.astro';
+import Tag from '../ui/Tag.astro';
+
+interface Props {
+  eyebrow: string;
+  title: string;
+  description: string;
+  outcomes: string[];
+  toolsTitle: string;
+  tools: string[];
+}
+
+const { eyebrow, title, description, outcomes, toolsTitle, tools } = Astro.props;
+---
+
+<Section id="outcomes" tone="soft" notch="both" aria-labelledby="outcomes-title">
+  <div class="container">
+    <SectionHeader
+      id="outcomes-title"
+      eyebrow={eyebrow}
+      title={title}
+      description={description}
+      display
+      wide
+    />
+
+    <div class="outcomes">
+      <ul class="outcomes__list" role="list" data-reveal>
+        {outcomes.map((outcome) => (
+          <li class="outcomes__item">
+            <Icon name="check" size={20} strokeWidth={2} class="outcomes__check" />
+            {outcome}
+          </li>
+        ))}
+      </ul>
+
+      <div class="outcomes__tools" data-reveal style="--reveal-delay: 120ms">
+        <h3 class="outcomes__tools-title eyebrow">{toolsTitle}</h3>
+        <ul class="outcomes__tags" role="list">
+          {tools.map((tool) => (
+            <li>
+              <Tag>{tool}</Tag>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </div>
+  </div>
+</Section>
+
+<style>
+  .outcomes {
+    --outcomes-columns: minmax(0, 2fr) minmax(0, 1fr);
+    --outcomes-list-columns: 2;
+
+    display: grid;
+    grid-template-columns: var(--outcomes-columns);
+    align-items: start;
+    gap: var(--space-xl);
+  }
+
+  /* Rows between hairlines; the list's own edge closes the last row */
+  .outcomes__list {
+    display: grid;
+    grid-template-columns: repeat(var(--outcomes-list-columns), minmax(0, 1fr));
+    column-gap: var(--space-xl);
+    margin: 0;
+    border-bottom: var(--border-thin);
+  }
+
+  .outcomes__item {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--space-s);
+    padding-block: var(--space-m);
+    border-top: var(--border-thin);
+    font-size: var(--paragraph-size-lg);
+    line-height: var(--line-height-snug);
+    color: var(--color-text-strong);
+  }
+
+  .outcomes__item :global(.outcomes__check) {
+    flex-shrink: 0;
+    color: var(--color-accent);
+  }
+
+  .outcomes__tools {
+    padding: var(--card-pad);
+    border: var(--border-thin);
+    border-radius: var(--radius-lg);
+    background-color: var(--color-surface);
+  }
+
+  .outcomes__tools-title {
+    margin-bottom: var(--space-s);
+    color: var(--color-text-muted);
+  }
+
+  .outcomes__tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2xs);
+    margin: 0;
+  }
+
+  @media (max-width: 1024px) {
+    .outcomes {
+      --outcomes-columns: minmax(0, 1fr);
+    }
+  }
+
+  @media (max-width: 767px) {
+    .outcomes {
+      --outcomes-list-columns: 1;
+    }
+  }
+</style>

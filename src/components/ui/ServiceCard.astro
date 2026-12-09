@@ -1,0 +1,213 @@
+---
+/**
+ * A service card: a media tile on top (a photo from
+ * src/assets/services/<slug>.jpg, or else the icon on the soft blue tile
+ * with film grain), then the title and one line. The whole card is a link;
+ * the stretch arrow sits in the notch at the bottom left and reaches out on
+ * hover. Used by the homepage Services carousels and the service pages.
+ *
+ * A plain rounded outline wraps the card. Inside it the surface keeps its
+ * notched clip-path, so the bottom-left cut-out shows the page colour, and
+ * the arrow sits in that cut-out within the outline.
+ */
+import { Image } from 'astro:assets';
+import Icon from './Icon.astro';
+import StretchArrow from './StretchArrow.astro';
+import type { IconName } from '../../lib/icons';
+import { findImage } from '../../lib/images';
+
+interface Props {
+  title: string;
+  description: string;
+  icon: IconName;
+  href: string;
+  /** Looks for src/assets/services/<image>.jpg; without one the icon shows */
+  image?: string;
+  /** Reveal stagger, in ms */
+  delay?: number;
+  titleTag?: 'h2' | 'h3';
+  class?: string;
+}
+
+const {
+  title,
+  description,
+  icon,
+  href,
+  image,
+  delay = 0,
+  titleTag: Title = 'h3',
+  class: className,
+} = Astro.props;
+const photo = image ? findImage('services', image) : undefined;
+---
+
+<article class:list={['service-card', className]} data-reveal style={`--reveal-delay: ${delay}ms`}>
+  <a class="service-card__link" href={href}>
+    <div class="service-card__surface notch-card">
+      <div class:list={['service-card__media', photo && 'service-card__media--image']}>
+        {photo ? (
+          <Image
+            src={photo}
+            alt=""
+            widths={[400, 640, 960]}
+            sizes="(max-width: 767px) 85vw, 24rem"
+            loading="lazy"
+            class="service-card__image"
+          />
+        ) : (
+          <Icon name={icon} size={56} strokeWidth={0.9} class="service-card__icon" />
+        )}
+      </div>
+      <div class="service-card__body">
+        <Title class="service-card__title">{title}</Title>
+        <p class="service-card__text">{description}</p>
+      </div>
+    </div>
+    <span class="service-card__arrow">
+      <StretchArrow />
+    </span>
+  </a>
+</article>
+
+<style>
+  .service-card {
+    --service-media-height: 16rem;
+
+    height: 100%;
+  }
+
+  .service-card__link {
+    --service-arrow-ink: var(--color-text);
+
+    position: relative;
+    display: block;
+    height: 100%;
+    border: var(--border-thin);
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+  }
+
+  .service-card__link:hover,
+  .service-card__link:focus-visible {
+    --service-arrow-ink: var(--color-accent);
+    --stretch-arrow-reach: var(--space-s);
+  }
+
+  .service-card__surface {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    padding: var(--space-xs) var(--space-xs) calc(var(--notch-sm-depth) + var(--space-s));
+    background-color: var(--color-bg-subtle);
+  }
+
+  .service-card__media {
+    --service-grain-opacity: 0.35;
+
+    position: relative;
+    display: grid;
+    place-items: center;
+    height: var(--service-media-height);
+    margin-bottom: var(--space-m);
+    border-radius: var(--radius-md);
+    background: var(--gradient-icon-tile);
+    color: var(--color-text);
+    overflow: hidden;
+    isolation: isolate;
+  }
+
+  /* Film grain, as on the hero. Multiply keeps it visible on the near-white
+     end of the gradient, where overlay would vanish. */
+  .service-card__media::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background-image: var(--texture-noise);
+    background-size: var(--texture-noise-size);
+    opacity: var(--service-grain-opacity);
+    mix-blend-mode: multiply;
+    pointer-events: none;
+  }
+
+  .service-card__media::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(60% 60% at 50% 40%, var(--color-accent-muted) 0%, transparent 70%);
+    opacity: 0;
+    transition: opacity var(--duration-slow) var(--ease-out);
+  }
+
+  .service-card__link:hover .service-card__media::after {
+    opacity: 0.6;
+  }
+
+  /* With a photo: no gradient, grain or glow, just the image */
+  .service-card__media--image {
+    background: var(--color-bg-sunken);
+  }
+
+  .service-card__media--image::before,
+  .service-card__media--image::after {
+    display: none;
+  }
+
+  .service-card__media :global(.service-card__image) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform var(--duration-slower) var(--ease-out);
+  }
+
+  .service-card__link:hover :global(.service-card__image) {
+    transform: scale(1.05);
+  }
+
+  .service-card__media :global(.service-card__icon) {
+    position: relative;
+    z-index: var(--z-base);
+    transition:
+      transform var(--duration-slow) var(--ease-out),
+      color var(--duration-base) var(--ease-standard);
+  }
+
+  .service-card__link:hover :global(.service-card__icon) {
+    color: var(--color-accent);
+    transform: scale(1.08);
+  }
+
+  .service-card__body {
+    flex: 1;
+    padding-inline: var(--space-xs);
+  }
+
+  .service-card__title {
+    margin-bottom: var(--space-2xs);
+    font-size: var(--font-size-h5);
+    font-weight: var(--font-weight-medium);
+  }
+
+  .service-card__text {
+    font-size: var(--paragraph-size-sm);
+    color: var(--color-text-muted);
+  }
+
+  .service-card__arrow {
+    position: absolute;
+    left: 0;
+    bottom: 0;
+    display: grid;
+    place-items: center;
+    width: var(--notch-sm-tab);
+    height: var(--notch-sm-depth);
+    color: var(--service-arrow-ink);
+    transition: color var(--duration-base) var(--ease-standard);
+  }
+
+  @media (max-width: 767px) {
+    .service-card {
+      --service-media-height: 12rem;
+    }
+  }
+</style>

@@ -11,14 +11,14 @@
  * It tucks under the last section's bottom notch, like every section does.
  *
  * Behaviour: src/scripts/footer.ts. Content: `footer` and `site` in
- * src/data/site.ts; the service menus come from `services` in src/data/home.ts.
+ * src/data/site.ts; the service menus come from src/data/services.
  */
 import Logo from '../ui/Logo.astro';
 import Icon from '../ui/Icon.astro';
 import BrandIcon from '../ui/BrandIcon.astro';
 import GlowWordmark from '../art/GlowWordmark.astro';
 import { footer, site } from '../../data/site';
-import { services } from '../../data/home';
+import { serviceCategories } from '../../data/services';
 
 const brandIconName = {
   x: 'X',
@@ -158,15 +158,15 @@ const newTab = '(opens in a new tab)';
           </ul>
         </nav>
 
-        {services.categories.map((category) => (
-          <nav class="site-footer__menu" aria-labelledby={`footer-${category.id}`}>
-            <h2 class="site-footer__label eyebrow eyebrow--slash" id={`footer-${category.id}`}>
+        {serviceCategories.map((category) => (
+          <nav class="site-footer__menu" aria-labelledby={`footer-${category.slug}`}>
+            <h2 class="site-footer__label eyebrow eyebrow--slash" id={`footer-${category.slug}`}>
               {category.label}
             </h2>
             <ul class="site-footer__links" role="list">
-              {category.items.map((item) => (
+              {category.services.map((service) => (
                 <li>
-                  <a href="/#services">{item.title}</a>
+                  <a href={service.href}>{service.title}</a>
                 </li>
               ))}
             </ul>

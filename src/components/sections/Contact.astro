@@ -2,14 +2,19 @@
 import Section from '../layout/Section.astro';
 import Button from '../ui/Button.astro';
 import Icon from '../ui/Icon.astro';
-import { contact, services } from '../../data/home';
+import { contact } from '../../data/home';
+import { getCategory } from '../../data/services';
 import { site } from '../../data/site';
 
+interface Props {
+  /** A service category's slug: its pill starts ticked (on service pages) */
+  selected?: string;
+}
+
+const { selected } = Astro.props;
 const { form: formText } = contact;
 const { fields, attach } = formText;
-const serviceChoices = formText.serviceOrder
-  .map((id) => services.categories.find((category) => category.id === id))
-  .filter((category) => category !== undefined);
+const serviceChoices = formText.serviceOrder.map(getCategory);
 ---
 
 <Section id="contact" tone="subtle" notch="both" class="contact" aria-labelledby="contact-title">
@@ -20,11 +25,6 @@ const serviceChoices = formText.serviceOrder
         <h2 id="contact-title" class="contact__title">
           {contact.title}
         </h2>
-        <p class="contact__lead">
-          {contact.intro[0]}
-          <br />
-          {contact.intro[1]}
-        </p>
       </div>
 
       <div class="contact__intro-body">
@@ -104,7 +104,13 @@ const serviceChoices = formText.serviceOrder
           <div class="form__pills">
             {serviceChoices.map((category) => (
               <label class="form__pill">
-                <input class="visually-hidden" type="checkbox" name="services" value={category.label} />
+                <input
+                  class="visually-hidden"
+                  type="checkbox"
+                  name="services"
+                  value={category.label}
+                  checked={category.slug === selected}
+                />
                 <span class="form__pill-face">
                   <Icon name="check" size={14} strokeWidth={2.5} class="form__pill-check" />
                   {category.label}
@@ -216,12 +222,12 @@ const serviceChoices = formText.serviceOrder
     gap: var(--space-m);
   }
 
-  /* Intro: no panel of its own, it sits straight on the section's tint */
+  /* Intro: no panel of its own, it sits straight on the section's tint.
+     Title, call text, benefits and channels stack from the top. */
   .contact__intro {
     display: flex;
     flex-direction: column;
-    justify-content: space-between;
-    gap: var(--space-2xl);
+    gap: var(--space-l);
   }
 
   .contact__eyebrow {
@@ -231,21 +237,11 @@ const serviceChoices = formText.serviceOrder
 
   /* Same title tokens as every SectionHeader display title */
   .contact__title {
-    margin-bottom: var(--space-xs);
     font-size: var(--font-size-section-title);
     font-weight: var(--font-weight-section-title);
     line-height: var(--line-height-section-title);
     letter-spacing: var(--letter-spacing-h1);
     white-space: var(--contact-title-wrap);
-  }
-
-  .contact__lead {
-    font-size: var(--paragraph-size);
-  }
-
-  .contact__intro-body {
-    padding-top: var(--space-l);
-    border-top: var(--border-thin);
   }
 
   .contact__call-text {

@@ -6,21 +6,24 @@ import ClientResults from '../components/sections/ClientResults.astro';
 import VideoReviews from '../components/sections/VideoReviews.astro';
 import WhyUs from '../components/sections/WhyUs.astro';
 import Solutions from '../components/sections/Solutions.astro';
-import Process from '../components/sections/Process.astro';
+import ProcessDial from '../components/sections/ProcessDial.astro';
 import Industries from '../components/sections/Industries.astro';
 import Testimonials from '../components/sections/Testimonials.astro';
 import Contact from '../components/sections/Contact.astro';
 import Faq from '../components/sections/Faq.astro';
+import JsonLd from '../components/seo/JsonLd.astro';
+import { organization, website } from '../lib/schema';
 ---
 
 <BaseLayout>
+  <JsonLd slot="head" nodes={[organization(), website()]} />
   <Hero />
   <Services />
   <ClientResults />
   <WhyUs />
   <VideoReviews />
   <Solutions />
-  <Process />
+  <ProcessDial />
   <Industries />
   <Testimonials />
   <Contact />

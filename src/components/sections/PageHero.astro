@@ -1,0 +1,292 @@
+---
+/**
+ * The hero of an inner page (the service pages): the same grainy blue
+ * backdrop as the homepage hero (HeroBackdrop), with white text.
+ *
+ * Left: the breadcrumb trail, the eyebrow, the h1, the lead and the calls to
+ * action. Right, from desktop: a glass panel of related links (the services
+ * in this category, say), the current page marked. From tablet down the
+ * panel drops under the buttons; phones leave it out, as the same links sit
+ * further down the page and in the footer.
+ *
+ * The title paints straight away (it is usually the largest thing on the
+ * page); the rest fades in after it.
+ */
+import Section from '../layout/Section.astro';
+import Button from '../ui/Button.astro';
+import Icon from '../ui/Icon.astro';
+import HeroBackdrop from '../art/HeroBackdrop.astro';
+
+interface Link {
+  label: string;
+  href: string;
+}
+
+interface Props {
+  /** Home first; the last crumb is this page */
+  crumbs: Link[];
+  crumbsLabel: string;
+  eyebrow: string;
+  title: string;
+  lead: string;
+  primary: Link;
+  secondary?: Link;
+  /** The glass panel beside the title */
+  links?: { heading: string; items: (Link & { current?: boolean })[] };
+}
+
+const { crumbs, crumbsLabel, eyebrow, title, lead, primary, secondary, links } = Astro.props;
+const trail = crumbs.slice(0, -1);
+const here = crumbs.at(-1);
+---
+
+<Section
+  tone="none"
+  notch="bottom"
+  class="page-hero"
+  aria-labelledby="page-hero-title"
+  data-surface="brand"
+  padTop="calc(var(--header-offset) + var(--space-2xl))"
+>
+  <HeroBackdrop slot="surface" />
+
+  <div class="container page-hero__inner">
+    <nav class="page-hero__crumbs" aria-label={crumbsLabel}>
+      <ol class="page-hero__trail" role="list">
+        {trail.map((crumb) => (
+          <li class="page-hero__crumb">
+            <a class="page-hero__crumb-link" href={crumb.href}>
+              {crumb.label}
+            </a>
+          </li>
+        ))}
+        {here && (
+          <li class="page-hero__crumb" aria-current="page">
+            {here.label}
+          </li>
+        )}
+      </ol>
+    </nav>
+
+    <div class="page-hero__grid">
+      <div class="page-hero__main">
+        <p class="page-hero__eyebrow page-hero__rise" style="--page-hero-step: 0">
+          <Icon name="sparkle" size={30} />
+          {eyebrow}
+        </p>
+        <h1 id="page-hero-title" class="page-hero__title text-display">
+          {title}
+        </h1>
+        <p class="page-hero__lead page-hero__rise" style="--page-hero-step: 1">
+          {lead}
+        </p>
+        <div class="page-hero__actions page-hero__rise" style="--page-hero-step: 2">
+          <Button href={primary.href}>{primary.label}</Button>
+          {secondary && (
+            <Button href={secondary.href} variant="outline" arrow={false} class="page-hero__secondary">
+              {secondary.label}
+            </Button>
+          )}
+        </div>
+      </div>
+
+      {links && (
+        <nav
+          class="page-hero__panel page-hero__rise"
+          style="--page-hero-step: 3"
+          aria-labelledby="page-hero-links"
+        >
+          <p class="page-hero__panel-heading eyebrow" id="page-hero-links">
+            {links.heading}
+          </p>
+          <ul class="page-hero__links" role="list">
+            {links.items.map((item) => (
+              <li>
+                <a class="page-hero__link" href={item.href} aria-current={item.current ? 'page' : undefined}>
+                  <span>{item.label}</span>
+                  <Icon name="arrow-right" size={16} strokeWidth={1.75} class="page-hero__link-arrow" />
+                </a>
+              </li>
+            ))}
+          </ul>
+        </nav>
+      )}
+    </div>
+  </div>
+</Section>
+
+<style>
+  .page-hero {
+    /* Width of the link panel beside the title, and the title's measure */
+    --page-hero-panel-width: 22rem;
+    --page-hero-title-measure: 16em;
+    /* How far a link's arrow slides in on hover */
+    --page-hero-arrow-shift: var(--space-2xs);
+    /* Breakpoints swap these */
+    --page-hero-columns: minmax(0, 1fr) var(--page-hero-panel-width);
+    --page-hero-crumbs-gap: var(--space-2xl);
+    --page-hero-panel-display: block;
+    --page-hero-panel-max: none;
+
+    color: var(--color-hero-text);
+  }
+
+  /* Breadcrumbs: small, muted, "/" between crumbs ---------------------------- */
+  .page-hero__crumbs {
+    margin-bottom: var(--page-hero-crumbs-gap);
+  }
+
+  .page-hero__trail {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2xs);
+    margin: 0;
+    font-size: var(--font-size-small);
+    line-height: var(--line-height-heading);
+    color: var(--color-text-inverse-muted);
+  }
+
+  .page-hero__crumb + .page-hero__crumb::before {
+    content: '/' / '';
+    margin-inline-end: var(--space-2xs);
+  }
+
+  .page-hero__crumb[aria-current] {
+    color: var(--color-text-inverse);
+  }
+
+  .page-hero__crumb-link {
+    color: inherit;
+    transition: color var(--duration-base) var(--ease-standard);
+  }
+
+  .page-hero__crumb-link:hover {
+    color: var(--color-text-inverse);
+  }
+
+  /* Title block and panel ------------------------------------------------------ */
+  .page-hero__grid {
+    display: grid;
+    grid-template-columns: var(--page-hero-columns);
+    align-items: end;
+    gap: var(--space-2xl);
+  }
+
+  .page-hero__eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2xs);
+    margin-bottom: var(--space-l);
+    font-size: var(--font-size-body);
+    line-height: var(--line-height-heading);
+  }
+
+  .page-hero__title {
+    max-width: var(--page-hero-title-measure);
+    margin-bottom: var(--space-s);
+    line-height: var(--line-height-tight);
+  }
+
+  .page-hero__lead {
+    max-width: var(--container-narrow);
+    margin-bottom: var(--space-2xl);
+    font-size: var(--paragraph-size-lead);
+    line-height: var(--paragraph-line-height);
+  }
+
+  .page-hero__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-s);
+  }
+
+  /* Everything but the title rises in, one after another (--page-hero-step) */
+  .page-hero__rise {
+    animation: page-hero-rise var(--duration-slower) var(--ease-out)
+      calc(var(--page-hero-step) * var(--duration-fast)) both;
+  }
+
+  /* Glass panel of links ------------------------------------------------------ */
+  .page-hero__panel {
+    display: var(--page-hero-panel-display);
+    max-width: var(--page-hero-panel-max);
+    padding: var(--space-l);
+    border: var(--border-thin-inverse);
+    border-radius: var(--radius-lg);
+    background-color: var(--color-surface-inverse-glass);
+    backdrop-filter: blur(var(--blur-glass));
+  }
+
+  .page-hero__panel-heading {
+    margin-bottom: var(--space-2xs);
+    color: var(--color-text-inverse-muted);
+  }
+
+  .page-hero__links {
+    margin: 0;
+  }
+
+  .page-hero__links li + li {
+    border-top: var(--border-thin-inverse);
+  }
+
+  .page-hero__link {
+    --page-hero-link-ink: var(--color-text-inverse-soft);
+    --page-hero-arrow-opacity: 0;
+    --page-hero-arrow-x: calc(var(--page-hero-arrow-shift) * -1);
+
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-s);
+    padding-block: var(--space-xs);
+    font-size: var(--font-size-nav);
+    font-weight: var(--font-weight-medium);
+    line-height: var(--line-height-snug);
+    color: var(--page-hero-link-ink);
+    transition: color var(--duration-base) var(--ease-standard);
+  }
+
+  .page-hero__link:hover,
+  .page-hero__link:focus-visible,
+  .page-hero__link[aria-current] {
+    --page-hero-link-ink: var(--color-text-inverse);
+    --page-hero-arrow-opacity: 1;
+    --page-hero-arrow-x: 0;
+  }
+
+  .page-hero__link :global(.page-hero__link-arrow) {
+    flex-shrink: 0;
+    opacity: var(--page-hero-arrow-opacity);
+    translate: var(--page-hero-arrow-x) 0;
+    transition:
+      opacity var(--duration-base) var(--ease-out),
+      translate var(--duration-base) var(--ease-out);
+  }
+
+  @keyframes page-hero-rise {
+    from {
+      opacity: 0;
+      transform: translateY(var(--space-m));
+    }
+  }
+
+  @media (max-width: 1024px) {
+    .page-hero {
+      --page-hero-columns: minmax(0, 1fr);
+      --page-hero-panel-max: var(--container-narrow);
+    }
+  }
+
+  @media (max-width: 767px) {
+    .page-hero {
+      --page-hero-crumbs-gap: var(--space-xl);
+      --page-hero-panel-display: none;
+    }
+
+    /* One clear call to action on phones, as on the homepage hero */
+    .page-hero__actions :global(.page-hero__secondary) {
+      display: none;
+    }
+  }
+</style>

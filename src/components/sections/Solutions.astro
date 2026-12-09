@@ -37,6 +37,7 @@ import Section from '../layout/Section.astro';
 import SectionHeader from '../ui/SectionHeader.astro';
 import Icon from '../ui/Icon.astro';
 import { solutions } from '../../data/home';
+import { getService } from '../../data/services';
 import { findImage } from '../../lib/images';
 
 const robotHand = findImage('solutions', 'robot-hand');
@@ -57,6 +58,7 @@ const tipStyle = (tip: { x: number; y: number }) =>
 const { labels } = solutions;
 const scenarios = solutions.scenarios.map((scenario, index) => ({
   scenario,
+  service: getService(scenario.service),
   tabId: `solutions-tab-${index}`,
   panelId: `solutions-panel-${index}`,
 }));
@@ -145,7 +147,7 @@ const scenarios = solutions.scenarios.map((scenario, index) => ({
 
       <div class="solutions__spark" data-reveal="zoom">
         <div class="solutions__card">
-          {scenarios.map(({ scenario, tabId, panelId }, index) => (
+          {scenarios.map(({ scenario, service, tabId, panelId }, index) => (
             <div
               class="solutions__panel"
               role="tabpanel"
@@ -157,9 +159,9 @@ const scenarios = solutions.scenarios.map((scenario, index) => ({
               <div class="solutions__intro">
                 <p class="solutions__service eyebrow solutions__rise" style="--step: 0">
                   <span class="solutions__service-icon">
-                    <Icon name={scenario.serviceIcon} size={14} strokeWidth={1.75} />
+                    <Icon name={service.icon} size={14} strokeWidth={1.75} />
                   </span>
-                  {scenario.service}
+                  {service.title}
                 </p>
 
                 <p class="solutions__today solutions__rise" style="--step: 1">
@@ -235,17 +237,11 @@ const scenarios = solutions.scenarios.map((scenario, index) => ({
        square, so they get different widths to look the same scale. */
     --solutions-robot-width: 36rem;
     --solutions-human-width: 27rem;
-    /* Space each hand claims beside the card, and the beam that runs from
-       its fingertip to the card edge. */
-    --solutions-reach: 18rem;
+    /* The beam that runs from each hand's fingertip to the card edge. The
+       card is the shared --feature-width column (How it works lines its
+       steps up with its left edge) */
     --solutions-beam: var(--space-3xl);
-    --solutions-panel-min: 36rem;
-    --solutions-panel-max: 50rem;
-    --solutions-panel-width: clamp(
-      var(--solutions-panel-min),
-      100vw - 2 * var(--solutions-reach),
-      var(--solutions-panel-max)
-    );
+    --solutions-panel-width: var(--feature-width);
     /* Time each example stays up while autoplay runs */
     --solutions-interval: 7s;
     --solutions-card-pad: var(--space-xl);

@@ -1,0 +1,17 @@
+---
+/**
+ * Structured data (schema.org JSON-LD) for search engines and AI answers.
+ * Pass one or more nodes from src/lib/schema.ts; they go out as one @graph.
+ * Put it in the layout's head: <JsonLd slot="head" nodes={[...]} />
+ */
+import type { SchemaNode } from '../../lib/schema';
+
+interface Props {
+  nodes: SchemaNode[];
+}
+
+const { nodes } = Astro.props;
+const json = JSON.stringify({ '@context': 'https://schema.org', '@graph': nodes }).replace(/</g, '\\u003c');
+---
+
+<script type="application/ld+json" set:html={json} />

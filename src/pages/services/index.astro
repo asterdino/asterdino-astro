@@ -1,0 +1,53 @@
+---
+/**
+ * /services/: every category and service on one page, then the work, the
+ * process, the contact form and the FAQ from the homepage.
+ * Content: `servicesHub` and `serviceCategories` in src/data/services.
+ */
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import JsonLd from '../../components/seo/JsonLd.astro';
+import PageHero from '../../components/sections/PageHero.astro';
+import ServiceIndex from '../../components/services/ServiceIndex.astro';
+import ClientResults from '../../components/sections/ClientResults.astro';
+import ProcessDial from '../../components/sections/ProcessDial.astro';
+import Contact from '../../components/sections/Contact.astro';
+import Faq from '../../components/sections/Faq.astro';
+import { serviceCategories, servicesHub, servicesHref, servicePageText } from '../../data/services';
+import { breadcrumbs, catalogNode } from '../../lib/schema';
+
+const text = servicePageText;
+const crumbs = [
+  { label: text.breadcrumb.home, href: '/' },
+  { label: text.breadcrumb.services, href: servicesHref },
+];
+---
+
+<BaseLayout title={servicesHub.seo.title} description={servicesHub.seo.description}>
+  <JsonLd slot="head" nodes={[catalogNode(serviceCategories), breadcrumbs(crumbs)]} />
+
+  <PageHero
+    crumbs={crumbs}
+    crumbsLabel={text.breadcrumb.label}
+    eyebrow={servicesHub.eyebrow}
+    title={servicesHub.headline}
+    lead={servicesHub.lead}
+    primary={text.hero.primary}
+    secondary={{ ...text.hero.secondary, href: '#results' }}
+    links={{
+      heading: text.hero.categories,
+      items: serviceCategories.map((category) => ({ label: category.label, href: category.href })),
+    }}
+  />
+  <ServiceIndex
+    eyebrow={servicesHub.index.eyebrow}
+    title={servicesHub.index.title}
+    description={servicesHub.index.description}
+    categories={serviceCategories}
+    explore={servicesHub.index.explore}
+    count={servicesHub.index.count}
+  />
+  <ClientResults />
+  <ProcessDial />
+  <Contact />
+  <Faq />
+</BaseLayout>

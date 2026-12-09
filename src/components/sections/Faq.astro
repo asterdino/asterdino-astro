@@ -6,6 +6,9 @@
  *
  * Beside it, a black notched card puts a real person in front of anyone whose
  * question isn't answered: WhatsApp them or book a call.
+ *
+ * The homepage questions are the default; a page can pass its own header
+ * and questions (the service pages do).
  */
 import { Image } from 'astro:assets';
 import Section from '../layout/Section.astro';
@@ -19,6 +22,19 @@ import { site } from '../../data/site';
 import { findImage } from '../../lib/images';
 import { initials } from '../../lib/text';
 
+interface Props {
+  eyebrow?: string;
+  title?: string;
+  description?: string;
+  items?: { question: string; answer: string }[];
+}
+
+const {
+  eyebrow = faq.eyebrow,
+  title = faq.title,
+  description = faq.description,
+  items = faq.items,
+} = Astro.props;
 const person = faq.contact;
 const photo = findImage('team', person.name);
 const whatsappHref = `${site.contact.whatsappHref}?text=${encodeURIComponent(person.whatsappText)}`;
@@ -27,14 +43,7 @@ const whatsappHref = `${site.contact.whatsappHref}?text=${encodeURIComponent(per
 <Section id="faq" tone="light" notch="both" aria-labelledby="faq-title">
   <div class="container faq">
     <div class="faq__header">
-      <SectionHeader
-        id="faq-title"
-        eyebrow={faq.eyebrow}
-        title={faq.title}
-        description={faq.description}
-        display
-        wide
-      />
+      <SectionHeader id="faq-title" eyebrow={eyebrow} title={title} description={description} display wide />
     </div>
 
     <aside
@@ -100,7 +109,7 @@ const whatsappHref = `${site.contact.whatsappHref}?text=${encodeURIComponent(per
     </aside>
 
     <div class="faq__list" data-faq data-reveal>
-      {faq.items.map((item, index) => (
+      {items.map((item, index) => (
         <details class="faq__item" name="faq" open={index === 0}>
           <summary class="faq__question">
             <span class="faq__index" aria-hidden="true">

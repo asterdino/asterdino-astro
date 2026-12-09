@@ -6,6 +6,7 @@
  * real Asterdino details before launch.
  */
 import type { IconName } from '../lib/icons';
+import { getService, serviceCategories, servicesHref } from './services';
 
 export interface NavLink {
   label: string;
@@ -39,9 +40,9 @@ export interface SocialLink extends NavLink {
 
 export const site = {
   name: 'Asterdino',
-  tagline: 'Web design & development studio',
+  tagline: 'Web design, AI automation & branding studio',
   description:
-    'Asterdino designs and builds fast, conversion-focused websites for ambitious brands — from strategy and UX to development, SEO and ongoing care.',
+    'Asterdino builds websites and apps, automates busywork with AI, shapes brands and runs growth marketing for ambitious businesses, with care long after launch.',
   url: 'https://asterdino.com',
   locale: 'en',
   themeColor: '#2F7EF7',
@@ -61,34 +62,34 @@ export const site = {
 export const navigation: NavItem[] = [
   {
     label: 'Services',
-    href: '/#services',
+    href: servicesHref,
     mega: {
-      heading: 'Core services',
+      heading: 'Our services',
+      /* One tile per category, then the overview */
       services: [
-        { label: 'Web Design', href: '/#services', icon: 'layout', description: 'Interfaces that convert' },
-        { label: 'Web Development', href: '/#services', icon: 'code', description: 'Fast, modern builds' },
-        { label: 'E-commerce', href: '/#services', icon: 'bag', description: 'Stores that sell' },
-        {
-          label: 'SEO & Performance',
-          href: '/#services',
-          icon: 'gauge',
-          description: 'Rank and load faster',
-        },
-        { label: 'Branding & Identity', href: '/#services', icon: 'pen', description: 'Look unmistakable' },
-        { label: 'Care & Maintenance', href: '/#services', icon: 'shield', description: 'Always up to date' },
+        ...serviceCategories.map((category) => ({
+          label: category.label,
+          href: category.href,
+          icon: category.icon,
+          description: category.tagline,
+        })),
+        { label: 'All services', href: servicesHref, icon: 'layers', description: 'See everything we do' },
       ],
-      asideHeading: 'What we build',
+      asideHeading: 'Popular services',
       aside: [
-        { label: 'Marketing websites', href: '/#solutions' },
-        { label: 'Online stores', href: '/#solutions' },
-        { label: 'SaaS landing pages', href: '/#solutions' },
-        { label: 'Web apps & portals', href: '/#solutions' },
-        { label: 'Headless CMS builds', href: '/#solutions' },
-        { label: 'Site migrations', href: '/#solutions' },
-      ],
+        'business-corporate-websites',
+        'ecommerce-development',
+        'ai-agents-chatbots',
+        'workflow-crm-automation',
+        'logo-visual-identity',
+        'search-engine-optimization',
+      ].map((slug) => {
+        const service = getService(slug);
+        return { label: service.title, href: service.href };
+      }),
       cta: {
         title: 'Not sure where to start?',
-        text: 'We’ll review your current site and recommend the right next step.',
+        text: 'We’ll review your current setup and recommend the right next step.',
         link: { label: 'Book a 30-Minute Strategy Call', href: '/#contact' },
       },
     },
@@ -136,7 +137,7 @@ const aiPrompt = encodeURIComponent(
 );
 
 /**
- * Footer content. The service menus come from `services` in src/data/home.ts.
+ * Footer content. The service menus come from src/data/services.
  * PLACEHOLDER: the studio addresses and the legal company name.
  */
 export const footer = {
@@ -151,7 +152,7 @@ export const footer = {
     backToTop: 'Back to top',
   },
   agency: [
-    { label: 'Services', href: '/#services' },
+    { label: 'Services', href: servicesHref },
     { label: 'Work', href: '/#results' },
     { label: 'Industries', href: '/#industries' },
     { label: 'Process', href: '/#process' },

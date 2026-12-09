@@ -1,0 +1,667 @@
+---
+/**
+ * How it works: the process as a dial. The stage pins while you scroll
+ * through the section, and one scroll (a wheel turn, a swipe, an arrow key)
+ * glides to the next step (scripts/process-dial.ts):
+ *  - on the left, a ring of step numbers turns like a dial, its tick marks
+ *    turning with it; the current number lights up with the accent dot
+ *  - in the middle, the steps rise through the centre: sharp at the centre,
+ *    blurred and faded as they move away
+ *  - on the right, a fixed photo frame changes with the dial, the next
+ *    photo rippling out from the centre like a wave through water
+ *    (scripts/process-dial-wave.ts, WebGL; a crossfade without it)
+ *
+ * Phones and tablets (≤ 1024px): the dial becomes an arc across the top,
+ * the photo sits under it and the step text under the photo.
+ *
+ * Content: `howItWorks` in src/data/home.ts. Photos: src/assets/how-it-works
+ * (see the README there).
+ */
+import { Image } from 'astro:assets';
+import Section from '../layout/Section.astro';
+import SectionHeader from '../ui/SectionHeader.astro';
+import BrandIcon from '../ui/BrandIcon.astro';
+import Icon from '../ui/Icon.astro';
+import Tag from '../ui/Tag.astro';
+import { howItWorks } from '../../data/home';
+import { findImage } from '../../lib/images';
+import { isCustomIcon, type IconName } from '../../lib/icons';
+
+const { steps } = howItWorks;
+const pad = (n: number) => String(n).padStart(2, '0');
+const total = pad(steps.length);
+const photos = steps.map((step) => findImage('how-it-works', step.title));
+/** Responsive widths up to the photo's own width (Astro never upscales) */
+const widthsFor = (width: number) => [
+  ...new Set([640, 960, 1280, 1600].filter((w) => w < width).concat(width)),
+];
+---
+
+<Section id="process" tone="light" notch="both" class="dial" aria-labelledby="how-it-works-title">
+  <div class="container dial__intro">
+    <SectionHeader
+      id="how-it-works-title"
+      eyebrow={howItWorks.eyebrow}
+      title={howItWorks.title}
+      description={howItWorks.description}
+      align="center"
+      display
+      wide
+    />
+  </div>
+
+  <div class="dial__track" data-dial>
+    <div class="dial__stage" data-dial-stage>
+      <div class="dial__body">
+        <div class="dial__dial" aria-hidden="true">
+          <span class="dial__ring"></span>
+          <div class="dial__wheel">
+            <span class="dial__ticks"></span>
+            {steps.map((_, index) => (
+              <span
+                class:list={['dial__num', index === 0 && 'is-active']}
+                style={`--i: ${index}`}
+                data-dial-num
+              >
+                <span class="dial__num-label">
+                  <i class="dial__dot" />
+                  {pad(index + 1)}
+                </span>
+              </span>
+            ))}
+          </div>
+        </div>
+
+        <div class="container dial__layout">
+          <ol class="dial__steps" role="list">
+            {steps.map((step, index) => (
+              <li class:list={['dial__step', index === 0 && 'is-active']} data-dial-step>
+                <p class="dial__label eyebrow">
+                  Step {pad(index + 1)}
+                  <span class="dial__time">{step.time}</span>
+                </p>
+                <h3 class="dial__title">{step.title}</h3>
+                <p class="dial__text">{step.text}</p>
+                <ul class="dial__points" role="list">
+                  {step.points.map((point) => (
+                    <li class="dial__point">
+                      <Icon name="check" size={16} strokeWidth={2.5} />
+                      {point}
+                    </li>
+                  ))}
+                </ul>
+                <ul class="dial__tools" role="list" aria-label="Tools we use">
+                  {step.tools.map((tool) => (
+                    <li class="dial__tool" title={tool.name}>
+                      {isCustomIcon(tool.icon as IconName) ? (
+                        <Icon name={tool.icon as IconName} size={18} label={tool.name} />
+                      ) : (
+                        <BrandIcon
+                          name={tool.icon}
+                          size={tool.wordmark ? 32 : 20}
+                          colored
+                          label={tool.name}
+                        />
+                      )}
+                    </li>
+                  ))}
+                </ul>
+              </li>
+            ))}
+          </ol>
+
+          <div class="dial__frame notch-card" data-dial-frame aria-hidden="true">
+            {photos.map((photo, index) =>
+              photo ? (
+                <Image
+                  src={photo}
+                  alt=""
+                  widths={widthsFor(photo.width)}
+                  sizes="(max-width: 1024px) 100vw, 40vw"
+                  loading="lazy"
+                  class="dial__photo"
+                  data-dial-image
+                  style={index === 0 ? undefined : '--dial-dist: 1'}
+                />
+              ) : (
+                <span
+                  class="dial__photo dial__placeholder"
+                  style={index === 0 ? undefined : '--dial-dist: 1'}
+                >
+                  <Icon name="image" size={32} />
+                </span>
+              ),
+            )}
+            <canvas class="dial__canvas" data-dial-canvas></canvas>
+            <Tag variant="glass" class="dial__counter">
+              <span data-dial-index>01</span>&nbsp;/ {total}
+            </Tag>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="dial__runway" style={`--dial-count: ${steps.length}`} data-dial-runway></div>
+    <div class="dial__tail"></div>
+  </div>
+</Section>
+
+<script>
+  import { initProcessDial } from '../../scripts/process-dial';
+  initProcessDial();
+</script>
+
+<style>
+  .dial {
+    /* The dial. Desktop: a ring whose centre sits just off the left edge of
+       the screen, so a little under half of it shows, however wide the
+       screen. Its numbers sit on the ring, one --dial-step-angle apart, and
+       the wheel turns one step per step */
+    --dial-r: clamp(10rem, 14vw, 15rem);
+    --dial-shift: 0.42; /* share of the radius that sits off screen */
+    --dial-num-room: 4rem; /* the numbers beside the ring, and a breath after them */
+    --dial-num-size: var(--font-size-h5);
+    --dial-step-angle: 28deg;
+    --dial-turn: -1; /* which way the wheel turns as the steps advance */
+    --dial-num-start: 0deg; /* where the first number sits (0deg: due right) */
+    --dial-tick-from: 90deg; /* the same spot, measured from the top */
+    --dial-tick-gap: calc(var(--dial-step-angle) / 7);
+    --dial-tick-width: 0.3deg; /* an angle, so it shrinks on the far larger phone arc */
+    --dial-tick-length: 0.625rem; /* 10px */
+    --dial-dot: 0.625rem; /* 10px */
+    --dial-label-flow: row;
+    --dial-label-transform: translate(calc(var(--dial-dot) / -2), -50%);
+
+    /* Scrolling: the distance between two steps. The dial follows the page
+       exactly, with no snapping */
+    --dial-step-scroll: 55svh;
+
+    /* Stage: on desktop exactly as tall as the photo and pinned in the
+       middle of the screen. The current step starts level with the top of
+       the photo; the blurred neighbouring steps spill out above and below.
+       Tablets and phones pin a full-height stage under the header; the
+       photo takes the room the steps leave, so the last step leads straight
+       into the next section */
+    --dial-stage-height: var(--dial-frame-height);
+
+    /* Header: above phones only its eyebrow shows (the title and
+       description stay in the page for screen readers), with the same space
+       under it as the section's standard space above it (the top padding
+       less the notch) */
+    --dial-head-position: absolute;
+    --dial-head-size: 1px;
+    --dial-head-overflow: hidden;
+    --dial-head-clip: inset(50%);
+    --dial-head-gap: calc(var(--section-notch-pad-top) - var(--notch-overlap));
+    --dial-stage-top: calc((100svh - var(--dial-stage-height)) / 2);
+    --dial-stage-pad: 0px;
+    --dial-body-overflow-y: visible;
+    --dial-tail: 0px;
+
+    /* Steps: how far apart they sit, and how blurred and faded each step
+       away from the centre. On desktop the steps above and below stay in
+       view, blurred; on phones they slide within their own band under the
+       photo (clipped) and fade out completely */
+    --dial-spread: max(44svh, 24rem); /* never closer than a full step */
+    --dial-steps-overflow: visible;
+    --dial-blur: 5px;
+    --dial-fade: 0.6;
+    --dial-step-top: 0%;
+    --dial-anchor: 0%;
+    /* Desktop lays the steps over the middle of the stage; tablets and
+       phones stack them in one grid cell, so their band is as tall as the
+       longest step */
+    --dial-steps-display: block;
+    --dial-step-position: absolute;
+    /* Titles stay on one line: the h3 size, or smaller where the column is
+       too narrow for the longest title ("Launch and support") */
+    --dial-title-size: min(var(--font-size-h3), var(--dial-title-fit));
+    --dial-title-weight: var(--font-weight-regular);
+    --dial-title-line: calc(var(--font-size-h3) * var(--line-height-heading));
+    --dial-title-fit: 10cqi;
+    --dial-text-max: 40rem; /* 640px */
+    --dial-points-display: grid;
+
+    /* Layout: the steps and the photo frame. The steps start on the left
+       edge of the centred --feature-width column (the Solutions card above
+       lines up with it), or further right where the dial would reach them;
+       the photo ends on the content line */
+    --dial-columns: minmax(0, 1fr) var(--dial-frame-width);
+    --dial-rows: minmax(0, 1fr);
+    --dial-areas: 'steps frame';
+    --dial-gap: var(--space-3xl);
+    --dial-frame-height: 52svh;
+    --dial-frame-width: calc(var(--dial-frame-height) * 0.8);
+    --dial-frame-ratio: 4 / 5;
+    --dial-frame-align: start;
+    --dial-tool: var(--icon-button-size);
+  }
+
+  .dial__intro :global(.section-header) {
+    margin-bottom: var(--dial-head-gap);
+  }
+
+  .dial__intro :global(.section-header__title),
+  .dial__intro :global(.section-header__description) {
+    position: var(--dial-head-position);
+    width: var(--dial-head-size);
+    height: var(--dial-head-size);
+    overflow: var(--dial-head-overflow);
+    clip-path: var(--dial-head-clip);
+  }
+
+  /* Track: the stage pins while the runway scrolls past, one
+     --dial-step-scroll per step. On phones the tail keeps it pinned a little
+     longer after the last step, so the next section's notch stays out of view */
+  .dial__track {
+    position: relative;
+  }
+
+  .dial__runway {
+    height: calc((var(--dial-count) - 1) * var(--dial-step-scroll));
+  }
+
+  .dial__tail {
+    height: var(--dial-tail);
+  }
+
+  .dial__stage {
+    position: sticky;
+    top: var(--dial-stage-top);
+    display: flex;
+    flex-direction: column;
+    height: var(--dial-stage-height);
+    padding-top: var(--dial-stage-pad);
+  }
+
+  .dial__body {
+    /* The dial's centre, just off the left edge of the screen */
+    --dial-cx: calc(var(--dial-r) * var(--dial-shift) * -1);
+    /* Level with the middle of the step title (the eyebrow line, its gap,
+       then half the title line) */
+    --dial-cy: calc(
+      var(--font-size-eyebrow) * var(--line-height-snug) + var(--space-xs) + var(--dial-title-line) / 2
+    );
+    /* How far the dial and its numbers reach in from the screen edge, how far
+       in the content starts (cqw: this box's width), and the difference the
+       steps must move right by */
+    --dial-reach: calc(var(--dial-r) * (1 - var(--dial-shift)) + var(--dial-num-room));
+    --dial-origin: max(var(--container-gutter), (100cqw - var(--container-max)) / 2);
+    --dial-lane: max(0px, var(--dial-reach) - var(--dial-origin));
+    /* Where the steps start, from the container's own left edge */
+    --dial-start: max(
+      var(--container-gutter) + var(--dial-lane),
+      50cqw - var(--feature-width) / 2 - var(--dial-origin) + var(--container-gutter)
+    );
+
+    position: relative;
+    container-type: inline-size;
+    flex: 1;
+    min-height: 0;
+    overflow-x: clip;
+    overflow-y: var(--dial-body-overflow-y);
+  }
+
+  /* Dial ------------------------------------------------------------------ */
+  .dial__dial {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+  }
+
+  .dial__ring {
+    position: absolute;
+    top: calc(var(--dial-cy) - var(--dial-r));
+    left: calc(var(--dial-cx) - var(--dial-r));
+    width: calc(var(--dial-r) * 2);
+    aspect-ratio: 1;
+    border: var(--border-thin);
+    border-radius: var(--radius-pill);
+  }
+
+  /* A zero-size point at the centre; JS sets --dial-progress and it turns */
+  .dial__wheel {
+    position: absolute;
+    top: var(--dial-cy);
+    left: var(--dial-cx);
+    width: 0;
+    height: 0;
+    rotate: calc(var(--dial-progress, 0) * var(--dial-step-angle) * var(--dial-turn));
+  }
+
+  /* Fine ticks just inside the ring, seven to a step, turning with it */
+  .dial__ticks {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: calc(var(--dial-r) * 2);
+    aspect-ratio: 1;
+    translate: -50% -50%;
+    border-radius: var(--radius-pill);
+    background: repeating-conic-gradient(
+      from calc(var(--dial-tick-from) - var(--dial-tick-width) / 2),
+      var(--color-border-strong) 0deg var(--dial-tick-width),
+      transparent var(--dial-tick-width) var(--dial-tick-gap)
+    );
+    mask: radial-gradient(
+      closest-side,
+      transparent calc(100% - var(--space-2xs) - var(--dial-tick-length)),
+      var(--color-text) calc(100% - var(--space-2xs) - var(--dial-tick-length)) calc(100% - var(--space-2xs)),
+      transparent calc(100% - var(--space-2xs))
+    );
+  }
+
+  .dial__num {
+    position: absolute;
+    top: 0;
+    left: 0;
+    transform-origin: 0 0;
+    transform: rotate(calc(var(--dial-num-start) - var(--i) * var(--dial-step-angle) * var(--dial-turn)))
+      translateX(var(--dial-r));
+  }
+
+  .dial__num-label {
+    display: flex;
+    flex-direction: var(--dial-label-flow);
+    align-items: center;
+    gap: var(--space-xs);
+    transform-origin: 0 0;
+    transform: var(--dial-label-transform);
+    font-size: var(--dial-num-size);
+    font-weight: var(--font-weight-medium);
+    font-variant-numeric: tabular-nums;
+    line-height: var(--line-height-tight);
+    letter-spacing: var(--letter-spacing-heading);
+    color: var(--color-text-placeholder);
+    white-space: nowrap;
+    transition: color var(--duration-slow) var(--ease-out);
+  }
+
+  .dial__dot {
+    flex-shrink: 0;
+    width: var(--dial-dot);
+    aspect-ratio: 1;
+    border-radius: var(--radius-pill);
+    background-color: var(--color-bg);
+    box-shadow: inset 0 0 0 var(--border-width) var(--color-border-strong);
+    transition:
+      background-color var(--duration-slow) var(--ease-out),
+      box-shadow var(--duration-slow) var(--ease-out),
+      scale var(--duration-slow) var(--ease-spring);
+  }
+
+  .dial__num.is-active .dial__num-label {
+    color: var(--color-text-strong);
+  }
+
+  .dial__num.is-active .dial__dot {
+    background-color: var(--color-accent);
+    box-shadow: var(--shadow-focus-halo);
+    scale: 1.2;
+  }
+
+  /* Steps and frame --------------------------------------------------------- */
+  .dial__layout {
+    position: relative;
+    display: grid;
+    grid-template-columns: var(--dial-columns);
+    grid-template-rows: var(--dial-rows);
+    grid-template-areas: var(--dial-areas);
+    column-gap: var(--dial-gap);
+    row-gap: var(--space-l);
+    height: 100%;
+    padding-inline-start: var(--dial-start);
+  }
+
+  .dial__steps {
+    position: relative;
+    display: var(--dial-steps-display);
+    grid-area: steps;
+    margin: 0;
+    padding: 0;
+    overflow: var(--dial-steps-overflow);
+    list-style: none;
+    container-type: inline-size;
+  }
+
+  /* JS sets --dial-offset (steps from the centre, signed), --dial-dist (0–1)
+     and --dial-soft (0–1, how blurred) on every frame of the scroll */
+  .dial__step {
+    position: var(--dial-step-position);
+    grid-area: 1 / 1;
+    top: var(--dial-step-top);
+    right: 0;
+    left: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    transform: translateY(calc(var(--dial-anchor) + var(--dial-offset, 0) * var(--dial-spread)));
+    filter: blur(calc(var(--dial-soft, 0) * var(--dial-blur)));
+    opacity: calc(1 - var(--dial-dist, 0) * var(--dial-fade));
+    will-change: transform, filter, opacity;
+  }
+
+  .dial__step:not(.is-active) {
+    pointer-events: none;
+  }
+
+  .dial__step[data-far] {
+    visibility: hidden;
+  }
+
+  .dial__label {
+    margin-bottom: var(--space-xs);
+    color: var(--color-accent);
+  }
+
+  .dial__time {
+    color: var(--color-text-muted);
+  }
+
+  .dial__time::before {
+    content: '/' / '';
+    margin-inline: var(--space-2xs);
+    color: var(--color-border-strong);
+  }
+
+  .dial__title {
+    margin-bottom: var(--space-m);
+    font-size: var(--dial-title-size);
+    font-weight: var(--dial-title-weight);
+    line-height: var(--line-height-heading);
+    letter-spacing: var(--letter-spacing-h1);
+    color: var(--color-text-strong);
+    white-space: nowrap;
+  }
+
+  .dial__text {
+    max-width: var(--dial-text-max);
+    font-size: var(--paragraph-size-lg);
+    line-height: var(--paragraph-line-height);
+    color: var(--color-text-muted);
+    text-wrap: pretty;
+  }
+
+  /* What the client has at the end of the step */
+  .dial__points {
+    display: var(--dial-points-display);
+    gap: var(--space-2xs);
+    margin-top: var(--space-m);
+    padding: 0;
+    list-style: none;
+  }
+
+  .dial__point {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2xs);
+    font-size: var(--paragraph-size);
+    line-height: var(--paragraph-line-height);
+    color: var(--color-text-strong);
+  }
+
+  .dial__point :global(svg) {
+    flex-shrink: 0;
+    color: var(--color-accent);
+  }
+
+  /* Where a step's tags would be: the logos of the tools it uses */
+  .dial__tools {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2xs);
+    margin-top: var(--space-l);
+    padding: 0;
+    list-style: none;
+  }
+
+  .dial__tool {
+    display: grid;
+    place-items: center;
+    width: var(--dial-tool);
+    aspect-ratio: 1;
+    border: var(--border-thin);
+    border-radius: var(--radius-pill);
+    background-color: var(--color-surface);
+    box-shadow: var(--shadow-card);
+    color: var(--color-text-strong);
+  }
+
+  /* The photo frame: fixed in place, the photo inside changes */
+  .dial__frame {
+    position: relative;
+    grid-area: frame;
+    align-self: var(--dial-frame-align);
+    justify-self: end;
+    width: var(--dial-frame-width);
+    aspect-ratio: var(--dial-frame-ratio);
+    overflow: hidden;
+    background-color: var(--color-bg-subtle);
+  }
+
+  /* Without WebGL (or before it is ready) the photos crossfade */
+  .dial__photo {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    opacity: calc(1 - var(--dial-dist, 0));
+  }
+
+  .dial__placeholder {
+    display: grid;
+    place-items: center;
+    color: var(--color-text-placeholder);
+  }
+
+  .dial__canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    opacity: 0;
+    transition: opacity var(--duration-base) var(--ease-out);
+  }
+
+  .dial__frame[data-gl] .dial__canvas {
+    opacity: 1;
+  }
+
+  .dial__frame :global(.dial__counter) {
+    position: absolute;
+    top: var(--space-s);
+    right: var(--space-s);
+    z-index: var(--z-base);
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* Without JS: a plain list of steps beside the first photo */
+  :global(html:not(.js)) .dial__runway,
+  :global(html:not(.js)) .dial__tail,
+  :global(html:not(.js)) .dial__dial {
+    display: none;
+  }
+
+  :global(html:not(.js)) .dial__stage {
+    position: static;
+    height: auto;
+    padding-top: 0;
+  }
+
+  :global(html:not(.js)) .dial__steps {
+    display: grid;
+    gap: var(--space-2xl);
+  }
+
+  :global(html:not(.js)) .dial__step {
+    position: static;
+    grid-area: auto;
+    transform: none;
+    filter: none;
+  }
+
+  /* Tablet and phone: the dial is an arc across the top, its numbers
+     upright under the ring; the photo under it, then the step text */
+  @media (max-width: 1024px) {
+    .dial {
+      --dial-r: 120vw;
+      --dial-step-angle: 17deg;
+      --dial-turn: 1;
+      --dial-num-start: 90deg;
+      --dial-tick-from: 180deg;
+      --dial-label-flow: column;
+      --dial-label-transform: rotate(-90deg) translate(-50%, calc(var(--dial-dot) / -2));
+      --dial-arc-y: var(--space-xl);
+
+      --dial-stage-height: 100svh;
+      --dial-stage-top: 0px;
+      --dial-stage-pad: var(--header-height);
+      /* the stage keeps room for the header above the arc, so the eyebrow
+         sits that much closer to keep the same space before the ticks */
+      --dial-head-gap: max(
+        0px,
+        var(--section-notch-pad-top) - var(--notch-overlap) - var(--header-height) - var(--space-l)
+      );
+      --dial-body-overflow-y: clip;
+      --dial-tail: var(--notch-overlap);
+
+      --dial-num-size: var(--font-size-h4);
+      --dial-tick-width: 0.1deg;
+      --dial-spread: 40svh;
+      --dial-steps-overflow: clip;
+      --dial-blur: 8px;
+      --dial-fade: 1;
+      --dial-steps-display: grid;
+      --dial-step-position: relative;
+      --dial-text-max: none;
+
+      --dial-columns: minmax(0, 1fr);
+      --dial-rows: var(--space-3xl) minmax(0, 1fr) auto;
+      --dial-areas: '.' 'frame' 'steps';
+      --dial-frame-width: 100%;
+      --dial-frame-ratio: auto;
+      --dial-frame-align: stretch;
+    }
+
+    .dial__body {
+      --dial-cx: 50%;
+      --dial-cy: calc(var(--dial-arc-y) - var(--dial-r));
+      --dial-lane: 0px;
+      --dial-start: var(--container-gutter);
+    }
+  }
+
+  @media (max-width: 767px) {
+    .dial {
+      /* the whole header shows on phones */
+      --dial-head-position: static;
+      --dial-head-size: auto;
+      --dial-head-overflow: visible;
+      --dial-head-clip: none;
+      --dial-head-gap: var(--section-heading-gap);
+      --dial-tool: var(--button-sm-height);
+      /* no room for the checklist under the photo */
+      --dial-points-display: none;
+    }
+  }
+</style>

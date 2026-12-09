@@ -1,0 +1,115 @@
+---
+/**
+ * /services/<category>/<service>/: one page per service. The hero (with the
+ * category's other services beside the title), what's included, the
+ * outcomes and tools, how the work runs, more services in the category, the
+ * contact form (this category ticked) and the service's FAQ.
+ * Content: the service's entry in its category file in src/data/services.
+ */
+import type { GetStaticPaths } from 'astro';
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import JsonLd from '../../../components/seo/JsonLd.astro';
+import PageHero from '../../../components/sections/PageHero.astro';
+import ServiceIncludes from '../../../components/services/ServiceIncludes.astro';
+import ServiceOutcomes from '../../../components/services/ServiceOutcomes.astro';
+import ServiceSteps from '../../../components/services/ServiceSteps.astro';
+import ServiceCards from '../../../components/services/ServiceCards.astro';
+import Contact from '../../../components/sections/Contact.astro';
+import Faq from '../../../components/sections/Faq.astro';
+import {
+  allServices,
+  getCategory,
+  servicesHref,
+  servicePageText,
+  type Service,
+} from '../../../data/services';
+import { breadcrumbs, faqPage, serviceNode } from '../../../lib/schema';
+
+export const getStaticPaths = (() =>
+  allServices.map((service) => ({
+    params: { category: service.category.slug, service: service.slug },
+    props: { service },
+  }))) satisfies GetStaticPaths;
+
+interface Props {
+  service: Service;
+}
+
+const { service } = Astro.props;
+const category = getCategory(service.category.slug);
+const text = servicePageText;
+const crumbs = [
+  { label: text.breadcrumb.home, href: '/' },
+  { label: text.breadcrumb.services, href: servicesHref },
+  { label: category.label, href: category.href },
+  { label: service.title, href: service.href },
+];
+const siblings = category.services.filter((sibling) => sibling.slug !== service.slug);
+---
+
+<BaseLayout title={service.seo.title} description={service.seo.description}>
+  <JsonLd slot="head" nodes={[serviceNode(service), breadcrumbs(crumbs), faqPage(service.faqs)]} />
+
+  <PageHero
+    crumbs={crumbs}
+    crumbsLabel={text.breadcrumb.label}
+    eyebrow={category.label}
+    title={service.headline}
+    lead={service.lead}
+    primary={text.hero.primary}
+    secondary={text.hero.secondary}
+    links={{
+      heading: text.hero.inCategory,
+      items: category.services.map((item) => ({
+        label: item.title,
+        href: item.href,
+        current: item.slug === service.slug,
+      })),
+    }}
+  />
+  <ServiceIncludes
+    eyebrow={text.includes.eyebrow}
+    title={text.includes.title}
+    description={text.includes.description}
+    items={service.includes}
+  />
+  <ServiceOutcomes
+    eyebrow={text.outcomes.eyebrow}
+    title={text.outcomes.title}
+    description={service.summary}
+    outcomes={service.outcomes}
+    toolsTitle={text.outcomes.tools}
+    tools={service.tools}
+  />
+  <ServiceSteps
+    eyebrow={text.process.eyebrow}
+    title={category.process.title}
+    description={text.process.description}
+    steps={category.process.steps}
+    cta={text.process.cta}
+  />
+  <ServiceCards
+    id="related"
+    tone="light"
+    layout="carousel"
+    eyebrow={category.label}
+    title={text.related.title}
+    description={category.summary}
+    label={`More ${category.label} services`}
+    cards={siblings.map((sibling) => ({
+      title: sibling.title,
+      description: sibling.summary,
+      icon: sibling.icon,
+      href: sibling.href,
+      image: sibling.slug,
+    }))}
+    more={{ label: text.related.all(category.label), href: category.href }}
+  />
+  <Contact selected={category.slug} />
+  <Faq
+    eyebrow={text.faq.eyebrow}
+    title={text.faq.title}
+    description={text.faq.description(service.title)}
+    items={service.faqs}
+  />
+</BaseLayout>

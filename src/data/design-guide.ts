@@ -30,6 +30,7 @@ export const guideNav = [
   { id: 'icons', label: 'Icons' },
   { id: 'notch', label: 'Notch shapes' },
   { id: 'components', label: 'Components' },
+  { id: 'pages', label: 'Inner pages' },
   { id: 'art', label: 'Generated art' },
 ] as const;
 
@@ -288,6 +289,10 @@ export const layoutTokens = [
   { name: '--container-wide', use: 'Services, industries and reviews, 1600px without gutters' },
   { name: '--container-narrow', use: 'Long-form reading width' },
   { name: '--container-gutter', use: 'Side padding of every container (20 → 30px)' },
+  {
+    name: '--feature-width',
+    use: 'Centred feature column (800px, narrower on smaller screens): the Solutions card; How it works starts its steps on its left edge',
+  },
   { name: '--grid-gap', use: 'Gap between cards in grids and carousels' },
   { name: '--header-height', use: 'Floating header pill' },
   { name: '--header-offset', use: 'Space reserved under the fixed header' },
@@ -358,14 +363,22 @@ export const notchCardTokens = [
 
 /** Section surfaces, in the order they usually appear */
 export const sectionTones = [
-  { tone: 'light', token: '--color-bg', use: 'Default white sections (Services, Why us, Process, FAQ)' },
-  { tone: 'soft', token: '--color-bg-soft', use: 'A quiet off-white break (Video reviews)' },
+  {
+    tone: 'light',
+    token: '--color-bg',
+    use: 'Default white sections (Services, Why us, How it works, FAQ, service grids)',
+  },
+  {
+    tone: 'soft',
+    token: '--color-bg-soft',
+    use: 'A quiet off-white break (Video reviews, service outcomes)',
+  },
   { tone: 'subtle', token: '--color-bg-subtle', use: 'Forms and utility areas (Contact)' },
   { tone: 'muted', token: '--color-bg-muted', use: 'Cooler grey panels (Solutions)' },
   {
     tone: 'inverse',
     token: '--color-bg-inverse',
-    use: 'Black sections with white text (Client results, Industries); buttons switch to the dark surface',
+    use: 'Black sections with white text (Client results, Industries, service steps); buttons switch to the dark surface',
   },
 ];
 

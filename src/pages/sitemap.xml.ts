@@ -1,0 +1,26 @@
+/**
+ * /sitemap.xml: every public page, for search engines (listed in robots.txt).
+ * New pages need adding here; the design guide is left out on purpose.
+ */
+import type { APIRoute } from 'astro';
+import { allServices, serviceCategories, servicesHref } from '../data/services';
+import { legalPages } from '../data/legal';
+import { absoluteUrl } from '../lib/schema';
+
+const paths = [
+  '/',
+  servicesHref,
+  ...serviceCategories.map((category) => category.href),
+  ...allServices.map((service) => service.href),
+  ...legalPages.map((page) => `/${page.slug}/`),
+];
+
+export const GET: APIRoute = () => {
+  const urls = paths.map((path) => `  <url><loc>${absoluteUrl(path)}</loc></url>`).join('\n');
+  const body = `<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+${urls}
+</urlset>
+`;
+  return new Response(body, { headers: { 'Content-Type': 'application/xml; charset=utf-8' } });
+};

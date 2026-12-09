@@ -1,0 +1,105 @@
+---
+/**
+ * /services/<category>/: one page per service category. The hero, the
+ * category's services as cards, how its projects run, the other categories,
+ * the contact form (this category ticked) and the category's FAQ.
+ * Content: the category's file in src/data/services.
+ */
+import type { GetStaticPaths } from 'astro';
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import JsonLd from '../../../components/seo/JsonLd.astro';
+import PageHero from '../../../components/sections/PageHero.astro';
+import ServiceCards from '../../../components/services/ServiceCards.astro';
+import ServiceSteps from '../../../components/services/ServiceSteps.astro';
+import Contact from '../../../components/sections/Contact.astro';
+import Faq from '../../../components/sections/Faq.astro';
+import {
+  serviceCategories,
+  servicesHref,
+  servicePageText,
+  type ServiceCategory,
+} from '../../../data/services';
+import { breadcrumbs, categoryNode, faqPage } from '../../../lib/schema';
+
+export const getStaticPaths = (() =>
+  serviceCategories.map((category) => ({
+    params: { category: category.slug },
+    props: { category },
+  }))) satisfies GetStaticPaths;
+
+interface Props {
+  category: ServiceCategory;
+}
+
+const { category } = Astro.props;
+const text = servicePageText;
+const crumbs = [
+  { label: text.breadcrumb.home, href: '/' },
+  { label: text.breadcrumb.services, href: servicesHref },
+  { label: category.label, href: category.href },
+];
+const others = serviceCategories.filter((other) => other.slug !== category.slug);
+---
+
+<BaseLayout title={category.seo.title} description={category.seo.description}>
+  <JsonLd slot="head" nodes={[categoryNode(category), breadcrumbs(crumbs), faqPage(category.faqs)]} />
+
+  <PageHero
+    crumbs={crumbs}
+    crumbsLabel={text.breadcrumb.label}
+    eyebrow={category.label}
+    title={category.headline}
+    lead={category.lead}
+    primary={text.hero.primary}
+    secondary={text.hero.secondary}
+    links={{
+      heading: text.hero.inCategory,
+      items: category.services.map((service) => ({ label: service.title, href: service.href })),
+    }}
+  />
+  <ServiceCards
+    id="offer"
+    tone="light"
+    eyebrow={category.label}
+    title={category.offer.title}
+    description={category.offer.description}
+    label={`${category.label} services`}
+    cards={category.services.map((service) => ({
+      title: service.title,
+      description: service.summary,
+      icon: service.icon,
+      href: service.href,
+      image: service.slug,
+    }))}
+  />
+  <ServiceSteps
+    eyebrow={text.process.eyebrow}
+    title={category.process.title}
+    description={text.process.description}
+    steps={category.process.steps}
+    cta={text.process.cta}
+  />
+  <ServiceCards
+    id="more-services"
+    tone="soft"
+    layout="carousel"
+    eyebrow={text.others.eyebrow}
+    title={text.others.title}
+    description={text.others.description}
+    label={text.others.title}
+    cards={others.map((other) => ({
+      title: other.label,
+      description: other.summary,
+      icon: other.icon,
+      href: other.href,
+      image: other.slug,
+    }))}
+  />
+  <Contact selected={category.slug} />
+  <Faq
+    eyebrow={text.faq.eyebrow}
+    title={text.faq.title}
+    description={text.faq.description(`our ${category.label} services`)}
+    items={category.faqs}
+  />
+</BaseLayout>

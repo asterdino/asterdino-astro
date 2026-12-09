@@ -7,19 +7,20 @@
  * or closes only its own panel, so nothing above it moves.
  * Sits directly under the hero and fills the hero's notch with its raised tab.
  *
- * Card images: src/assets/services/<service-title>.jpg (see the README there)
- * replaces the card's icon tile; without one the icon shows.
+ * Each card (ServiceCard) links to its service page. Card photos:
+ * src/assets/services/<service-slug>.jpg (see the README there); without one
+ * the icon shows.
  */
-import { Image } from 'astro:assets';
 import Section from '../layout/Section.astro';
 import SectionHeader from '../ui/SectionHeader.astro';
 import Carousel from '../ui/Carousel.astro';
-import Icon from '../ui/Icon.astro';
-import StretchArrow from '../ui/StretchArrow.astro';
+import ServiceCard from '../ui/ServiceCard.astro';
 import ToggleMark from '../ui/ToggleMark.astro';
 import ClientMark from '../art/ClientMark.astro';
 import { clients, services } from '../../data/home';
-import { findImage } from '../../lib/images';
+
+/** Each card reveals this long after the one before it */
+const STAGGER_MS = 80;
 ---
 
 <Section id="services" tone="light" notch="both" class="services" aria-labelledby="services-title">
@@ -80,8 +81,8 @@ import { findImage } from '../../lib/images';
             class="service-tabs__tab"
             type="button"
             role="tab"
-            id={`services-tab-${category.id}`}
-            aria-controls={`services-panel-${category.id}`}
+            id={`services-tab-${category.slug}`}
+            aria-controls={`services-panel-${category.slug}`}
             aria-selected={index === 0 ? 'true' : 'false'}
             tabindex={index === 0 ? 0 : -1}
           >
@@ -99,8 +100,8 @@ import { findImage } from '../../lib/images';
             <button
               class="service-tabs__toggle"
               type="button"
-              id={`services-toggle-${category.id}`}
-              aria-controls={`services-panel-${category.id}`}
+              id={`services-toggle-${category.slug}`}
+              aria-controls={`services-panel-${category.slug}`}
               aria-expanded={panelIndex === 0 ? 'true' : 'false'}
               data-tabs-toggle
             >
@@ -111,48 +112,21 @@ import { findImage } from '../../lib/images';
           <div
             class="service-tabs__panel"
             role="tabpanel"
-            id={`services-panel-${category.id}`}
-            aria-labelledby={`services-tab-${category.id}`}
+            id={`services-panel-${category.slug}`}
+            aria-labelledby={`services-tab-${category.slug}`}
             hidden={panelIndex !== 0}
           >
-            <Carousel label={`${category.label} services`} count={category.items.length}>
-              {category.items.map((service, index) => {
-                const image = findImage('services', service.title);
-                return (
-                  <article class="service-card" data-reveal style={`--reveal-delay: ${index * 80}ms`}>
-                    <a class="service-card__link" href={service.href}>
-                      <div class="service-card__surface notch-card">
-                        <div class:list={['service-card__media', image && 'service-card__media--image']}>
-                          {image ? (
-                            <Image
-                              src={image}
-                              alt=""
-                              widths={[400, 640, 960]}
-                              sizes="(max-width: 767px) 85vw, 24rem"
-                              loading="lazy"
-                              class="service-card__image"
-                            />
-                          ) : (
-                            <Icon
-                              name={service.icon}
-                              size={56}
-                              strokeWidth={0.9}
-                              class="service-card__icon"
-                            />
-                          )}
-                        </div>
-                        <div class="service-card__body">
-                          <h3 class="service-card__title">{service.title}</h3>
-                          <p class="service-card__text">{service.description}</p>
-                        </div>
-                      </div>
-                      <span class="service-card__arrow">
-                        <StretchArrow />
-                      </span>
-                    </a>
-                  </article>
-                );
-              })}
+            <Carousel label={`${category.label} services`} count={category.services.length}>
+              {category.services.map((service, index) => (
+                <ServiceCard
+                  title={service.title}
+                  description={service.summary}
+                  icon={service.icon}
+                  href={service.href}
+                  image={service.slug}
+                  delay={index * STAGGER_MS}
+                />
+              ))}
             </Carousel>
           </div>
         </div>
@@ -345,146 +319,6 @@ import { findImage } from '../../lib/images';
     }
   }
 
-  /* Service cards ---------------------------------------------------------- */
-  .service-card {
-    --service-media-height: 16rem;
-
-    height: 100%;
-  }
-
-  /*
-   * A plain rounded-rectangle outline wraps the whole card. Inside it the
-   * surface keeps its notched clip-path, so the bottom-left cut-out shows the
-   * page colour, and the arrow sits in that cut-out within the outline.
-   */
-  .service-card__link {
-    --service-arrow-ink: var(--color-text);
-
-    position: relative;
-    display: block;
-    height: 100%;
-    border: var(--border-thin);
-    border-radius: var(--radius-lg);
-    overflow: hidden;
-  }
-
-  .service-card__link:hover,
-  .service-card__link:focus-visible {
-    --service-arrow-ink: var(--color-accent);
-    --stretch-arrow-reach: var(--space-s);
-  }
-
-  .service-card__surface {
-    display: flex;
-    flex-direction: column;
-    height: 100%;
-    padding: var(--space-xs) var(--space-xs) calc(var(--notch-sm-depth) + var(--space-s));
-    background-color: var(--color-bg-subtle);
-  }
-
-  .service-card__media {
-    --service-grain-opacity: 0.35;
-
-    position: relative;
-    display: grid;
-    place-items: center;
-    height: var(--service-media-height);
-    margin-bottom: var(--space-m);
-    border-radius: var(--radius-md);
-    background: var(--gradient-icon-tile);
-    color: var(--color-text);
-    overflow: hidden;
-    isolation: isolate;
-  }
-
-  /* Film grain, as on the hero. Multiply keeps it visible on the near-white
-     end of the gradient, where overlay would vanish. */
-  .service-card__media::before {
-    content: '';
-    position: absolute;
-    inset: 0;
-    background-image: var(--texture-noise);
-    background-size: var(--texture-noise-size);
-    opacity: var(--service-grain-opacity);
-    mix-blend-mode: multiply;
-    pointer-events: none;
-  }
-
-  .service-card__media::after {
-    content: '';
-    position: absolute;
-    inset: 0;
-    background: radial-gradient(60% 60% at 50% 40%, var(--color-accent-muted) 0%, transparent 70%);
-    opacity: 0;
-    transition: opacity var(--duration-slow) var(--ease-out);
-  }
-
-  .service-card__link:hover .service-card__media::after {
-    opacity: 0.6;
-  }
-
-  /* With a photo: no gradient, grain or glow, just the image */
-  .service-card__media--image {
-    background: var(--color-bg-sunken);
-  }
-
-  .service-card__media--image::before,
-  .service-card__media--image::after {
-    display: none;
-  }
-
-  .service-card__media :global(.service-card__image) {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    transition: transform var(--duration-slower) var(--ease-out);
-  }
-
-  .service-card__link:hover :global(.service-card__image) {
-    transform: scale(1.05);
-  }
-
-  .service-card__media :global(.service-card__icon) {
-    position: relative;
-    z-index: var(--z-base);
-    transition:
-      transform var(--duration-slow) var(--ease-out),
-      color var(--duration-base) var(--ease-standard);
-  }
-
-  .service-card__link:hover :global(.service-card__icon) {
-    color: var(--color-accent);
-    transform: scale(1.08);
-  }
-
-  .service-card__body {
-    flex: 1;
-    padding-inline: var(--space-xs);
-  }
-
-  .service-card__title {
-    margin-bottom: var(--space-2xs);
-    font-size: var(--font-size-h5);
-    font-weight: var(--font-weight-medium);
-  }
-
-  .service-card__text {
-    font-size: var(--paragraph-size-sm);
-    color: var(--color-text-muted);
-  }
-
-  .service-card__arrow {
-    position: absolute;
-    left: 0;
-    bottom: 0;
-    display: grid;
-    place-items: center;
-    width: var(--notch-sm-tab);
-    height: var(--notch-sm-depth);
-    color: var(--service-arrow-ink);
-    transition: color var(--duration-base) var(--ease-standard);
-  }
-
   @media (max-width: 1024px) {
     .clients__list {
       --clients-columns: 3;
@@ -492,10 +326,6 @@ import { findImage } from '../../lib/images';
   }
 
   @media (max-width: 767px) {
-    .service-card {
-      --service-media-height: 12rem;
-    }
-
     .clients__list {
       display: none;
     }

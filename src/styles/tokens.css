@@ -287,6 +287,10 @@
   --container-wide: 100rem; /* 1600px — wide rows: services, industries, reviews */
   --container-narrow: 48rem; /* 768px */
   --container-gutter: clamp(1.25rem, 0.81rem + 1.88vw, 1.875rem); /* 20 → 30 */
+  /* A centred feature column: the Solutions card; How it works starts its
+     steps on its left edge. 800px, narrowing with the screen to leave 288px
+     each side (room for the Solutions hands), never under 576px */
+  --feature-width: clamp(36rem, 100vw - 36rem, 50rem);
   --grid-gap: var(--space-m);
 
   --header-height: 4.75rem; /* 76px header row */

@@ -1,0 +1,107 @@
+---
+/**
+ * A section of service cards (ServiceCard): a header, then the cards as a
+ * grid (three across, two on tablet, one on phones) or as a carousel like
+ * the homepage's (four in view). An optional button under the cards links
+ * on, e.g. to the category page.
+ */
+import Section from '../layout/Section.astro';
+import SectionHeader from '../ui/SectionHeader.astro';
+import Carousel from '../ui/Carousel.astro';
+import ServiceCard from '../ui/ServiceCard.astro';
+import Button from '../ui/Button.astro';
+import type { IconName } from '../../lib/icons';
+
+interface Card {
+  title: string;
+  description: string;
+  icon: IconName;
+  href: string;
+  /** Card photo name in src/assets/services */
+  image?: string;
+}
+
+interface Props {
+  id: string;
+  tone: 'light' | 'soft';
+  eyebrow: string;
+  title: string;
+  description?: string;
+  cards: Card[];
+  layout?: 'grid' | 'carousel';
+  /** The carousel's accessible name */
+  label: string;
+  more?: { label: string; href: string };
+}
+
+const { id, tone, eyebrow, title, description, cards, layout = 'grid', label, more } = Astro.props;
+
+/** Each card reveals this long after the one before it */
+const STAGGER_MS = 80;
+---
+
+<Section id={id} tone={tone} notch="both" aria-labelledby={`${id}-title`}>
+  <div class="container">
+    <SectionHeader
+      id={`${id}-title`}
+      eyebrow={eyebrow}
+      title={title}
+      description={description}
+      display
+      wide
+    />
+  </div>
+
+  <div class:list={['container', layout === 'carousel' && 'container--wide']}>
+    {layout === 'carousel' ? (
+      <Carousel label={label} count={cards.length}>
+        {cards.map((card, index) => (
+          <ServiceCard {...card} delay={index * STAGGER_MS} />
+        ))}
+      </Carousel>
+    ) : (
+      <ul class="service-grid" role="list" aria-label={label}>
+        {cards.map((card, index) => (
+          <li>
+            <ServiceCard {...card} delay={index * STAGGER_MS} />
+          </li>
+        ))}
+      </ul>
+    )}
+
+    {more && (
+      <div class="service-cards__more" data-reveal>
+        <Button href={more.href} variant="secondary">
+          {more.label}
+        </Button>
+      </div>
+    )}
+  </div>
+</Section>
+
+<style>
+  .service-grid {
+    --service-grid-columns: 3;
+
+    display: grid;
+    grid-template-columns: repeat(var(--service-grid-columns), minmax(0, 1fr));
+    gap: var(--grid-gap);
+    margin: 0;
+  }
+
+  .service-cards__more {
+    margin-top: var(--space-xl);
+  }
+
+  @media (max-width: 1024px) {
+    .service-grid {
+      --service-grid-columns: 2;
+    }
+  }
+
+  @media (max-width: 767px) {
+    .service-grid {
+      --service-grid-columns: 1;
+    }
+  }
+</style>
