@@ -1,7 +1,7 @@
 /**
- * The inner pages linked from the navigation: About Us, Testimonials, the
- * Journal, Case Studies and Industries (overviews and one page per item).
- * Each opens with a PageHero; its text lives here.
+ * The inner pages linked from the navigation: About Us, Testimonials, Case
+ * Studies and Industries (overviews and one page per item). Each opens with
+ * a PageHero; its text lives here. The Journal's text is in ./blog.ts.
  *
  * NOTE: these pages are placeholders. The heroes are short on purpose, and
  * the sections under them are the homepage's own, until each page gets its
@@ -43,16 +43,6 @@ export const testimonialsPage = {
   eyebrow: 'Company',
   title: 'Testimonials',
   lead: 'What our clients say about working with us, in their own words.',
-};
-
-export const journalPage = {
-  seo: {
-    title: 'Journal',
-    description: 'Notes on web design, AI automation, branding and growth from the Asterdino studio.',
-  },
-  eyebrow: 'Journal',
-  title: 'Journal',
-  lead: 'Notes on design, automation and growth from the studio. The first articles are on their way.',
 };
 
 export const caseStudiesPage = {

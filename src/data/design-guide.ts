@@ -326,6 +326,11 @@ export const borders = [
   { name: '--border-width-thick', use: 'Emphasised rules and active indicators' },
   { name: '--border-thin', use: 'Default divider and card edge on light surfaces' },
   { name: '--border-thin-inverse', use: 'The same on dark surfaces' },
+  {
+    name: '--rule-fade',
+    use: 'Every horizontal line: border-image: var(--rule-fade) 1 on a border-top or border-bottom, or the background of a drawn line. Fades out toward both ends',
+  },
+  { name: '--rule-fade-inverse', use: 'The same on dark surfaces' },
   { name: '--border-dashed', use: 'Drop zones and placeholders' },
   { name: '--focus-ring', use: 'Keyboard focus outline' },
   { name: '--focus-ring-offset', use: 'Gap between an element and its focus ring' },
@@ -367,6 +372,18 @@ export const notchCardTokens = [
   { name: '--notch-sm-tab', use: 'Flat length before the step' },
   { name: '--notch-sm-run', use: 'Horizontal run of the step' },
   { name: '--notch-sm-radius', use: 'Corner radius of the card' },
+];
+
+export const notchFolderTokens = [
+  {
+    name: '--notch-folder-tab',
+    use: 'Flat top of the raised tab, corner included: room for the longest category label',
+  },
+  { name: '--notch-folder-run', use: 'Horizontal run of the S-curve down from the tab' },
+  {
+    name: '--notch-folder-depth',
+    use: 'How far the step drops: the tab’s height, and the pocket’s (fits an --icon-button-size arrow)',
+  },
 ];
 
 /** Section surfaces, in the order they usually appear */

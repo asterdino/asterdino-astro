@@ -314,6 +314,24 @@
   --border-width-thick: 2px;
   --border-thin: var(--border-width) solid var(--color-border);
   --border-thin-inverse: var(--border-width) solid var(--color-border-inverse);
+  /* Every horizontal line fades out toward both ends. A divider keeps its
+     border-top / border-bottom (var(--border-thin)) and adds
+     border-image: var(--rule-fade) 1; a drawn line uses it as its
+     background-image */
+  --rule-fade: linear-gradient(
+    90deg,
+    transparent,
+    var(--color-border) 20%,
+    var(--color-border) 80%,
+    transparent
+  );
+  --rule-fade-inverse: linear-gradient(
+    90deg,
+    transparent,
+    var(--color-border-inverse) 20%,
+    var(--color-border-inverse) 80%,
+    transparent
+  );
   --border-dashed: var(--border-width) dashed var(--color-border-strong);
   --focus-ring: 2px solid var(--color-focus-ring);
   --focus-ring-offset: 3px;
@@ -419,6 +437,14 @@
   --notch-sm-tab: 5.875rem; /* 94px */
   --notch-sm-run: 3.4375rem; /* 55px */
   --notch-sm-radius: var(--radius-lg);
+
+  /* Folder notch: the Journal's cards (post cards, the featured card, an
+     article's cover). A raised tab on the top left holds the category; the
+     S-curve steps down to the rest of the top edge, leaving a pocket at the
+     top right. Corners use --notch-sm-radius. */
+  --notch-folder-tab: 10.25rem; /* 164px — flat top of the tab, corner included */
+  --notch-folder-run: 3.25rem; /* 52px  — horizontal run of the S-curve */
+  --notch-folder-depth: 3rem; /* 48px  — how far the step drops: the tab's height */
 
   /* ------------------------------------------------------------------------
      11. Component tokens

@@ -1,0 +1,399 @@
+---
+/**
+ * The Journal's toolbar: category chips on the left (each with its article
+ * count), a search box and a sort menu on the right, and a hairline under
+ * it that fades out toward both ends.
+ *
+ * Chips: plain words at rest, a hairline pill on hover, black when picked.
+ * One category at a time; "All" clears it, and picking the open one again
+ * does too. The search narrows the list as you type (title, summary,
+ * category, tags and author; every word must match) and works together
+ * with the category. Sort: newest, oldest or most read. While anything
+ * departs from "All, newest, no search" the featured card steps aside and
+ * the grid shows every match.
+ *
+ * Works with scripts/blog-filter.ts, which reads the [data-blog] root
+ * around it. The choice goes in the address (?category=…, ?q=…, ?sort=…),
+ * so an article's category and tags can link straight to a filtered list.
+ * Without JavaScript the toolbar stays hidden and every article shows.
+ *
+ * Sticky: place it straight in the Section (not in a .container), so it
+ * sticks for the whole section; it holds its own .container. It is a
+ * full-width band of the section's ground. It stops where the room is:
+ * --header-offset from the top while the header shows, --space-s while the
+ * header is away, so it scrolls in with the page and stops dead, never
+ * easing into place. Only while it is stuck ([data-stuck]) does it follow
+ * the header, sliding with it on the header's own timing; then its ground
+ * also covers the whole strip above it, so nothing shows between it and
+ * the header. Changing the list while stuck scrolls back to its top (the
+ * [data-blog-filter-anchor] just before the band; the page's own
+ * scroll-padding-top lines it up under the header).
+ *
+ * Tablet and phones: the search and sort sit above the chips; on phones
+ * the chips scroll sideways, their end faded.
+ */
+import Icon from '../ui/Icon.astro';
+import { blogPage } from '../../data/blog';
+
+interface Props {
+  total: number;
+  categories: { id: string; label: string; count: number }[];
+}
+
+const { total, categories } = Astro.props;
+const { all, label, search, sort } = blogPage.filter;
+---
+
+<div class="blog-filter-anchor" aria-hidden="true" data-blog-filter-anchor></div>
+<div class="blog-filter" data-blog-filter>
+  <div class="container">
+    <div class="blog-filter__bar">
+      <div class="blog-filter__row" role="group" aria-label={label}>
+        <button class="blog-filter__chip" type="button" aria-pressed="true" data-filter-all>
+          {all} <span class="blog-filter__count">({total})</span>
+        </button>
+        {categories.map((category) => (
+          <button
+            class="blog-filter__chip"
+            type="button"
+            aria-pressed="false"
+            data-filter-category={category.id}
+            data-filter-label={category.label}
+          >
+            {category.label} <span class="blog-filter__count">({category.count})</span>
+          </button>
+        ))}
+      </div>
+
+      <div class="blog-filter__tools">
+        <div class="blog-search" role="search">
+          <Icon name="search" size={18} class="blog-search__icon" />
+          <label class="visually-hidden" for="blog-search">
+            {search.label}
+          </label>
+          <input
+            class="blog-search__input"
+            id="blog-search"
+            type="search"
+            placeholder={search.placeholder}
+            autocomplete="off"
+            spellcheck="false"
+            enterkeyhint="search"
+            data-filter-search
+          />
+          <button class="blog-search__clear" type="button" aria-label={search.clear} hidden data-filter-clear>
+            <Icon name="close" size={16} />
+          </button>
+        </div>
+
+        <label class="blog-sort">
+          <span class="blog-sort__label" aria-hidden="true">
+            {sort.label}
+          </span>
+          <select class="blog-sort__select" aria-label={sort.label} data-filter-sort>
+            {sort.options.map((option) => (
+              <option value={option.value}>{option.label}</option>
+            ))}
+          </select>
+          <Icon name="chevron-down" size={16} class="blog-sort__chevron" />
+        </label>
+      </div>
+    </div>
+  </div>
+</div>
+
+<style>
+  .blog-filter {
+    --blog-filter-fade: var(--space-l);
+    --blog-filter-count-opacity: 0.6;
+    --blog-filter-wrap: wrap;
+    --blog-filter-overflow: visible;
+    --blog-filter-mask: none;
+    --blog-filter-row-end: 0px;
+    /* Layout: chips beside the tools, or (tablet down) the tools on top */
+    --blog-filter-columns: minmax(0, 1fr) auto;
+    --blog-filter-tools-order: 0;
+    /* Controls: the round buttons' height, the search box's width, and the
+       room kept for an icon inside a control */
+    --blog-filter-control: var(--icon-button-size);
+    --blog-filter-search-width: 14rem;
+    --blog-filter-icon: 1.125rem;
+    /* The word "Sort" before the menu; phones drop it for the search's room */
+    --blog-filter-sort-label: inline;
+    /* The band: its ground (the section's), where it sticks, and how far
+       up its ground runs once stuck */
+    --blog-filter-ground: var(--color-bg-soft);
+    --blog-filter-top: var(--header-offset);
+    --blog-filter-reach: 0px;
+
+    position: sticky;
+    top: var(--blog-filter-top);
+    z-index: var(--z-sticky);
+    margin-bottom: var(--space-2xl);
+    background-color: var(--blog-filter-ground);
+  }
+
+  /* The header is away: the band stops near the top edge instead */
+  :global(html:has(.site-header.is-hidden)) .blog-filter {
+    --blog-filter-top: var(--space-s);
+  }
+
+  /* Once stuck it slides with the header, on the header's own timing, and
+     its ground runs up past the screen's top edge */
+  .blog-filter[data-stuck] {
+    --blog-filter-reach: var(--header-offset);
+
+    transition: top var(--duration-slow) var(--ease-out);
+  }
+
+  .blog-filter::before {
+    content: '';
+    position: absolute;
+    right: 0;
+    bottom: 100%;
+    left: 0;
+    height: var(--blog-filter-reach);
+    background-color: var(--blog-filter-ground);
+  }
+
+  .blog-filter__bar {
+    position: relative;
+    display: grid;
+    grid-template-columns: var(--blog-filter-columns);
+    align-items: center;
+    gap: var(--space-s) var(--space-l);
+    padding-block: var(--space-s);
+  }
+
+  /* The hairline under the chips, fading out toward both ends */
+  .blog-filter__bar::after {
+    content: '';
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    height: var(--border-width);
+    background-image: var(--rule-fade);
+  }
+
+  /* Without JavaScript nothing would filter, so nothing offers to */
+  :global(html:not(.js)) .blog-filter {
+    display: none;
+  }
+
+  /* Chips ------------------------------------------------------------------- */
+  .blog-filter__row {
+    display: flex;
+    flex-wrap: var(--blog-filter-wrap);
+    align-items: center;
+    gap: var(--space-3xs);
+    min-width: 0;
+    margin-inline-end: var(--blog-filter-row-end);
+    overflow-x: var(--blog-filter-overflow);
+    scrollbar-width: none;
+    mask-image: var(--blog-filter-mask);
+  }
+
+  .blog-filter__row::-webkit-scrollbar {
+    display: none;
+  }
+
+  /* Plain words at rest, a hairline pill on hover, black when picked */
+  .blog-filter__chip {
+    display: inline-flex;
+    flex-shrink: 0;
+    align-items: baseline;
+    gap: var(--space-3xs);
+    padding: var(--space-xs) var(--space-s);
+    border: var(--border-width) solid transparent;
+    border-radius: var(--radius-pill);
+    background-color: transparent;
+    font-size: var(--font-size-nav);
+    font-weight: var(--font-weight-medium);
+    line-height: var(--line-height-heading);
+    color: var(--color-text-muted);
+    white-space: nowrap;
+    cursor: pointer;
+    transition:
+      color var(--duration-base) var(--ease-standard),
+      background-color var(--duration-base) var(--ease-standard),
+      border-color var(--duration-base) var(--ease-standard);
+  }
+
+  .blog-filter__chip:hover {
+    border-color: var(--color-border-strong);
+    color: var(--color-text);
+  }
+
+  .blog-filter__chip[aria-pressed='true'] {
+    border-color: transparent;
+    background-color: var(--color-button-primary-bg);
+    color: var(--color-button-primary-text);
+  }
+
+  .blog-filter__count {
+    font-family: var(--font-mono);
+    font-size: var(--font-size-eyebrow);
+    font-weight: var(--font-weight-regular);
+    font-variant-numeric: tabular-nums;
+    opacity: var(--blog-filter-count-opacity);
+  }
+
+  /* Search and sort ------------------------------------------------------- */
+  .blog-filter__tools {
+    display: flex;
+    order: var(--blog-filter-tools-order);
+    align-items: center;
+    gap: var(--space-2xs);
+  }
+
+  .blog-search,
+  .blog-sort {
+    position: relative;
+    display: flex;
+    align-items: center;
+    height: var(--blog-filter-control);
+    font-size: var(--font-size-nav);
+  }
+
+  .blog-search {
+    flex: 1 1 auto;
+    width: var(--blog-filter-search-width);
+  }
+
+  .blog-search :global(.blog-search__icon),
+  .blog-sort :global(.blog-sort__chevron) {
+    position: absolute;
+    color: var(--color-text-muted);
+    pointer-events: none;
+  }
+
+  .blog-search :global(.blog-search__icon) {
+    left: var(--space-s);
+  }
+
+  .blog-search__input,
+  .blog-sort {
+    border: var(--border-width) solid var(--color-border);
+    border-radius: var(--radius-pill);
+    background-color: var(--color-surface);
+    transition:
+      border-color var(--duration-base) var(--ease-standard),
+      box-shadow var(--duration-base) var(--ease-standard);
+  }
+
+  .blog-search__input {
+    width: 100%;
+    height: 100%;
+    padding-inline: calc(var(--space-s) + var(--blog-filter-icon) + var(--space-2xs))
+      var(--blog-filter-control);
+    color: var(--color-text-strong);
+    appearance: none;
+  }
+
+  .blog-search__input::placeholder {
+    color: var(--color-text-placeholder);
+  }
+
+  /* The box's own clear button stands in for the browser's */
+  .blog-search__input::-webkit-search-cancel-button {
+    appearance: none;
+  }
+
+  .blog-search__input:hover,
+  .blog-sort:hover {
+    border-color: var(--color-border-hover);
+  }
+
+  .blog-search__input:focus-visible,
+  .blog-sort:has(.blog-sort__select:focus-visible) {
+    outline: none;
+    border-color: var(--color-accent);
+    box-shadow: var(--shadow-focus-halo);
+  }
+
+  .blog-search__clear {
+    position: absolute;
+    right: var(--space-3xs);
+    display: grid;
+    place-items: center;
+    height: calc(100% - var(--space-3xs) * 2);
+    aspect-ratio: 1;
+    border: 0;
+    border-radius: var(--radius-pill);
+    background-color: transparent;
+    color: var(--color-text-muted);
+    cursor: pointer;
+    transition:
+      background-color var(--duration-base) var(--ease-standard),
+      color var(--duration-base) var(--ease-standard);
+  }
+
+  .blog-search__clear[hidden] {
+    display: none;
+  }
+
+  .blog-search__clear:hover {
+    background-color: var(--color-bg-subtle);
+    color: var(--color-text);
+  }
+
+  .blog-sort {
+    flex-shrink: 0;
+    gap: var(--space-2xs);
+    padding-inline-start: var(--space-m);
+    cursor: pointer;
+  }
+
+  .blog-sort__label {
+    display: var(--blog-filter-sort-label);
+    color: var(--color-text-muted);
+  }
+
+  .blog-sort__select {
+    height: 100%;
+    padding-inline-end: calc(var(--space-s) + var(--blog-filter-icon) + var(--space-2xs));
+    border: 0;
+    background-color: transparent;
+    font: inherit;
+    font-weight: var(--font-weight-medium);
+    color: var(--color-text-strong);
+    cursor: pointer;
+    appearance: none;
+  }
+
+  .blog-sort__select:focus-visible {
+    outline: none;
+  }
+
+  .blog-sort :global(.blog-sort__chevron) {
+    right: var(--space-s);
+  }
+
+  @media (max-width: 1024px) {
+    .blog-filter {
+      --blog-filter-columns: minmax(0, 1fr);
+      --blog-filter-tools-order: -1;
+      --blog-filter-search-width: auto;
+    }
+  }
+
+  @media (max-width: 767px) {
+    .blog-filter {
+      --blog-filter-wrap: nowrap;
+      --blog-filter-overflow: auto;
+      --blog-filter-mask: linear-gradient(
+        90deg,
+        var(--color-bg) calc(100% - var(--blog-filter-fade)),
+        transparent
+      );
+      /* The chips run to the screen's edge and scroll out under the fade */
+      --blog-filter-row-end: calc(var(--container-gutter) * -1);
+      --blog-filter-sort-label: none;
+    }
+
+    .blog-filter__chip:last-child {
+      margin-inline-end: var(--blog-filter-fade);
+    }
+  }
+</style>

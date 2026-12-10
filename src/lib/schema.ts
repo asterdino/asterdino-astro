@@ -5,6 +5,7 @@
  */
 import { site } from '../data/site';
 import type { Faq, Service, ServiceCategory } from '../data/services';
+import type { Post } from './blog';
 
 export type SchemaNode = Record<string, unknown>;
 
@@ -94,4 +95,40 @@ export const catalogNode = (categories: ServiceCategory[]): SchemaNode => ({
     name: `${site.name} services`,
     itemListElement: categories.map((category) => offerCatalog(category.label, category.services)),
   },
+});
+
+/** A Journal article's author: the studio itself is the organisation */
+const authorNode = (author: Post['author']): SchemaNode =>
+  author.mark ? { '@id': organizationId } : { '@type': 'Person', name: author.name, jobTitle: author.role };
+
+/** One Journal article */
+export const blogPosting = (post: Post): SchemaNode => ({
+  '@type': 'BlogPosting',
+  '@id': `${absoluteUrl(post.href)}#article`,
+  headline: post.title,
+  description: post.description,
+  url: absoluteUrl(post.href),
+  mainEntityOfPage: absoluteUrl(post.href),
+  datePublished: post.date.toISOString(),
+  dateModified: (post.updated ?? post.date).toISOString(),
+  articleSection: post.categoryLabel,
+  keywords: post.tags.join(', '),
+  author: authorNode(post.author),
+  publisher: { '@id': organizationId },
+});
+
+/** The Journal's archive: the blog and its articles */
+export const blogNode = (href: string, name: string, description: string, posts: Post[]): SchemaNode => ({
+  '@type': 'Blog',
+  '@id': `${absoluteUrl(href)}#blog`,
+  name,
+  description,
+  url: absoluteUrl(href),
+  publisher: { '@id': organizationId },
+  blogPost: posts.map((post) => ({
+    '@type': 'BlogPosting',
+    headline: post.title,
+    url: absoluteUrl(post.href),
+    datePublished: post.date.toISOString(),
+  })),
 });

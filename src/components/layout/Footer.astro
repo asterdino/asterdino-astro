@@ -202,13 +202,7 @@ const newTab = '(opens in a new tab)';
     --footer-icon-glyph: 1rem;
     /* Hairlines between the parts: the inverse border colour, fading out
        toward both ends */
-    --footer-rule: linear-gradient(
-      90deg,
-      transparent,
-      var(--color-border-inverse) 20%,
-      var(--color-border-inverse) 80%,
-      transparent
-    );
+    --footer-rule: var(--rule-fade-inverse);
     /* The call to action's title: full white, fading to the muted white
        toward its end */
     --footer-headline-fade: linear-gradient(

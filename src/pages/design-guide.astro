@@ -21,6 +21,10 @@ import ToggleMark from '../components/ui/ToggleMark.astro';
 import SegmentedSwitch from '../components/ui/SegmentedSwitch.astro';
 import ServiceCard from '../components/ui/ServiceCard.astro';
 import ClientProof from '../components/ui/ClientProof.astro';
+import Breadcrumbs from '../components/ui/Breadcrumbs.astro';
+import PostCard from '../components/blog/PostCard.astro';
+import AuthorAvatar from '../components/blog/AuthorAvatar.astro';
+import ShareLinks from '../components/blog/ShareLinks.astro';
 import GuideSection from '../components/guide/GuideSection.astro';
 import TokenName from '../components/guide/TokenName.astro';
 import TokenTable from '../components/guide/TokenTable.astro';
@@ -29,6 +33,10 @@ import type { ArtVariant } from '../lib/art';
 import { clients, techStack } from '../data/home';
 import { categoryCard, getCategory, getService, serviceCard, servicesHref } from '../data/services';
 import { site } from '../data/site';
+import { journalHref, crumbsText } from '../data/pages';
+import { authors } from '../data/blog';
+import { getPosts, pickFeatured } from '../lib/blog';
+import { absoluteUrl } from '../lib/schema';
 import {
   guideNav,
   paletteGroups,
@@ -48,6 +56,7 @@ import {
   zIndex,
   notchTokens,
   notchCardTokens,
+  notchFolderTokens,
   sectionTones,
   buttonColourTokens,
   contrastTokens,
@@ -62,6 +71,10 @@ const demoServiceCards = [
   categoryCard(getCategory('ai-and-automation')),
 ];
 const artVariants: ArtVariant[] = ['bars', 'prism', 'orbs', 'rings', 'grid', 'waves', 'ribbons'];
+// The Journal's cards, from the real articles: the featured one and two more
+const journalPosts = await getPosts();
+const demoFeatured = pickFeatured(journalPosts);
+const demoPosts = journalPosts.filter((post) => post !== demoFeatured).slice(0, 2);
 const principles = [
   {
     title: 'Tokens first',
@@ -381,7 +394,7 @@ const principles = [
         <GuideSection
           id="radii"
           title="Radii & borders"
-          intro="Small radii for inputs, medium for tiles, large for cards and panels, pill for buttons and tags. Borders are always one hairline built from the border tokens."
+          intro="Small radii for inputs, medium for tiles, large for cards and panels, pill for buttons and tags. Borders are always one hairline built from the border tokens. Horizontal lines (dividers, rules between rows, the line over a byline) always fade out toward both ends: keep the border and add border-image: var(--rule-fade) 1, or paint a drawn line with --rule-fade."
         >
           <ul class="radius-grid" role="list">
             {radii.map((radius) => (
@@ -598,6 +611,27 @@ const principles = [
             </div>
           </div>
           <TokenTable tokens={notchCardTokens} caption="Card notch tokens" />
+
+          <h3 class="guide-subtitle">Folder notch</h3>
+          <p class="guide-note">
+            The Journal article's cover shape (.notch-folder): a rounded card with a raised tab on its top
+            left, stepping down to the rest of its top edge on the section notch's S-curve. The tab holds a
+            label (the category); the pocket the step leaves at the top right is outside the card, on the
+            page's own ground, and holds a little meta in the tab label's style (reading time and views), so
+            the two read as a pair. Clip only a background layer with it, as Section does, and pad the content
+            by --notch-folder-depth so nothing sits in the cut. Corners use --notch-sm-radius.
+          </p>
+          <div class="notch-folders" aria-hidden="true">
+            <div class="notch-folders__item">
+              <div class="notch-folders__surface notch-folder"></div>
+              <span class="notch-folders__label eyebrow">.notch-folder</span>
+            </div>
+            <div class="notch-folders__item notch-folders__item--accent">
+              <div class="notch-folders__surface notch-folder"></div>
+              <span class="notch-folders__label eyebrow">Tab label</span>
+            </div>
+          </div>
+          <TokenTable tokens={notchFolderTokens} caption="Folder notch tokens" />
         </GuideSection>
 
         {/* Components ----------------------------------------------------- */}
@@ -746,6 +780,69 @@ const principles = [
               </li>
             ))}
           </ul>
+
+          <h3 class="guide-subtitle">Journal cards</h3>
+          <p class="guide-note">
+            PostCard (src/components/blog) is one Journal article as a plain editorial card: no surface, no
+            padding and no notch, straight on the section's ground, so it never echoes the service card.
+            Default: the cover (16:10, --radius-lg), the category and the reading time after the outline clock
+            on one eyebrow line with a small dot between, the title (h4 size, semibold; no excerpt; --space-xl
+            of room kept on its right so it breaks early), and over a hairline the byline: avatar, name and
+            date on the left, the view count after an outline eye on the right. Hover eases the cover in. The
+            whole card is the title's link. variant="featured" is the archive's lead: the cover (3:2) beside
+            the text (7fr to 5fr, --space-2xl apart, centred) from desktop, a white “Featured” badge with the
+            sparkle on the cover, a semibold h2-size title and the author's role. Every size it changes is a
+            --post-card-* property. The cover is src/assets/blog/&lt;article&gt;.jpg, or the article's own
+            AbstractArt until there is one.
+          </p>
+          {demoFeatured && (
+            <div class="post-card-demo post-card-demo--featured">
+              <PostCard post={demoFeatured} variant="featured" />
+            </div>
+          )}
+          <ul class="post-card-demo" role="list">
+            {demoPosts.map((post) => (
+              <li>
+                <PostCard post={post} />
+              </li>
+            ))}
+          </ul>
+
+          <h3 class="guide-subtitle">Breadcrumbs</h3>
+          <p class="guide-note">
+            Breadcrumbs is the trail for pages that open on a light section instead of PageHero (a Journal
+            article): small, --color-text-muted, a "/" between crumbs, the current page in --color-text and
+            cut short with an ellipsis when it runs long. Pair it with breadcrumbs() from src/lib/schema.ts.
+          </p>
+          <div class="component-demo">
+            <Breadcrumbs
+              label={crumbsText.label}
+              crumbs={[
+                { label: crumbsText.home, href: '/' },
+                { label: 'Journal', href: journalHref },
+                { label: 'Your homepage is not a brochure', href: journalHref },
+              ]}
+            />
+          </div>
+
+          <h3 class="guide-subtitle">Author avatar and share links</h3>
+          <p class="guide-note">
+            AuthorAvatar: the author's photo from src/assets/team, the studio's mark for the studio, or
+            initials on --gradient-avatar; sm (32px) on cards, md (44px) by a title, lg (72px) in the author
+            card. ShareLinks: “Share” and round hairline buttons for LinkedIn, X and copy link, filled with
+            --color-contrast on hover; copying swaps the link icon for a check and says “Link copied”
+            (scripts/share-links.ts).
+          </p>
+          <div class="component-demo avatar-demo">
+            {authors.map((author) => (
+              <>
+                <AuthorAvatar author={author} size="sm" />
+                <AuthorAvatar author={author} size="md" />
+                <AuthorAvatar author={author} size="lg" />
+              </>
+            ))}
+            <ShareLinks url={absoluteUrl(journalHref)} title="Journal" class="avatar-demo__share" />
+          </div>
 
           <h3 class="guide-subtitle">Client proof</h3>
           <p class="guide-note">
@@ -991,6 +1088,52 @@ const principles = [
             A service page runs PageHero → ServiceIncludes → ServiceOutcomes → ServiceSteps → ServiceCards
             (related) → Contact (its category pre-ticked) → Faq (its own questions). A category page swaps the
             first two for a ServiceCards grid of its services and ends its cards with the other categories.
+          </p>
+
+          <h3 class="guide-subtitle">Journal</h3>
+          <p class="guide-note">
+            The Journal is the one light page with no PageHero. /blog/ opens on a light Section with
+            notch="bottom" (the header turns dark on it by itself) holding only a display, wide SectionHeader
+            with the page's h1 and no description, its title at the page hero's size (--font-size-display,
+            tight leading, --letter-spacing-display, 16em measure). Then a soft Section (the Why us ground,
+            --color-bg-soft) with notch="both": the toolbar, the featured PostCard, “Latest articles” with its
+            count over a fading hairline (the heading follows the search, the category or the sort: “Latest”,
+            “Oldest” or “Most read articles”), then the other articles three across (two on tablet, one on
+            phones; --space-xl between columns, rows --space-3xl apart), nine at a time: the next nine fade in
+            as the list's end nears the screen (infinite scroll, three pulsing dots while more wait), and an
+            empty state for a search with no match. No Contact section on Journal pages. Articles live in
+            src/content/blog as Markdown (src/content.config.ts); the categories, authors and page text in
+            src/data/blog.ts.
+          </p>
+          <p class="guide-note">
+            <strong>BlogFilter</strong>: category chips on the left (plain words at rest, a hairline pill on
+            hover, black when picked, each with its count in brackets in mono; the first is “All”), a search
+            box and a “Sort” menu (Newest, Oldest, Most read) on the right, both white hairline pills at
+            --icon-button-size high with the focus halo, and under them a hairline that fades out toward both
+            ends. One category at a time; the search narrows the list as you type (title, summary, category,
+            tags and author) together with it. Away from “All, Newest, no search” the featured card steps
+            aside and the grid shows every match, the cards fading up one after another. The choice is kept in
+            the address (?category=, ?q=, ?sort=); an article's category links to a filtered list and its tags
+            to a search (scripts/blog-filter.ts). It is sticky (--z-sticky), placed straight in the Section so
+            it sticks for the whole section: a full-width band of the section's ground that stops where the
+            room is (--header-offset under the header, --space-s while the header is away), so it scrolls in
+            with the page and stops dead. Only once stuck does it slide with the header, on the header's
+            timing, its ground covering the strip above it; changing the list then scrolls back to its top.
+            Hidden without JavaScript. Tablet and phones: search and sort above the chips; on phones the chips
+            scroll sideways under a fade.
+          </p>
+          <p class="guide-note">
+            An article (/blog/&lt;file name&gt;/) runs: Breadcrumbs, the h1 (--font-size-h1), the lead and the
+            byline (md avatar, name, role, date), then the cover as a folder card: the category in its tab
+            (linking to the filtered list) and the reading time and views in its pocket. Under it,
+            <strong>ArticleToc</strong> (“On this page”, desktop only, sticky: its rail fills in accent as you
+            read and the heading in view gets a tick, scripts/article-toc.ts) beside
+            <strong>ArticleBody</strong> (46rem measure: h2 at h3 size, accent dots and mono accent numbers in
+            lists, a pull quote after a thick accent rule, tables between hairlines, code on ink coloured from
+            its --article-code-* properties through Prism's token classes). The article ends with its Tags,
+            ShareLinks and the author on --color-bg-soft. Then “More good reads” (soft, notch both: three
+            PostCards, the same category first, and an outline Button to the Journal); no Contact. Each
+            article adds BlogPosting structured data, the archive a Blog; both are in the sitemap.
           </p>
 
           <h3 class="guide-subtitle">Content and SEO</h3>
@@ -1404,6 +1547,7 @@ const principles = [
     gap: var(--space-l);
     padding-block: var(--space-s);
     border-bottom: var(--border-thin);
+    border-image: var(--rule-fade) 1;
   }
 
   .type-step__meta {
@@ -1778,6 +1922,43 @@ const principles = [
     aspect-ratio: 4 / 5;
   }
 
+  .notch-folders {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, var(--guide-card-max)));
+    gap: var(--grid-gap);
+    margin-bottom: var(--space-l);
+  }
+
+  .notch-folders__item {
+    --notch-folders-surface: var(--color-bg-sunken);
+    --notch-folders-ink: var(--color-text);
+
+    position: relative;
+    isolation: isolate;
+    aspect-ratio: 4 / 3;
+  }
+
+  .notch-folders__item--accent {
+    --notch-folders-surface: var(--color-accent);
+    --notch-folders-ink: var(--color-on-accent);
+  }
+
+  .notch-folders__surface {
+    position: absolute;
+    inset: 0;
+    z-index: var(--z-below);
+    background-color: var(--notch-folders-surface);
+  }
+
+  .notch-folders__label {
+    display: flex;
+    align-items: center;
+    width: var(--notch-folder-tab);
+    height: var(--notch-folder-depth);
+    padding-inline: var(--space-m);
+    color: var(--notch-folders-ink);
+  }
+
   .section-tone-chip {
     border: var(--border-thin);
   }
@@ -1867,6 +2048,32 @@ const principles = [
 
   .badge-demo--large {
     font-size: var(--font-size-h4);
+  }
+
+  .post-card-demo {
+    --post-card-demo-columns: 3;
+
+    display: grid;
+    grid-template-columns: repeat(var(--post-card-demo-columns), minmax(0, 1fr));
+    gap: var(--grid-gap);
+    margin: 0 0 var(--space-s);
+  }
+
+  .post-card-demo--featured {
+    --post-card-demo-columns: 1;
+
+    margin-bottom: var(--space-xl);
+  }
+
+  .avatar-demo {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-s);
+  }
+
+  .avatar-demo :global(.avatar-demo__share) {
+    margin-inline-start: auto;
   }
 
   .service-card-demo {
@@ -1980,6 +2187,14 @@ const principles = [
     .service-card-demo {
       --service-card-demo-columns: 2;
     }
+
+    .post-card-demo {
+      --post-card-demo-columns: 2;
+    }
+
+    .post-card-demo--featured {
+      --post-card-demo-columns: 1;
+    }
   }
 
   @media (max-width: 767px) {
@@ -2014,12 +2229,17 @@ const principles = [
     }
 
     .shadow-grid,
-    .notch-cards {
+    .notch-cards,
+    .notch-folders {
       grid-template-columns: minmax(0, 1fr);
     }
 
     .service-card-demo {
       --service-card-demo-columns: 1;
+    }
+
+    .post-card-demo {
+      --post-card-demo-columns: 1;
     }
   }
 </style>

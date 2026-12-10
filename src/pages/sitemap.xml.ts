@@ -8,7 +8,10 @@ import { legalPages } from '../data/legal';
 import { caseStudiesHref, industries, industriesHref, projects } from '../data/home';
 import { aboutHref, journalHref, testimonialsHref } from '../data/pages';
 import { absoluteUrl } from '../lib/schema';
+import { getPosts } from '../lib/blog';
 import { site } from '../data/site';
+
+const posts = await getPosts();
 
 const paths = [
   '/',
@@ -20,6 +23,7 @@ const paths = [
   aboutHref,
   testimonialsHref,
   journalHref,
+  ...posts.map((post) => post.href),
   caseStudiesHref,
   ...projects.items.map((project) => project.href),
   industriesHref,

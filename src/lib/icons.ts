@@ -64,6 +64,9 @@ import Ellipsis from '@lucide/astro/icons/ellipsis';
 import ImageIcon from '@lucide/astro/icons/image';
 import Sun from '@lucide/astro/icons/sun';
 import Moon from '@lucide/astro/icons/moon';
+import Eye from '@lucide/astro/icons/eye';
+import Clock from '@lucide/astro/icons/clock';
+import LinkIcon from '@lucide/astro/icons/link';
 
 export const strokeIcons = {
   'arrow-left': ArrowLeft,
@@ -125,6 +128,10 @@ export const strokeIcons = {
   image: ImageIcon,
   sun: Sun,
   moon: Moon,
+  /* Journal: views, reading time, copy link */
+  eye: Eye,
+  clock: Clock,
+  link: LinkIcon,
 } as const;
 
 export interface CustomIcon {

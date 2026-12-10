@@ -1,0 +1,86 @@
+---
+/**
+ * An author's round avatar: their photo from src/assets/team/<photo>.jpg,
+ * the studio's mark on accent for the studio itself, or else their initials
+ * on --gradient-avatar. Decorative: the name always sits beside it.
+ *
+ * Sizes: sm on cards, md beside an article's title, lg in the author card.
+ */
+import { Image } from 'astro:assets';
+import Logo from '../ui/Logo.astro';
+import { findImage } from '../../lib/images';
+import type { Author } from '../../data/blog';
+
+interface Props {
+  author: Author;
+  size?: 'sm' | 'md' | 'lg';
+  class?: string;
+}
+
+const { author, size = 'sm', class: className } = Astro.props;
+const photo = author.photo ? findImage('team', author.photo) : undefined;
+const initials = author.name
+  .split(/\s+/)
+  .map((word) => word[0])
+  .join('')
+  .slice(0, 2)
+  .toUpperCase();
+---
+
+<span class:list={['author-avatar', `author-avatar--${size}`, className]} aria-hidden="true">
+  {photo ? (
+    <Image src={photo} alt="" width={160} height={160} class="author-avatar__photo" />
+  ) : author.mark ? (
+    <Logo variant="mark" label="" class="author-avatar__mark" />
+  ) : (
+    <span class="author-avatar__initials">{initials}</span>
+  )}
+</span>
+
+<style>
+  .author-avatar {
+    --author-avatar-size: 2rem; /* 32px */
+    --author-avatar-initials: var(--font-size-eyebrow);
+    --author-avatar-mark: 62%;
+
+    display: inline-grid;
+    place-items: center;
+    flex-shrink: 0;
+    width: var(--author-avatar-size);
+    aspect-ratio: 1;
+    overflow: hidden;
+    border-radius: var(--radius-pill);
+    background: var(--gradient-avatar);
+    color: var(--color-on-accent);
+    font-size: var(--author-avatar-initials);
+    font-weight: var(--font-weight-medium);
+    line-height: var(--line-height-tight);
+  }
+
+  .author-avatar--md {
+    --author-avatar-size: 2.75rem; /* 44px */
+    --author-avatar-initials: var(--font-size-body);
+  }
+
+  .author-avatar--lg {
+    --author-avatar-size: 4.5rem; /* 72px */
+    --author-avatar-initials: var(--font-size-h4);
+  }
+
+  .author-avatar :global(.author-avatar__photo) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .author-avatar :global(.author-avatar__mark) {
+    --logo-color: var(--color-on-accent);
+
+    width: var(--author-avatar-mark);
+  }
+
+  .author-avatar :global(.author-avatar__mark svg) {
+    width: 100%;
+    height: auto;
+  }
+</style>

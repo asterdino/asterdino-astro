@@ -1,0 +1,120 @@
+---
+/**
+ * "On this page": an article's h2 and h3 headings as links, h3s indented,
+ * beside a hairline rail. The rail fills in accent as the reader goes down
+ * the article, and the heading being read turns to the text colour with an
+ * accent tick on the rail (scripts/article-toc.ts). Sticky under the header.
+ * The article page shows it from desktop only.
+ */
+import type { MarkdownHeading } from 'astro';
+import { postPage } from '../../data/blog';
+
+interface Props {
+  headings: MarkdownHeading[];
+  class?: string;
+}
+
+const { headings, class: className } = Astro.props;
+const items = headings.filter((heading) => heading.depth === 2 || heading.depth === 3);
+---
+
+{items.length > 0 && (
+  <nav class:list={['article-toc', className]} aria-labelledby="article-toc-title" data-article-toc>
+    <p class="article-toc__title eyebrow" id="article-toc-title">
+      {postPage.toc}
+    </p>
+    <div class="article-toc__body">
+      <span class="article-toc__rail" aria-hidden="true">
+        <span class="article-toc__progress" data-toc-progress></span>
+      </span>
+      <ol class="article-toc__list" role="list">
+        {items.map((heading) => (
+          <li class:list={['article-toc__item', heading.depth === 3 && 'article-toc__item--sub']}>
+            <a class="article-toc__link" href={`#${heading.slug}`} data-toc-link={heading.slug}>
+              {heading.text}
+            </a>
+          </li>
+        ))}
+      </ol>
+    </div>
+  </nav>
+)}
+
+<style>
+  .article-toc {
+    --article-toc-sub-indent: var(--space-s);
+
+    position: sticky;
+    top: calc(var(--header-offset) + var(--space-l));
+  }
+
+  .article-toc__title {
+    margin-bottom: var(--space-s);
+    color: var(--color-text-muted);
+  }
+
+  .article-toc__body {
+    position: relative;
+  }
+
+  /* The rail, and how much of the article has been read */
+  .article-toc__rail {
+    position: absolute;
+    inset-block: 0;
+    inset-inline-start: 0;
+    width: var(--border-width);
+    background-color: var(--color-border);
+  }
+
+  .article-toc__progress {
+    position: absolute;
+    inset: 0;
+    background-color: var(--color-accent);
+    transform-origin: top;
+    scale: 1 var(--toc-progress, 0);
+  }
+
+  .article-toc__list {
+    display: grid;
+    margin: 0;
+  }
+
+  .article-toc__link {
+    position: relative;
+    display: block;
+    padding: var(--space-2xs) 0 var(--space-2xs) var(--space-s);
+    font-size: var(--font-size-small);
+    line-height: var(--line-height-snug);
+    color: var(--color-text-muted);
+    transition: color var(--duration-base) var(--ease-standard);
+  }
+
+  .article-toc__item--sub .article-toc__link {
+    padding-inline-start: calc(var(--space-s) + var(--article-toc-sub-indent));
+  }
+
+  .article-toc__link:hover {
+    color: var(--color-text);
+  }
+
+  /* The heading being read: text colour, and a thick tick on the rail */
+  .article-toc__link[aria-current='true'] {
+    color: var(--color-text);
+  }
+
+  .article-toc__link::before {
+    content: '';
+    position: absolute;
+    inset-block: var(--space-2xs);
+    inset-inline-start: 0;
+    width: var(--border-width-thick);
+    border-radius: var(--radius-pill);
+    background-color: var(--color-text);
+    opacity: 0;
+    transition: opacity var(--duration-base) var(--ease-standard);
+  }
+
+  .article-toc__link[aria-current='true']::before {
+    opacity: 1;
+  }
+</style>

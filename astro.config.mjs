@@ -11,4 +11,9 @@ export default defineConfig({
     prefetchAll: true,
     defaultStrategy: 'viewport',
   },
+  markdown: {
+    // Prism marks code with token classes and no colours of its own, so the
+    // Journal's code blocks take theirs from ArticleBody's tokens
+    syntaxHighlight: 'prism',
+  },
 });

@@ -1,0 +1,254 @@
+---
+/**
+ * The text of a Journal article, rendered from Markdown: headings, lists
+ * with small accent dots and accent numbers, quotes as a large pull line after a
+ * thick accent rule, tables between hairlines, and code on ink.
+ * Headings leave room for the fixed header when a contents link jumps to
+ * them. Code is marked by Prism (astro.config.mjs) and coloured from the
+ * --article-code-* properties below, so it follows the tokens.
+ *
+ * Use: <ArticleBody><Content /></ArticleBody>
+ */
+interface Props {
+  class?: string;
+}
+
+const { class: className } = Astro.props;
+---
+
+<div class:list={['article-body', className]} data-article-body>
+  <slot />
+</div>
+
+<style>
+  .article-body {
+    --article-flow: var(--space-m);
+    --article-section-gap: var(--space-2xl);
+    --article-dot: 0.375rem; /* 6px */
+    /* A table row's line: fading in over the first cell, out over the last */
+    --article-rule-in: linear-gradient(90deg, transparent, var(--color-border));
+    --article-rule-out: linear-gradient(90deg, var(--color-border), transparent);
+    --article-code-ground: var(--color-bg-inverse);
+    --article-code-ink: var(--color-text-inverse-soft);
+    --article-code-muted: var(--color-text-inverse-muted);
+    --article-code-keyword: var(--color-accent-soft);
+    --article-code-string: var(--color-accent-subtle);
+    --article-code-tag: var(--color-accent-muted);
+    --article-code-inline-ground: var(--color-bg-subtle);
+    /* Code needs fixed-width letters, which the site's two faces don't have */
+    --article-code-font: ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
+    --article-code-size: 0.9em;
+    --article-code-inline-pad: 0.1em 0.35em;
+
+    font-size: var(--paragraph-size-lg);
+    line-height: var(--paragraph-line-height-relaxed);
+    color: var(--color-text);
+  }
+
+  .article-body > :global(* + *) {
+    margin-top: var(--article-flow);
+  }
+
+  /* Headings ----------------------------------------------------------------- */
+  .article-body :global(h2),
+  .article-body :global(h3) {
+    scroll-margin-top: calc(var(--header-offset) + var(--space-m));
+    font-weight: var(--font-weight-medium);
+    color: var(--color-text-strong);
+    text-wrap: balance;
+  }
+
+  .article-body > :global(h2) {
+    margin-top: var(--article-section-gap);
+    font-size: var(--font-size-h3);
+    line-height: var(--line-height-heading);
+    letter-spacing: var(--letter-spacing-h1);
+  }
+
+  .article-body > :global(h3) {
+    margin-top: var(--space-xl);
+    font-size: var(--font-size-h4);
+    line-height: var(--line-height-snug);
+    letter-spacing: var(--letter-spacing-heading);
+  }
+
+  .article-body > :global(h2 + *),
+  .article-body > :global(h3 + *) {
+    margin-top: var(--space-s);
+  }
+
+  /* Text --------------------------------------------------------------------- */
+  .article-body :global(strong) {
+    font-weight: var(--font-weight-semibold);
+    color: var(--color-text-strong);
+  }
+
+  .article-body :global(a) {
+    color: var(--color-text-accent);
+    text-decoration: underline;
+    text-decoration-thickness: var(--border-width);
+    text-underline-offset: var(--space-3xs);
+    transition: color var(--duration-base) var(--ease-standard);
+  }
+
+  .article-body :global(a:hover) {
+    color: var(--color-accent-hover);
+  }
+
+  /* Lists: small accent dots, or accent numbers in the mono face */
+  .article-body :global(ul),
+  .article-body :global(ol) {
+    display: grid;
+    gap: var(--space-2xs);
+    padding: 0;
+    list-style: none;
+  }
+
+  .article-body :global(ol) {
+    counter-reset: article-list;
+  }
+
+  .article-body :global(li) {
+    position: relative;
+    padding-inline-start: var(--space-l);
+  }
+
+  .article-body :global(ul > li)::before {
+    content: '';
+    position: absolute;
+    top: calc(var(--paragraph-line-height-relaxed) * 0.5em - var(--article-dot) / 2);
+    left: var(--space-3xs);
+    width: var(--article-dot);
+    aspect-ratio: 1;
+    border-radius: var(--radius-pill);
+    background-color: var(--color-accent);
+  }
+
+  .article-body :global(ol > li) {
+    counter-increment: article-list;
+  }
+
+  .article-body :global(ol > li)::before {
+    content: counter(article-list, decimal-leading-zero);
+    position: absolute;
+    left: 0;
+    font-family: var(--font-mono);
+    font-size: var(--font-size-small);
+    line-height: inherit;
+    color: var(--color-text-accent);
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* Pull quote: large regular text after a hairline rule in accent */
+  .article-body > :global(blockquote) {
+    margin-block: var(--space-xl);
+    padding-inline-start: var(--space-l);
+    border-inline-start: var(--border-width-thick) solid var(--color-accent);
+    font-size: var(--font-size-h4);
+    line-height: var(--line-height-snug);
+    letter-spacing: var(--letter-spacing-heading);
+    color: var(--color-text-strong);
+  }
+
+  .article-body :global(hr) {
+    margin-block: var(--space-2xl);
+    border: 0;
+    border-top: var(--border-thin);
+    border-image: var(--rule-fade) 1;
+  }
+
+  /* Tables: the column's full width, hairlines between rows (each row's
+     line fading out at both ends: the first cell fades in, the last fades
+     out; separate borders, as border-image skips collapsed ones), the
+     header row in eyebrow caps */
+  .article-body :global(table) {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0;
+    font-size: var(--font-size-small);
+    line-height: var(--line-height-body);
+  }
+
+  .article-body :global(th),
+  .article-body :global(td) {
+    padding: var(--space-xs) var(--space-s) var(--space-xs) 0;
+    border-bottom: var(--border-thin);
+    text-align: start;
+    vertical-align: top;
+  }
+
+  .article-body :global(:is(th, td):first-child) {
+    border-image: var(--article-rule-in) 1;
+  }
+
+  .article-body :global(:is(th, td):last-child) {
+    border-image: var(--article-rule-out) 1;
+  }
+
+  .article-body :global(th) {
+    font-family: var(--font-mono);
+    font-size: var(--font-size-eyebrow);
+    font-weight: var(--font-weight-regular);
+    letter-spacing: var(--letter-spacing-eyebrow);
+    text-transform: uppercase;
+    color: var(--color-text-muted);
+    white-space: nowrap;
+  }
+
+  /* Code ----------------------------------------------------------------------- */
+  .article-body :global(code) {
+    font-family: var(--article-code-font);
+    font-size: var(--article-code-size);
+  }
+
+  .article-body :global(:not(pre) > code) {
+    padding: var(--article-code-inline-pad);
+    border-radius: var(--radius-xs);
+    background-color: var(--article-code-inline-ground);
+  }
+
+  .article-body > :global(pre) {
+    margin-block: var(--space-l);
+    padding: var(--space-m) var(--space-l);
+    overflow-x: auto;
+    border-radius: var(--radius-md);
+    background-color: var(--article-code-ground);
+    font-size: var(--font-size-small);
+    line-height: var(--line-height-relaxed);
+    color: var(--article-code-ink);
+    tab-size: 2;
+  }
+
+  .article-body :global(pre code) {
+    font-size: inherit;
+  }
+
+  .article-body :global(.token.comment),
+  .article-body :global(.token.punctuation) {
+    color: var(--article-code-muted);
+  }
+
+  .article-body :global(.token.keyword),
+  .article-body :global(.token.attr-name),
+  .article-body :global(.token.property) {
+    color: var(--article-code-keyword);
+  }
+
+  .article-body :global(.token.string),
+  .article-body :global(.token.attr-value) {
+    color: var(--article-code-string);
+  }
+
+  .article-body :global(.token.tag),
+  .article-body :global(.token.function),
+  .article-body :global(.token.number) {
+    color: var(--article-code-tag);
+  }
+
+  /* Images: rounded, full column width */
+  .article-body :global(img) {
+    width: 100%;
+    height: auto;
+    border-radius: var(--radius-lg);
+  }
+</style>

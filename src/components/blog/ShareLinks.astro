@@ -1,0 +1,125 @@
+---
+/**
+ * "Share" and three round outline buttons: LinkedIn and X (each opens its
+ * share page in a new tab with the article's address) and copy link. Copy
+ * puts the address on the clipboard, swaps its icon for a check and says
+ * "Link copied" out loud and beside the buttons for a moment
+ * (scripts/share-links.ts). Without the clipboard it stays a plain link
+ * to the article.
+ */
+import Icon from '../ui/Icon.astro';
+import BrandIcon from '../ui/BrandIcon.astro';
+import { postPage } from '../../data/blog';
+
+interface Props {
+  url: string;
+  title: string;
+  class?: string;
+}
+
+const { url, title, class: className } = Astro.props;
+const encoded = encodeURIComponent(url);
+const links = [
+  {
+    label: postPage.share.linkedin,
+    href: `https://www.linkedin.com/sharing/share-offsite/?url=${encoded}`,
+    icon: 'Linkedin',
+  },
+  {
+    label: postPage.share.x,
+    href: `https://x.com/intent/post?url=${encoded}&text=${encodeURIComponent(title)}`,
+    icon: 'X',
+  },
+];
+---
+
+<div class:list={['share-links', className]} data-share>
+  <span class="share-links__label eyebrow">{postPage.share.label}</span>
+  <ul class="share-links__list" role="list">
+    {links.map((link) => (
+      <li>
+        <a
+          class="share-links__button"
+          href={link.href}
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label={link.label}
+        >
+          <BrandIcon name={link.icon} size={16} />
+        </a>
+      </li>
+    ))}
+    <li>
+      <a class="share-links__button" href={url} aria-label={postPage.share.copy} data-share-copy>
+        <Icon name="link" size={18} class="share-links__copy-icon" />
+        <Icon name="check" size={18} strokeWidth={2} class="share-links__done-icon" />
+      </a>
+    </li>
+  </ul>
+  <span
+    class="share-links__status"
+    role="status"
+    data-share-status
+    data-copied={postPage.share.copied}
+  ></span>
+</div>
+
+<style>
+  .share-links {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-s);
+  }
+
+  .share-links__label {
+    color: var(--color-text-muted);
+  }
+
+  .share-links__list {
+    display: flex;
+    gap: var(--space-2xs);
+    margin: 0;
+  }
+
+  .share-links__button {
+    --share-fill: transparent;
+    --share-ink: var(--color-contrast);
+
+    display: grid;
+    place-items: center;
+    width: var(--icon-button-size);
+    aspect-ratio: 1;
+    border: var(--border-width) solid var(--color-border-strong);
+    border-radius: var(--radius-pill);
+    background-color: var(--share-fill);
+    color: var(--share-ink);
+    transition:
+      background-color var(--duration-base) var(--ease-standard),
+      border-color var(--duration-base) var(--ease-standard),
+      color var(--duration-base) var(--ease-standard);
+  }
+
+  .share-links__button:hover,
+  .share-links__button:focus-visible {
+    --share-fill: var(--color-contrast);
+    --share-ink: var(--color-on-contrast);
+
+    border-color: var(--share-fill);
+  }
+
+  /* Copy: the link icon, or a check once copied */
+  .share-links__button :global(.share-links__done-icon),
+  .share-links__button[data-copied] :global(.share-links__copy-icon) {
+    display: none;
+  }
+
+  .share-links__button[data-copied] :global(.share-links__done-icon) {
+    display: block;
+  }
+
+  .share-links__status {
+    font-size: var(--font-size-small);
+    color: var(--color-text-accent);
+  }
+</style>
