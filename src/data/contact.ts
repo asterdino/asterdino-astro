@@ -91,10 +91,9 @@ export const contactPage = {
   },
   /** The last section: the globe, with arcs from the studio to each market */
   markets: {
-    eyebrow: 'Where we work',
-    title: 'From Dhaka to the world',
-    description:
-      'Our studio is in Dhaka. Our clients are across America, Europe and the Middle East, and every project runs from here.',
+    eyebrow: 'Beyond borders',
+    title: 'Wherever you are, we are in sync.',
+    description: 'Working seamlessly with businesses across different time zones.',
     /** Read out in place of the map */
     mapLabel:
       'Map: arcs from our studio in Dhaka to New York, San Francisco, Toronto, London, Paris, Berlin, Dubai, Riyadh and Doha.',

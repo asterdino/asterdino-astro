@@ -1,7 +1,8 @@
 ---
 /**
- * "Share" and three round outline buttons: LinkedIn and X (each opens its
- * share page in a new tab with the article's address) and copy link. Copy
+ * "Share" and four round outline buttons (40px, like the footer's): LinkedIn,
+ * X, and Facebook (each opens its share page in a new tab with the
+ * article's address) and copy link. Copy
  * puts the address on the clipboard, swaps its icon for a check and says
  * "Link copied" out loud and beside the buttons for a moment
  * (scripts/share-links.ts). Without the clipboard it stays a plain link
@@ -30,6 +31,11 @@ const links = [
     href: `https://x.com/intent/post?url=${encoded}&text=${encodeURIComponent(title)}`,
     icon: 'X',
   },
+  {
+    label: postPage.share.facebook,
+    href: `https://www.facebook.com/sharer/sharer.php?u=${encoded}`,
+    icon: 'Facebook',
+  },
 ];
 ---
 
@@ -51,8 +57,8 @@ const links = [
     ))}
     <li>
       <a class="share-links__button" href={url} aria-label={postPage.share.copy} data-share-copy>
-        <Icon name="link" size={18} class="share-links__copy-icon" />
-        <Icon name="check" size={18} strokeWidth={2} class="share-links__done-icon" />
+        <Icon name="link" size={16} class="share-links__copy-icon" />
+        <Icon name="check" size={16} strokeWidth={2} class="share-links__done-icon" />
       </a>
     </li>
   </ul>
@@ -88,7 +94,7 @@ const links = [
 
     display: grid;
     place-items: center;
-    width: var(--icon-button-size);
+    width: var(--button-sm-height);
     aspect-ratio: 1;
     border: var(--border-width) solid var(--color-border-strong);
     border-radius: var(--radius-pill);

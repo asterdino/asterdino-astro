@@ -209,79 +209,13 @@ function cardShape() {
   return polygon(points);
 }
 
-/**
- * Folder card: a raised tab on the top left (the label sits in it), the
- * section notch's S-curve stepping down to the rest of the top edge, every
- * outer corner rounded. The pocket the step leaves at the top right is
- * outside the shape (the Journal's cards put their arrow there).
- */
-function folderShape() {
-  const v = (name) => expr({ [`--notch-folder-${name}`]: 1 });
-  const r = expr({ '--notch-sm-radius': 1 });
-  const tab = v('tab');
-  const run = v('run');
-  const depth = v('depth');
-  const inv = 1 - KAPPA;
-  const points = [];
-
-  // Top-left corner of the tab
-  const tl0 = point(ZERO, r);
-  points.push(tl0, ...cubic(tl0, point(ZERO, scale(r, inv)), point(scale(r, inv), ZERO), point(r, ZERO)));
-  // The tab's flat top, then the S-curve down to the lower edge
-  const sStart = point(tab, ZERO);
-  points.push(
-    sStart,
-    ...cubic(
-      sStart,
-      point(add(tab, scale(run, 0.55)), ZERO),
-      point(add(tab, scale(run, 0.45)), depth),
-      point(add(tab, run), depth),
-    ),
-  );
-  // Top-right corner, on the lower edge
-  const tr0 = point(add(FULL, scale(r, -1)), depth);
-  points.push(
-    tr0,
-    ...cubic(
-      tr0,
-      point(add(FULL, scale(r, -inv)), depth),
-      point(FULL, add(depth, scale(r, inv))),
-      point(FULL, add(depth, r)),
-    ),
-  );
-  // Bottom-right corner
-  const br0 = point(FULL, add(FULL, scale(r, -1)));
-  points.push(
-    br0,
-    ...cubic(
-      br0,
-      point(FULL, add(FULL, scale(r, -inv))),
-      point(add(FULL, scale(r, -inv)), FULL),
-      point(add(FULL, scale(r, -1)), FULL),
-    ),
-  );
-  // Bottom-left corner
-  const bl0 = point(r, FULL);
-  points.push(
-    bl0,
-    ...cubic(
-      bl0,
-      point(scale(r, inv), FULL),
-      point(ZERO, add(FULL, scale(r, -inv))),
-      point(ZERO, add(FULL, scale(r, -1))),
-    ),
-  );
-
-  return polygon(points);
-}
-
 /* --------------------------------------------------------------------------
    Output
    -------------------------------------------------------------------------- */
 const css = `/* ==========================================================================
    Notch shapes — GENERATED FILE, do not edit by hand.
    Source: scripts/generate-notch-shapes.mjs  ·  Regenerate: npm run shapes
-   Tokens: --notch-*, --notch-sm-* and --notch-folder-* in src/styles/tokens.css
+   Tokens: --notch-*, and --notch-sm-* in src/styles/tokens.css
    --------------------------------------------------------------------------
    Shapes, as clip-path values (percentages resolve against the element
    that uses them):
@@ -290,8 +224,6 @@ const css = `/* ================================================================
    --notch-shape-bottom  stepped cut on the bottom-left
    --notch-shape-both    both edges
    --notch-shape-card    rounded media card with a small bottom-left step
-   --notch-shape-folder  rounded card with a raised tab on the top left,
-                         stepping down to the rest of the top edge
 
    <Section> clips only its background layer with these, never the section
    itself: a clip-path on an element with animated (GPU-composited)
@@ -308,7 +240,6 @@ const css = `/* ================================================================
   --notch-shape-bottom: ${sectionShape({ top: false, bottom: true })};
   --notch-shape-both: ${sectionShape({ top: true, bottom: true })};
   --notch-shape-card: ${cardShape()};
-  --notch-shape-folder: ${folderShape()};
 }
 
 .notch-top,
@@ -337,10 +268,6 @@ const css = `/* ================================================================
 
 .notch-card {
   clip-path: var(--notch-shape-card);
-}
-
-.notch-folder {
-  clip-path: var(--notch-shape-folder);
 }
 `;
 

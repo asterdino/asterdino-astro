@@ -17,7 +17,7 @@ export const hero = {
   /* **word** gets the marker that sweeps in under it after the title lands */
   titleLines: ['We build **brands**, launch **websites**', '& **automate** businesses.'],
   lead: 'Everything your business needs to stand out, convert leads, and run smarter.',
-  primary: { label: 'Book a 30-Minute Strategy Call', href: '#contact' },
+  primary: { label: 'Book a 30-Minute Strategy Call', href: '/contact/' },
   secondary: { label: 'View projects', href: '#results' },
   /* Top right: the studio's live local time, the same for every visitor.
      `zone` is an IANA time zone; `place` shows under the time */
@@ -253,10 +253,9 @@ export interface DialStep {
 }
 
 export const howItWorks = {
-  eyebrow: 'It’s easy to get started with us',
-  title: '4 steps to launch',
-  description:
-    'Four clear steps, a fixed quote before any work starts, and a team that stays on after go-live.',
+  eyebrow: 'How we work',
+  title: 'Four clear steps to launch',
+  description: 'It’s easy to get started with us.',
   /** Each step's photo is src/assets/how-it-works/<title as a slug>.jpg (see
    *  the README there); its tools show as logos under the text */
   steps: <DialStep[]>[
@@ -307,7 +306,7 @@ export const howItWorks = {
    *  short line under the button */
   cta: {
     label: 'Book a 30-Minute Strategy Call',
-    href: '#contact',
+    href: '/contact/',
     note: '— Good ideas don’t build businesses. Execution does. Let’s talk.',
   },
 };

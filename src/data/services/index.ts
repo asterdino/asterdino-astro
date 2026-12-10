@@ -140,7 +140,7 @@ export const servicesHub = {
 export const servicePageText = {
   breadcrumb: { label: 'Breadcrumb', home: 'Home', services: 'Services' },
   hero: {
-    primary: { label: 'Book a 30-Minute Strategy Call', href: '#contact' },
+    primary: { label: 'Book a 30-Minute Strategy Call', href: '/contact/' },
     secondary: { label: 'View projects', href: '/#results' },
     /** Over the list of links beside the title */
     inCategory: 'In this category',
@@ -159,7 +159,7 @@ export const servicePageText = {
   process: {
     eyebrow: 'How we work',
     description: 'Clear steps, a fixed scope and regular check-ins, so you always know what happens next.',
-    cta: { label: 'Book a 30-Minute Strategy Call', href: '#contact' },
+    cta: { label: 'Book a 30-Minute Strategy Call', href: '/contact/' },
   },
   offer: { eyebrow: 'Services' },
   related: {

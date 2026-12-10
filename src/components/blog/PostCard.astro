@@ -131,6 +131,7 @@ const views = formatViews(post.views);
     --post-card-title-tracking: var(--letter-spacing-heading);
     --post-card-title-gap: var(--space-l);
     --post-card-title-room: var(--space-xl);
+    --post-card-title-wrap: balance;
     /* Byline */
     --post-card-byline-wrap: nowrap;
     --post-card-who-direction: row;
@@ -226,7 +227,7 @@ const views = formatViews(post.views);
     letter-spacing: var(--post-card-title-tracking);
     padding-inline-end: var(--post-card-title-room);
     color: var(--color-text-strong);
-    text-wrap: balance;
+    text-wrap: var(--post-card-title-wrap);
   }
 
   .post-card__link {
@@ -315,6 +316,9 @@ const views = formatViews(post.views);
     --post-card-title-leading: var(--line-height-heading);
     --post-card-title-tracking: var(--letter-spacing-h1);
     --post-card-title-gap: var(--space-xl);
+    /* The lead title runs the full width of its column */
+    --post-card-title-room: 0;
+    --post-card-title-wrap: pretty;
     --post-card-who-direction: column;
   }
 

@@ -2,13 +2,15 @@
 /**
  * /blog/<slug>/: one Journal article, on a light page like the archive.
  *
- * A light section with a bottom notch: the breadcrumb trail, the h1, the
- * lead and the byline (avatar, name, role, date), then the cover as a
- * folder card (.notch-folder): the category in its tab, linking to the
- * archive filtered by it, and the reading time and views in its pocket.
- * Under it, "On this page" (ArticleToc, desktop only, sticky) beside the
- * article (ArticleBody), which ends with its tags, the share buttons and
- * the author. Then "More good reads" (soft, notched both: three PostCards,
+ * A light section with a bottom notch: the header
+ * (the category as a slash eyebrow, linking to the archive filtered by it;
+ * the h1 at the archive title's size; the lead; then a details strip
+ * between fading hairlines: the author on the left, the date, reading time
+ * and views on the right); the cover, plain with large rounded corners.
+ * Under it, a sticky column (desktop only: "On this page" and
+ * "Summarize") beside the article (ArticleBody), which ends with its
+ * tags, the share buttons ("Summarize" too below desktop) and the
+ * author. Then "More good reads" (soft, notched both: three PostCards,
  * the same category first). No contact section on Journal pages.
  *
  * Articles: src/content/blog. Text: postPage in src/data/blog.ts.
@@ -20,7 +22,6 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 import JsonLd from '../../components/seo/JsonLd.astro';
 import Section from '../../components/layout/Section.astro';
 import SectionHeader from '../../components/ui/SectionHeader.astro';
-import Breadcrumbs from '../../components/ui/Breadcrumbs.astro';
 import Button from '../../components/ui/Button.astro';
 import Icon from '../../components/ui/Icon.astro';
 import Tag from '../../components/ui/Tag.astro';
@@ -28,6 +29,7 @@ import AbstractArt from '../../components/art/AbstractArt.astro';
 import AuthorAvatar from '../../components/blog/AuthorAvatar.astro';
 import ArticleBody from '../../components/blog/ArticleBody.astro';
 import ArticleToc from '../../components/blog/ArticleToc.astro';
+import AiSummary from '../../components/blog/AiSummary.astro';
 import ShareLinks from '../../components/blog/ShareLinks.astro';
 import PostCard from '../../components/blog/PostCard.astro';
 import { crumbsText, journalHref } from '../../data/pages';
@@ -56,6 +58,7 @@ const crumbs = [
   { label: post.title, href: post.href },
 ];
 const { author } = post;
+const url = absoluteUrl(post.href);
 ---
 
 <BaseLayout title={post.title} description={post.description}>
@@ -69,76 +72,80 @@ const { author } = post;
     padTop="calc(var(--header-offset) + var(--space-2xl))"
   >
     <div class="container">
-      <Breadcrumbs crumbs={crumbs} label={crumbsText.label} class="post__crumbs" />
-
       <header class="post__header">
+        <a class="post__category eyebrow eyebrow--slash" href={categoryHref(post.category)}>
+          {post.categoryLabel}
+        </a>
         <h1 id="post-title" class="post__title">
           {post.title}
         </h1>
         <p class="post__lead">{post.description}</p>
-        <div class="post__byline">
-          <AuthorAvatar author={author} size="md" />
-          <p class="post__byline-text">
-            <span class="post__author">{author.name}</span>
-            <span class="post__byline-meta">
-              <span>{author.role}</span>
-              <span aria-hidden="true">·</span>
-              <span>
-                <span class="visually-hidden">{postPage.published}</span>
+
+        <div class="post__meta">
+          <div class="post__byline">
+            <AuthorAvatar author={author} size="md" />
+            <p class="post__byline-text">
+              <span class="post__author">{author.name}</span>
+              <span class="post__role">{author.role}</span>
+            </p>
+          </div>
+          <dl class="post__facts">
+            <div class="post__fact">
+              <dt class="post__fact-label eyebrow">{postPage.facts.published}</dt>
+              <dd class="post__fact-value">
                 <time datetime={isoDate(post.date)}>{formatDate(post.date)}</time>
-              </span>
-              {post.updated && (
-                <>
-                  <span aria-hidden="true">·</span>
-                  <span>
-                    {postPage.updated}{' '}
-                    <time datetime={isoDate(post.updated)}>{formatDate(post.updated)}</time>
-                  </span>
-                </>
-              )}
-            </span>
-          </p>
+              </dd>
+            </div>
+            {post.updated && (
+              <div class="post__fact">
+                <dt class="post__fact-label eyebrow">{postPage.updated}</dt>
+                <dd class="post__fact-value">
+                  <time datetime={isoDate(post.updated)}>{formatDate(post.updated)}</time>
+                </dd>
+              </div>
+            )}
+            <div class="post__fact">
+              <dt class="post__fact-label eyebrow">{postPage.facts.readTime}</dt>
+              <dd class="post__fact-value">
+                <Icon name="clock" size={16} />
+                {postPage.minutes(post.minutes)}
+              </dd>
+            </div>
+            <div class="post__fact">
+              <dt class="post__fact-label eyebrow">{postPage.facts.views}</dt>
+              <dd class="post__fact-value">
+                <Icon name="eye" size={16} />
+                {formatViews(post.views)}
+              </dd>
+            </div>
+          </dl>
         </div>
       </header>
 
       <figure class="post-cover">
-        <div class="post-cover__surface notch-folder" aria-hidden="true"></div>
-        <a class="post-cover__tab eyebrow" href={categoryHref(post.category)}>
-          <span class="post-cover__dot" aria-hidden="true"></span>
-          {post.categoryLabel}
-        </a>
-        <p class="post-cover__stats">
-          <span class="post-cover__stat">
-            <Icon name="clock" size={16} />
-            {postPage.minutes(post.minutes)}
-            <span class="post-cover__stat-unit">{postPage.read}</span>
-          </span>
-          <span class="post-cover__stat">
-            <Icon name="eye" size={16} />
-            {formatViews(post.views)}
-            <span class="post-cover__stat-unit">{postPage.views}</span>
-          </span>
-        </p>
-        <div class="post-cover__media">
-          {post.cover ? (
-            <Image
-              src={post.cover}
-              alt=""
-              widths={[640, 960, 1280, 1920, 2560]}
-              sizes="(max-width: 1340px) 100vw, 80rem"
-              loading="eager"
-              fetchpriority="high"
-              class="post-cover__image"
-            />
-          ) : (
-            <AbstractArt variant={post.art} seed={post.id} class="post-cover__image" />
-          )}
-        </div>
+        {post.cover ? (
+          <Image
+            src={post.cover}
+            alt=""
+            widths={[640, 960, 1280, 1920, 2560]}
+            sizes="(max-width: 1340px) 100vw, 80rem"
+            loading="eager"
+            fetchpriority="high"
+            class="post-cover__image"
+          />
+        ) : (
+          <AbstractArt variant={post.art} seed={post.id} class="post-cover__image" />
+        )}
       </figure>
 
       <div class="post__layout">
         <aside class="post__aside">
-          <ArticleToc headings={headings} />
+          <div class="post__rail">
+            <ArticleToc headings={headings} />
+            <div class="post__rail-part">
+              <AiSummary title={post.title} url={url} />
+            </div>
+          </div>
         </aside>
 
         <article class="post__main" aria-labelledby="post-title">
@@ -161,7 +168,8 @@ const { author } = post;
                 </ul>
               </div>
             )}
-            <ShareLinks url={absoluteUrl(post.href)} title={post.title} />
+            <ShareLinks url={url} title={post.title} />
+            <AiSummary title={post.title} url={url} class="post__footer-ai" />
 
             <section class="post__author-card" aria-labelledby="post-author">
               <AuthorAvatar author={author} size="lg" />
@@ -217,21 +225,24 @@ const { author } = post;
 <style>
   .post {
     /* The contents column beside the article, and the article's measure */
-    --post-aside-width: 15rem;
+    /* The sticky column: wide enough for "Summarize" and its marks on
+       one line; the article takes the rest of the container */
+    --post-aside-width: 18rem;
     --post-measure: 46rem;
-    --post-columns: var(--post-aside-width) minmax(0, var(--post-measure));
+    --post-columns: var(--post-aside-width) minmax(0, 1fr);
     --post-aside-display: block;
-    --post-title-measure: 18em;
+    /* The archive title's measure */
+    --post-title-measure: 16em;
     --post-cover-ratio: 21 / 9;
-    /* The cover's pocket: on phones only the numbers, closer together */
-    --post-stat-unit: inline;
-    --post-stats-gap: var(--space-m);
-    --post-cover-dot: 0.375rem; /* 6px, as on the cards */
+    /* The details strip: the author beside the facts, or (phones) above */
+    --post-meta-direction: row;
+    --post-meta-align: center;
+    --post-facts-flow: column;
+    --post-facts-columns: none;
+    --post-facts-gap: var(--space-2xl);
     --post-author-direction: row;
-  }
-
-  .post :global(.post__crumbs) {
-    margin-bottom: var(--space-2xl);
+    /* The sticky column's shell below desktop: its parts live elsewhere */
+    --post-footer-ai: none;
   }
 
   /* Header ---------------------------------------------------------------------- */
@@ -239,22 +250,48 @@ const { author } = post;
     margin-bottom: var(--space-2xl);
   }
 
+  .post__category {
+    display: inline-block;
+    margin-bottom: var(--space-s);
+    color: var(--color-eyebrow);
+    transition: color var(--duration-base) var(--ease-standard);
+  }
+
+  .post__category:hover {
+    color: var(--color-text-accent);
+  }
+
+  /* The archive's title style: the page hero's size, leading and tracking */
   .post__title {
     max-width: var(--post-title-measure);
-    margin-bottom: var(--space-m);
-    font-size: var(--font-size-h1);
-    font-weight: var(--font-weight-medium);
-    line-height: var(--line-height-heading);
-    letter-spacing: var(--letter-spacing-h1);
+    margin-bottom: var(--space-l);
+    font-size: var(--font-size-display);
+    font-weight: var(--font-weight-section-title);
+    line-height: var(--line-height-tight);
+    letter-spacing: var(--letter-spacing-display);
     text-wrap: balance;
   }
 
   .post__lead {
     max-width: var(--post-measure);
-    margin-bottom: var(--space-xl);
+    margin-bottom: var(--space-2xl);
     font-size: var(--paragraph-size-lead);
     line-height: var(--paragraph-line-height);
     color: var(--color-text-muted);
+  }
+
+  /* Details strip: between two fading hairlines, the author on the left and
+     the facts on the right */
+  .post__meta {
+    display: flex;
+    flex-direction: var(--post-meta-direction);
+    flex-wrap: wrap;
+    align-items: var(--post-meta-align);
+    justify-content: space-between;
+    gap: var(--space-l);
+    padding-block: var(--space-m);
+    border-block: var(--border-thin);
+    border-image: var(--rule-fade) 1;
   }
 
   .post__byline {
@@ -270,94 +307,56 @@ const { author } = post;
   }
 
   .post__author {
-    font-weight: var(--font-weight-medium);
+    font-weight: var(--font-weight-semibold);
+    color: var(--color-text-strong);
   }
 
-  .post__byline-meta {
-    display: flex;
-    flex-wrap: wrap;
-    column-gap: var(--space-2xs);
+  .post__role {
     font-size: var(--font-size-small);
     color: var(--color-text-muted);
   }
 
-  /* Cover: a folder card, the category in its tab, the stats in its pocket ---- */
-  .post-cover {
-    position: relative;
-    isolation: isolate;
-    margin: 0 0 var(--space-3xl);
-    padding: calc(var(--notch-folder-depth) + var(--space-xs)) var(--space-xs) var(--space-xs);
+  .post__facts {
+    display: grid;
+    grid-auto-flow: var(--post-facts-flow);
+    grid-template-columns: var(--post-facts-columns);
+    gap: var(--space-s) var(--post-facts-gap);
+    margin: 0;
   }
 
-  .post-cover__surface {
-    position: absolute;
-    inset: 0;
-    z-index: var(--z-below);
-    background-color: var(--color-bg-subtle);
+  .post__fact {
+    display: grid;
+    gap: var(--space-3xs);
   }
 
-  .post-cover__tab {
-    --eyebrow-weight: var(--font-weight-medium);
-
-    position: absolute;
-    top: 0;
-    left: 0;
-    display: flex;
-    align-items: center;
-    gap: var(--space-2xs);
-    width: var(--notch-folder-tab);
-    height: var(--notch-folder-depth);
-    padding-inline: var(--space-m) var(--space-2xs);
-    color: var(--color-text);
-    white-space: nowrap;
-    transition: color var(--duration-base) var(--ease-standard);
-  }
-
-  .post-cover__tab:hover {
-    color: var(--color-text-accent);
-  }
-
-  .post-cover__dot {
-    flex-shrink: 0;
-    width: var(--post-cover-dot);
-    aspect-ratio: 1;
-    border-radius: var(--radius-pill);
-    background-color: var(--color-accent);
-  }
-
-  .post-cover__stats {
-    position: absolute;
-    top: 0;
-    right: 0;
-    display: flex;
-    align-items: center;
-    gap: var(--post-stats-gap);
-    height: var(--notch-folder-depth);
-    padding-inline-end: var(--space-3xs);
-    font-size: var(--font-size-small);
+  .post__fact-label {
     color: var(--color-text-muted);
   }
 
-  .post-cover__stat-unit {
-    display: var(--post-stat-unit);
-  }
-
-  .post-cover__stat {
+  .post__fact-value {
     display: inline-flex;
     align-items: center;
     gap: var(--space-3xs);
-    white-space: nowrap;
+    margin: 0;
+    font-weight: var(--font-weight-medium);
+    color: var(--color-text-strong);
     font-variant-numeric: tabular-nums;
+    white-space: nowrap;
   }
 
-  .post-cover__media {
+  /* Cover: plain, large rounded corners --------------------------------------- */
+  .post-cover {
+    position: relative;
     aspect-ratio: var(--post-cover-ratio);
+    margin: 0 0 var(--space-3xl);
     overflow: hidden;
-    border-radius: var(--radius-md);
+    border-radius: var(--radius-xl);
     background-color: var(--color-media-ground);
   }
 
-  .post-cover__media :global(.post-cover__image) {
+  .post-cover :global(.post-cover__image) {
+    position: absolute;
+    inset: 0;
     display: block;
     width: 100%;
     height: 100%;
@@ -375,6 +374,25 @@ const { author } = post;
   .post__aside {
     display: var(--post-aside-display);
     align-self: stretch;
+  }
+
+  /* The sticky column: contents and "Summarize", each part after
+     a fading hairline */
+  .post__rail {
+    position: sticky;
+    top: calc(var(--header-offset) + var(--space-l));
+    display: grid;
+    gap: var(--space-xl);
+  }
+
+  .post__rail-part {
+    padding-top: var(--space-xl);
+    border-top: var(--border-thin);
+    border-image: var(--rule-fade) 1;
+  }
+
+  .post__footer :global(.post__footer-ai) {
+    display: var(--post-footer-ai);
   }
 
   /* After the article: tags and share on one line, then the author ------------ */
@@ -477,17 +495,12 @@ const { author } = post;
     margin-top: var(--space-2xl);
   }
 
-  @media (max-width: 1180px) {
-    .post {
-      --post-aside-width: 12rem;
-    }
-  }
-
   @media (max-width: 1024px) {
     .post {
       --post-columns: minmax(0, 1fr);
       --post-aside-display: none;
       --post-cover-ratio: 16 / 9;
+      --post-footer-ai: inline-flex;
     }
 
     .post-related {
@@ -499,8 +512,11 @@ const { author } = post;
   @media (max-width: 767px) {
     .post {
       --post-cover-ratio: 4 / 3;
-      --post-stat-unit: none;
-      --post-stats-gap: var(--space-xs);
+      --post-meta-direction: column;
+      --post-meta-align: flex-start;
+      --post-facts-flow: row;
+      --post-facts-columns: repeat(3, auto);
+      --post-facts-gap: var(--space-l);
       --post-author-direction: column;
     }
 

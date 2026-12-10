@@ -438,14 +438,6 @@
   --notch-sm-run: 3.4375rem; /* 55px */
   --notch-sm-radius: var(--radius-lg);
 
-  /* Folder notch: the Journal's cards (post cards, the featured card, an
-     article's cover). A raised tab on the top left holds the category; the
-     S-curve steps down to the rest of the top edge, leaving a pocket at the
-     top right. Corners use --notch-sm-radius. */
-  --notch-folder-tab: 10.25rem; /* 164px — flat top of the tab, corner included */
-  --notch-folder-run: 3.25rem; /* 52px  — horizontal run of the S-curve */
-  --notch-folder-depth: 3rem; /* 48px  — how far the step drops: the tab's height */
-
   /* ------------------------------------------------------------------------
      11. Component tokens
      ------------------------------------------------------------------------ */

@@ -1,0 +1,89 @@
+---
+/**
+ * "Summarize" and the five AI assistants' marks (ChatGPT, Claude,
+ * Perplexity, Gemini, Grok): the label in the "On this page" eyebrow
+ * style, the marks as round outline buttons like ShareLinks'. Each opens that
+ * assistant in a new tab with a prompt to summarise this article
+ * (askAi in src/data/site.ts, postPage.summarize in src/data/blog.ts).
+ */
+import Icon from '../ui/Icon.astro';
+import { askAi } from '../../data/site';
+import { postPage } from '../../data/blog';
+
+interface Props {
+  title: string;
+  url: string;
+  class?: string;
+}
+
+const { title, url, class: className } = Astro.props;
+const { summarize } = postPage;
+const assistants = askAi(summarize.prompt(title, url));
+---
+
+<div class:list={['ai-summary', className]}>
+  <p class="ai-summary__label eyebrow">{summarize.label}</p>
+  <ul class="ai-summary__list" role="list">
+    {assistants.map((assistant) => (
+      <li>
+        <a
+          class="ai-summary__link"
+          href={assistant.href}
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label={summarize.link(assistant.label)}
+          title={assistant.label}
+        >
+          <Icon name={assistant.icon} size={16} />
+        </a>
+      </li>
+    ))}
+  </ul>
+</div>
+
+<style>
+  .ai-summary {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-s);
+  }
+
+  /* As ArticleToc's title */
+  .ai-summary__label {
+    color: var(--color-text-muted);
+  }
+
+  .ai-summary__list {
+    display: flex;
+    gap: var(--space-2xs);
+    margin: 0;
+  }
+
+  /* As ShareLinks' buttons */
+  .ai-summary__link {
+    --ai-summary-fill: transparent;
+    --ai-summary-ink: var(--color-contrast);
+
+    display: grid;
+    place-items: center;
+    width: var(--button-sm-height);
+    aspect-ratio: 1;
+    border: var(--border-width) solid var(--color-border-strong);
+    border-radius: var(--radius-pill);
+    background-color: var(--ai-summary-fill);
+    color: var(--ai-summary-ink);
+    transition:
+      background-color var(--duration-base) var(--ease-standard),
+      border-color var(--duration-base) var(--ease-standard),
+      color var(--duration-base) var(--ease-standard);
+  }
+
+  .ai-summary__link:hover,
+  .ai-summary__link:focus-visible {
+    --ai-summary-fill: var(--color-contrast);
+    --ai-summary-ink: var(--color-on-contrast);
+
+    border-color: var(--ai-summary-fill);
+  }
+</style>

@@ -3,8 +3,8 @@
  * "On this page": an article's h2 and h3 headings as links, h3s indented,
  * beside a hairline rail. The rail fills in accent as the reader goes down
  * the article, and the heading being read turns to the text colour with an
- * accent tick on the rail (scripts/article-toc.ts). Sticky under the header.
- * The article page shows it from desktop only.
+ * accent tick on the rail (scripts/article-toc.ts). The article page puts
+ * it at the top of its sticky column (desktop only).
  */
 import type { MarkdownHeading } from 'astro';
 import { postPage } from '../../data/blog';
@@ -43,9 +43,6 @@ const items = headings.filter((heading) => heading.depth === 2 || heading.depth 
 <style>
   .article-toc {
     --article-toc-sub-indent: var(--space-s);
-
-    position: sticky;
-    top: calc(var(--header-offset) + var(--space-l));
   }
 
   .article-toc__title {

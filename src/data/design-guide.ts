@@ -374,18 +374,6 @@ export const notchCardTokens = [
   { name: '--notch-sm-radius', use: 'Corner radius of the card' },
 ];
 
-export const notchFolderTokens = [
-  {
-    name: '--notch-folder-tab',
-    use: 'Flat top of the raised tab, corner included: room for the longest category label',
-  },
-  { name: '--notch-folder-run', use: 'Horizontal run of the S-curve down from the tab' },
-  {
-    name: '--notch-folder-depth',
-    use: 'How far the step drops: the tab’s height, and the pocket’s (fits an --icon-button-size arrow)',
-  },
-];
-
 /** Section surfaces, in the order they usually appear */
 export const sectionTones = [
   {

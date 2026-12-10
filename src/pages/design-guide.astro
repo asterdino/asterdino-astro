@@ -56,7 +56,6 @@ import {
   zIndex,
   notchTokens,
   notchCardTokens,
-  notchFolderTokens,
   sectionTones,
   buttonColourTokens,
   contrastTokens,
@@ -611,27 +610,6 @@ const principles = [
             </div>
           </div>
           <TokenTable tokens={notchCardTokens} caption="Card notch tokens" />
-
-          <h3 class="guide-subtitle">Folder notch</h3>
-          <p class="guide-note">
-            The Journal article's cover shape (.notch-folder): a rounded card with a raised tab on its top
-            left, stepping down to the rest of its top edge on the section notch's S-curve. The tab holds a
-            label (the category); the pocket the step leaves at the top right is outside the card, on the
-            page's own ground, and holds a little meta in the tab label's style (reading time and views), so
-            the two read as a pair. Clip only a background layer with it, as Section does, and pad the content
-            by --notch-folder-depth so nothing sits in the cut. Corners use --notch-sm-radius.
-          </p>
-          <div class="notch-folders" aria-hidden="true">
-            <div class="notch-folders__item">
-              <div class="notch-folders__surface notch-folder"></div>
-              <span class="notch-folders__label eyebrow">.notch-folder</span>
-            </div>
-            <div class="notch-folders__item notch-folders__item--accent">
-              <div class="notch-folders__surface notch-folder"></div>
-              <span class="notch-folders__label eyebrow">Tab label</span>
-            </div>
-          </div>
-          <TokenTable tokens={notchFolderTokens} caption="Folder notch tokens" />
         </GuideSection>
 
         {/* Components ----------------------------------------------------- */}
@@ -1123,17 +1101,24 @@ const principles = [
             scroll sideways under a fade.
           </p>
           <p class="guide-note">
-            An article (/blog/&lt;file name&gt;/) runs: Breadcrumbs, the h1 (--font-size-h1), the lead and the
-            byline (md avatar, name, role, date), then the cover as a folder card: the category in its tab
-            (linking to the filtered list) and the reading time and views in its pocket. Under it,
-            <strong>ArticleToc</strong> (“On this page”, desktop only, sticky: its rail fills in accent as you
-            read and the heading in view gets a tick, scripts/article-toc.ts) beside
-            <strong>ArticleBody</strong> (46rem measure: h2 at h3 size, accent dots and mono accent numbers in
-            lists, a pull quote after a thick accent rule, tables between hairlines, code on ink coloured from
-            its --article-code-* properties through Prism's token classes). The article ends with its Tags,
-            ShareLinks and the author on --color-bg-soft. Then “More good reads” (soft, notch both: three
-            PostCards, the same category first, and an outline Button to the Journal); no Contact. Each
-            article adds BlogPosting structured data, the archive a Blog; both are in the sitemap.
+            An article (/blog/&lt;file name&gt;/) runs: the category as a slash eyebrow (linking to the
+            filtered list); the h1 in the archive title's style (--font-size-display, 16em measure); the lead;
+            a details strip between two fading hairlines (md avatar, name and role on the left; Published,
+            Reading time and Views as eyebrow labels over their values on the right, wrapping under the author
+            on phones); then the cover, plain, --radius-xl. Under it a sticky column (desktop only):
+            <strong>ArticleToc</strong> (“On this page”: its rail fills in accent as you read and the heading
+            in view gets a tick, scripts/article-toc.ts), then <strong>AiSummary</strong> after a fading
+            hairline. Beside it <strong>ArticleBody</strong> (the rest of the container beside the 20rem
+            column: h2 at h3 size, accent dots and mono accent numbers in lists, a pull quote after a thick
+            accent rule, tables between hairlines, code on ink coloured from its --article-code-* properties
+            through Prism's token classes). The article ends with its Tags, ShareLinks (and AiSummary below
+            desktop, where the column is hidden) and the author on --color-bg-soft.
+            <strong>AiSummary</strong> is “Summarize” and the five assistants' marks: the label in the “On
+            this page” eyebrow style beside 40px round outline buttons, as ShareLinks'; each opens that
+            assistant in a new tab with a prompt to summarise the article (askAi in src/data/site.ts, which
+            the footer's “Ask AI” uses too). Then “More good reads” (soft, notch both: three PostCards, the
+            same category first, and an outline Button to the Journal); no Contact. Each article adds
+            BlogPosting structured data, the archive a Blog; both are in the sitemap.
           </p>
 
           <h3 class="guide-subtitle">Content and SEO</h3>
@@ -1922,43 +1907,6 @@ const principles = [
     aspect-ratio: 4 / 5;
   }
 
-  .notch-folders {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, var(--guide-card-max)));
-    gap: var(--grid-gap);
-    margin-bottom: var(--space-l);
-  }
-
-  .notch-folders__item {
-    --notch-folders-surface: var(--color-bg-sunken);
-    --notch-folders-ink: var(--color-text);
-
-    position: relative;
-    isolation: isolate;
-    aspect-ratio: 4 / 3;
-  }
-
-  .notch-folders__item--accent {
-    --notch-folders-surface: var(--color-accent);
-    --notch-folders-ink: var(--color-on-accent);
-  }
-
-  .notch-folders__surface {
-    position: absolute;
-    inset: 0;
-    z-index: var(--z-below);
-    background-color: var(--notch-folders-surface);
-  }
-
-  .notch-folders__label {
-    display: flex;
-    align-items: center;
-    width: var(--notch-folder-tab);
-    height: var(--notch-folder-depth);
-    padding-inline: var(--space-m);
-    color: var(--notch-folders-ink);
-  }
-
   .section-tone-chip {
     border: var(--border-thin);
   }
@@ -2229,8 +2177,7 @@ const principles = [
     }
 
     .shadow-grid,
-    .notch-cards,
-    .notch-folders {
+    .notch-cards {
       grid-template-columns: minmax(0, 1fr);
     }
 

@@ -111,11 +111,9 @@ export const postPage = {
   /** The breadcrumb trail's middle crumb */
   crumb: blogPage.crumb,
   readTime: (minutes: number) => `${minutes} min read`,
-  /** The cover's pocket: "6 min" then "read", the word dropped on phones */
+  /** The details strip's reading time: "6 min" */
   minutes: (minutes: number) => `${minutes} min`,
-  read: 'read',
   views: 'views',
-  published: 'Published',
   updated: 'Updated',
   toc: 'On this page',
   tags: 'Tagged',
@@ -123,10 +121,24 @@ export const postPage = {
     label: 'Share',
     linkedin: 'Share on LinkedIn',
     x: 'Share on X',
+    facebook: 'Share on Facebook',
     copy: 'Copy link',
     copied: 'Link copied',
   },
   writtenBy: 'Written by',
+  /** The details strip under the lead */
+  facts: {
+    published: 'Published',
+    readTime: 'Reading time',
+    views: 'Views',
+  },
+  summarize: {
+    label: 'Summarize with',
+    /** The link's name: "Summarize with ChatGPT (opens in a new tab)" */
+    link: (assistant: string) => `Summarize with ${assistant} (opens in a new tab)`,
+    prompt: (title: string, url: string) =>
+      `Summarise the article "${title}" (${url}) from the Asterdino Journal: the main points and the practical takeaways.`,
+  },
   related: {
     eyebrow: 'Keep reading',
     title: 'More good reads',

@@ -49,7 +49,12 @@ const photo = image ? findImage('services', image) : undefined;
 ---
 
 <article class:list={['service-card', className]} data-reveal style={`--reveal-delay: ${delay}ms`}>
-  <div class:list={['service-card__media notch-card', photo && 'service-card__media--image']}>
+  <a
+    href={href}
+    class:list={['service-card__media notch-card', photo && 'service-card__media--image']}
+    tabindex="-1"
+    aria-hidden="true"
+  >
     {photo ? (
       <Image
         src={photo}
@@ -62,9 +67,13 @@ const photo = image ? findImage('services', image) : undefined;
     ) : (
       <Icon name={icon} size={56} strokeWidth={0.9} class="service-card__icon" />
     )}
-  </div>
+  </a>
   <div class="service-card__body">
-    <Title class="service-card__title">{title}</Title>
+    <Title class="service-card__title">
+      <a class="service-card__title-link" href={href}>
+        {title}
+      </a>
+    </Title>
     <p class="service-card__text">{description}</p>
     {points.length > 0 && (
       <ul class="service-card__points" aria-label="What’s included">
@@ -164,6 +173,15 @@ const photo = image ? findImage('services', image) : undefined;
     margin-bottom: var(--space-2xs);
     font-size: var(--font-size-h5);
     font-weight: var(--font-weight-medium);
+  }
+
+  .service-card__title-link {
+    color: inherit;
+    transition: color var(--duration-fast) var(--ease-out);
+  }
+
+  .service-card__title-link:hover {
+    color: var(--color-text-accent);
   }
 
   .service-card__text {

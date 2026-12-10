@@ -101,7 +101,7 @@ export const navigation: NavItem[] = [
       cta: {
         title: 'Not sure where to start?',
         text: 'We’ll review your current setup and recommend the right next step.',
-        link: { label: 'Book a 30-Minute Strategy Call', href: '/#contact' },
+        link: { label: 'Book a 30-Minute Strategy Call', href: '/contact/' },
       },
     },
   },
@@ -124,11 +124,19 @@ export const navigation: NavItem[] = [
   { label: 'Contact Us', href: site.contactHref },
 ];
 
-/* "Ask AI about Asterdino": each link opens the assistant with a ready-made
-   prompt, using the public "new chat with a query" link each one supports */
-const aiPrompt = encodeURIComponent(
-  `Summarise what ${site.name} (${site.url}) does: its services, the kind of clients it works with and what makes it different.`,
-);
+/** The AI assistants, each opened on a new chat with a ready-made prompt
+ *  through the public "new chat with a query" link it supports. Used by the
+ *  footer ("Ask AI about Asterdino") and the Journal ("Summarize"). */
+export const askAi = (prompt: string): (NavLink & { icon: IconName })[] => {
+  const q = encodeURIComponent(prompt);
+  return [
+    { icon: 'chatgpt', label: 'ChatGPT', href: `https://chatgpt.com/?q=${q}` },
+    { icon: 'claude', label: 'Claude', href: `https://claude.ai/new?q=${q}` },
+    { icon: 'perplexity', label: 'Perplexity', href: `https://www.perplexity.ai/search?q=${q}` },
+    { icon: 'gemini', label: 'Gemini', href: `https://www.google.com/search?udm=50&q=${q}` },
+    { icon: 'grok', label: 'Grok', href: `https://grok.com/?q=${q}` },
+  ];
+};
 
 /**
  * Footer content. The service categories come from src/data/services.
@@ -153,17 +161,13 @@ export const footer = {
     { label: 'Journal', href: journalHref },
     { label: 'Contact', href: site.contactHref },
   ] satisfies NavLink[],
-  ai: [
-    { icon: 'chatgpt', label: 'ChatGPT', href: `https://chatgpt.com/?q=${aiPrompt}` },
-    { icon: 'claude', label: 'Claude', href: `https://claude.ai/new?q=${aiPrompt}` },
-    { icon: 'perplexity', label: 'Perplexity', href: `https://www.perplexity.ai/search?q=${aiPrompt}` },
-    { icon: 'gemini', label: 'Gemini', href: `https://www.google.com/search?udm=50&q=${aiPrompt}` },
-    { icon: 'grok', label: 'Grok', href: `https://grok.com/?q=${aiPrompt}` },
-  ] satisfies (NavLink & { icon: IconName })[],
+  ai: askAi(
+    `Summarise what ${site.name} (${site.url}) does: its services, the kind of clients it works with and what makes it different.`,
+  ),
   /** The footer opens with this: the title fades out toward its end */
   cta: {
     title: 'Let’s build what’s next.',
-    link: { label: 'Book a 30-Minute Strategy Call', href: '/#contact' },
+    link: { label: 'Book a 30-Minute Strategy Call', href: '/contact/' },
   },
   /** One line under the logo and tagline */
   about:
