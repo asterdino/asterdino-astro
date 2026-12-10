@@ -146,13 +146,13 @@ export const solutions = {
   /** Line under the card, for problems the examples don't cover */
   talk: {
     label: 'Your bottleneck isn’t on the list?',
-    link: { label: 'Book a free AI consultation', href: '#contact' },
+    link: { label: 'Book a free AI consultation', href: '/contact/' },
   },
   labels: {
     tabs: 'Everyday problems AI can solve',
     today: 'Today:',
     flow: 'How it works',
-    plan: { label: 'Plan this with us', href: '#contact' },
+    plan: { label: 'Plan this with us', href: '/contact/' },
     pause: 'Pause the examples',
     play: 'Play the examples',
   },

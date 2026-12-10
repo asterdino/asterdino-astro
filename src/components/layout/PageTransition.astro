@@ -11,7 +11,8 @@
  *
  * A cross-document view transition, so every page stays a normal page load
  * and its scripts run as usual. Browsers without cross-document view
- * transitions simply load the page; reduced motion turns it off.
+ * transitions simply load the page; reduced motion turns it off, and so do
+ * Chromium browsers on Android (see the script).
  * Rendered once, in BaseLayout's <head>: the pagereveal listener has to be in
  * place before the new page first paints.
  *
@@ -24,46 +25,30 @@
 ---
 
 <script is:inline>
+  // Chromium browsers on Android (Chrome, Brave, Edge, Samsung Internet …):
+  // no transition at all. They cancel it whenever the address bar comes back
+  // on the new page, so it only ever half-worked there. Skipped on both sides
+  // of the navigation; the page simply loads.
+  const ua = navigator.userAgent;
+  const hints = navigator.userAgentData;
+  const android = hints?.platform === 'Android' || /Android/.test(ua);
+  const chromium = hints?.brands?.some((entry) => entry.brand === 'Chromium') || /Chrome\//.test(ua);
+  if (android && chromium) {
+    const skip = (event) => {
+      if (!event.viewTransition) return;
+      event.viewTransition.ready.catch(() => {});
+      event.viewTransition.skipTransition();
+    };
+    addEventListener('pageswap', skip);
+    addEventListener('pagereveal', skip);
+  }
+
   // Back through history: mark the transition so the cards slide down instead
   addEventListener('pagereveal', (event) => {
     const activation = window.navigation?.activation;
     if (!event.viewTransition || activation?.navigationType !== 'traverse') return;
     if ((activation.from?.index ?? -1) > activation.entry.index) event.viewTransition.types?.add('back');
   });
-
-  // Diagnostics, off unless /vt-check/ switched them on for this tab: log
-  // whether each page left and arrived with a transition, and why one was
-  // skipped, so a phone with no console can show it on /vt-check/
-  try {
-    if (sessionStorage.getItem('vt-debug')) {
-      const log = (entry) => {
-        const list = JSON.parse(sessionStorage.getItem('vt-log') || '[]');
-        list.push({ at: new Date().toLocaleTimeString(), ...entry });
-        sessionStorage.setItem('vt-log', JSON.stringify(list.slice(-40)));
-      };
-      const outcome = (vt, entry) =>
-        vt.ready.then(
-          () => log({ ...entry, result: 'ran' }),
-          (error) => log({ ...entry, result: `skipped: ${error.name}: ${error.message}` }),
-        );
-      addEventListener('pageswap', (event) => {
-        const entry = { side: 'leave', page: location.pathname, offered: !!event.viewTransition };
-        if (!event.viewTransition) log(entry);
-      });
-      addEventListener('pagereveal', (event) => {
-        const entry = {
-          side: 'arrive',
-          page: location.pathname,
-          how: window.navigation?.activation?.navigationType ?? '?',
-          offered: !!event.viewTransition,
-        };
-        if (event.viewTransition) outcome(event.viewTransition, entry);
-        else log(entry);
-      });
-    }
-  } catch {
-    // sessionStorage blocked: no diagnostics
-  }
 </script>
 
 <style is:inline>
