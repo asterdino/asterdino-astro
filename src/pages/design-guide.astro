@@ -800,7 +800,10 @@ const principles = [
             (--duration-slow, --ease-out). About 1.35s in all. Going back through history the cards slide
             down. It is a cross-document view transition, so each page is still a normal page load; browsers
             without it just load the page, and reduced motion turns it off. BaseLayout renders it once in the
-            head. Click any link out of this guide to see it.
+            head, with its styles inline (style is:inline) rather than in the bundled CSS, so the arriving
+            page's opt-in is always there in time. The size and slide animations are kept apart from the
+            corner rounding, so they run on the compositor and stay smooth while the new page is still
+            loading. Click any link out of this guide to see it.
           </p>
 
           <h3 class="guide-subtitle">Process dial</h3>
@@ -838,10 +841,12 @@ const principles = [
             dial becomes an arc across the top that turns with the page (17° a step), the photo sits under it
             and the steps slide within their own band under the photo, as tall as the longest step; the photo
             takes the rest of the screen less --dial-layout-end (--space-3xl) left under the step text, which
-            is also the gap before the call to action. The stage keeps the header's height free at its top,
-            since the header comes back as soon as the visitor scrolls up; the photo gives way instead. Every
-            dimension is a --dial-* custom property at the top of the component; the breakpoints only swap
-            those. Photos live in src/assets/how-it-works.{' '}
+            is also the gap before the call to action. While they slide, the steps may pass through that space
+            and the row gap above (a clip-path window from just under the photo to the bottom of the stage),
+            so the text is not cut short at its band's edge. The stage keeps the header's height free at its
+            top, since the header comes back as soon as the visitor scrolls up; the photo gives way instead.
+            Every dimension is a --dial-* custom property at the top of the component; the breakpoints only
+            swap those. Photos live in src/assets/how-it-works.{' '}
             <a class="link-underline guide-text-link" href="/#process">
               See it on the homepage
             </a>

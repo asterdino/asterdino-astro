@@ -14,6 +14,12 @@
  * transitions simply load the page; reduced motion turns it off.
  * Rendered once, in BaseLayout's <head>: the pagereveal listener has to be in
  * place before the new page first paints.
+ *
+ * The styles stay inline (is:inline), not in the bundled stylesheet. Chrome
+ * decides whether the arriving page opts in to the transition very early; on
+ * our larger pages it decided before the bundled stylesheet was applied, so
+ * most arrivals silently got no transition. Inline in the head, the opt-in is
+ * always there in time.
  */
 ---
 
@@ -26,7 +32,7 @@
   });
 </script>
 
-<style is:global>
+<style is:inline>
   @media (prefers-reduced-motion: no-preference) {
     @view-transition {
       navigation: auto;
@@ -36,6 +42,13 @@
   ::view-transition {
     /* The backdrop the cards travel over */
     background-color: var(--color-bg-inverse);
+  }
+
+  /* The browser's own group animation morphs the old page's box into the new
+     one's; for the whole page both are the viewport, so it moves nothing and
+     only costs main-thread frames */
+  ::view-transition-group(root) {
+    animation: none;
   }
 
   ::view-transition-old(root),
@@ -66,25 +79,38 @@
     --page-slide-direction: 1;
   }
 
+  /* Size and position are separate animations from the corners: Chrome runs
+     scale and translate on the compositor, so they stay smooth while the
+     arriving page is still loading; clip-path can only run on the main
+     thread, and sharing an animation with it would drag the scale there too */
   ::view-transition-old(root) {
     animation:
       page-slide-shrink var(--page-slide-shrink) var(--ease-out) both,
+      page-slide-round var(--page-slide-shrink) var(--ease-out) both,
       page-slide-leave var(--page-slide-move) var(--ease-in-out) var(--page-slide-move-delay) both;
   }
 
   ::view-transition-new(root) {
     animation:
       page-slide-enter var(--page-slide-move) var(--ease-in-out) var(--page-slide-move-delay) both,
-      page-slide-grow var(--page-slide-grow) var(--ease-out) var(--page-slide-grow-delay) both;
+      page-slide-grow var(--page-slide-grow) var(--ease-out) var(--page-slide-grow-delay) both,
+      page-slide-square var(--page-slide-grow) var(--ease-out) var(--page-slide-grow-delay) both;
   }
 
   @keyframes page-slide-shrink {
     from {
       scale: 1;
-      clip-path: inset(0 round 0);
     }
     to {
       scale: var(--page-slide-scale);
+    }
+  }
+
+  @keyframes page-slide-round {
+    from {
+      clip-path: inset(0 round 0);
+    }
+    to {
       clip-path: inset(0 round var(--page-slide-radius));
     }
   }
@@ -107,10 +133,17 @@
   @keyframes page-slide-grow {
     from {
       scale: var(--page-slide-scale);
-      clip-path: inset(0 round var(--page-slide-radius));
     }
     to {
       scale: 1;
+    }
+  }
+
+  @keyframes page-slide-square {
+    from {
+      clip-path: inset(0 round var(--page-slide-radius));
+    }
+    to {
       clip-path: inset(0 round 0);
     }
   }

@@ -213,7 +213,7 @@ const widthsFor = (width: number) => [
        desktop each step is centred on the middle of the stage; on phones
        they slide within their own band under the photo (clipped) */
     --dial-spread: max(38svh, 20rem); /* never closer than a full step */
-    --dial-steps-overflow: visible;
+    --dial-steps-clip: none;
     --dial-blur: 4px;
     --dial-fade: 0.7;
     --dial-step-top: 50%;
@@ -258,8 +258,11 @@ const widthsFor = (width: number) => [
     );
 
     /* Tablets and phones: room under the step text, which shortens the
-       photo above it and is the call to action's gap */
+       photo above it and is the call to action's gap. The sliding text may
+       pass through it (and the row gap above), so it is never cut short
+       while there is still room on screen */
     --dial-layout-end: 0px;
+    --dial-row-gap: var(--space-l);
 
     /* How far the dial and its numbers reach in from the screen edge, how far
        in the content starts (cqw: the section's full width), and the
@@ -418,7 +421,7 @@ const widthsFor = (width: number) => [
     grid-template-rows: var(--dial-rows);
     grid-template-areas: var(--dial-areas);
     column-gap: var(--dial-gap);
-    row-gap: var(--space-l);
+    row-gap: var(--dial-row-gap);
     height: 100%;
     padding-inline-start: var(--dial-start);
     padding-bottom: var(--dial-layout-end);
@@ -430,8 +433,8 @@ const widthsFor = (width: number) => [
     grid-area: steps;
     margin: 0;
     padding: 0;
-    overflow: var(--dial-steps-overflow);
     list-style: none;
+    clip-path: var(--dial-steps-clip);
     container-type: inline-size;
   }
 
@@ -635,7 +638,11 @@ const widthsFor = (width: number) => [
 
       --dial-num-size: var(--font-size-h4);
       --dial-spread: 40svh;
-      --dial-steps-overflow: clip;
+      /* the text slides in a window from just under the photo to the
+         bottom of the stage, out to the screen edges for the blur */
+      --dial-steps-clip: inset(
+        calc(var(--dial-row-gap) * -1) calc(var(--container-gutter) * -1) calc(var(--dial-layout-end) * -1)
+      );
       --dial-step-top: 0%;
       --dial-anchor: 0%;
       --dial-blur: 8px;
