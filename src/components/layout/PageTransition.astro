@@ -30,6 +30,40 @@
     if (!event.viewTransition || activation?.navigationType !== 'traverse') return;
     if ((activation.from?.index ?? -1) > activation.entry.index) event.viewTransition.types?.add('back');
   });
+
+  // Diagnostics, off unless /vt-check/ switched them on for this tab: log
+  // whether each page left and arrived with a transition, and why one was
+  // skipped, so a phone with no console can show it on /vt-check/
+  try {
+    if (sessionStorage.getItem('vt-debug')) {
+      const log = (entry) => {
+        const list = JSON.parse(sessionStorage.getItem('vt-log') || '[]');
+        list.push({ at: new Date().toLocaleTimeString(), ...entry });
+        sessionStorage.setItem('vt-log', JSON.stringify(list.slice(-40)));
+      };
+      const outcome = (vt, entry) =>
+        vt.ready.then(
+          () => log({ ...entry, result: 'ran' }),
+          (error) => log({ ...entry, result: `skipped: ${error.name}: ${error.message}` }),
+        );
+      addEventListener('pageswap', (event) => {
+        const entry = { side: 'leave', page: location.pathname, offered: !!event.viewTransition };
+        if (!event.viewTransition) log(entry);
+      });
+      addEventListener('pagereveal', (event) => {
+        const entry = {
+          side: 'arrive',
+          page: location.pathname,
+          how: window.navigation?.activation?.navigationType ?? '?',
+          offered: !!event.viewTransition,
+        };
+        if (event.viewTransition) outcome(event.viewTransition, entry);
+        else log(entry);
+      });
+    }
+  } catch {
+    // sessionStorage blocked: no diagnostics
+  }
 </script>
 
 <style is:inline>
