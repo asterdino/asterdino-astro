@@ -28,6 +28,7 @@ import { strokeIcons, customIcons, type IconName } from '../lib/icons';
 import type { ArtVariant } from '../lib/art';
 import { clients, techStack } from '../data/home';
 import { categoryCard, getCategory, getService, serviceCard, servicesHref } from '../data/services';
+import { site } from '../data/site';
 import {
   guideNav,
   paletteGroups,
@@ -48,7 +49,8 @@ import {
   notchTokens,
   notchCardTokens,
   sectionTones,
-  buttonSurfaceTokens,
+  buttonColourTokens,
+  contrastTokens,
   componentTokens,
 } from '../data/design-guide';
 
@@ -79,7 +81,7 @@ const principles = [
   },
   {
     title: 'Scoped specifics',
-    text: 'A dimension used by one component only is declared as a custom property at the top of that component.',
+    text: 'A value used by one component only is a custom property at the top of that component. tokens.css holds what two or more components read, or a surface or tone swaps; a token nothing reads is deleted.',
   },
 ];
 ---
@@ -281,6 +283,9 @@ const principles = [
               <p class="text-display">Display · .text-display</p>
             </div>
             <div class="text-style">
+              <p class="text-title">Title · .text-title</p>
+            </div>
+            <div class="text-style">
               <p class="text-lead">Lead paragraph · .text-lead</p>
             </div>
             <div class="text-style text-style--inverse">
@@ -329,6 +334,11 @@ const principles = [
           intro="Content sits in a centred container with fluid gutters. Breakpoints are fixed constants because custom properties cannot be used in media queries."
         >
           <TokenTable tokens={layoutTokens} caption="Layout tokens" />
+          <p class="guide-note">
+            <strong>Golden rule:</strong> the wide container only stretches a section’s content, never its
+            heading. The SectionHeader always sits in the standard container, so every heading on a page lines
+            up; only the carousel, tabs or panels below it go in <code>.container--wide</code>.
+          </p>
 
           <h3 class="guide-subtitle">Breakpoints</h3>
           <ul class="breakpoints" role="list">
@@ -443,41 +453,48 @@ const principles = [
         <GuideSection
           id="buttons"
           title="Buttons"
-          intro="Flat pill buttons with a long arrow after the label. Three variants: primary, secondary and outline (no fill, just a hairline); their colours come from the surface they sit on (data-surface: light, dark or brand). On hover the arrow stretches out through the right end, comes back in at the left and pushes the label over as the hover colour fades in; on leave it shoots on through the label back to the right. On the blue hero the primary is pure white and hovers to night: black at the bottom rising into navy, with white text. The secondary there hovers to ice: pale blue at the bottom rising into white, with navy text. Neither melts into the blue."
+          intro="Flat pill buttons with a long arrow after the label. Three variants: blue (the main call to action), white (for dark grounds: the blue hero, black sections, the footer; never on a light section) and outline (no fill, just a hairline). On hover the arrow stretches out through the right end, comes back in at the left and pushes the label over, which settles with a slight bounce; on leave it shoots on behind the label back to the right, and the label bounces home. The arrow never shows over the text. Blue deepens from a navy bottom on hover and outline fills with a faint wash; white keeps its colour, only the arrow and label move."
         >
           <div class="demo-panel">
-            <Button>Primary</Button>
-            <Button variant="secondary">Secondary</Button>
+            <Button>Blue</Button>
             <Button variant="outline" arrow={false}>
               Outline
             </Button>
-            <Button size="sm">Small primary</Button>
-            <Button variant="secondary" size="sm" arrow={false}>
-              No arrow
+            <Button size="sm">Small blue</Button>
+            <Button variant="outline" size="sm">
+              Small outline
             </Button>
           </div>
           <div class="demo-panel demo-panel--gradient" data-surface="brand">
-            <Button>Primary on brand</Button>
-            <Button variant="secondary">Secondary on brand</Button>
+            <Button variant="white">White on brand</Button>
             <Button variant="outline" arrow={false}>
               Outline on brand
             </Button>
           </div>
           <div class="demo-panel demo-panel--inverse" data-surface="dark">
-            <Button>Primary on dark</Button>
-            <Button variant="secondary">Secondary on dark</Button>
+            <Button>Blue on dark</Button>
+            <Button variant="white">White on dark</Button>
             <Button variant="outline" arrow={false}>
               Outline on dark
             </Button>
           </div>
           <TokenTable tokens={componentTokens.slice(0, 2)} caption="Button tokens" />
 
-          <h3 class="guide-subtitle">Surface colours</h3>
+          <h3 class="guide-subtitle">Which button where</h3>
           <p class="guide-note">
-            Set by the nearest data-surface (light, dark or brand). Read these in a button; never colour a
-            button by hand.
+            Light sections: blue and outline. Blue hero: white and outline. Black sections and the footer:
+            blue, white or outline. Blue and white look the same everywhere; only the outline follows the
+            surface. On the brand surface a blue button wears the white look, which is how the header CTA
+            turns white over the hero.
           </p>
-          <TokenTable tokens={buttonSurfaceTokens} caption="Button surface tokens" />
+          <TokenTable tokens={buttonColourTokens} caption="Button colour tokens" />
+
+          <h3 class="guide-subtitle">Contrast colour</h3>
+          <p class="guide-note">
+            Set by the nearest data-surface (light, dark or brand): ink on light, paper on dark and brand. The
+            outline button, the carousel arrows and testimonial avatars read it.
+          </p>
+          <TokenTable tokens={contrastTokens} caption="Contrast tokens" />
 
           <h3 class="guide-subtitle">Stretch arrow</h3>
           <p class="guide-note">
@@ -597,7 +614,7 @@ const principles = [
               description="An optional description sits under the title."
               titleTag="h3"
             >
-              <Button slot="actions" variant="secondary" size="sm">
+              <Button slot="actions" variant="outline" size="sm">
                 Action
               </Button>
             </SectionHeader>
@@ -749,13 +766,41 @@ const principles = [
             BackToTop: a round white button (--color-surface, a hairline, --shadow-md) fixed at the bottom
             right of every page, 40px and --space-l in from the corner (--space-m on phones), on --z-sticky.
             It rises in on --ease-spring once the visitor has scrolled a third of the screen's height. Inside,
-            water fills it as the page scrolls: empty at the top, full at the foot. Two waves, a pale one
-            behind (--color-accent-muted) and the accent in front; the arrow-up Icon turns --color-on-accent
-            where the front wave covers it. Scrolling rocks the water like a glass moved gently: the surface
-            is one soft curve that tips and sways back level in a few easy swings, the back wave a beat
-            behind; hovering nudges it (scripts/back-to-top.ts). With reduced motion the level still follows
-            the page, without sloshing. A click scrolls to the top and moves focus to main. BaseLayout renders
-            it once (not on bare pages); see the one at the bottom right of this page.
+            water fills it as the page scrolls: empty at the top, full at the foot. The level chases the page
+            on a loose spring, so it overshoots, sloshes and splashes against the brim before it settles. The
+            water is one gradient, --color-accent-soft at the surface through the accent to
+            --color-accent-hover, its surface always rippling a little and more while it moves, traced by a
+            faint --color-on-accent crest. The arrow-up Icon turns --color-on-accent once the water is about
+            half way up; hovering nudges the water (scripts/back-to-top.ts). With reduced motion the level
+            still follows the page, flat. A click scrolls to the top and moves focus to main. BaseLayout
+            renders it once (not on bare pages); see the one at the bottom right of this page.
+          </p>
+
+          <h3 class="guide-subtitle">Cursor ball</h3>
+          <p class="guide-note">
+            CursorBall: a 10px --color-accent ball that rides 16px above the tip of the mouse pointer on every
+            page (the real cursor stays), on --z-overlay. It follows on a soft spring: moving, it stretches
+            along its path and wobbles a little as it settles; left still for two seconds it hops gently on
+            the tip (--duration-ambient, squashing as it lands). Over links, buttons, labels and anything
+            marked
+            <code>data-cursor-hover</code> it springs down onto the pointer (--ease-spring) and swells into a
+            44px ring (an accent hairline round a 12% accent wash) that breathes while the pointer rests;
+            pressing squeezes it and a click sends out a fading hairline ripple; over text fields it fades out
+            so the caret is clear. On the blue hero (data-surface="brand") it turns --color-on-accent. Mouse
+            and trackpad only: touch screens and reduced motion never show it (scripts/cursor-ball.ts).
+            BaseLayout renders it once. Moving to another page, it shows up where it was straight away.
+          </p>
+
+          <h3 class="guide-subtitle">Page transition</h3>
+          <p class="guide-note">
+            PageTransition: moving between pages, the page pulls back into a rounded card (82%, --radius-xl)
+            on a --color-bg-inverse backdrop (--duration-slow, --ease-out). From --duration-base both cards
+            slide up together, a little under a screen (--duration-slow, --ease-in-out), so the next page's
+            card takes its place; as the slide eases in, that card grows back to the full page
+            (--duration-slow, --ease-out). About 1.35s in all. Going back through history the cards slide
+            down. It is a cross-document view transition, so each page is still a normal page load; browsers
+            without it just load the page, and reduced motion turns it off. BaseLayout renders it once in the
+            head. Click any link out of this guide to see it.
           </p>
 
           <h3 class="guide-subtitle">Process dial</h3>
@@ -780,7 +825,7 @@ const principles = [
             (--font-size-h3, regular weight, at every width; written with "and", never "&"; it shrinks to fit
             a narrow column rather than wrap), a two-line description and, where tags would be, its tools as
             round logo discs (BrandIcon, colored; wordmarks drawn larger). After the stage, one step's gap
-            under the last step (--dial-end-gap), comes the next move at every width: a primary Button
+            under the last step (--dial-end-gap), comes the next move at every width: a blue Button
             (howItWorks.cta) with one short line under it (cta.note) in small muted text, on the steps' line.
             The section then ends with its standard notch padding. Only where the ring would reach lower than
             the block does --dial-end-room stretch it, just enough that the next section's notch never covers
@@ -825,15 +870,89 @@ const principles = [
         >
           <h3 class="guide-subtitle">Page hero</h3>
           <p class="guide-note">
-            PageHero is the hero of every inner page: the brand-blue HeroBackdrop with notch="bottom", a
-            breadcrumb trail, an eyebrow with the sparkle, the page’s only h1, a lead and the two hero
-            buttons. On the right, an optional glass panel links to the pages beside this one and marks the
+            PageHero is the hero of every inner page: HeroBackdrop in its night tone (near-black with a
+            deep-blue glow, and the cursor-stirred flow in blue) with notch="bottom" and data-surface="dark",
+            so the header turns white and the main Button stays blue. Everything is left-aligned: a breadcrumb
+            trail, an eyebrow with the sparkle, the page’s only h1, a lead and, when given, the hero buttons.
+            The default slot is the page’s own row under them (2xl below), for pieces that belong to that
+            page. On the right, an optional glass panel links to the pages beside this one and marks the
             current one (aria-current). Below 1024px the panel moves under the text; on phones the panel and
-            the secondary button are hidden so the call to action stays in view. See it on{' '}
+            the outline button are hidden so the call to action stays in view. It always uses the standard
+            container, like the homepage hero. See it on{' '}
             <a class="link-underline guide-text-link" href={servicesHref}>
               the services page
+            </a>{' '}
+            and{' '}
+            <a class="link-underline guide-text-link" href={site.contactHref}>
+              the contact page
             </a>
             .
+          </p>
+          <p class="guide-note">
+            <strong>HeroFacts</strong> (src/components/ui) is a row of short facts for that slot: a mono label
+            over a value, the value an underlined link when it has an href. One row spread across the
+            container on desktop, three across on tablet, and on phones a list with each label beside its
+            value. The contact page lists its email, WhatsApp, reply time, calls and location with it.
+          </p>
+
+          <h3 class="guide-subtitle">Contact page</h3>
+          <p class="guide-note">
+            /contact/ runs PageHero (with HeroFacts) → one light notched section: its SectionHeader in the
+            standard container, then the two ways in, side by side in the wide container (5fr to 4fr; stacked
+            below 1024px), with a black, semibold mono “— or —” centred between them. Each panel has a plain
+            hairline border and no shadow, and is only as tall as its content. The calendar panel is
+            --color-bg-soft, the form panel white. The calendar opens with its title, set like its month name
+            and outline Tags; the form panel holds only the form. Content: src/data/contact.ts.
+          </p>
+          <p class="guide-note">
+            <strong>BookingCalendar</strong> is our own calendar filled with cal.com’s free times (no cal.com
+            widget loads). The month sits beside the day’s times: round days, filled where there are free
+            times and greyed out where not, today marked with an accent dot and the chosen day in accent; the
+            times are pills in a scrolling box. Picking a time opens the confirm step (the time in words,
+            name, email, an optional note); “Confirm booking” opens the cal.com event with all of it filled
+            in. The times drop under the month between 1180px and 1024px (where its panel narrows beside the
+            form) and on phones. If cal.com can’t be reached, a link to the booking page takes their place.
+            The account and event are site.contact.calUser and calEvent.
+          </p>
+          <p class="guide-note">
+            <strong>ContactForm</strong> is the project form, the same on the contact page and in the Contact
+            section: name and email, service pills (several), budget pills (one), project details with the
+            dashed attachment zone, then the button beside the consent note. It has no card of its own and
+            takes an <code>id</code> prefix. It posts to public/api/contact.php (Hostinger, SMTP; settings in
+            server/contact-config.sample.php, kept outside public_html); in development it fakes a send.
+          </p>
+          <p class="guide-note">
+            <strong>Field</strong> is the booking calendar’s text field, in the ContactForm box: white
+            (--color-surface) with a --color-border-strong edge, --color-border-hover on hover and
+            --color-text-placeholder for the placeholder, which is its visible label (the real label is for
+            screen readers). An accent edge and --shadow-focus-halo when focused, tinted --color-accent-faint
+            when rejected.
+          </p>
+          <p class="guide-note">
+            <strong>MarketsGlobe</strong> closes the contact page (a light, notched Section with a display,
+            wide, centred SectionHeader). The one exception to the wide container: the globe runs the full
+            width of the screen, outside every container. The world bends into a dome, as if rising over the
+            horizon, in a wide, low band: a gentle curve whose far sides run off the screen, drawn a quarter
+            flatter than the projection. Its view spans America to Australia so Dhaka sits a little right of
+            centre: a conic projection drawn when the site builds (src/lib/globe.ts, Natural Earth land
+            through d3-geo, so the page gets plain SVG and no map script). Land is a tint between
+            --color-accent-subtle and --color-accent-muted that fades clear toward the bottom. Accent arcs
+            (about a pixel wide, half opacity) bow up from Dhaka, a larger node with --shadow-focus-halo and a
+            slow --duration-ambient pulse, to each city, a small accent dot ringed in --color-surface; each
+            region has an outline Tag above its cities. On first view the arcs draw out nearest-first,
+            --duration-fast apart over --duration-slower, nodes popping in on --ease-spring as they land;
+            after that, while on screen, a soft glint drifts out along a random arc every few seconds and its
+            city glows (scripts/markets-globe.ts). A row of live clocks sits at the bottom of the map,
+            centred, its foot where the section's content ends (like the hero's facts), over a hairline that
+            fades out at both ends (like the footer's): each clock, left aligned, shows the time
+            (--font-size-body, --font-size-small on phones, tabular figures) with a small outline sun (6 am to
+            6 pm) or moon Icon beside it, and the place in eyebrow caps under it; the studio's is in accent
+            with a dot. The script keeps them to the minute, and without JavaScript the row stays hidden. The
+            contact page lowers the map by --space-2xl (--globe-drop) into the bottom padding; the clocks stay
+            at the content's foot and the heading keeps its usual --section-heading-gap above the land. On
+            phones the map keeps its place, the clocks move under it, two by two, and the Tags to a row under
+            them. Reduced motion or no JavaScript: drawn at once, still. Cities and regions are
+            contactPage.markets in src/data/contact.ts (the regions match footer.markets).
           </p>
 
           <h3 class="guide-subtitle">Service sections</h3>
@@ -851,12 +970,12 @@ const principles = [
               white card of Tags for the tools used.
             </li>
             <li>
-              <strong>ServiceSteps</strong> (inverse): four steps in a row with accent numbers, then the
-              primary Button.
+              <strong>ServiceSteps</strong> (inverse): four steps in a row with accent numbers, then the blue
+              Button.
             </li>
             <li>
               <strong>ServiceCards</strong> (light or soft): service cards as a grid or a Carousel, with an
-              optional secondary Button to the parent page.
+              optional outline Button to the parent page.
             </li>
             <li>
               <strong>ServiceIndex</strong> (light, services page only): one row per category, with an icon
@@ -900,9 +1019,24 @@ const principles = [
 
           <h3 class="guide-subtitle">Signature art</h3>
           <p class="guide-note">
-            Two full-bleed pieces belong to set places and are not used elsewhere: the grainy blue backdrop
-            behind the homepage hero and every PageHero (HeroBackdrop), and the glowing wordmark at the foot
-            of the footer (GlowWordmark, visible at the bottom of this page).
+            Two full-bleed pieces belong to set places and are not used elsewhere: the grainy backdrop behind
+            the homepage hero, in blue, and every PageHero, in its night tone (HeroBackdrop), and the glowing
+            wordmark at the foot of the footer (GlowWordmark, visible at the bottom of this page).
+          </p>
+          <p class="guide-note">
+            HeroBackdrop takes <code>flow</code>: a soft fluid simulation drawn with WebGL between the
+            gradient and the grain (scripts/hero-flow.ts). The cursor stirs a pale ink through the blue; when
+            it rests, a slow guide wanders through on its own. Scrolling flings the ink upward in one stream
+            from the cursor, so it streams off as the hero leaves. Put
+            <code>data-hero-flow-pull</code> on the hero's main Button: while it is hovered or focused, two
+            stirrers circle it and the ink gathers round it. Faster water is lighter, from
+            --color-hero-flow-slow through --color-hero-flow-mid to --color-hero-flow-fast, and still water is
+            clear. It sits in screen blend at --hero-flow-opacity. Nothing of it loads with the page: it is
+            fetched on the first move, press, scroll or key after load and started when the browser is idle,
+            so page-speed tests (which never interact) measure the page without it. It sleeps off screen and
+            is skipped for reduced motion or without WebGL float textures, leaving the plain backdrop. Inner
+            pages run it too, on the night tone (<code>tone="night"</code>), where the ink runs from deep blue
+            to the accent over the dark ground.
           </p>
 
           <h3 class="guide-subtitle">Header</h3>
@@ -923,14 +1057,12 @@ const principles = [
           <p class="guide-note">
             The footer (black, at the bottom of this page) opens with a call to action: a statement at h1 size
             whose text fades from white to the muted white toward its end (--footer-headline-fade), and the
-            secondary Button, flipped: at rest it wears its hover look on black (black rising into blue), and
-            on hover ice fades in (pale blue rising into white, navy text). Beside it sit the “Ask AI” icons
-            and the Google button. Then four columns: the brand (logo, tagline, one line, socials), Agency,
-            Services (the five categories) and Get in touch (email, phone, the address and the markets as
-            inverse Tags), each under a “/ eyebrow” label. The AI and social logos sit in transparent circles
-            with a subtle hairline that brightens on hover. Hairlines between the parts fade out toward both
-            ends (--footer-rule). The copyright sits one --space-2xl under the last hairline, and the
-            GlowWordmark closes it.
+            white Button. Beside it sit the “Ask AI” icons and the Google button. Then four columns: the brand
+            (logo, tagline, one line, socials), Agency, Services (the five categories) and Get in touch
+            (email, phone, the address and the markets as inverse Tags), each under a “/ eyebrow” label. The
+            AI and social logos sit in transparent circles with a subtle hairline that brightens on hover.
+            Hairlines between the parts fade out toward both ends (--footer-rule). The copyright sits one
+            --space-2xl under the last hairline, and the GlowWordmark closes it.
           </p>
         </GuideSection>
       </div>

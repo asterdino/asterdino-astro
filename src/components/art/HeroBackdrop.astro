@@ -1,24 +1,74 @@
 ---
 /**
- * Hero background: a grainy deep-blue gradient under white text.
+ * Hero background: a grainy deep-blue gradient under white text, or, with
+ * tone="night" (every inner page's PageHero), a near-black ground with a
+ * deep-blue glow (tokens.css, section 13).
  *
- * Layers, back to front: gradient (--gradient-hero) → film grain
- * (--texture-noise).
+ * Layers, back to front: gradient (--gradient-hero) → flow, when `flow` is
+ * set → film grain (--texture-noise).
+ *
+ * The flow is a pale ink the cursor stirs through the blue, drawn with
+ * WebGL (scripts/hero-flow.ts, colours --color-hero-flow-*). Scrolling
+ * flings it upward, and it swirls round the hero's main button while that
+ * is hovered or focused (data-hero-flow-pull). Nothing of it loads with the page: once the
+ * page has finished loading, the first time the visitor moves, presses,
+ * scrolls or types, its script is fetched and started when the browser is
+ * idle. Page-speed tests never interact, so they measure the page without
+ * it. It never starts for reduced motion, and the plain backdrop stays
+ * wherever WebGL can't run it.
  */
 interface Props {
   class?: string;
+  /** Let the cursor stir a soft flow through the colour */
+  flow?: boolean;
+  /** blue: the homepage hero; night: the inner pages' dark hero */
+  tone?: 'blue' | 'night';
 }
 
-const { class: className } = Astro.props;
+const { class: className, flow = false, tone = 'blue' } = Astro.props;
 ---
 
-<div class:list={['hero-backdrop', className]} aria-hidden="true">
+<div
+  class:list={['hero-backdrop', className]}
+  data-hero-tone={tone === 'night' ? tone : undefined}
+  aria-hidden="true"
+>
+  {flow && <canvas class="hero-backdrop__flow" data-hero-flow></canvas>}
   <div class="hero-backdrop__grain"></div>
 </div>
 
+<script>
+  import { prefersReducedMotion } from '../../scripts/utils';
+
+  const canvas = document.querySelector<HTMLCanvasElement>('[data-hero-flow]');
+  const wakers = ['pointermove', 'pointerdown', 'keydown', 'wheel', 'touchstart', 'scroll'] as const;
+  const idle = (callback: () => void) =>
+    'requestIdleCallback' in window
+      ? requestIdleCallback(callback, { timeout: 500 })
+      : setTimeout(callback, 50);
+
+  // The first interaction after load fetches the flow and starts it when the
+  // browser is free
+  const wake = () => {
+    wakers.forEach((name) => window.removeEventListener(name, wake));
+    import('../../scripts/hero-flow').then(({ initHeroFlow }) => idle(() => canvas && initHeroFlow(canvas)));
+  };
+  const listen = () => wakers.forEach((name) => window.addEventListener(name, wake, { passive: true }));
+
+  if (canvas && !prefersReducedMotion()) {
+    if (document.readyState === 'complete') listen();
+    else window.addEventListener('load', listen, { once: true });
+  }
+</script>
+
 <style>
   .hero-backdrop {
+    /* Overlay grain vanishes on black, so the night tone lifts it with a
+       lighter blend at a lower strength */
     --hero-grain-opacity: 0.5;
+    --hero-grain-blend: overlay;
+    /* How strongly the flow shows over the blue, once it is running */
+    --hero-flow-opacity: 0.55;
 
     position: absolute;
     inset: 0;
@@ -28,6 +78,21 @@ const { class: className } = Astro.props;
     pointer-events: none;
   }
 
+  /* The flow, lightening the blue under it; it fades in once it runs */
+  .hero-backdrop__flow {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    opacity: 0;
+    mix-blend-mode: screen;
+    transition: opacity var(--duration-slower) var(--ease-out);
+  }
+
+  .hero-backdrop__flow[data-ready] {
+    opacity: var(--hero-flow-opacity);
+  }
+
   /* Film grain over the colour */
   .hero-backdrop__grain {
     position: absolute;
@@ -35,6 +100,12 @@ const { class: className } = Astro.props;
     background-image: var(--texture-noise);
     background-size: var(--texture-noise-size);
     opacity: var(--hero-grain-opacity);
-    mix-blend-mode: overlay;
+    mix-blend-mode: var(--hero-grain-blend);
+  }
+
+  .hero-backdrop[data-hero-tone='night'] {
+    --hero-grain-opacity: 0.12;
+    --hero-grain-blend: screen;
+    --hero-flow-opacity: 0.75;
   }
 </style>

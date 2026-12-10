@@ -7,6 +7,8 @@ import '../styles/global.css';
 import Header from '../components/layout/Header.astro';
 import Footer from '../components/layout/Footer.astro';
 import BackToTop from '../components/ui/BackToTop.astro';
+import CursorBall from '../components/ui/CursorBall.astro';
+import PageTransition from '../components/layout/PageTransition.astro';
 import { site } from '../data/site';
 
 interface Props {
@@ -50,6 +52,9 @@ const canonical = new URL(Astro.url.pathname, Astro.site ?? site.url).href;
     <script is:inline>
       document.documentElement.classList.add('js');
     </script>
+
+    <!-- Between pages: the page pulls back into a card and slides away -->
+    <PageTransition />
   </head>
   <body>
     <a class="skip-link" href="#main">
@@ -63,6 +68,7 @@ const canonical = new URL(Astro.url.pathname, Astro.site ?? site.url).href;
       {!bare && <Footer />}
     </div>
     {!bare && <BackToTop />}
+    <CursorBall />
 
     <script>
       import { initReveal } from '../scripts/reveal';

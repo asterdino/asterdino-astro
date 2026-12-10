@@ -12,7 +12,8 @@
  *
  * CSS keeps the drawing and every timing (it reads only where in its lap
  * each value is). Without this script the CSS fallback plays the way in
- * backwards on leave.
+ * backwards on leave. It also marks each change on data-button-state, which
+ * starts the label's little bounce.
  */
 import { readToken } from './utils';
 
@@ -46,6 +47,8 @@ function setup(button: HTMLElement): void {
     const next = hovered || focused || pressed;
     if (next === active) return;
     active = next;
+    /* Starts the label's bounce (Button.astro); unset until the first change */
+    button.dataset.buttonState = active ? 'active' : 'rest';
     const tip = Number.parseFloat(readToken('--button-tip', button)) || 0;
     send(nextStop(tip, active ? ACTIVE : REST));
   };

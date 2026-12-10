@@ -3,23 +3,18 @@
  * Pill button / link with a long arrow after the label.
  * Renders an <a> when `href` is set, otherwise a <button>.
  *
- * Variants (emphasis)
- *  - primary    the main call to action
- *  - secondary  the quieter one beside it
- *  - outline    no fill, just a hairline: dark on light surfaces, light on
- *               dark and brand ones; a faint wash on hover
+ * Variants (tokens.css, section 12)
+ *  - blue     the main call to action. Hover: it deepens from a navy bottom
+ *  - white    for dark grounds: the blue hero, black sections, the footer.
+ *             No hover colour: only the arrow moves. Never on a light section
+ *  - outline  no fill, just a hairline in the surface's contrast colour (ink
+ *             on light, paper on dark and brand). Hover: a faint wash of it
  *
- * Colours come from the surface the button sits on, not from the variant:
- * the nearest `data-surface` ancestor ("light" by default, "dark" for black,
- * "brand" for the blue hero) sets the --button-primary-* / --button-secondary-*
- * tokens (tokens.css, section 12). Pass `surface` to set it on the button
- * itself. So:
- *  - light  primary is accent, secondary is black
- *  - dark   primary is accent, secondary is paper
- *  - brand  primary is white and hovers to "night" (black at the bottom
- *           rising into navy, white text); secondary is paper and hovers
- *           to "ice" (pale blue rising into white, navy text). Both stand
- *           apart from the blue behind them
+ * Blue and white look the same everywhere. The outline follows the nearest
+ * `data-surface` ancestor ("light" by default, "dark" for black, "brand" for
+ * the blue hero); pass `surface` to set it on the button itself. On the brand
+ * surface a blue button wears the white look, since blue would melt into
+ * the hero (that is how the header CTA turns white over it).
  *
  * Hover / focus / press: "wrap and push". The arrow's tail holds while its
  * tip stretches out through the right end of the pill and comes back in at
@@ -27,16 +22,18 @@
  * right, the leftover tail runs out on the right, and the arrow shrinks back
  * to its normal length at the start. The hover colour fades in behind.
  * Leaving: the arrow shoots on to the right, behind the label as it slides
- * home, back to its rest spot. The arrow only shows in the arrow-wide strip
- * at either end of the pill, so it never draws over the text. Each time the tail lands it bounces a touch.
- * The button never changes width.
+ * home, back to its rest spot. The arrow only shows outside the label (the
+ * strip at either end of the pill, cut off where the text begins), so it
+ * never draws over the text. Each time the tail lands it bounces a touch,
+ * and so does the label when it arrives. The button never changes width.
  *
  * The drawing and timing are CSS; scripts/button.ts keeps the arrow going
- * forward on leave (without it, leaving plays the way in backwards).
+ * forward on leave (without it, leaving plays the way in backwards) and
+ * marks the state (data-button-state) that starts the label's bounce.
  */
 import type { HTMLAttributes } from 'astro/types';
 
-type Variant = 'primary' | 'secondary' | 'outline';
+type Variant = 'blue' | 'white' | 'outline';
 type Size = 'md' | 'sm';
 type Surface = 'light' | 'dark' | 'brand';
 
@@ -54,7 +51,7 @@ type Props = {
   Omit<HTMLAttributes<'button'>, 'type'>;
 
 const {
-  variant = 'primary',
+  variant = 'blue',
   size = 'md',
   surface,
   href,
@@ -117,13 +114,12 @@ const classes = ['button', `button--${variant}`, `button--${size}`, arrow && 'bu
   }
 
   .button {
-    /* Read from the surface (tokens.css, section 12) */
-    --_bg: var(--button-primary-bg);
-    --_text: var(--button-primary-text);
-    --_text-active: var(--button-primary-text-active);
-    --_hover-from: var(--button-primary-hover-from);
-    --_hover-to: var(--button-primary-hover-to);
-    --_hover-edge: var(--button-primary-hover-edge);
+    /* Blue by default (tokens.css, section 12) */
+    --_bg: var(--button-blue-bg);
+    --_text: var(--button-blue-text);
+    --_hover-from: var(--button-blue-hover-from);
+    --_hover-to: var(--button-blue-hover-to);
+    --_hover-edge: var(--button-blue-hover-edge);
 
     /* Geometry: a fixed height; the rest in em so it follows the font size.
        The arrow sits as far from the end of the pill as from top and bottom. */
@@ -153,6 +149,14 @@ const classes = ['button', `button--${variant}`, `button--${size}`, arrow && 'bu
     --_tip-out: max(2 * (var(--button-tip) - var(--_tip-lap)) - 1, 0);
     --_tail-in: min(2 * (var(--button-tail) - var(--_tail-lap)), 1);
     --_tail-out: max(2 * (var(--button-tail) - var(--_tail-lap)) - 1, 0);
+    /* How far the label is pushed right. Way in: by the tip once it comes in
+       at the left, one gap ahead of it, which leaves it mirroring the rest
+       layout when the arrow lands at the start. Way back: it slides home as
+       the tip shoots across it. */
+    --_push: calc(
+      max(0px, var(--_tip-in) * var(--_travel) - var(--_pad-icon) + var(--_gap) - var(--_pad-x)) *
+        (1 - var(--_tip-out))
+    );
 
     /* Motion: quick. The tip whips off at once; the tail follows a beat
        later, lands last and bounces: past the tip into the head, a touch
@@ -177,6 +181,11 @@ const classes = ['button', `button--${variant}`, `button--${size}`, arrow && 'bu
     --_enter-tail: 400ms var(--_tail-ease) 110ms;
     --_leave-tip: 340ms var(--_tip-ease) 0ms;
     --_leave-tail: 420ms var(--_tail-ease) 80ms;
+    /* Label bounce: how far it carries on past where it stops, and when.
+       Each starts just before the label stops (the tip's 300 / 340ms). */
+    --_bounce: 0.12em;
+    --_bounce-on: 420ms ease-in-out 240ms;
+    --_bounce-home: 420ms ease-in-out 280ms;
 
     /* State: --_p is 0 at rest, 1 when active. Timings live in variables so
        each direction uses its own: a transition runs with the timing of the
@@ -210,8 +219,7 @@ const classes = ['button', `button--${variant}`, `button--${size}`, arrow && 'bu
     -webkit-tap-highlight-color: transparent;
     transition:
       --button-tip var(--_tip-t),
-      --button-tail var(--_tail-t),
-      color var(--duration-base) var(--ease-out);
+      --button-tail var(--_tail-t);
   }
 
   .button--arrow {
@@ -225,25 +233,24 @@ const classes = ['button', `button--${variant}`, `button--${size}`, arrow && 'bu
     font-size: var(--font-size-button-sm);
   }
 
-  .button--secondary {
-    --_bg: var(--button-secondary-bg);
-    --_text: var(--button-secondary-text);
-    --_text-active: var(--button-secondary-text-active);
-    --_hover-from: var(--button-secondary-hover-from);
-    --_hover-to: var(--button-secondary-hover-to);
-    --_hover-edge: var(--button-secondary-hover-edge);
+  /* No hover colour: only the arrow and the label move */
+  .button--white {
+    --_bg: var(--button-white-bg);
+    --_text: var(--button-white-text);
+    --_hover-from: transparent;
+    --_hover-to: transparent;
+    --_hover-edge: transparent;
   }
 
   /* No fill: the hairline is drawn at rest, and the hover layer is a wash */
   .button--outline {
     --_bg: transparent;
-    --_text: var(--button-outline-text);
-    --_text-active: var(--button-outline-text);
+    --_text: var(--color-contrast);
     --_hover-from: var(--button-outline-wash);
     --_hover-to: var(--button-outline-wash);
-    --_hover-edge: var(--button-outline-edge);
+    --_hover-edge: var(--color-contrast);
 
-    box-shadow: inset 0 0 0 var(--border-width) var(--button-outline-edge);
+    box-shadow: inset 0 0 0 var(--border-width) var(--color-contrast);
   }
 
   /* Hover colour: a layer that fades in, since gradients can't transition */
@@ -264,17 +271,10 @@ const classes = ['button', `button--${variant}`, `button--${size}`, arrow && 'bu
     outline-offset: var(--focus-ring-offset);
   }
 
-  /* Label ------------------------------------------------------------------
-     Way in: pushed by the tip once it comes in at the left, one gap ahead
-     of it, which leaves it mirroring the rest layout when the arrow lands at
-     the start. Way back: slides home as the tip shoots across it. */
+  /* Label: room for the arrow on the right, moved by --_push */
   .button--arrow .button__label {
     margin-right: calc(var(--_icon-size) + var(--_gap));
-    translate: calc(
-        max(0px, var(--_tip-in) * var(--_travel) - var(--_pad-icon) + var(--_gap) - var(--_pad-x)) *
-          (1 - var(--_tip-out))
-      )
-      0;
+    translate: var(--_push) 0;
   }
 
   /* Lanes + arrow ---------------------------------------------------------- */
@@ -289,16 +289,27 @@ const classes = ['button', `button--${variant}`, `button--${size}`, arrow && 'bu
     translate: -100% 0;
   }
 
-  /* The arrow shows only at the two ends, where it rests: crossing the
-     middle it passes behind the label, out of sight. A mask reads only
-     alpha, so currentColor stands in for "shown". */
+  /* The arrow shows only at the two ends, where it rests, and never where
+     the label is: each strip stops at the label's edge as it moves (its
+     left edge is the padding plus the push; its right edge sits one icon
+     and gap in from the arrow's padding, plus the push). Crossing the middle
+     the arrow passes behind the text, out of sight, fading over --_fade so
+     no clipped sliver sits against the first or last letter. A mask reads
+     only alpha, so currentColor stands in for "shown". */
   .button__arrows {
+    --_fade: 0.4em;
+    --_label-start: min(var(--_travel), var(--_pad-x) + var(--_push));
+    --_label-end: max(
+      100% - var(--_travel),
+      100% - var(--_pad-icon) - var(--_icon-size) - var(--_gap) + var(--_push)
+    );
+
     mask-image: linear-gradient(
       to right,
-      currentColor var(--_travel),
-      transparent var(--_travel),
-      transparent calc(100% - var(--_travel)),
-      currentColor calc(100% - var(--_travel))
+      currentColor calc(var(--_label-start) - var(--_fade)),
+      transparent var(--_label-start),
+      transparent var(--_label-end),
+      currentColor calc(var(--_label-end) + var(--_fade))
     );
   }
 
@@ -371,8 +382,6 @@ const classes = ['button', `button--${variant}`, `button--${size}`, arrow && 'bu
     --button-tail: 0.5;
     --_tip-t: var(--_enter-tip);
     --_tail-t: var(--_enter-tail);
-
-    color: var(--_text-active);
   }
 
   /* Hover only where it's real, so taps don't leave a sticky state */
@@ -383,8 +392,38 @@ const classes = ['button', `button--${variant}`, `button--${size}`, arrow && 'bu
       --button-tail: 0.5;
       --_tip-t: var(--_enter-tip);
       --_tail-t: var(--_enter-tail);
+    }
+  }
 
-      color: var(--_text-active);
+  /* Label bounce: when it arrives (pushed on, or home again) it carries on
+     a touch in the way it was going, comes back past, and settles, like the
+     arrow's tail. scripts/button.ts sets the state, so nothing plays on
+     load; switching state restarts the animation. */
+  .button[data-button-state='active'] .button__label {
+    animation: button-label-bounce-on var(--_bounce-on);
+  }
+
+  .button[data-button-state='rest'] .button__label {
+    animation: button-label-bounce-home var(--_bounce-home);
+  }
+
+  @keyframes button-label-bounce-on {
+    35% {
+      transform: translateX(var(--_bounce));
+    }
+
+    70% {
+      transform: translateX(calc(var(--_bounce) * -0.3));
+    }
+  }
+
+  @keyframes button-label-bounce-home {
+    35% {
+      transform: translateX(calc(var(--_bounce) * -1));
+    }
+
+    70% {
+      transform: translateX(calc(var(--_bounce) * 0.3));
     }
   }
 
@@ -393,6 +432,10 @@ const classes = ['button', `button--${variant}`, `button--${size}`, arrow && 'bu
     .button,
     .button::before {
       transition: none;
+    }
+
+    .button .button__label {
+      animation: none;
     }
   }
 

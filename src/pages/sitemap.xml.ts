@@ -6,9 +6,11 @@ import type { APIRoute } from 'astro';
 import { allServices, serviceCategories, servicesHref } from '../data/services';
 import { legalPages } from '../data/legal';
 import { absoluteUrl } from '../lib/schema';
+import { site } from '../data/site';
 
 const paths = [
   '/',
+  site.contactHref,
   servicesHref,
   ...serviceCategories.map((category) => category.href),
   ...allServices.map((service) => service.href),

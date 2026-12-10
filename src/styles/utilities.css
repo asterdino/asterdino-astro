@@ -26,6 +26,16 @@
   letter-spacing: var(--letter-spacing-display);
 }
 
+/* Title of a step, panel or card: the h3 size at regular weight. Where the
+   room is short, a component sets --title-size (e.g. min() with a fit). */
+.text-title {
+  font-size: var(--title-size, var(--font-size-h3));
+  font-weight: var(--font-weight-regular);
+  line-height: var(--line-height-heading);
+  letter-spacing: var(--letter-spacing-h1);
+  color: var(--color-text-strong);
+}
+
 .text-lead {
   font-size: var(--font-size-lead);
   line-height: 1.5;

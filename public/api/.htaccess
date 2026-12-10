@@ -1,0 +1,7 @@
+# Contact form endpoint (Hostinger / Apache)
+Options -Indexes
+
+# Never serve the fallback config file
+<Files "config.php">
+  Require all denied
+</Files>

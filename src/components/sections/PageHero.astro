@@ -1,13 +1,16 @@
 ---
 /**
- * The hero of an inner page (the service pages): the same grainy blue
- * backdrop as the homepage hero (HeroBackdrop), with white text.
+ * The hero of every inner page: HeroBackdrop in its night tone (near-black
+ * with a deep-blue glow) with the cursor-stirred flow, white text, and
+ * notch="bottom".
  *
- * Left: the breadcrumb trail, the eyebrow, the h1, the lead and the calls to
- * action. Right, from desktop: a glass panel of related links (the services
- * in this category, say), the current page marked. From tablet down the
- * panel drops under the buttons; phones leave it out, as the same links sit
- * further down the page and in the footer.
+ * Left-aligned, top to bottom: the breadcrumb trail, the eyebrow, the h1,
+ * the lead, then the calls to action when given. The default slot is the
+ * page's own row under them, full width: the contact page puts its facts
+ * there (HeroFacts). On the right, from desktop, an optional glass panel of
+ * related links (the services in this category, say), the current page
+ * marked. From tablet down the panel drops under the buttons; phones leave
+ * it out, as the same links sit further down the page and in the footer.
  *
  * The title paints straight away (it is usually the largest thing on the
  * page); the rest fades in after it.
@@ -29,7 +32,7 @@ interface Props {
   eyebrow: string;
   title: string;
   lead: string;
-  primary: Link;
+  primary?: Link;
   secondary?: Link;
   /** The glass panel beside the title */
   links?: { heading: string; items: (Link & { current?: boolean })[] };
@@ -38,6 +41,7 @@ interface Props {
 const { crumbs, crumbsLabel, eyebrow, title, lead, primary, secondary, links } = Astro.props;
 const trail = crumbs.slice(0, -1);
 const here = crumbs.at(-1);
+const hasRow = Astro.slots.has('default');
 ---
 
 <Section
@@ -45,10 +49,10 @@ const here = crumbs.at(-1);
   notch="bottom"
   class="page-hero"
   aria-labelledby="page-hero-title"
-  data-surface="brand"
+  data-surface="dark"
   padTop="calc(var(--header-offset) + var(--space-2xl))"
 >
-  <HeroBackdrop slot="surface" />
+  <HeroBackdrop slot="surface" tone="night" flow />
 
   <div class="container page-hero__inner">
     <nav class="page-hero__crumbs" aria-label={crumbsLabel}>
@@ -80,20 +84,24 @@ const here = crumbs.at(-1);
         <p class="page-hero__lead page-hero__rise" style="--page-hero-step: 1">
           {lead}
         </p>
-        <div class="page-hero__actions page-hero__rise" style="--page-hero-step: 2">
-          <Button href={primary.href}>{primary.label}</Button>
-          {secondary && (
-            <Button href={secondary.href} variant="outline" arrow={false} class="page-hero__secondary">
-              {secondary.label}
+        {primary && (
+          <div class="page-hero__actions page-hero__rise" style="--page-hero-step: 2">
+            <Button href={primary.href} data-hero-flow-pull>
+              {primary.label}
             </Button>
-          )}
-        </div>
+            {secondary && (
+              <Button href={secondary.href} variant="outline" arrow={false} class="page-hero__secondary">
+                {secondary.label}
+              </Button>
+            )}
+          </div>
+        )}
       </div>
 
       {links && (
         <nav
           class="page-hero__panel page-hero__rise"
-          style="--page-hero-step: 3"
+          style="--page-hero-step: 4"
           aria-labelledby="page-hero-links"
         >
           <p class="page-hero__panel-heading eyebrow" id="page-hero-links">
@@ -112,6 +120,12 @@ const here = crumbs.at(-1);
         </nav>
       )}
     </div>
+
+    {hasRow && (
+      <div class="page-hero__row page-hero__rise" style="--page-hero-step: 3">
+        <slot />
+      </div>
+    )}
   </div>
 </Section>
 
@@ -189,15 +203,21 @@ const here = crumbs.at(-1);
 
   .page-hero__lead {
     max-width: var(--container-narrow);
-    margin-bottom: var(--space-2xl);
     font-size: var(--paragraph-size-lead);
     line-height: var(--paragraph-line-height);
+    color: var(--color-text-inverse-soft);
   }
 
+  /* The buttons, and the page's own row, each sit 2xl under what is above */
   .page-hero__actions {
     display: flex;
     flex-wrap: wrap;
     gap: var(--space-s);
+  }
+
+  .page-hero__actions,
+  .page-hero__row {
+    margin-top: var(--space-2xl);
   }
 
   /* Everything but the title rises in, one after another (--page-hero-step) */

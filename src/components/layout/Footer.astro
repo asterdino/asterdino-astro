@@ -48,7 +48,7 @@ const newTab = '(opens in a new tab)';
         <h2 class="site-footer__headline" id="footer-cta-title">
           <span class="site-footer__headline-text">{footer.cta.title}</span>
         </h2>
-        <Button href={footer.cta.link.href} variant="secondary">
+        <Button href={footer.cta.link.href} variant="white">
           {footer.cta.link.label}
         </Button>
       </section>
@@ -308,24 +308,6 @@ const newTab = '(opens in a new tab)';
     display: grid;
     justify-items: start;
     gap: var(--space-l);
-  }
-
-  /* The call button, flipped: at rest it wears the secondary's hover look
-     on black (black rising into blue, white text); on hover the ice look
-     (pale blue rising into white, navy text) fades in */
-  .site-footer__cta :global(.button.button--secondary) {
-    --_text: var(--button-paper-text-active);
-    --_text-active: var(--button-ice-text-active);
-    --_hover-from: var(--button-ice-hover-from);
-    --_hover-to: var(--button-ice-hover-to);
-    --_hover-edge: var(--button-ice-hover-edge);
-
-    background: linear-gradient(
-      to top,
-      var(--button-paper-hover-from) var(--_hover-stop),
-      var(--button-paper-hover-to)
-    );
-    box-shadow: inset 0 0 0 var(--border-width) var(--button-paper-hover-edge);
   }
 
   /* A big statement; the text fades toward its end */

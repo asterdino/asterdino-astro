@@ -92,7 +92,7 @@ const widthsFor = (width: number) => [
                     Step {pad(index + 1)}
                     <span class="dial__time">{step.time}</span>
                   </p>
-                  <h3 class="dial__title">{step.title}</h3>
+                  <h3 class="dial__title text-title">{step.title}</h3>
                   <p class="dial__text">{step.text}</p>
                   <ul class="dial__tools" role="list" aria-label="Tools we use">
                     {step.tools.map((tool) => (
@@ -225,8 +225,6 @@ const widthsFor = (width: number) => [
     --dial-step-position: absolute;
     /* Titles stay on one line: the h3 size, or smaller where the column is
        too narrow for the longest title ("Launch and support") */
-    --dial-title-size: min(var(--font-size-h3), var(--dial-title-fit));
-    --dial-title-weight: var(--font-weight-regular);
     --dial-title-fit: 10cqi;
     --dial-text-max: 40rem; /* 640px */
 
@@ -483,13 +481,11 @@ const widthsFor = (width: number) => [
     color: var(--color-border-strong);
   }
 
+  /* The look comes from .text-title; this only shrinks it to fit */
   .dial__title {
+    --title-size: min(var(--font-size-h3), var(--dial-title-fit));
+
     margin-bottom: var(--space-m);
-    font-size: var(--dial-title-size);
-    font-weight: var(--dial-title-weight);
-    line-height: var(--line-height-heading);
-    letter-spacing: var(--letter-spacing-h1);
-    color: var(--color-text-strong);
     white-space: nowrap;
   }
 

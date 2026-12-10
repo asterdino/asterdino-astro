@@ -1,0 +1,537 @@
+---
+/**
+ * The project form: name and email, service pills (several), budget pills
+ * (one), project details with a dashed attachment zone, then the submit
+ * button beside the consent note. Labels sit above off-white fields; the
+ * focused field turns white with an accent halo.
+ *
+ * Used by the Contact section (inside its white card) and the contact page.
+ * It has no card of its own: the caller frames it. `id` prefixes the field
+ * ids, so give each form on a page its own.
+ *
+ * Behaviour: scripts/contact-form.ts. It posts to public/api/contact.php
+ * (in development it fakes the send). Content: `contact.form` in
+ * src/data/home.ts.
+ */
+import Button from './Button.astro';
+import Icon from './Icon.astro';
+import { contact } from '../../data/home';
+import { getCategory } from '../../data/services';
+import { site } from '../../data/site';
+
+interface Props {
+  /** A service category's slug: its pill starts ticked (on service pages) */
+  selected?: string;
+  /** Prefix for the field ids */
+  id?: string;
+}
+
+const { selected, id = 'contact' } = Astro.props;
+const { form: formText } = contact;
+const { fields, attach } = formText;
+const serviceChoices = formText.serviceOrder.map(getCategory);
+// astro dev has no PHP, so the form fakes its send there
+const endpoint = import.meta.env.DEV ? '' : site.contact.formEndpoint;
+---
+
+<form
+  class="form"
+  action={endpoint || undefined}
+  method="post"
+  enctype="multipart/form-data"
+  data-contact-form
+  data-endpoint={endpoint}
+  data-success={contact.successMessage}
+>
+  <div class="form__field">
+    <label for={`${id}-name`}>
+      {fields.name.label}
+      <span class="form__required" aria-hidden="true">
+        *
+      </span>
+    </label>
+    <input
+      class="form__control"
+      id={`${id}-name`}
+      name="name"
+      type="text"
+      autocomplete="name"
+      placeholder={fields.name.placeholder}
+      required
+    />
+  </div>
+
+  <div class="form__field">
+    <label for={`${id}-email`}>
+      {fields.email.label}
+      <span class="form__required" aria-hidden="true">
+        *
+      </span>
+    </label>
+    <input
+      class="form__control"
+      id={`${id}-email`}
+      name="email"
+      type="email"
+      autocomplete="email"
+      placeholder={fields.email.placeholder}
+      required
+    />
+  </div>
+
+  <fieldset class="form__field form__field--full form__choices">
+    <legend class="form__legend">
+      {fields.service.label}
+      <span class="form__legend-hint">{fields.service.hint}</span>
+    </legend>
+    <div class="form__pills">
+      {serviceChoices.map((category) => (
+        <label class="form__pill">
+          <input
+            class="visually-hidden"
+            type="checkbox"
+            name="services[]"
+            value={category.label}
+            checked={category.slug === selected}
+          />
+          <span class="form__pill-face">
+            <Icon name="check" size={14} strokeWidth={2.5} class="form__pill-check" />
+            {category.label}
+          </span>
+        </label>
+      ))}
+    </div>
+  </fieldset>
+
+  <fieldset class="form__field form__field--full form__choices">
+    <legend class="form__legend">{fields.budget.label}</legend>
+    <div class="form__pills form__pills--one-line">
+      {formText.budgets.map((budget) => (
+        <label class="form__pill">
+          <input class="visually-hidden" type="radio" name="budget" value={budget} />
+          <span class="form__pill-face">{budget}</span>
+        </label>
+      ))}
+    </div>
+  </fieldset>
+
+  <div class="form__field form__field--full">
+    <label for={`${id}-details`}>
+      {fields.details.label}
+      <span class="form__required" aria-hidden="true">
+        *
+      </span>
+    </label>
+    <textarea
+      class="form__control form__control--area"
+      id={`${id}-details`}
+      name="message"
+      rows="5"
+      placeholder={fields.details.placeholder}
+      required
+    ></textarea>
+
+    <div
+      class="form__attach"
+      data-attach
+      data-max-files={attach.maxFiles}
+      data-max-bytes={attach.maxBytes}
+      data-msg-too-many={attach.tooMany}
+      data-msg-too-big={attach.tooBig}
+      data-msg-bad-type={attach.badType}
+      data-msg-remove={attach.remove}
+    >
+      <label class="form__drop" data-attach-drop>
+        <span class="form__drop-icon" aria-hidden="true">
+          <Icon name="paperclip" size={18} strokeWidth={1.75} />
+        </span>
+        <span class="form__drop-text">
+          <span class="form__drop-title">{attach.title}</span>
+          <span class="form__drop-hint" data-attach-hint>
+            {attach.hint}
+          </span>
+        </span>
+        <input
+          class="visually-hidden"
+          type="file"
+          name="attachments[]"
+          accept={attach.accept}
+          multiple
+          aria-describedby={`${id}-attach-message`}
+          data-attach-input
+        />
+      </label>
+      <ul class="form__files" role="list" data-attach-list hidden></ul>
+      <p class="form__attach-message" id={`${id}-attach-message`} aria-live="polite" data-attach-message></p>
+    </div>
+  </div>
+
+  <div class="form__field--full form__actions">
+    <Button type="submit">{contact.submitLabel}</Button>
+    <p class="form__consent">
+      {formText.consent.text} <a href={formText.consent.terms.href}>{formText.consent.terms.label}</a> &amp;{' '}
+      <a href={formText.consent.privacy.href}>{formText.consent.privacy.label}</a>.
+    </p>
+  </div>
+  <p class="form__status form__field--full" role="status" aria-live="polite" data-form-status></p>
+</form>
+
+<script>
+  import { initContactForm } from '../../scripts/contact-form';
+  initContactForm();
+</script>
+
+<style>
+  /* Labels sit above off-white fields with a visible edge. A field
+     brightens to white with an accent halo when focused, so the active one is
+     always obvious. */
+  .form {
+    --field-height: 3.25rem; /* 52px */
+    --field-area-height: 9rem; /* 144px */
+    --field-radius: var(--radius-md);
+    --pill-height: 2rem; /* 32px */
+    --file-name-max: 14rem;
+    --consent-max: 22rem;
+
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: var(--space-m) var(--space-s);
+  }
+
+  .form__field {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2xs);
+    min-width: 0;
+  }
+
+  .form__field--full {
+    grid-column: 1 / -1;
+  }
+
+  .form__field > label,
+  .form__legend {
+    font-family: var(--font-mono);
+    font-size: var(--font-size-eyebrow);
+    font-weight: var(--font-weight-medium);
+    line-height: var(--line-height-snug);
+    letter-spacing: var(--letter-spacing-eyebrow);
+    text-transform: uppercase;
+    color: var(--color-text-strong);
+  }
+
+  /* Pill groups are fieldsets; the legend sits outside the flex gap */
+  .form__choices {
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+
+  .form__legend {
+    margin-bottom: var(--space-2xs);
+    padding: 0;
+  }
+
+  .form__legend-hint {
+    margin-inline-start: var(--space-2xs);
+    font-family: var(--font-sans);
+    font-weight: var(--font-weight-regular);
+    letter-spacing: var(--letter-spacing-normal);
+    text-transform: none;
+    color: var(--color-text-muted);
+  }
+
+  .form__required {
+    margin-inline-start: var(--space-3xs);
+    color: var(--color-accent);
+  }
+
+  /* The shared field box: inputs, selects and the textarea all wear it */
+  .form__control {
+    width: 100%;
+    min-height: var(--field-height);
+    border: var(--border-width) solid var(--color-border-strong);
+    border-radius: var(--field-radius);
+    padding: var(--space-xs) var(--space-s);
+    color: var(--color-text-strong);
+    font-size: var(--font-size-body);
+    transition:
+      border-color var(--duration-base) var(--ease-standard),
+      background-color var(--duration-base) var(--ease-standard),
+      box-shadow var(--duration-base) var(--ease-standard);
+  }
+
+  .form__control--area {
+    min-height: var(--field-area-height);
+    line-height: var(--paragraph-line-height);
+    resize: vertical;
+  }
+
+  .form__control::placeholder {
+    color: var(--color-text-placeholder);
+  }
+
+  .form__control:hover {
+    border-color: var(--color-border-hover);
+  }
+
+  .form__control:focus-visible {
+    outline: none;
+    border-color: var(--color-accent);
+    box-shadow: var(--shadow-focus-halo);
+  }
+
+  .form__control[aria-invalid='true'] {
+    border-color: var(--color-accent-hover);
+    background-color: var(--color-accent-faint);
+  }
+
+  /* Pills: services take several (checkboxes), budget takes one (radios).
+     The real input is visually hidden; the face beside it carries the look
+     and shows its focus ring. */
+  .form__pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2xs);
+  }
+
+  /* Budget: four short ranges that always stay on one row */
+  .form__pills--one-line {
+    flex-wrap: nowrap;
+  }
+
+  /* Holds its visually hidden input, so a pill scrolled out of the budget
+     row on phones can't widen the page */
+  .form__pill {
+    position: relative;
+  }
+
+  .form__pill-face {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-3xs);
+    min-height: var(--pill-height);
+    padding-inline: var(--space-xs);
+    border: var(--border-thin);
+    border-radius: var(--radius-pill);
+    color: var(--color-text-muted);
+    font-family: var(--font-mono);
+    font-size: var(--font-size-small);
+    font-weight: var(--font-weight-light);
+    line-height: var(--line-height-tight);
+    white-space: nowrap;
+    cursor: pointer;
+    user-select: none;
+    transition:
+      border-color var(--duration-base) var(--ease-standard),
+      background-color var(--duration-base) var(--ease-standard),
+      color var(--duration-base) var(--ease-standard);
+  }
+
+  .form__pill-face :global(.form__pill-check) {
+    display: none;
+  }
+
+  .form__pill:hover .form__pill-face {
+    border-color: var(--color-border-strong);
+    color: var(--color-text-strong);
+  }
+
+  .form__pill input:checked + .form__pill-face {
+    border-color: var(--color-accent);
+    background-color: var(--color-accent);
+    color: var(--color-on-accent);
+  }
+
+  .form__pill input:checked + .form__pill-face :global(.form__pill-check) {
+    display: block;
+  }
+
+  .form__pill input:focus-visible + .form__pill-face {
+    outline: var(--focus-ring);
+    outline-offset: var(--focus-ring-offset);
+  }
+
+  /* Attachments: a dashed drop zone under the details field */
+  .form__attach {
+    display: grid;
+    gap: var(--space-2xs);
+    margin-top: var(--space-3xs);
+  }
+
+  .form__drop {
+    display: flex;
+    align-items: center;
+    gap: var(--space-s);
+    padding: var(--space-s);
+    border: var(--border-dashed);
+    border-radius: var(--field-radius);
+    background-color: var(--color-surface);
+    cursor: pointer;
+    transition: border-color var(--duration-base) var(--ease-standard);
+  }
+
+  /* Hover and drag only recolour the dashed edge */
+  .form__drop:hover,
+  .form__drop.is-dragging {
+    border-color: var(--color-accent);
+  }
+
+  .form__drop:focus-within {
+    outline: var(--focus-ring);
+    outline-offset: var(--focus-ring-offset);
+  }
+
+  .form__drop-icon {
+    display: grid;
+    flex-shrink: 0;
+    place-items: center;
+    width: var(--icon-tile-size);
+    height: var(--icon-tile-size);
+    border-radius: var(--radius-sm);
+    background-color: var(--color-bg-subtle);
+    color: var(--color-text-strong);
+  }
+
+  .form__drop-text {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: var(--space-3xs);
+    min-width: 0;
+  }
+
+  .form__drop-title {
+    font-size: var(--font-size-small);
+    font-weight: var(--font-weight-medium);
+    color: var(--color-text-strong);
+  }
+
+  .form__drop-hint {
+    font-size: var(--font-size-eyebrow);
+    line-height: var(--line-height-snug);
+    color: var(--color-text-muted);
+  }
+
+  .form__files {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2xs);
+  }
+
+  .form__files :global(.form__file) {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2xs);
+    padding: var(--space-3xs) var(--space-3xs) var(--space-3xs) var(--space-xs);
+    border-radius: var(--radius-pill);
+    background-color: var(--color-bg-subtle);
+    font-size: var(--font-size-small);
+  }
+
+  .form__files :global(.form__file-name) {
+    max-width: var(--file-name-max);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    color: var(--color-text-strong);
+  }
+
+  .form__files :global(.form__file-size) {
+    font-size: var(--font-size-eyebrow);
+    color: var(--color-text-muted);
+  }
+
+  .form__files :global(.form__file-remove) {
+    display: grid;
+    place-items: center;
+    width: var(--space-l);
+    height: var(--space-l);
+    border-radius: var(--radius-pill);
+    color: var(--color-text-muted);
+    transition:
+      background-color var(--duration-fast) var(--ease-standard),
+      color var(--duration-fast) var(--ease-standard);
+  }
+
+  .form__files :global(.form__file-remove:hover) {
+    background-color: var(--color-text-strong);
+    color: var(--color-text-inverse);
+  }
+
+  .form__files :global(.form__file-remove svg) {
+    width: var(--space-s);
+    height: var(--space-s);
+  }
+
+  .form__attach-message:empty {
+    display: none;
+  }
+
+  .form__attach-message {
+    font-size: var(--font-size-small);
+    color: var(--color-accent-hover);
+  }
+
+  /* Submit row: the button, with the consent note beside it */
+  .form__actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-s) var(--space-m);
+    margin-top: var(--space-2xs);
+  }
+
+  .form__consent {
+    max-width: var(--consent-max);
+    font-size: var(--font-size-eyebrow);
+    line-height: var(--line-height-body);
+    color: var(--color-text-muted);
+  }
+
+  .form__consent a {
+    font-weight: var(--font-weight-medium);
+    color: var(--color-text-strong);
+    text-decoration: underline;
+    text-decoration-color: var(--color-accent);
+    text-underline-offset: var(--space-3xs);
+    transition: color var(--duration-fast) var(--ease-standard);
+  }
+
+  .form__consent a:hover {
+    color: var(--color-accent);
+  }
+
+  .form__status:empty {
+    display: none;
+  }
+
+  .form__status {
+    font-size: var(--paragraph-size-sm);
+    color: var(--color-accent);
+  }
+
+  @media (max-width: 767px) {
+    .form {
+      grid-template-columns: 1fr;
+    }
+
+    /* Budget stays on one row: too wide for a phone, so it swipes sideways
+       (the focus ring needs the small inner padding to show) */
+    .form__pills--one-line {
+      margin-inline: calc(var(--focus-ring-offset) * -2);
+      padding: calc(var(--focus-ring-offset) * 2);
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+
+    .form__pills--one-line::-webkit-scrollbar {
+      display: none;
+    }
+
+    .form__pills--one-line .form__pill {
+      flex-shrink: 0;
+    }
+  }
+</style>

@@ -169,7 +169,7 @@ const seen = Math.min(visible, count);
     color: var(--carousel-count);
   }
 
-  /* Ink on light sections, paper on dark ones (the secondary button) */
+  /* Ink on light sections, paper on dark ones (the surface's contrast colour) */
   .carousel-controls__arrow {
     display: grid;
     flex-shrink: 0;
@@ -177,8 +177,8 @@ const seen = Math.min(visible, count);
     width: var(--icon-button-size);
     height: var(--icon-button-size);
     border-radius: var(--radius-pill);
-    background-color: var(--button-secondary-bg);
-    color: var(--button-secondary-text);
+    background-color: var(--color-contrast);
+    color: var(--color-on-contrast);
     transition:
       background-color var(--duration-base) var(--ease-standard),
       color var(--duration-base) var(--ease-standard);

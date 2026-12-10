@@ -1,0 +1,516 @@
+---
+/**
+ * The markets globe: the world bent into a dome, as if rising over the
+ * horizon, with arcs from the studio to the cities we work with.
+ *
+ *  - land is a soft accent tint (--color-accent-subtle) that fades out
+ *    toward the bottom, on a white section
+ *  - Dhaka, the studio, is a larger accent node with a slow pulse and its
+ *    name beside it; each region (America, Europe, Middle East) has an
+ *    outline Tag over its cities
+ *  - when the globe first scrolls into view the arcs draw out from Dhaka,
+ *    nearest city first, each city's node popping in as its arc lands and
+ *    each region's Tag with its first city. That happens once.
+ *  - after that, while it is on screen, a glint of light runs out along a
+ *    random arc now and then and its city glows as it arrives
+ *  - a row of live clocks sits at the bottom of the map, where the section's
+ *    content ends, over a hairline that fades out at both ends: each the local time with an
+ *    outline sun (6 am to 6 pm) or moon beside it, the place under it, left
+ *    aligned; the studio's in accent. On phones it moves under the map, two
+ *    by two. The script fills the times, so without JavaScript it stays
+ *    hidden.
+ *  - the caller can lower the map with --globe-drop (it runs on into the
+ *    space below the figure, and the figure gets that much shorter); the
+ *    clocks stay at the figure's foot
+ *
+ * The map is drawn when the site builds (src/lib/globe.ts), so the page gets
+ * a plain SVG; nodes and labels are HTML laid over it, so they keep their
+ * size at every width. The caller runs it the full width of the screen
+ * (outside any container). The view spans America to Australia, so Dhaka
+ * sits a little right of centre. On phones the region Tags move to a row
+ * under it.
+ * Without JavaScript or with reduced motion everything shows at once and
+ * stays still. Behaviour: scripts/markets-globe.ts.
+ */
+import Icon from './Icon.astro';
+import Tag from './Tag.astro';
+import { drawGlobe } from '../../lib/globe';
+import type { MarketsContent } from '../../data/contact';
+
+interface Props {
+  content: MarketsContent;
+}
+
+const { content } = Astro.props;
+const globe = drawGlobe(content);
+const place = (x: number, y: number) => `--x: ${x}%; --y: ${y}%;`;
+---
+
+<figure class="globe" data-globe>
+  <div class="globe__stage" style={`--globe-ratio: ${globe.ratio};`}>
+    <svg class="globe__map" viewBox={globe.viewBox} aria-hidden="true">
+      <defs>
+        <linearGradient
+          id="globe-land-fade"
+          gradientUnits="userSpaceOnUse"
+          x1="0"
+          y1={globe.fadeTop}
+          x2="0"
+          y2={globe.fadeBottom}
+        >
+          <stop class="globe__stop" offset="0"></stop>
+          <stop class="globe__stop" offset="0.6"></stop>
+          <stop class="globe__stop globe__stop--clear" offset="1"></stop>
+        </linearGradient>
+      </defs>
+      <path class="globe__land" d={globe.land}></path>
+      {globe.cities.map((city) => (
+        <path
+          class="globe__arc"
+          d={city.arc}
+          pathLength="1"
+          style={`--globe-order: ${city.order};`}
+          data-globe-arc
+        />
+      ))}
+      {globe.cities.map((city) => (
+        <path class="globe__glint" d={city.arc} pathLength="1" data-globe-glint />
+      ))}
+    </svg>
+
+    <div class="globe__marks" aria-hidden="true">
+      {globe.cities.map((city) => (
+        <span
+          class="globe__node"
+          style={`${place(city.x, city.y)} --globe-order: ${city.order};`}
+          title={city.name}
+          data-globe-node
+        />
+      ))}
+      {globe.regions.map((region) => (
+        <span class="globe__region" style={`${place(region.x, region.y)} --globe-order: ${region.order};`}>
+          <Tag>{region.name}</Tag>
+        </span>
+      ))}
+      <span class="globe__home" style={place(globe.home.x, globe.home.y)}>
+        <span class="globe__home-dot"></span>
+        <span class="globe__home-label">
+          <strong>{content.home.name}</strong>
+          {content.home.note}
+        </span>
+      </span>
+    </div>
+  </div>
+  <ul class="globe__clocks" role="list" aria-label={content.clocks.label} data-globe-clocks hidden>
+    {content.clocks.places.map((place) => (
+      <li class:list={['globe__clock', { 'globe__clock--home': place.home }]} data-phase="day">
+        <span class="globe__clock-now">
+          <time class="globe__clock-time" data-globe-clock={place.zone}></time>
+          <span class="globe__clock-sun">
+            <Icon name="sun" size={16} />
+          </span>
+          <span class="globe__clock-moon">
+            <Icon name="moon" size={16} />
+          </span>
+        </span>
+        <span class="globe__clock-name">{place.name}</span>
+      </li>
+    ))}
+  </ul>
+  <!-- Phones: the region Tags move off the map to a row under it -->
+  <ul class="globe__legend" role="list" aria-hidden="true">
+    {globe.regions.map((region) => (
+      <li>
+        <Tag>{region.name}</Tag>
+      </li>
+    ))}
+  </ul>
+  <figcaption class="visually-hidden">{content.mapLabel}</figcaption>
+</figure>
+
+<script>
+  import { initMarketsGlobe } from '../../scripts/markets-globe';
+  initMarketsGlobe();
+</script>
+
+<style>
+  .globe {
+    /* Region Tags on the map, or (phones) in a row under it */
+    --globe-region-display: block;
+    --globe-legend-display: none;
+    /* Land: the tint down to the middle, fading clear at the bottom */
+    --globe-land: color-mix(in srgb, var(--color-accent-subtle) 60%, var(--color-accent-muted));
+    /* Arcs at rest, and the glint that runs along them */
+    --globe-arc: var(--color-accent);
+    --globe-arc-opacity: 0.5;
+    /* Line widths are in the drawing's units (1200 across), so they scale
+       with it: about a pixel wide at each breakpoint */
+    --globe-arc-width: 0.75;
+    --globe-glint-width: 1.2;
+    --globe-glint: var(--color-accent);
+    /* The glint: a short, soft light, as a share of its arc, at this peak */
+    --globe-glint-length: 0.08;
+    --globe-glint-opacity: 0.7;
+    /* Nodes: the cities, and the studio */
+    --globe-node-size: 0.625rem;
+    --globe-node-ring: calc(var(--border-width) * 2);
+    --globe-home-size: 1rem;
+    /* A glow or the studio's pulse: how strong it starts, how far it spreads */
+    --globe-glow-opacity: 0.3;
+    --globe-glow-scale: 2.4;
+    /* Draw-in: each arc starts this long after the one before */
+    --globe-stagger: var(--duration-fast);
+    --globe-draw: var(--duration-slower);
+    /* The glint drifts out slowly; its city glows softly as it lands */
+    --globe-glint-time: calc(var(--duration-ambient) * 1.25);
+    --globe-glow-time: var(--duration-ambient);
+    /* Before the draw-in (set below until data-drawn) */
+    --globe-arc-offset: 0;
+    --globe-mark-scale: 1;
+    --globe-mark-opacity: 1;
+
+    /* The clocks: over the map's faded bottom, or under the map on phones;
+       one row, or two by two */
+    --globe-clocks-position: absolute;
+    /* 0 puts the row's line on the figure's bottom edge, where the section's
+       content ends (like the hero's facts) */
+    --globe-clocks-inset: 0px;
+    --globe-clocks-offset: 0;
+    --globe-clocks-columns: 4;
+    --globe-clocks-gap: var(--space-2xl);
+    --globe-clock-time-size: var(--font-size-body);
+    --globe-clock-icon: 1rem;
+    /* The hairline over them, fading out toward both ends */
+    --globe-clocks-rule: linear-gradient(
+      90deg,
+      transparent,
+      var(--color-border-strong) 20%,
+      var(--color-border-strong) 80%,
+      transparent
+    );
+    /* How far the caller lowers the map */
+    --globe-drop-by: var(--globe-drop, 0px);
+
+    position: relative;
+    margin: 0 0 calc(var(--globe-drop-by) * -1);
+    overflow: clip;
+  }
+
+  /* Hidden until the script draws it in; shown outright without JS */
+  :global(html.js) .globe:not([data-drawn]) {
+    --globe-arc-offset: 1;
+    --globe-mark-scale: 0;
+    --globe-mark-opacity: 0;
+  }
+
+  .globe__stage {
+    position: relative;
+    aspect-ratio: var(--globe-ratio);
+  }
+
+  .globe__map {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+  }
+
+  .globe__stop {
+    stop-color: var(--globe-land);
+  }
+
+  .globe__stop--clear {
+    stop-opacity: 0;
+  }
+
+  .globe__land {
+    fill: url(#globe-land-fade);
+  }
+
+  .globe__arc,
+  .globe__glint {
+    fill: none;
+    stroke-linecap: round;
+  }
+
+  .globe__arc {
+    /* The delay before this arc starts drawing */
+    --globe-wait: calc(var(--globe-order) * var(--globe-stagger));
+
+    stroke: var(--globe-arc);
+    stroke-width: var(--globe-arc-width);
+    stroke-dasharray: 1;
+    stroke-dashoffset: var(--globe-arc-offset);
+    opacity: var(--globe-arc-opacity);
+    transition: stroke-dashoffset var(--globe-draw) var(--ease-in-out) var(--globe-wait);
+  }
+
+  .globe__glint {
+    stroke: var(--globe-glint);
+    stroke-width: var(--globe-glint-width);
+    /* One short dash, parked before the start of the arc */
+    stroke-dasharray: var(--globe-glint-length) 2;
+    stroke-dashoffset: var(--globe-glint-length);
+    opacity: 0;
+  }
+
+  .globe__glint[data-run] {
+    animation: globe-glint var(--globe-glint-time) var(--ease-in-out);
+  }
+
+  @keyframes globe-glint {
+    from {
+      stroke-dashoffset: var(--globe-glint-length);
+      opacity: 0;
+    }
+
+    20%,
+    80% {
+      opacity: var(--globe-glint-opacity);
+    }
+
+    to {
+      stroke-dashoffset: -1;
+      opacity: 0;
+    }
+  }
+
+  .globe__marks > * {
+    position: absolute;
+    left: var(--x);
+    top: var(--y);
+  }
+
+  /* Cities: a ringed accent dot that pops in as its arc lands */
+  .globe__node {
+    --globe-wait: calc(var(--globe-order) * var(--globe-stagger) + var(--globe-draw));
+
+    width: var(--globe-node-size);
+    aspect-ratio: 1;
+    border: var(--globe-node-ring) solid var(--color-surface);
+    border-radius: var(--radius-pill);
+    background-color: var(--globe-arc);
+    translate: -50% -50%;
+    scale: var(--globe-mark-scale);
+    transition: scale var(--duration-slow) var(--ease-spring) var(--globe-wait);
+  }
+
+  /* The glow: a halo that swells and fades when a glint arrives */
+  .globe__node::after,
+  .globe__home-dot::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: var(--radius-pill);
+    background-color: var(--globe-arc);
+    opacity: 0;
+  }
+
+  .globe__node[data-glow]::after {
+    animation: globe-glow var(--globe-glow-time) var(--ease-out);
+  }
+
+  @keyframes globe-glow {
+    from {
+      opacity: var(--globe-glow-opacity);
+      scale: 1;
+    }
+
+    to {
+      opacity: 0;
+      scale: var(--globe-glow-scale);
+    }
+  }
+
+  /* Each region's Tag sits just above its cities */
+  .globe__region {
+    --globe-wait: calc(var(--globe-order) * var(--globe-stagger) + var(--globe-draw));
+
+    display: var(--globe-region-display);
+    translate: -50% calc(-100% - var(--space-s));
+    opacity: var(--globe-mark-opacity);
+    transition: opacity var(--duration-slow) var(--ease-out) var(--globe-wait);
+  }
+
+  /* The studio: a larger dot with a slow pulse, its name beside it */
+  .globe__home {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2xs);
+    translate: calc(var(--globe-home-size) / -2) -50%;
+  }
+
+  .globe__home-dot {
+    position: relative;
+    flex: none;
+    width: var(--globe-home-size);
+    aspect-ratio: 1;
+    border: var(--globe-node-ring) solid var(--color-surface);
+    border-radius: var(--radius-pill);
+    background-color: var(--globe-arc);
+    box-shadow: var(--shadow-focus-halo);
+  }
+
+  .globe__home-dot::after {
+    animation: globe-glow var(--duration-ambient) var(--ease-out) infinite;
+  }
+
+  .globe__home-label {
+    display: grid;
+    font-size: var(--font-size-eyebrow);
+    line-height: var(--line-height-snug);
+    color: var(--color-text-muted);
+    white-space: nowrap;
+  }
+
+  .globe__home-label strong {
+    font-size: var(--font-size-small);
+    font-weight: var(--font-weight-medium);
+    color: var(--color-text-strong);
+  }
+
+  /* Centred under the map like the heading; each clock left aligned */
+  .globe__clocks {
+    position: var(--globe-clocks-position);
+    inset-inline: 0;
+    bottom: calc(var(--globe-clocks-inset) + var(--globe-drop-by));
+    display: grid;
+    grid-template-columns: repeat(var(--globe-clocks-columns), auto);
+    gap: var(--space-m) var(--globe-clocks-gap);
+    width: fit-content;
+    margin: var(--globe-clocks-offset) auto 0;
+    padding: 0 var(--space-xl) var(--space-m);
+  }
+
+  /* The hairline under the row */
+  .globe__clocks::after {
+    content: '';
+    position: absolute;
+    inset: auto 0 0;
+    height: var(--border-width);
+    background-image: var(--globe-clocks-rule);
+  }
+
+  .globe__clocks[hidden] {
+    display: none;
+  }
+
+  /* Each clock: its time and the sun or moon, the place in small caps under */
+  .globe__clock {
+    --globe-clock-ink: var(--color-text-strong);
+    --globe-clock-sky: var(--color-text-muted);
+    --globe-clock-sun: inline-flex;
+    --globe-clock-moon: none;
+
+    display: grid;
+    justify-items: start;
+    gap: var(--space-3xs);
+  }
+
+  .globe__clock[data-phase='night'] {
+    --globe-clock-sun: none;
+    --globe-clock-moon: inline-flex;
+  }
+
+  .globe__clock-now {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2xs);
+  }
+
+  .globe__clock-sun,
+  .globe__clock-moon {
+    color: var(--globe-clock-sky);
+  }
+
+  .globe__clock-now :global(.icon) {
+    width: var(--globe-clock-icon);
+    height: var(--globe-clock-icon);
+  }
+
+  .globe__clock-sun {
+    display: var(--globe-clock-sun);
+  }
+
+  .globe__clock-moon {
+    display: var(--globe-clock-moon);
+  }
+
+  .globe__clock-name {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2xs);
+    font-size: var(--font-size-eyebrow);
+    letter-spacing: var(--letter-spacing-eyebrow);
+    text-transform: uppercase;
+    color: var(--color-text-muted);
+  }
+
+  .globe__clock-time {
+    font-size: var(--globe-clock-time-size);
+    font-weight: var(--font-weight-medium);
+    line-height: var(--line-height-tight);
+    font-variant-numeric: tabular-nums;
+    color: var(--globe-clock-ink);
+    white-space: nowrap;
+  }
+
+  /* The studio's clock: an accent dot by its name, its time and sun or moon
+     in accent */
+  .globe__clock--home {
+    --globe-clock-ink: var(--color-accent);
+    --globe-clock-sky: var(--color-accent);
+  }
+
+  .globe__clock--home .globe__clock-name::before {
+    content: '';
+    width: var(--globe-node-size);
+    aspect-ratio: 1;
+    border-radius: var(--radius-pill);
+    background-color: var(--globe-arc);
+  }
+
+  .globe__legend {
+    display: var(--globe-legend-display);
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: var(--space-2xs);
+    margin-top: var(--space-m);
+    padding-inline: var(--container-gutter);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .globe__arc,
+    .globe__node,
+    .globe__region {
+      transition: none;
+    }
+
+    .globe__home-dot::after {
+      animation: none;
+    }
+  }
+
+  @media (max-width: 1024px) {
+    .globe {
+      --globe-arc-width: 1.2;
+      --globe-glint-width: 1.8;
+    }
+  }
+
+  @media (max-width: 767px) {
+    .globe {
+      --globe-arc-width: 2.4;
+      --globe-glint-width: 3.6;
+      --globe-region-display: none;
+      --globe-legend-display: flex;
+      --globe-clocks-position: relative;
+      --globe-clocks-offset: var(--space-m);
+      --globe-clocks-columns: 2;
+      --globe-clocks-gap: var(--space-l);
+      --globe-clock-time-size: var(--font-size-small);
+      --globe-clock-icon: 0.75rem;
+    }
+  }
+</style>

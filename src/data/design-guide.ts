@@ -47,8 +47,8 @@ export const paletteGroups: TokenGroup[] = [
     title: 'Neutrals',
     tokens: [
       { name: '--palette-black', label: 'black' },
+      { name: '--palette-ink-950', label: 'ink-950' },
       { name: '--palette-ink-900', label: 'ink-900' },
-      { name: '--palette-ink-700', label: 'ink-700' },
       { name: '--palette-ink-500', label: 'ink-500' },
       { name: '--palette-mist-200', label: 'mist-200' },
       { name: '--palette-mist-100', label: 'mist-100' },
@@ -73,7 +73,7 @@ export const paletteGroups: TokenGroup[] = [
   {
     title: 'Black alpha',
     note: 'Borders, muted text and shadows on light surfaces. Shown on a checkerboard.',
-    tokens: scale('--palette-black', ['a03', 'a07', 'a10', 'a20', 'a45', 'a60']),
+    tokens: scale('--palette-black', ['a07', 'a10', 'a20', 'a45', 'a60']),
     backdrop: 'light',
   },
   {
@@ -118,7 +118,13 @@ export const semanticGroups: TokenGroup[] = [
   },
   {
     title: 'Hero',
-    tokens: [{ name: '--color-hero-text' }],
+    note: 'data-hero-tone="night" (inner pages) swaps the three flow colours for deep blue to accent, and --gradient-hero for a near-black ground.',
+    tokens: [
+      { name: '--color-hero-text' },
+      { name: '--color-hero-flow-slow' },
+      { name: '--color-hero-flow-mid' },
+      { name: '--color-hero-flow-fast' },
+    ],
   },
   {
     title: 'Text & lines',
@@ -168,7 +174,10 @@ export const semanticGroups: TokenGroup[] = [
 ];
 
 export const gradients = [
-  { name: '--gradient-hero', use: 'Hero background (HeroBackdrop)' },
+  {
+    name: '--gradient-hero',
+    use: 'Hero background (HeroBackdrop): blue on the homepage, near-black with a blue glow under data-hero-tone="night"',
+  },
   { name: '--gradient-icon-tile', use: 'Service and menu icon tiles' },
   { name: '--gradient-menu-aside', use: 'Mega menu side panel' },
   { name: '--gradient-avatar', use: 'Testimonial initials' },
@@ -268,14 +277,13 @@ export const typeDetails: TokenGroup[] = [
   },
 ];
 
-export const spacing = ['3xs', '2xs', 'xs', 's', 'm', 'l', 'xl', '2xl', '3xl', '4xl'].map((step) => ({
+export const spacing = ['3xs', '2xs', 'xs', 's', 'm', 'l', 'xl', '2xl', '3xl'].map((step) => ({
   name: `--space-${step}`,
   label: step,
 }));
 
 export const rhythm = [
   { name: '--section-space', use: 'Vertical padding of a page section (60 → 120px)' },
-  { name: '--section-space-sm', use: 'Compact section padding (40 → 80px)' },
   {
     name: '--section-notch-pad-top',
     use: 'Top padding of a top-notched section, notch included (184px; 132px on mobile)',
@@ -323,7 +331,7 @@ export const borders = [
   { name: '--focus-ring-offset', use: 'Gap between an element and its focus ring' },
 ];
 
-export const shadows = ['xs', 'sm', 'md', 'lg', 'card', 'ledge', 'focus-halo'].map((step) => ({
+export const shadows = ['sm', 'md', 'lg', 'card', 'focus-halo'].map((step) => ({
   name: `--shadow-${step}`,
   label: step,
 }));
@@ -378,23 +386,28 @@ export const sectionTones = [
   {
     tone: 'inverse',
     token: '--color-bg-inverse',
-    use: 'Black sections with white text (Client results, Industries, service steps); buttons switch to the dark surface',
+    use: 'Black sections with white text (Client results, Industries, service steps); the outline and contrast colour switch to the dark surface',
   },
 ];
 
-export const buttonSurfaceTokens = [
-  { name: '--button-primary-bg', use: 'Primary fill: accent on light and dark, white on the brand hero' },
-  { name: '--button-primary-text', use: 'Primary label' },
-  { name: '--button-primary-hover-from', use: 'Start of the primary hover gradient' },
-  { name: '--button-primary-hover-to', use: 'End of the primary hover gradient' },
-  { name: '--button-snow-bg', use: 'Brand hero primary at rest: pure white' },
-  { name: '--button-night-hover-from', use: 'Brand hero primary hover: black at the bottom…' },
-  { name: '--button-night-hover-to', use: '…rising into navy at the top, with white text' },
-  { name: '--button-secondary-bg', use: 'Secondary fill: black on light, paper on dark and brand' },
-  { name: '--button-secondary-text', use: 'Secondary label' },
-  { name: '--button-outline-text', use: 'Outline label and arrow' },
-  { name: '--button-outline-edge', use: 'Outline hairline' },
-  { name: '--button-outline-wash', use: 'Outline hover wash' },
+export const buttonColourTokens = [
+  { name: '--button-blue-bg', use: 'Blue fill (wears the white look on the brand surface)' },
+  { name: '--button-blue-text', use: 'Blue label and arrow, at rest and on hover' },
+  { name: '--button-blue-hover-from', use: 'Bottom of the blue hover: accent deepened with navy' },
+  { name: '--button-blue-hover-to', use: 'Top of the blue hover: accent' },
+  { name: '--button-blue-hover-edge', use: 'Hairline round the blue hover' },
+  { name: '--button-white-bg', use: 'White fill, for dark grounds only' },
+  { name: '--button-white-text', use: 'White label and arrow (no hover colour)' },
+  { name: '--button-outline-wash', use: 'Outline hover wash: the contrast colour, faint' },
+];
+
+/* Swapped by data-surface: ink on light, paper on dark and brand */
+export const contrastTokens = [
+  {
+    name: '--color-contrast',
+    use: 'Strongest colour on the surface: outline buttons, carousel arrows, avatars',
+  },
+  { name: '--color-on-contrast', use: 'Text and icons on the contrast colour' },
 ];
 
 export const componentTokens = [
@@ -402,8 +415,6 @@ export const componentTokens = [
   { name: '--button-sm-height', use: 'Small button height (header, tight spots)' },
   { name: '--icon-button-size', use: 'Round utility buttons (carousel arrows)' },
   { name: '--icon-tile-size', use: 'Square icon tiles in menus' },
-  { name: '--icon-feature-size', use: 'Large feature icons' },
-  { name: '--input-height', use: 'Form fields' },
   { name: '--card-pad', use: 'Inner padding of cards' },
   { name: '--texture-noise-size', use: 'Tile size of the film-grain texture' },
 ];

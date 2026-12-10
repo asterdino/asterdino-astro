@@ -5,26 +5,34 @@
  * screen's height.
  *  - the water level is how far down the page the visitor is: empty at the
  *    top, brim-full at the foot
- *  - scrolling rocks it like a glass moved gently: one soft curve that tips
- *    and sways back level in a few easy swings
- *  - two waves: a pale one behind (--color-accent-muted) and the accent in
- *    front; the arrow turns white where the front wave covers it
- * The waves are clip-path shapes drawn by scripts/back-to-top.ts. With
- * reduced motion the level still follows the page, without the sloshing.
+ *  - the level chases the page on a loose spring, so it overshoots, sloshes
+ *    and splashes against the brim before it settles
+ *  - the water is one gradient (--color-accent-soft at the surface, the
+ *    accent, --color-accent-hover at the bottom) under a faint white crest
+ *    that shows while it moves; the surface always ripples a little, more
+ *    the faster the level moves
+ *  - the arrow turns white once the water is about half way up
+ * The surface is an SVG path drawn by scripts/back-to-top.ts. With reduced
+ * motion the level still follows the page, flat and without the slosh.
  * Rendered once, by BaseLayout.
  */
 import Icon from './Icon.astro';
 ---
 
 <button type="button" class="back-to-top" aria-label="Back to top" data-back-to-top>
-  <span class="back-to-top__water back-to-top__water--back" data-back-to-top-wave="back"></span>
+  <svg class="back-to-top__liquid" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+    <defs>
+      <linearGradient id="back-to-top-water" x1="0" y1="0" x2="0" y2="1">
+        <stop class="back-to-top__stop back-to-top__stop--top" offset="0"></stop>
+        <stop class="back-to-top__stop back-to-top__stop--middle" offset="0.5"></stop>
+        <stop class="back-to-top__stop back-to-top__stop--bottom" offset="1"></stop>
+      </linearGradient>
+    </defs>
+    <path class="back-to-top__water" d="M0 100 L100 100 Z" data-back-to-top-water></path>
+    <path class="back-to-top__crest" d="" data-back-to-top-crest></path>
+  </svg>
   <span class="back-to-top__arrow">
     <Icon name="arrow-up" size={16} />
-  </span>
-  <span class="back-to-top__water back-to-top__water--front" data-back-to-top-wave="front">
-    <span class="back-to-top__arrow back-to-top__arrow--on-water">
-      <Icon name="arrow-up" size={16} />
-    </span>
   </span>
 </button>
 
@@ -41,8 +49,16 @@ import Icon from './Icon.astro';
     /* Hidden: a little lower and smaller */
     --back-to-top-hidden-shift: var(--space-s);
     --back-to-top-hidden-scale: 0.8;
-    /* Hover: the arrows rise */
+    /* Hover: the arrow rises */
     --back-to-top-arrow-lift: calc(var(--space-3xs) * -1);
+    /* The water, top to bottom, and the crest on its surface */
+    --back-to-top-water-top: var(--color-accent-soft);
+    --back-to-top-water-middle: var(--color-accent);
+    --back-to-top-water-bottom: var(--color-accent-hover);
+    --back-to-top-crest: var(--color-on-accent);
+    --back-to-top-crest-width: 1.4;
+    /* The arrow: ink until the water is half way, then white */
+    --back-to-top-arrow-ink: var(--color-text-strong);
 
     position: fixed;
     right: max(var(--back-to-top-inset), env(safe-area-inset-right));
@@ -53,7 +69,7 @@ import Icon from './Icon.astro';
     height: var(--back-to-top-size);
     padding: 0;
     overflow: hidden;
-    color: var(--color-text-strong);
+    color: var(--back-to-top-arrow-ink);
     cursor: pointer;
     background-color: var(--color-surface);
     border: var(--border-thin);
@@ -69,6 +85,7 @@ import Icon from './Icon.astro';
       opacity var(--duration-base) var(--ease-out),
       translate var(--duration-base) var(--ease-out),
       scale var(--duration-base) var(--ease-out),
+      color var(--duration-base) var(--ease-standard),
       box-shadow var(--duration-fast) var(--ease-standard),
       visibility 0s linear var(--duration-base);
   }
@@ -82,8 +99,13 @@ import Icon from './Icon.astro';
       opacity var(--duration-base) var(--ease-out),
       translate var(--duration-slow) var(--ease-spring),
       scale var(--duration-slow) var(--ease-spring),
+      color var(--duration-base) var(--ease-standard),
       box-shadow var(--duration-fast) var(--ease-standard),
       visibility 0s linear 0s;
+  }
+
+  .back-to-top[data-filled] {
+    --back-to-top-arrow-ink: var(--color-on-accent);
   }
 
   .back-to-top:hover {
@@ -95,21 +117,36 @@ import Icon from './Icon.astro';
     outline-offset: var(--focus-ring-offset);
   }
 
-  /* A water layer covers the whole circle; its clip-path is the wave */
-  .back-to-top__water {
+  .back-to-top__liquid {
     position: absolute;
     inset: 0;
-    /* Empty until the script draws the first wave */
-    clip-path: inset(100% 0 0 0);
+    width: 100%;
+    height: 100%;
   }
 
-  .back-to-top__water--back {
-    background-color: var(--color-accent-muted);
+  .back-to-top__stop--top {
+    stop-color: var(--back-to-top-water-top);
   }
 
-  .back-to-top__water--front {
-    color: var(--color-on-accent);
-    background-color: var(--color-accent);
+  .back-to-top__stop--middle {
+    stop-color: var(--back-to-top-water-middle);
+  }
+
+  .back-to-top__stop--bottom {
+    stop-color: var(--back-to-top-water-bottom);
+  }
+
+  .back-to-top__water {
+    fill: url(#back-to-top-water);
+  }
+
+  /* The script sets its opacity: it shows only while the water moves */
+  .back-to-top__crest {
+    fill: none;
+    stroke: var(--back-to-top-crest);
+    stroke-width: var(--back-to-top-crest-width);
+    stroke-linecap: round;
+    opacity: 0;
   }
 
   .back-to-top__arrow {

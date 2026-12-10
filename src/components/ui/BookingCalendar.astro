@@ -1,0 +1,422 @@
+---
+/**
+ * A booking calendar drawn in the site's own design, with the free times
+ * from cal.com (scripts/booking-calendar.ts).
+ *
+ * Left: the month, with arrows, and a grid of round days; days with free
+ * times are filled, the rest greyed out, today marked with a dot and the
+ * chosen day in accent blue. Right: the chosen day, "times in your time
+ * zone", and its free times as pills in a scrolling box. Picking a time opens
+ * the confirm step underneath: the time in words, name, email and an
+ * optional note. "Confirm booking" hands everything to cal.com, which opens
+ * with it all filled in, so one click there books it.
+ *
+ * No cal.com widget loads: the script asks cal.com's public slots service
+ * for the month's free times. If that fails, a link to the booking page
+ * takes their place. Below 1180px (where the panel narrows beside the form)
+ * and on phones the times drop under the month; on tablets, where the panel
+ * runs full width, they sit beside it again.
+ *
+ * Content: `contactPage.booking` in src/data/contact.ts; the account and
+ * event: site.contact.
+ */
+import Button from './Button.astro';
+import Icon from './Icon.astro';
+import Field from './Field.astro';
+import { contactPage } from '../../data/contact';
+import { site } from '../../data/site';
+
+const text = contactPage.booking;
+const { calUser, calEvent, calMinutes, calHref } = site.contact;
+---
+
+<div
+  class="booking"
+  data-booking
+  data-cal-user={calUser}
+  data-cal-event={calEvent}
+  data-minutes={calMinutes}
+  data-href={calHref}
+  data-msg-zone={text.zone}
+  data-msg-loading={text.loading}
+  data-msg-no-times={text.noTimes}
+  data-msg-day-closed={text.dayClosed}
+  data-msg-failed={text.failed}
+  data-msg-failed-link={text.failedLink}
+  data-msg-going={text.confirm.going}
+  aria-busy="true"
+>
+  <div class="booking__body">
+    <div class="booking__month">
+      <div class="booking__top">
+        <p class="booking__month-name" aria-live="polite" data-booking-month></p>
+        <div class="booking__arrows">
+          <button class="booking__arrow" type="button" aria-label={text.previous} data-booking-prev disabled>
+            <Icon name="arrow-left" size={16} strokeWidth={1.75} />
+          </button>
+          <button class="booking__arrow" type="button" aria-label={text.next} data-booking-next disabled>
+            <Icon name="arrow-right" size={16} strokeWidth={1.75} />
+          </button>
+        </div>
+      </div>
+      <div class="booking__week" aria-hidden="true">
+        {text.weekdays.map((day) => (
+          <span>{day}</span>
+        ))}
+      </div>
+      <div class="booking__days" data-booking-days></div>
+    </div>
+
+    <div class="booking__times">
+      <p class="booking__day" aria-live="polite" data-booking-day>
+        {text.loading}
+      </p>
+      <p class="booking__zone" data-booking-zone></p>
+      <div class="booking__slots" data-booking-slots></div>
+    </div>
+  </div>
+
+  <div class="booking__confirm" data-booking-confirm hidden>
+    <p class="booking__when" data-booking-when></p>
+    <form class="booking__form" data-booking-form novalidate>
+      <Field
+        label={text.confirm.name}
+        name="name"
+        type="text"
+        autocomplete="name"
+        placeholder={text.confirm.name}
+        required
+      />
+      <Field
+        label={text.confirm.email}
+        name="email"
+        type="email"
+        autocomplete="email"
+        placeholder={text.confirm.email}
+        required
+      />
+      <Field
+        label={text.confirm.notes}
+        name="notes"
+        type="text"
+        placeholder={text.confirm.notes}
+        class="booking__wide"
+      />
+      <div class="booking__foot">
+        <p class="booking__note">{text.confirm.note}</p>
+        <Button type="submit">{text.confirm.submit}</Button>
+      </div>
+      <p class="booking__status" role="status" data-booking-status></p>
+    </form>
+  </div>
+</div>
+
+<script>
+  import { initBookingCalendar } from '../../scripts/booking-calendar';
+  initBookingCalendar();
+</script>
+
+<style>
+  .booking {
+    /* Height of the box the times scroll in, and the gap between days */
+    --booking-slots-height: 21rem;
+    /* The times still scroll, but only phones show the scrollbar */
+    --booking-slots-scrollbar: none;
+    --booking-day-gap: var(--space-3xs);
+    /* The month beside its times, or over them */
+    --booking-columns: minmax(0, 4fr) minmax(0, 3fr);
+    --booking-slot-columns: repeat(2, minmax(0, 1fr));
+    --booking-form-columns: repeat(2, minmax(0, 1fr));
+    /* Greyed-out arrows, and the month while its times load */
+    --booking-faded: 0.4;
+    /* The confirm step shows once a time is picked (data-step="confirm") */
+    --booking-confirm-display: none;
+
+    display: grid;
+    gap: var(--space-xl);
+  }
+
+  .booking[data-step='confirm'] {
+    --booking-confirm-display: grid;
+  }
+
+  .booking__body {
+    display: grid;
+    grid-template-columns: var(--booking-columns);
+    align-items: start;
+    gap: var(--space-xl);
+  }
+
+  /* Month ------------------------------------------------------------------ */
+  .booking__top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-s);
+    margin-bottom: var(--space-m);
+  }
+
+  .booking__month-name {
+    font-size: var(--paragraph-size-lg);
+    font-weight: var(--font-weight-medium);
+    color: var(--color-text-strong);
+  }
+
+  .booking__arrows {
+    display: flex;
+    gap: var(--space-2xs);
+  }
+
+  .booking__arrow {
+    --booking-arrow-edge: var(--color-border-strong);
+
+    display: grid;
+    place-items: center;
+    width: var(--button-sm-height);
+    aspect-ratio: 1;
+    border: var(--border-width) solid var(--booking-arrow-edge);
+    border-radius: var(--radius-pill);
+    color: var(--color-text-strong);
+    transition:
+      border-color var(--duration-base) var(--ease-standard),
+      opacity var(--duration-base) var(--ease-standard);
+  }
+
+  .booking__arrow:hover:not(:disabled) {
+    --booking-arrow-edge: var(--color-text-strong);
+  }
+
+  .booking__arrow:disabled {
+    opacity: var(--booking-faded);
+    cursor: default;
+  }
+
+  .booking__week,
+  .booking__days {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    gap: var(--booking-day-gap);
+  }
+
+  .booking__week {
+    margin-bottom: var(--space-2xs);
+    font-family: var(--font-mono);
+    font-size: var(--font-size-eyebrow);
+    letter-spacing: var(--letter-spacing-eyebrow);
+    text-align: center;
+    text-transform: uppercase;
+    color: var(--color-text-muted);
+  }
+
+  .booking__days {
+    transition: opacity var(--duration-base) var(--ease-standard);
+  }
+
+  .booking[aria-busy='true'] .booking__days {
+    opacity: var(--booking-faded);
+  }
+
+  /* Days are drawn by the script, so their rules are global within here */
+  .booking__days :global(.booking__date) {
+    --date-bg: transparent;
+    --date-ink: var(--color-text-placeholder);
+    --date-edge: transparent;
+    --date-dot: transparent;
+
+    position: relative;
+    display: grid;
+    place-items: center;
+    aspect-ratio: 1;
+    border: var(--border-width) solid var(--date-edge);
+    border-radius: var(--radius-pill);
+    background-color: var(--date-bg);
+    font-size: var(--font-size-small);
+    font-weight: var(--font-weight-medium);
+    color: var(--date-ink);
+    transition:
+      background-color var(--duration-base) var(--ease-standard),
+      border-color var(--duration-base) var(--ease-standard),
+      color var(--duration-base) var(--ease-standard);
+  }
+
+  .booking__days :global(.booking__date::after) {
+    content: '';
+    position: absolute;
+    bottom: 18%;
+    width: var(--space-3xs);
+    aspect-ratio: 1;
+    border-radius: var(--radius-pill);
+    background-color: var(--date-dot);
+  }
+
+  .booking__days :global(.booking__date.is-open) {
+    --date-bg: var(--color-bg-subtle);
+    --date-ink: var(--color-text-strong);
+
+    cursor: pointer;
+  }
+
+  .booking__days :global(.booking__date.is-open:hover) {
+    --date-edge: var(--color-accent);
+  }
+
+  .booking__days :global(.booking__date.is-today) {
+    --date-dot: var(--color-accent);
+  }
+
+  .booking__days :global(.booking__date[aria-pressed='true']) {
+    --date-bg: var(--color-accent);
+    --date-edge: var(--color-accent);
+    --date-ink: var(--color-on-accent);
+    --date-dot: var(--color-on-accent);
+  }
+
+  .booking__days :global(.booking__date:disabled) {
+    cursor: default;
+  }
+
+  /* Times ------------------------------------------------------------------ */
+  .booking__day {
+    font-size: var(--paragraph-size-lg);
+    font-weight: var(--font-weight-medium);
+    line-height: var(--line-height-snug);
+    color: var(--color-text-strong);
+  }
+
+  .booking__day :global(a) {
+    color: var(--color-accent);
+    text-decoration: underline;
+    text-underline-offset: var(--space-3xs);
+  }
+
+  .booking__zone {
+    margin-top: var(--space-3xs);
+    margin-bottom: var(--space-m);
+    font-size: var(--paragraph-size-sm);
+    color: var(--color-text-muted);
+  }
+
+  .booking__slots {
+    display: grid;
+    grid-template-columns: var(--booking-slot-columns);
+    align-content: start;
+    gap: var(--space-2xs);
+    max-height: var(--booking-slots-height);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: var(--booking-slots-scrollbar);
+  }
+
+  .booking__slots::-webkit-scrollbar {
+    display: var(--booking-slots-scrollbar-webkit, none);
+  }
+
+  .booking__slots :global(.booking__slot) {
+    --slot-bg: transparent;
+    --slot-edge: var(--color-border-strong);
+    --slot-ink: var(--color-text-strong);
+
+    min-height: var(--button-sm-height);
+    padding-inline: var(--space-xs);
+    border: var(--border-width) solid var(--slot-edge);
+    border-radius: var(--radius-pill);
+    background-color: var(--slot-bg);
+    font-size: var(--font-size-small);
+    font-weight: var(--font-weight-medium);
+    color: var(--slot-ink);
+    transition:
+      background-color var(--duration-base) var(--ease-standard),
+      border-color var(--duration-base) var(--ease-standard),
+      color var(--duration-base) var(--ease-standard);
+  }
+
+  .booking__slots :global(.booking__slot:hover) {
+    --slot-edge: var(--color-accent);
+  }
+
+  .booking__slots :global(.booking__slot[aria-pressed='true']) {
+    --slot-bg: var(--color-accent);
+    --slot-edge: var(--color-accent);
+    --slot-ink: var(--color-on-accent);
+  }
+
+  .booking__days :global(.booking__date:focus-visible),
+  .booking__slots :global(.booking__slot:focus-visible) {
+    outline: var(--focus-ring);
+    outline-offset: var(--focus-ring-offset);
+  }
+
+  /* Confirm step ----------------------------------------------------------- */
+  .booking__confirm {
+    display: var(--booking-confirm-display);
+    gap: var(--space-s);
+    padding-top: var(--space-l);
+    border-top: var(--border-thin);
+  }
+
+  .booking__when {
+    font-size: var(--paragraph-size-lg);
+    font-weight: var(--font-weight-medium);
+    color: var(--color-text-strong);
+  }
+
+  .booking__form {
+    display: grid;
+    grid-template-columns: var(--booking-form-columns);
+    gap: var(--space-2xs);
+  }
+
+  .booking__form > :global(.booking__wide),
+  .booking__foot,
+  .booking__status {
+    grid-column: 1 / -1;
+  }
+
+  .booking__foot {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-s) var(--space-m);
+    margin-top: var(--space-2xs);
+  }
+
+  .booking__note {
+    max-width: var(--container-narrow);
+    flex: 1 1 16rem;
+    font-size: var(--font-size-eyebrow);
+    line-height: var(--line-height-body);
+    color: var(--color-text-muted);
+  }
+
+  .booking__status:empty {
+    display: none;
+  }
+
+  .booking__status {
+    font-size: var(--paragraph-size-sm);
+    color: var(--color-text-strong);
+  }
+
+  @media (max-width: 1180px) {
+    .booking {
+      --booking-columns: minmax(0, 1fr);
+    }
+  }
+
+  @media (max-width: 1024px) {
+    .booking {
+      --booking-columns: minmax(0, 4fr) minmax(0, 3fr);
+    }
+  }
+
+  @media (max-width: 767px) {
+    .booking {
+      --booking-columns: minmax(0, 1fr);
+      --booking-form-columns: minmax(0, 1fr);
+      --booking-slots-height: 15rem;
+      --booking-slots-scrollbar: thin;
+      --booking-slots-scrollbar-webkit: block;
+    }
+  }
+</style>

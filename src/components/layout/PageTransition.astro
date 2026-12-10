@@ -1,0 +1,117 @@
+---
+/**
+ * Page transition: moving between pages, the page pulls back into a card on
+ * a dark backdrop, slides up and away while the next page's card slides up
+ * into its place, and that card then grows to fill the screen.
+ *  1. shrink: the old page scales down to a rounded card
+ *  2. slide: both cards travel up together, one screen
+ *  3. grow: the new card scales back up to the full page
+ * The three overlap a little, so it reads as one move. Going back through
+ * history it runs the other way: the cards slide down.
+ *
+ * A cross-document view transition, so every page stays a normal page load
+ * and its scripts run as usual. Browsers without cross-document view
+ * transitions simply load the page; reduced motion turns it off.
+ * Rendered once, in BaseLayout's <head>: the pagereveal listener has to be in
+ * place before the new page first paints.
+ */
+---
+
+<script is:inline>
+  // Back through history: mark the transition so the cards slide down instead
+  addEventListener('pagereveal', (event) => {
+    const activation = window.navigation?.activation;
+    if (!event.viewTransition || activation?.navigationType !== 'traverse') return;
+    if ((activation.from?.index ?? -1) > activation.entry.index) event.viewTransition.types?.add('back');
+  });
+</script>
+
+<style is:global>
+  @media (prefers-reduced-motion: no-preference) {
+    @view-transition {
+      navigation: auto;
+    }
+  }
+
+  ::view-transition {
+    /* The backdrop the cards travel over */
+    background-color: var(--color-bg-inverse);
+  }
+
+  ::view-transition-old(root),
+  ::view-transition-new(root) {
+    /* How small the card gets, its corners, and how far it travels (a little
+       under a screen, so the gap between the two cards stays tight) */
+    --page-slide-scale: 0.82;
+    --page-slide-radius: var(--radius-xl);
+    --page-slide-travel: 94vh;
+    /* Shrink from the start; slide from --duration-base; grow as the slide
+       eases in, so the three run into each other */
+    --page-slide-shrink: var(--duration-slow);
+    --page-slide-move: var(--duration-slow);
+    --page-slide-move-delay: var(--duration-base);
+    --page-slide-grow: var(--duration-slow);
+    --page-slide-grow-delay: calc(var(--duration-base) + var(--duration-slow) - var(--duration-fast));
+
+    /* One page beside the other, not the default additive cross-fade */
+    mix-blend-mode: normal;
+  }
+
+  /* Forward the cards travel up; back through history, down */
+  :root {
+    --page-slide-direction: -1;
+  }
+
+  :root:active-view-transition-type(back) {
+    --page-slide-direction: 1;
+  }
+
+  ::view-transition-old(root) {
+    animation:
+      page-slide-shrink var(--page-slide-shrink) var(--ease-out) both,
+      page-slide-leave var(--page-slide-move) var(--ease-in-out) var(--page-slide-move-delay) both;
+  }
+
+  ::view-transition-new(root) {
+    animation:
+      page-slide-enter var(--page-slide-move) var(--ease-in-out) var(--page-slide-move-delay) both,
+      page-slide-grow var(--page-slide-grow) var(--ease-out) var(--page-slide-grow-delay) both;
+  }
+
+  @keyframes page-slide-shrink {
+    from {
+      scale: 1;
+      clip-path: inset(0 round 0);
+    }
+    to {
+      scale: var(--page-slide-scale);
+      clip-path: inset(0 round var(--page-slide-radius));
+    }
+  }
+
+  @keyframes page-slide-leave {
+    to {
+      translate: 0 calc(var(--page-slide-travel) * var(--page-slide-direction));
+    }
+  }
+
+  @keyframes page-slide-enter {
+    from {
+      translate: 0 calc(var(--page-slide-travel) * var(--page-slide-direction) * -1);
+    }
+    to {
+      translate: 0 0;
+    }
+  }
+
+  @keyframes page-slide-grow {
+    from {
+      scale: var(--page-slide-scale);
+      clip-path: inset(0 round var(--page-slide-radius));
+    }
+    to {
+      scale: 1;
+      clip-path: inset(0 round 0);
+    }
+  }
+</style>

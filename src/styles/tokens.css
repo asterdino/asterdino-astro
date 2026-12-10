@@ -38,8 +38,8 @@
 
   /* Neutrals */
   --palette-black: #000000;
+  --palette-ink-950: #0b0d12;
   --palette-ink-900: #111827;
-  --palette-ink-700: #384052;
   --palette-ink-500: #6b7280;
   --palette-white: #ffffff;
   --palette-smoke-100: #f7f7f7;
@@ -48,7 +48,6 @@
   --palette-mist-200: #e2e4ee;
 
   /* Transparent tints */
-  --palette-black-a03: rgb(0 0 0 / 0.03);
   --palette-black-a07: rgb(0 0 0 / 0.07);
   --palette-black-a10: rgb(0 0 0 / 0.1);
   --palette-black-a20: rgb(0 0 0 / 0.2);
@@ -137,6 +136,11 @@
     var(--palette-ocean-500) 70%,
     var(--palette-ocean-200) 100%
   );
+  /* Hero flow: the pale ink the cursor stirs through the backdrop, from
+     slow water to fast (HeroBackdrop flow, scripts/hero-flow.ts) */
+  --color-hero-flow-slow: var(--palette-ocean-500);
+  --color-hero-flow-mid: var(--palette-brand-400);
+  --color-hero-flow-fast: var(--palette-ocean-200);
 
   /* "See what's possible" — glow where the two hands almost touch */
   --color-solutions-spark: color-mix(in srgb, var(--palette-brand-400) 45%, transparent);
@@ -148,9 +152,7 @@
 
   --color-button-primary-bg: var(--palette-black);
   --color-button-primary-text: var(--palette-white);
-  --color-button-primary-bg-hover: var(--color-accent);
   --color-button-secondary-bg: var(--palette-white);
-  --color-button-secondary-text: var(--palette-black);
 
   /* Gradients */
   --gradient-icon-tile: linear-gradient(180deg, var(--palette-brand-200) 0%, var(--palette-white) 100%);
@@ -269,11 +271,9 @@
   --space-xl: 2.5rem; /* 40 */
   --space-2xl: 3.75rem; /* 60 */
   --space-3xl: 5rem; /* 80 */
-  --space-4xl: 7.5rem; /* 120 */
 
   /* Rhythm between page sections */
   --section-space: clamp(3.75rem, 2.43rem + 5.63vw, 7.5rem); /* 60 → 120 */
-  --section-space-sm: clamp(2.5rem, 1.68rem + 3.52vw, 5rem); /* 40 → 80 */
   /* Fixed padding on a notched edge, notch included, at every width */
   --section-notch-pad-top: 11.5rem; /* 184 */
   --section-notch-pad-bottom: 5.25rem; /* 84 */
@@ -312,26 +312,18 @@
      ------------------------------------------------------------------------ */
   --border-width: 1px;
   --border-width-thick: 2px;
-  --border-hairline: 0.5px solid var(--color-border);
   --border-thin: var(--border-width) solid var(--color-border);
   --border-thin-inverse: var(--border-width) solid var(--color-border-inverse);
   --border-dashed: var(--border-width) dashed var(--color-border-strong);
   --focus-ring: 2px solid var(--color-focus-ring);
   --focus-ring-offset: 3px;
 
-  --shadow-xs: 0 1px 4px 0 var(--palette-black-a20);
   --shadow-sm: 0 2px 8px 0 var(--palette-black-a07);
   --shadow-md: 0 12px 32px -8px var(--palette-black-a10);
   --shadow-lg: 0 24px 60px -12px var(--palette-black-a20);
   --shadow-card: 0 1px 0 0 var(--palette-black-a07);
-  --shadow-ledge: 0 3px 0 0 var(--palette-mist-200);
   /* Soft accent halo round a focused form field */
   --shadow-focus-halo: 0 0 0 4px var(--color-accent-subtle);
-  /* Solid buttons: a lit top edge and a soft drop, so they sit slightly
-     raised off the page */
-  --shadow-button:
-    inset 0 1px 0 0 var(--palette-white-a20), 0 1px 2px 0 var(--palette-black-a10),
-    0 6px 16px -6px var(--palette-black-a20);
 
   /* Liquid-glass edge highlight used on floating glass panels */
   --shadow-glass:
@@ -435,139 +427,96 @@
   --button-sm-height: 2.5rem; /* 40px */
   --icon-button-size: 2.75rem; /* 44px — round carousel / utility buttons */
   --icon-tile-size: 2.75rem; /* 44px — square icon tiles in menus */
-  --icon-feature-size: 5rem; /* 80px — large feature icons on cards */
-  --input-height: 2.875rem; /* 46px */
   --card-pad: var(--space-l);
 }
 
 /* --------------------------------------------------------------------------
-   12. Surface contexts
-   Buttons take their colours from the surface they sit on, so the same
-   <Button> works anywhere. Mark a container with data-surface="dark" (black)
-   or "brand" (the blue hero); everything else is light. Section sets "dark"
-   itself for tone="inverse". The values inherit, so a light panel nested in
-   a dark one can reset with data-surface="light".
+   12. Buttons and surfaces
+   Three buttons:
+     blue     the main call to action; on hover it deepens from a navy bottom
+     white    for dark grounds (the blue hero, black sections, the footer);
+              no hover colour, only the arrow moves
+     outline  no fill: a hairline in the contrast colour, a faint wash of it
+              on hover
 
-   The looks, assigned per surface:
-     accent  solid accent; hover deepens it from a navy bottom
-     ink     black; hover runs black into accent
-     paper   cream, for dark grounds; hover runs black into accent
-     snow    pure white, for the blue hero; hover is night, black into navy
+   Blue and white look the same wherever they sit: pick the one that suits
+   the ground (never white on a light section). The contrast colour, and so
+   the outline, follows the surface: mark a container data-surface="dark"
+   (black) or "brand" (the blue hero); everything else is light. Section
+   sets "dark" itself for tone="inverse". The values inherit, so a light
+   panel nested in a dark one resets with data-surface="light".
 
    -bg / -text             resting look (the arrow follows the text colour)
-   -text-active            label colour on hover / focus / press
    -hover-from / -to       bottom and top of the hover layer
    -hover-edge             the hairline round it
-
-   The outline variant has no fill: a hairline in the text colour, dark on
-   light surfaces and light on dark and brand ones, and a faint wash of
-   that colour on hover.
-     --button-outline-text / -edge / -wash
-
-   The blue hero is the exception: accent would melt into it. There the
-   primary is "snow", pure white with black text, and its hover turns dark:
-   "night", black at the bottom rising into navy, with white text. The
-   secondary stays paper and hovers to "ice", pale blue at the bottom
-   rising into white, with navy text.
    -------------------------------------------------------------------------- */
 :root {
-  /* The looks, referenced by the surfaces below */
-  --button-accent-bg: var(--color-accent);
-  --button-accent-text: var(--palette-paper-100);
-  --button-accent-text-active: var(--palette-paper-100);
-  --button-accent-hover-from: color-mix(in srgb, var(--color-accent) 22%, var(--palette-midnight-950));
-  --button-accent-hover-to: var(--color-accent);
-  --button-accent-hover-edge: color-mix(in srgb, var(--color-accent) 70%, var(--palette-midnight-950));
-
-  --button-ink-bg: var(--palette-black);
-  --button-ink-text: var(--palette-paper-100);
-  --button-ink-text-active: var(--palette-paper-100);
-  --button-ink-hover-from: var(--palette-black);
-  --button-ink-hover-to: var(--color-accent);
-  --button-ink-hover-edge: color-mix(in srgb, var(--color-accent) 55%, var(--palette-black));
-
-  --button-paper-bg: var(--palette-paper-100);
-  --button-paper-text: var(--palette-black);
-  --button-paper-text-active: var(--palette-paper-100);
-  --button-paper-hover-from: var(--palette-black);
-  --button-paper-hover-to: var(--color-accent);
-  --button-paper-hover-edge: color-mix(in srgb, var(--color-accent) 55%, var(--palette-black));
-
-  /* Snow at rest, night on hover: the primary on the blue hero */
-  --button-snow-bg: var(--palette-white);
-  --button-snow-text: var(--palette-black);
-  --button-night-text-active: var(--palette-white);
-  --button-night-hover-from: var(--palette-black);
-  --button-night-hover-to: var(--palette-brand-900);
-  --button-night-hover-edge: var(--palette-brand-800);
-
-  /* Ice: pale blue at the bottom rising into white, with navy text (the
-     secondary's hover on the hero; the footer CTA's hover) */
-  --button-ice-text-active: var(--palette-brand-900);
-  --button-ice-hover-from: var(--palette-brand-300);
-  --button-ice-hover-to: var(--palette-white);
-  --button-ice-hover-edge: var(--palette-brand-200);
+  --button-white-bg: var(--palette-white);
+  --button-white-text: var(--palette-black);
 }
 
-/* Light surfaces: accent primary, ink secondary */
+:root,
+[data-surface='light'],
+[data-surface='dark'] {
+  --button-blue-bg: var(--color-accent);
+  --button-blue-text: var(--palette-paper-100);
+  --button-blue-hover-from: color-mix(in srgb, var(--color-accent) 22%, var(--palette-midnight-950));
+  --button-blue-hover-to: var(--color-accent);
+  --button-blue-hover-edge: color-mix(in srgb, var(--color-accent) 70%, var(--palette-midnight-950));
+}
+
+/* Contrast: the strongest colour on the surface, and the colour that sits
+   on it. Ink on light surfaces; paper on black and on the blue hero. Read
+   by the outline button, the carousel arrows and testimonial avatars. */
 :root,
 [data-surface='light'] {
-  --button-primary-bg: var(--button-accent-bg);
-  --button-primary-text: var(--button-accent-text);
-  --button-primary-text-active: var(--button-accent-text-active);
-  --button-primary-hover-from: var(--button-accent-hover-from);
-  --button-primary-hover-to: var(--button-accent-hover-to);
-  --button-primary-hover-edge: var(--button-accent-hover-edge);
-
-  --button-secondary-bg: var(--button-ink-bg);
-  --button-secondary-text: var(--button-ink-text);
-  --button-secondary-text-active: var(--button-ink-text-active);
-  --button-secondary-hover-from: var(--button-ink-hover-from);
-  --button-secondary-hover-to: var(--button-ink-hover-to);
-  --button-secondary-hover-edge: var(--button-ink-hover-edge);
-
-  --button-outline-text: var(--palette-black);
-  --button-outline-edge: var(--palette-black);
-  --button-outline-wash: color-mix(in srgb, var(--palette-black) 6%, transparent);
+  --color-contrast: var(--palette-black);
+  --color-on-contrast: var(--palette-paper-100);
+  --button-outline-wash: color-mix(in srgb, var(--color-contrast) 6%, transparent);
 }
 
-/* Black surfaces (footer, inverse sections): ink would vanish, so the
-   secondary turns paper */
-[data-surface='dark'] {
-  --button-secondary-bg: var(--button-paper-bg);
-  --button-secondary-text: var(--button-paper-text);
-  --button-secondary-text-active: var(--button-paper-text-active);
-  --button-secondary-hover-from: var(--button-paper-hover-from);
-  --button-secondary-hover-to: var(--button-paper-hover-to);
-  --button-secondary-hover-edge: var(--button-paper-hover-edge);
-
-  --button-outline-text: var(--palette-paper-100);
-  --button-outline-edge: var(--palette-paper-100);
-  --button-outline-wash: color-mix(in srgb, var(--palette-paper-100) 12%, transparent);
-}
-
-/* Brand blue (hero, and the header CTA over it): accent would vanish into
-   it, so primary goes snow (white) and hovers to night: black at the bottom
-   rising into navy, with white text. Secondary goes paper and hovers to
-   ice: pale blue at the bottom rising into white, with navy text */
+[data-surface='dark'],
 [data-surface='brand'] {
-  --button-primary-bg: var(--button-snow-bg);
-  --button-primary-text: var(--button-snow-text);
-  --button-primary-text-active: var(--button-night-text-active);
-  --button-primary-hover-from: var(--button-night-hover-from);
-  --button-primary-hover-to: var(--button-night-hover-to);
-  --button-primary-hover-edge: var(--button-night-hover-edge);
+  --color-contrast: var(--palette-paper-100);
+  --color-on-contrast: var(--palette-black);
+  --button-outline-wash: color-mix(in srgb, var(--color-contrast) 12%, transparent);
+}
 
-  --button-secondary-bg: var(--button-paper-bg);
-  --button-secondary-text: var(--button-paper-text);
-  --button-secondary-text-active: var(--button-ice-text-active);
-  --button-secondary-hover-from: var(--button-ice-hover-from);
-  --button-secondary-hover-to: var(--button-ice-hover-to);
-  --button-secondary-hover-edge: var(--button-ice-hover-edge);
+/* The blue hero: a blue button would melt into it, so there it wears the
+   white look, hover included (none). This is how the header CTA turns white
+   over the hero. */
+[data-surface='brand'] {
+  --button-blue-bg: var(--button-white-bg);
+  --button-blue-text: var(--button-white-text);
+  --button-blue-hover-from: transparent;
+  --button-blue-hover-to: transparent;
+  --button-blue-hover-edge: transparent;
+}
 
-  --button-outline-text: var(--palette-paper-100);
-  --button-outline-edge: var(--palette-paper-100);
-  --button-outline-wash: color-mix(in srgb, var(--palette-paper-100) 12%, transparent);
+/* --------------------------------------------------------------------------
+   13. Hero tones
+   HeroBackdrop is blue on the homepage. Inner pages (PageHero) mark it
+   data-hero-tone="night": a near-black ground with a deep-blue glow rising
+   from the bottom right, and the flow's ink running from deep blue to the
+   accent, so the cursor lights blue trails through the dark. The flow reads
+   these as #rrggbb, so they stay plain palette colours.
+   -------------------------------------------------------------------------- */
+[data-hero-tone='night'] {
+  --gradient-hero:
+    radial-gradient(
+      110% 90% at 100% 100%,
+      color-mix(in srgb, var(--palette-ocean-700) 38%, transparent) 0%,
+      transparent 62%
+    ),
+    linear-gradient(
+      160deg,
+      var(--palette-black) 0%,
+      var(--palette-ink-950) 55%,
+      var(--palette-midnight-950) 100%
+    );
+  --color-hero-flow-slow: var(--palette-ocean-950);
+  --color-hero-flow-mid: var(--palette-ocean-700);
+  --color-hero-flow-fast: var(--palette-brand-500);
 }
 
 @media (max-width: 1024px) {
@@ -583,8 +532,6 @@
 
 @media (max-width: 767px) {
   :root {
-    --button-pad-y: 0.8125rem; /* 13px */
-    --button-pad-x: 1.25rem; /* 20px */
     --card-pad: var(--space-m);
     --font-size-section-title: var(--font-size-h1);
     --line-height-section-title: var(--line-height-heading);

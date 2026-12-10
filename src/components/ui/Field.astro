@@ -1,0 +1,78 @@
+---
+/**
+ * A text field with its placeholder as the visible label, in the project
+ * form's box (ContactForm): white with a --color-border-strong edge that
+ * darkens on hover. Focused, it takes an accent edge and halo; it tints when
+ * the browser rejects it (aria-invalid). The real label is there for screen
+ * readers only.
+ *
+ * Used by the booking calendar's confirm step (BookingCalendar).
+ */
+import type { HTMLAttributes } from 'astro/types';
+
+type Props = {
+  /** Read out by screen readers in place of a visible label */
+  label: string;
+  name: string;
+  class?: string;
+} & Omit<HTMLAttributes<'input'>, 'name' | 'class'>;
+
+const { label, name, class: className, ...rest } = Astro.props;
+---
+
+<label class:list={['field', className]}>
+  <span class="visually-hidden">{label}</span>
+  <input class="field__control" name={name} {...rest} />
+</label>
+
+<style>
+  .field {
+    /* Box height */
+    --field-height: 3.25rem;
+
+    display: block;
+    min-width: 0;
+  }
+
+  .field__control {
+    /* The same box as the project form's fields (ContactForm) */
+    --field-bg: var(--color-surface);
+    --field-edge: var(--color-border-strong);
+    --field-halo: none;
+
+    width: 100%;
+    min-height: var(--field-height);
+    padding: var(--space-xs) var(--space-s);
+    border: var(--border-width) solid var(--field-edge);
+    border-radius: var(--radius-md);
+    background-color: var(--field-bg);
+    box-shadow: var(--field-halo);
+    font-size: var(--font-size-body);
+    color: var(--color-text-strong);
+    transition:
+      border-color var(--duration-base) var(--ease-standard),
+      background-color var(--duration-base) var(--ease-standard),
+      box-shadow var(--duration-base) var(--ease-standard);
+  }
+
+  .field__control::placeholder {
+    color: var(--color-text-placeholder);
+  }
+
+  .field__control:hover {
+    --field-edge: var(--color-border-hover);
+  }
+
+  .field__control:focus-visible {
+    --field-bg: var(--color-surface);
+    --field-edge: var(--color-accent);
+    --field-halo: var(--shadow-focus-halo);
+
+    outline: none;
+  }
+
+  .field__control[aria-invalid='true'] {
+    --field-bg: var(--color-accent-faint);
+    --field-edge: var(--color-accent-hover);
+  }
+</style>

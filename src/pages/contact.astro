@@ -1,0 +1,208 @@
+---
+/**
+ * /contact/: the dark PageHero with the ways to reach us (HeroFacts), then
+ * one white section: its heading in the standard container, lined up with
+ * every other section, and the two ways in, side by side, in the wide one.
+ * Book a call (a title set like the calendar's month name, Tags, then BookingCalendar, our own calendar filled
+ * with cal.com's free times) sits on a soft grey panel, as tall as its
+ * content; write to us (just the project form) on white.
+ * A bold "— or —" sits between them. Below 1024px the panels stack, with
+ * the "or" between them.
+ * Last, where we work (MarketsGlobe): a white section, its heading centred,
+ * then the globe rising like a horizon across the full width of the screen,
+ * arcs from Dhaka to each market.
+ * Content: `contactPage` in src/data/contact.ts.
+ */
+import BaseLayout from '../layouts/BaseLayout.astro';
+import JsonLd from '../components/seo/JsonLd.astro';
+import PageHero from '../components/sections/PageHero.astro';
+import Section from '../components/layout/Section.astro';
+import SectionHeader from '../components/ui/SectionHeader.astro';
+import Tag from '../components/ui/Tag.astro';
+import HeroFacts from '../components/ui/HeroFacts.astro';
+import BookingCalendar from '../components/ui/BookingCalendar.astro';
+import ContactForm from '../components/ui/ContactForm.astro';
+import MarketsGlobe from '../components/ui/MarketsGlobe.astro';
+import { contactPage } from '../data/contact';
+import { site } from '../data/site';
+import { breadcrumbs } from '../lib/schema';
+
+const { hero, ways, markets } = contactPage;
+const crumbs = [
+  { label: contactPage.breadcrumb.home, href: '/' },
+  { label: contactPage.breadcrumb.here, href: site.contactHref },
+];
+---
+
+<BaseLayout title={contactPage.seo.title} description={contactPage.seo.description}>
+  <JsonLd slot="head" nodes={[breadcrumbs(crumbs)]} />
+
+  <PageHero
+    crumbs={crumbs}
+    crumbsLabel={contactPage.breadcrumb.label}
+    eyebrow={hero.eyebrow}
+    title={hero.title}
+    lead={hero.lead}
+  >
+    <HeroFacts items={contactPage.facts} label={hero.factsLabel} />
+  </PageHero>
+
+  <Section tone="light" notch="both" class="ways" aria-labelledby="ways-title">
+    <div class="container">
+      <SectionHeader eyebrow={ways.eyebrow} title={ways.title} id="ways-title" display wide />
+    </div>
+
+    <div class="container container--wide">
+      <div class="ways__grid">
+        <article class="ways__panel ways__panel--call" aria-labelledby="ways-call-title" data-reveal>
+          <header class="ways__head">
+            <h3 class="ways__call-title" id="ways-call-title">
+              {ways.call.title}
+            </h3>
+            <ul class="ways__tags" role="list">
+              {ways.call.tags.map((tag) => (
+                <li>
+                  <Tag>{tag}</Tag>
+                </li>
+              ))}
+            </ul>
+          </header>
+          <BookingCalendar />
+        </article>
+
+        <!-- The two titles already say it; this is only a visual cue -->
+        <p class="ways__or" aria-hidden="true">
+          {ways.or}
+        </p>
+
+        <article class="ways__panel" aria-label={ways.brief.label} data-reveal style="--reveal-delay: 120ms">
+          <ContactForm id="brief" />
+        </article>
+      </div>
+    </div>
+  </Section>
+
+  <Section tone="light" notch="both" class="markets" aria-labelledby="markets-title">
+    <div class="container markets__intro">
+      <SectionHeader
+        eyebrow={markets.eyebrow}
+        title={markets.title}
+        description={markets.description}
+        id="markets-title"
+        align="center"
+        display
+        wide
+      />
+    </div>
+
+    <!-- The globe runs the full width of the screen, past every container -->
+    <div class="markets__globe">
+      <MarketsGlobe content={markets} />
+    </div>
+  </Section>
+</BaseLayout>
+
+<style>
+  .ways__grid {
+    /* The calendar panel is a little wider, for its month beside its times */
+    --ways-columns: minmax(0, 5fr) auto minmax(0, 4fr);
+    --ways-panel-pad: var(--space-xl);
+
+    display: grid;
+    grid-template-columns: var(--ways-columns);
+    /* Each panel is as tall as what it holds */
+    align-items: start;
+    gap: var(--space-l);
+    margin-top: var(--section-heading-gap);
+  }
+
+  .ways__panel {
+    --ways-panel-bg: var(--color-surface);
+
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-xl);
+    min-width: 0;
+    padding: var(--ways-panel-pad);
+    border: var(--border-thin);
+    border-radius: var(--radius-lg);
+    background-color: var(--ways-panel-bg);
+  }
+
+  .ways__panel--call {
+    --ways-panel-bg: var(--color-bg-soft);
+  }
+
+  /* A bold "— or —" between the panels: centred beside them, between them
+     once they stack */
+  .ways__or {
+    align-self: center;
+    justify-self: center;
+    font-family: var(--font-mono);
+    font-size: var(--font-size-eyebrow);
+    letter-spacing: var(--letter-spacing-eyebrow);
+    text-transform: uppercase;
+    font-weight: var(--font-weight-semibold);
+    white-space: nowrap;
+    color: var(--color-text);
+  }
+
+  /* Set like the calendar's month name ("December 2026") under it */
+  .ways__call-title {
+    /* Phones give every paragraph, the month name included, the paragraph
+       line height, so this follows suit there */
+    --ways-call-title-leading: var(--line-height-body);
+
+    font-size: var(--paragraph-size-lg);
+    font-weight: var(--font-weight-medium);
+    line-height: var(--ways-call-title-leading);
+    color: var(--color-text-strong);
+  }
+
+  .ways__head {
+    display: grid;
+    justify-items: start;
+    gap: var(--space-xs);
+  }
+
+  .ways__tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2xs);
+    margin-top: var(--space-3xs);
+  }
+
+  /* The description runs on one line where there is room for it */
+  .markets__intro :global(.section-header) {
+    --section-header-measure: none;
+  }
+
+  /* The map sits lower, running on into the bottom padding; its clocks
+     stay at the content's foot, and the heading keeps its usual gap */
+  .markets__globe {
+    --globe-drop: var(--space-2xl);
+
+    margin-top: var(--section-heading-gap);
+  }
+
+  @media (max-width: 1024px) {
+    .ways__grid {
+      --ways-columns: minmax(0, 1fr);
+    }
+  }
+
+  @media (max-width: 767px) {
+    /* On phones the clocks sit under the map, so it keeps its place */
+    .markets__globe {
+      --globe-drop: 0px;
+    }
+
+    .ways__call-title {
+      --ways-call-title-leading: var(--paragraph-line-height);
+    }
+
+    .ways__grid {
+      --ways-panel-pad: var(--space-m);
+    }
+  }
+</style>

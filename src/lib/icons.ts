@@ -62,6 +62,8 @@ import TextAlignStart from '@lucide/astro/icons/text-align-start';
 import SquareCheck from '@lucide/astro/icons/square-check';
 import Ellipsis from '@lucide/astro/icons/ellipsis';
 import ImageIcon from '@lucide/astro/icons/image';
+import Sun from '@lucide/astro/icons/sun';
+import Moon from '@lucide/astro/icons/moon';
 
 export const strokeIcons = {
   'arrow-left': ArrowLeft,
@@ -121,6 +123,8 @@ export const strokeIcons = {
   checklist: SquareCheck,
   ellipsis: Ellipsis,
   image: ImageIcon,
+  sun: Sun,
+  moon: Moon,
 } as const;
 
 export interface CustomIcon {

@@ -1,6 +1,7 @@
 ---
 /**
- * Hero: the grainy blue backdrop (HeroBackdrop) under white text.
+ * Hero: the grainy blue backdrop (HeroBackdrop, with its cursor-stirred
+ * flow) under white text.
  *
  * Top row: the eyebrow on the left; on the right, the studio's live local
  * time over its city and country, the same for every visitor
@@ -37,7 +38,7 @@ const titleLines = hero.titleLines.map((line) =>
   data-surface="brand"
   padTop="calc(var(--header-offset) + var(--space-3xl))"
 >
-  <HeroBackdrop slot="surface" />
+  <HeroBackdrop slot="surface" flow />
 
   <div class="container hero__content">
     <div class="hero__top">
@@ -75,7 +76,9 @@ const titleLines = hero.titleLines.map((line) =>
 
     <div class="hero__bottom">
       <div class="hero__actions">
-        <Button href={hero.primary.href}>{hero.primary.label}</Button>
+        <Button href={hero.primary.href} variant="white" data-hero-flow-pull>
+          {hero.primary.label}
+        </Button>
         <Button href={hero.secondary.href} variant="outline" arrow={false} class="hero__secondary">
           {hero.secondary.label}
         </Button>

@@ -1,0 +1,112 @@
+---
+/**
+ * A row of short facts for a dark PageHero, placed in its default slot:
+ * each one a small mono label over a value, the value a link when it has an
+ * href (underlined, the line brightening on hover). The contact page lists
+ * its email, WhatsApp, reply time, calls and location this way.
+ *
+ * Desktop: one row, spread across the container. Tablet: three across.
+ * Phones: a list, each label beside its value.
+ */
+import type { HeroFact } from '../../data/contact';
+
+interface Props {
+  items: HeroFact[];
+  /** Names the list for screen readers */
+  label: string;
+}
+
+const { items, label } = Astro.props;
+---
+
+<dl class="hero-facts" aria-label={label} style={`--hero-facts-count: ${items.length}`}>
+  {items.map((item) => (
+    <div class="hero-facts__item">
+      <dt class="hero-facts__label eyebrow">{item.label}</dt>
+      <dd class="hero-facts__value">
+        {item.href ? (
+          <a
+            class="hero-facts__link"
+            href={item.href}
+            target={item.external ? '_blank' : undefined}
+            rel={item.external ? 'noopener' : undefined}
+          >
+            {item.value}
+          </a>
+        ) : (
+          item.value
+        )}
+      </dd>
+    </div>
+  ))}
+</dl>
+
+<style>
+  .hero-facts {
+    /* Breakpoints swap the columns and how the row spreads */
+    --hero-facts-columns: repeat(var(--hero-facts-count), auto);
+    --hero-facts-justify: space-between;
+    --hero-facts-item-direction: column;
+    --hero-facts-item-align: stretch;
+    --hero-facts-label-width: auto;
+    --hero-facts-row-gap: var(--space-l);
+
+    display: grid;
+    grid-template-columns: var(--hero-facts-columns);
+    justify-content: var(--hero-facts-justify);
+    gap: var(--hero-facts-row-gap) var(--space-xl);
+  }
+
+  .hero-facts__item {
+    display: flex;
+    flex-direction: var(--hero-facts-item-direction);
+    align-items: var(--hero-facts-item-align);
+    gap: var(--space-2xs);
+    min-width: 0;
+  }
+
+  .hero-facts__label {
+    flex-shrink: 0;
+    width: var(--hero-facts-label-width);
+    color: var(--color-text-inverse-muted);
+  }
+
+  .hero-facts__value {
+    font-size: var(--paragraph-size-lg);
+    font-weight: var(--font-weight-medium);
+    line-height: var(--line-height-snug);
+    color: var(--color-text-inverse);
+    overflow-wrap: anywhere;
+  }
+
+  .hero-facts__link {
+    text-decoration: underline;
+    text-decoration-thickness: var(--border-width);
+    text-decoration-color: var(--color-text-inverse-muted);
+    text-underline-offset: var(--space-3xs);
+    transition: text-decoration-color var(--duration-base) var(--ease-standard);
+  }
+
+  .hero-facts__link:hover,
+  .hero-facts__link:focus-visible {
+    text-decoration-color: var(--color-text-inverse);
+  }
+
+  @media (max-width: 1024px) {
+    .hero-facts {
+      --hero-facts-columns: repeat(3, minmax(0, 1fr));
+      --hero-facts-justify: stretch;
+    }
+  }
+
+  @media (max-width: 767px) {
+    .hero-facts {
+      /* Room for the longest label ("WhatsApp") */
+      --hero-facts-label-width: 6.5rem;
+      --hero-facts-columns: minmax(0, 1fr);
+      --hero-facts-item-direction: row;
+      --hero-facts-item-align: baseline;
+      --hero-facts-row-gap: var(--space-s);
+    }
+  }
+</style>

@@ -53,10 +53,19 @@ export const site = {
     emailHref: 'mailto:hello@asterdino.com',
     /** WhatsApp chat link: wa.me/<number in international format, digits only> */
     whatsappHref: 'https://wa.me/1234567890',
-    /** Set a form endpoint (e.g. Formspree) to enable real submissions. */
-    formEndpoint: '',
+    /** cal.com booking (BookingCalendar): the account, the event, its length
+     *  in minutes, and the event's public page (the fallback link) */
+    calUser: 'asterdino',
+    calEvent: '15min',
+    calMinutes: 30,
+    calHref: 'https://cal.com/asterdino/15min',
+    /** The project form posts here: public/api/contact.php on Hostinger.
+     *  In development (astro dev has no PHP) the form fakes a send instead. */
+    formEndpoint: '/api/contact.php',
   },
   primaryCta: { label: 'Talk to us', href: '/#contact' },
+  /** The contact page */
+  contactHref: '/contact/',
 } as const;
 
 export const navigation: NavItem[] = [
@@ -119,7 +128,7 @@ export const navigation: NavItem[] = [
     ],
   },
   { label: 'FAQ', href: '/#faq' },
-  { label: 'Contact', href: '/#contact' },
+  { label: 'Contact', href: site.contactHref },
 ];
 
 /* "Ask AI about Asterdino": each link opens the assistant with a ready-made
@@ -147,7 +156,7 @@ export const footer = {
     { label: 'Work', href: '/#results' },
     { label: 'Industries', href: '/#industries' },
     { label: 'Process', href: '/#process' },
-    { label: 'Contact', href: '/#contact' },
+    { label: 'Contact', href: site.contactHref },
   ] satisfies NavLink[],
   ai: [
     { icon: 'chatgpt', label: 'ChatGPT', href: `https://chatgpt.com/?q=${aiPrompt}` },
