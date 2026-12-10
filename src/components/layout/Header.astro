@@ -1,174 +1,255 @@
 ---
 /**
- * Full-width header: logo left, glass nav pill centred, CTA right. Desktop
- * dropdowns / mega menu and a mobile panel. Collapsed (≤ 1180px) the CTA
- * sits before a round menu toggle whose three bars morph into an X; on
- * phones the CTA is the small size. Scrolling up there brings the header
- * back on a white bar (.is-solid).
- * Behaviour (hover/click/keyboard menus, hide-on-scroll) lives in
- * `src/scripts/header.ts`.
+ * Full-width header: logo left, the nav as plain links in the centre, the
+ * CTA right. Services opens a full-width panel under the bar: one column
+ * per category, Care & Support last on the living gradient, the founder's
+ * line underneath. Collapsed (≤ 1180px) the CTA sits before a round menu
+ * toggle whose three bars morph into an X, and the menu opens full screen;
+ * there Services slides a second panel in over it. On phones the CTA is
+ * the small size. The bar turns white while a menu is open and when it
+ * comes back on scroll up (.is-solid).
+ * Behaviour (menus, the care light, the services slide, hide-on-scroll)
+ * lives in `src/scripts/header.ts`.
  */
+import { Image } from 'astro:assets';
 import Logo from '../ui/Logo.astro';
 import Button from '../ui/Button.astro';
 import Icon from '../ui/Icon.astro';
-import { navigation, site } from '../../data/site';
+import BrandIcon from '../ui/BrandIcon.astro';
+import StretchArrow from '../ui/StretchArrow.astro';
+import { navigation, servicesMenu, site } from '../../data/site';
+import { findImage } from '../../lib/images';
+import { initials } from '../../lib/text';
+
+const { groups, founder } = servicesMenu;
+const founderPhoto = findImage('team', founder.name);
+const panelId = 'nav-services';
+const mobileServicesId = 'mobile-services';
 ---
 
 <header class="site-header" data-header>
-  <div class="site-header__inner">
-    <div class="site-header__bar">
-      <a class="site-header__brand" href="/" aria-label={`${site.name} — home`}>
-        <Logo label="" />
-      </a>
+  <div class="site-header__bar">
+    <a class="site-header__brand" href="/" aria-label={`${site.name} — home`}>
+      <Logo label="" />
+    </a>
 
-      <nav class="site-header__nav" aria-label="Primary">
-        <ul class="nav" role="list">
-          {navigation.map((item, index) => {
-            const panelId = `nav-panel-${index}`;
-            const hasPanel = Boolean(item.mega || item.children);
+    <nav class="site-header__nav" aria-label="Primary">
+      <ul class="nav" role="list">
+        {navigation.map((item) =>
+          item.panel ? (
+            <li class="nav__item" data-dropdown>
+              <button class="nav__link" type="button" aria-expanded="false" aria-controls={panelId}>
+                <span class="nav__label">{item.label}</span>
+                <Icon name="chevron-down" size={14} strokeWidth={2} class="nav__chevron" />
+              </button>
 
-            if (!hasPanel) {
-              return (
-                <li class="nav__item">
-                  <a class="nav__link" href={item.href}>
-                    {item.label}
-                  </a>
-                </li>
-              );
-            }
+              <div class="menu-services" id={panelId} data-dropdown-panel>
+                <div class="container container--wide">
+                  <ul class="menu-services__groups" role="list" aria-label={servicesMenu.label}>
+                    {groups.map((group) => (
+                      <li
+                        class:list={['menu-services__group', group.living && 'menu-care']}
+                        data-care-light={group.living ? '' : undefined}
+                      >
+                        {group.living && <span class="menu-care__light" aria-hidden="true" />}
+                        <a class="menu-services__eyebrow eyebrow" href={group.href}>
+                          {group.label}
+                        </a>
+                        <ul class="menu-services__list" role="list">
+                          {group.services.map((service) => (
+                            <li>
+                              <a class="menu-services__link" href={service.href}>
+                                {service.label}
+                                <StretchArrow class="menu-services__arrow" />
+                              </a>
+                            </li>
+                          ))}
+                        </ul>
+                        {group.note && <p class="menu-services__note">{group.note}</p>}
+                      </li>
+                    ))}
+                  </ul>
 
-            return (
-              <li class:list={['nav__item', item.mega && 'nav__item--mega']} data-dropdown>
-                <button class="nav__link" type="button" aria-expanded="false" aria-controls={panelId}>
-                  {item.label}
-                  <Icon name="chevron-down" size={14} strokeWidth={2} class="nav__chevron" />
-                </button>
-
-                {item.mega ? (
-                  <div class="mega" id={panelId} data-dropdown-panel>
-                    <div class="mega__main">
-                      <p class="mega__heading">{item.mega.heading}</p>
-                      <ul class="mega__grid" role="list">
-                        {item.mega.services.map((service) => (
-                          <li>
-                            <a class="mega__service" href={service.href}>
-                              <span class="mega__icon">
-                                <Icon name={service.icon} size={20} strokeWidth={1.25} />
-                              </span>
-                              <span class="mega__service-text">
-                                <span class="mega__service-title">{service.label}</span>
-                                <span class="mega__service-desc">{service.description}</span>
-                              </span>
-                            </a>
-                          </li>
-                        ))}
-                      </ul>
-                    </div>
-                    <div class="mega__aside">
-                      <p class="mega__heading">{item.mega.asideHeading}</p>
-                      <ul class="mega__list" role="list">
-                        {item.mega.aside.map((link) => (
-                          <li>
-                            <a class="mega__list-link" href={link.href}>
-                              <Icon name="sparkle" size={14} class="mega__sparkle" />
-                              {link.label}
-                            </a>
-                          </li>
-                        ))}
-                      </ul>
-                    </div>
-                    <div class="mega__cta">
-                      <div>
-                        <p class="mega__cta-title">{item.mega.cta.title}</p>
-                        <p class="mega__cta-text">{item.mega.cta.text}</p>
-                      </div>
-                      <Button href={item.mega.cta.link.href}>{item.mega.cta.link.label}</Button>
-                    </div>
-                  </div>
-                ) : (
-                  <div class="dropdown" id={panelId} data-dropdown-panel>
-                    <ul class="dropdown__list" role="list">
-                      {item.children?.map((child) => (
-                        <li>
-                          <a class="dropdown__link" href={child.href}>
-                            {child.label}
-                          </a>
-                        </li>
-                      ))}
-                    </ul>
-                    {item.childrenCta && (
-                      <div class="dropdown__footer">
-                        <Button href={item.childrenCta.href} variant="outline" size="sm">
-                          {item.childrenCta.label}
-                        </Button>
-                      </div>
+                  <div class="menu-founder">
+                    {founderPhoto ? (
+                      <Image
+                        src={founderPhoto}
+                        alt=""
+                        widths={[48, 96]}
+                        sizes="2.5rem"
+                        loading="lazy"
+                        class="menu-founder__avatar"
+                      />
+                    ) : (
+                      <span class="menu-founder__avatar" aria-hidden="true">
+                        {initials(founder.name)}
+                      </span>
                     )}
-                  </div>
-                )}
-              </li>
-            );
-          })}
-        </ul>
-      </nav>
-
-      <div class="site-header__actions" data-header-actions>
-        <Button href={site.primaryCta.href} class="site-header__cta">
-          {site.primaryCta.label}
-        </Button>
-        <Button href={site.primaryCta.href} size="sm" class="site-header__cta site-header__cta--compact">
-          {site.primaryCta.label}
-        </Button>
-        <button
-          class="site-header__toggle"
-          type="button"
-          aria-expanded="false"
-          aria-controls="mobile-nav"
-          aria-label="Open menu"
-          data-mobile-toggle
-        >
-          <span class="site-header__lines" aria-hidden="true">
-            <span class="site-header__line site-header__line--top"></span>
-            <span class="site-header__line site-header__line--middle"></span>
-            <span class="site-header__line site-header__line--bottom"></span>
-          </span>
-        </button>
-      </div>
-    </div>
-
-    <div class="mobile-nav" id="mobile-nav" data-mobile-nav hidden>
-      <ul class="mobile-nav__list" role="list">
-        {navigation.map((item) => {
-          const links = item.mega ? item.mega.services : item.children;
-          return links ? (
-            <li class="mobile-nav__item">
-              <details class="mobile-nav__group">
-                <summary class="mobile-nav__link">
-                  {item.label}
-                  <Icon name="chevron-down" size={18} class="mobile-nav__chevron" />
-                </summary>
-                <ul class="mobile-nav__sublist" role="list">
-                  {links.map((link) => (
-                    <li>
-                      <a class="mobile-nav__sublink" href={link.href} data-mobile-close>
-                        {link.label}
+                    <p class="menu-founder__text">
+                      <span class="menu-founder__title">{founder.title}</span>
+                      <span class="menu-founder__note">{founder.note}</span>
+                    </p>
+                    <div class="menu-founder__links">
+                      <a class="menu-founder__link" href={site.contact.emailHref}>
+                        <Icon name="mail" size={16} />
+                        {founder.email}
                       </a>
-                    </li>
-                  ))}
-                </ul>
-              </details>
+                      <a
+                        class="menu-founder__link"
+                        href={site.contact.whatsappHref}
+                        target="_blank"
+                        rel="noopener"
+                      >
+                        <BrandIcon name="Whatsapp" size={16} />
+                        {founder.whatsapp}
+                      </a>
+                    </div>
+                    <Button
+                      href={servicesMenu.all.href}
+                      variant="outline"
+                      size="sm"
+                      class="menu-founder__all"
+                    >
+                      {servicesMenu.all.label}
+                    </Button>
+                  </div>
+                </div>
+              </div>
             </li>
           ) : (
-            <li class="mobile-nav__item">
+            <li class="nav__item">
+              <a class="nav__link" href={item.href}>
+                <span class="nav__label">{item.label}</span>
+              </a>
+            </li>
+          ),
+        )}
+      </ul>
+    </nav>
+
+    <div class="site-header__actions" data-header-actions>
+      <Button href={site.primaryCta.href} class="site-header__cta">
+        {site.primaryCta.label}
+      </Button>
+      <Button href={site.primaryCta.href} size="sm" class="site-header__cta site-header__cta--compact">
+        {site.primaryCta.label}
+      </Button>
+      <button
+        class="site-header__toggle"
+        type="button"
+        aria-expanded="false"
+        aria-controls="mobile-nav"
+        aria-label="Open menu"
+        data-mobile-toggle
+      >
+        <span class="site-header__lines" aria-hidden="true">
+          <span class="site-header__line site-header__line--top"></span>
+          <span class="site-header__line site-header__line--middle"></span>
+          <span class="site-header__line site-header__line--bottom"></span>
+        </span>
+      </button>
+    </div>
+  </div>
+
+  <div class="site-header__scrim" data-header-scrim aria-hidden="true"></div>
+
+  <div class="mobile-nav" id="mobile-nav" data-mobile-nav hidden>
+    <div class="mobile-nav__main">
+      <ul class="mobile-nav__list" role="list">
+        {navigation.map((item, index) => (
+          <li class="mobile-nav__item" style={`--i: ${index}`}>
+            {item.panel ? (
+              <button
+                class="mobile-nav__link"
+                type="button"
+                aria-expanded="false"
+                aria-controls={mobileServicesId}
+                data-mobile-services
+              >
+                {item.label}
+                <Icon name="chevron-down" size={22} strokeWidth={1.25} class="mobile-nav__next" />
+              </button>
+            ) : (
               <a class="mobile-nav__link" href={item.href} data-mobile-close>
                 {item.label}
               </a>
-            </li>
-          );
-        })}
+            )}
+          </li>
+        ))}
       </ul>
-      <Button href={site.primaryCta.href} class="mobile-nav__cta" data-mobile-close>
-        {site.primaryCta.label}
-      </Button>
+
+      <div class="mobile-nav__foot" style={`--i: ${navigation.length}`}>
+        <a class="mobile-nav__contact" href={site.contact.emailHref}>
+          <Icon name="mail" size={16} />
+          {site.contact.email}
+        </a>
+        <a class="mobile-nav__contact" href={site.contact.whatsappHref} target="_blank" rel="noopener">
+          <BrandIcon name="Whatsapp" size={16} />
+          {founder.whatsapp}
+        </a>
+      </div>
+    </div>
+
+    <div class="mobile-services" id={mobileServicesId} data-mobile-services-panel inert>
+      <div class="mobile-services__top">
+        <button class="mobile-services__back" type="button" data-mobile-back>
+          <Icon name="chevron-down" size={16} class="mobile-services__back-icon" />
+          {navigation.find((item) => item.panel)?.label}
+          <span class="visually-hidden">— {servicesMenu.back}</span>
+        </button>
+        <a class="mobile-services__all" href={servicesMenu.all.href} data-mobile-close>
+          {servicesMenu.all.label}
+        </a>
+      </div>
+
+      {groups.map((group) => (
+        <section class="mobile-services__group">
+          <a class="mobile-services__eyebrow eyebrow" href={group.href} data-mobile-close>
+            {group.label}
+          </a>
+          <ul class:list={['mobile-services__card', group.living && 'menu-care']} role="list">
+            {group.services.map((service) => (
+              <li>
+                <a class="mobile-services__link" href={service.href} data-mobile-close>
+                  {service.label}
+                  <StretchArrow class="menu-services__arrow" />
+                </a>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ))}
+
+      <div class="menu-founder menu-founder--card">
+        {founderPhoto ? (
+          <Image
+            src={founderPhoto}
+            alt=""
+            widths={[48, 96]}
+            sizes="2.5rem"
+            loading="lazy"
+            class="menu-founder__avatar"
+          />
+        ) : (
+          <span class="menu-founder__avatar" aria-hidden="true">
+            {initials(founder.name)}
+          </span>
+        )}
+        <p class="menu-founder__text">
+          <span class="menu-founder__title">{founder.title}</span>
+          <span class="menu-founder__note">{founder.note}</span>
+        </p>
+        <div class="menu-founder__links">
+          <a class="menu-founder__link" href={site.contact.emailHref}>
+            <Icon name="mail" size={16} />
+            {founder.email}
+          </a>
+          <a class="menu-founder__link" href={site.contact.whatsappHref} target="_blank" rel="noopener">
+            <BrandIcon name="Whatsapp" size={16} />
+            {founder.whatsapp}
+          </a>
+        </div>
+      </div>
     </div>
   </div>
 </header>
@@ -184,16 +265,16 @@ import { navigation, site } from '../../data/site';
      ---------------------------------------------------------------------- */
   .site-header {
     /* Component-scoped dimensions */
-    --mega-width: 56rem;
-    --mega-aside-width: 15.5rem;
-    --dropdown-min-width: 14rem;
-    --nav-pill-pad: var(--space-3xs);
-    --panel-gap: var(--space-m);
+    --header-logo-height: 1.5rem;
+    --founder-avatar-size: 2.5rem;
+    --menu-arrow-size: 1.125rem; /* 18px; the buttons' arrow is 21px */
+    --menu-column-gap: var(--space-m);
+    --menu-scrim: color-mix(in srgb, var(--color-text-strong) 40%, transparent);
 
     position: fixed;
     inset: 0 0 auto;
     z-index: var(--z-header);
-    padding: var(--space-2xs) var(--container-gutter);
+    padding-inline: var(--container-gutter);
     transition: transform var(--duration-slow) var(--ease-out);
   }
 
@@ -204,19 +285,28 @@ import { navigation, site } from '../../data/site';
       box-shadow var(--duration-base) var(--ease-standard);
   }
 
-  /* Scrolling up on the collapsed header: a white bar with a hairline and a
-     soft shadow under it (header.ts sets .is-solid only at ≤ 1180px) */
+  /* A white bar with a hairline and a soft shadow under it: while a menu is
+     open, and when the header comes back on scroll up (header.ts) */
   .site-header.is-solid {
     background-color: var(--color-surface);
     box-shadow: var(--shadow-card), var(--shadow-sm);
   }
 
-  .site-header.is-hidden {
-    transform: translateY(calc(-100% - var(--space-m)));
+  /* The Services panel carries the edge itself. Opening it, the bar and
+     everything on it switch to the light look at once, so bar and panel
+     turn white together; closing, they fade back with the panel. */
+  .site-header.is-ready.is-panel-open {
+    box-shadow: none;
+    transition: transform var(--duration-slow) var(--ease-out);
   }
 
-  .site-header__inner {
-    position: relative;
+  .site-header.is-ready.is-panel-open .site-header__brand :global(.logo),
+  .site-header.is-ready.is-panel-open .nav__link {
+    transition: none;
+  }
+
+  .site-header.is-hidden {
+    transform: translateY(calc(-100% - var(--space-m)));
   }
 
   /* Three zones: brand hugs the left gutter, CTA the right, nav sits dead centre */
@@ -230,10 +320,6 @@ import { navigation, site } from '../../data/site';
 
   /* One logo size everywhere; only the colour changes: white over dark and
      brand sections, the logo colour elsewhere */
-  .site-header {
-    --header-logo-height: 1.5rem;
-  }
-
   .site-header__brand {
     --logo-height: var(--header-logo-height);
     --logo-color: var(--color-logo);
@@ -252,32 +338,6 @@ import { navigation, site } from '../../data/site';
      and the footer), see header.ts */
   .site-header.is-on-dark .site-header__brand {
     --logo-color: var(--color-logo-inverse);
-  }
-
-  .site-header__nav {
-    position: relative;
-    padding: var(--nav-pill-pad);
-    border: var(--border-width) solid var(--color-border-glass);
-    border-radius: var(--radius-pill);
-    background-color: var(--color-surface-glass-soft);
-    backdrop-filter: blur(var(--blur-glass));
-  }
-
-  .site-header.is-ready .site-header__nav {
-    transition:
-      border-color var(--duration-base) var(--ease-standard),
-      background-color var(--duration-base) var(--ease-standard);
-  }
-
-  /* Over white sections the white edge disappears, so swap in a hairline */
-  .site-header.is-scrolled .site-header__nav {
-    border-color: var(--color-border);
-  }
-
-  /* Over the hero: a faint white glass pill with a matching soft edge */
-  .site-header.is-on-dark .site-header__nav {
-    border-color: var(--color-border-inverse);
-    background-color: var(--color-surface-inverse-glass);
   }
 
   .site-header__actions {
@@ -331,8 +391,9 @@ import { navigation, site } from '../../data/site';
       background-color var(--duration-base) var(--ease-standard);
   }
 
-  /* Same edges as the nav pill: a hairline over white, soft white over dark */
-  .site-header.is-scrolled .site-header__toggle {
+  /* A hairline over white, soft white over dark */
+  .site-header.is-scrolled .site-header__toggle,
+  .site-header.is-solid .site-header__toggle {
     border-color: var(--color-border);
   }
 
@@ -426,7 +487,7 @@ import { navigation, site } from '../../data/site';
   }
 
   /* ----------------------------------------------------------------------
-     Desktop navigation
+     Desktop navigation: plain links, a hairline drawn under the open one
      ---------------------------------------------------------------------- */
   .nav {
     display: flex;
@@ -435,16 +496,11 @@ import { navigation, site } from '../../data/site';
     margin: 0;
   }
 
-  .nav__item {
-    position: relative;
-  }
-
   .nav__link {
     display: inline-flex;
     align-items: center;
     gap: var(--space-3xs);
-    padding: var(--space-xs) var(--space-m);
-    border-radius: var(--radius-pill);
+    padding: var(--space-xs) var(--space-s);
     font-size: var(--font-size-nav);
     font-weight: var(--font-weight-medium);
     line-height: var(--line-height-heading);
@@ -454,22 +510,35 @@ import { navigation, site } from '../../data/site';
   }
 
   .site-header.is-ready .nav__link {
-    transition:
-      color var(--duration-base) var(--ease-standard),
-      background-color var(--duration-base) var(--ease-standard),
-      box-shadow var(--duration-base) var(--ease-standard);
+    transition: color var(--duration-base) var(--ease-standard);
   }
 
-  .nav__link:hover,
-  .nav__link[aria-expanded='true'] {
-    color: var(--color-accent);
-    background-color: var(--color-surface);
-    box-shadow: var(--shadow-sm);
-  }
-
-  /* Over the hero the links turn white; hover keeps its white pill */
-  .site-header.is-on-dark .nav__link:not(:hover, [aria-expanded='true']) {
+  .site-header.is-on-dark .nav__link {
     color: var(--color-text-inverse);
+  }
+
+  .nav__label {
+    position: relative;
+  }
+
+  /* The hairline grows from the left on hover and stays while the panel is
+     open; leaving, it slips away to the right */
+  .nav__label::after {
+    content: '';
+    position: absolute;
+    inset: auto 0 calc(var(--space-3xs) * -1);
+    height: var(--border-width);
+    background-color: currentColor;
+    transform: scaleX(0);
+    transform-origin: right;
+    transition: transform var(--duration-base) var(--ease-out);
+  }
+
+  .nav__link:hover .nav__label::after,
+  .nav__link:focus-visible .nav__label::after,
+  .nav__link[aria-expanded='true'] .nav__label::after {
+    transform: scaleX(1);
+    transform-origin: left;
   }
 
   .nav__link :global(.nav__chevron) {
@@ -480,214 +549,314 @@ import { navigation, site } from '../../data/site';
     transform: rotate(180deg);
   }
 
-  /* Shared panel animation */
-  /* Both panels open centred, one --panel-gap below the nav pill */
-  .mega,
-  .dropdown {
+  /* ----------------------------------------------------------------------
+     Services: a full-width panel under the bar. Closed it is display: none,
+     so its images load only when it first opens. Opening, the white panel
+     is there at once and only its content rises in (@starting-style);
+     closing, the whole panel fades out (allow-discrete).
+     ---------------------------------------------------------------------- */
+  .menu-services {
+    --panel-shift: calc(var(--space-2xs) * -1);
+
     position: absolute;
-    top: calc(100% + var(--nav-pill-pad) + var(--panel-gap));
-    left: 50%;
-    translate: -50% 0;
+    top: 100%;
+    left: 0;
+    right: 0;
     z-index: var(--z-overlay);
-    border: var(--border-thin);
-    border-radius: var(--radius-lg);
+    display: none;
+    padding-bottom: var(--space-m);
+    border-top: var(--border-thin);
+    border-image: var(--rule-fade) 1;
     background-color: var(--color-surface);
-    box-shadow: var(--shadow-lg);
+    box-shadow: var(--shadow-md);
     opacity: 0;
-    visibility: hidden;
-    transform: translateY(calc(var(--space-2xs) * -1));
     transition:
       opacity var(--duration-base) var(--ease-out),
-      transform var(--duration-base) var(--ease-out),
+      display var(--duration-base) allow-discrete;
+  }
+
+  .nav__link[aria-expanded='true'] + .menu-services {
+    display: block;
+    opacity: 1;
+    transition: none;
+  }
+
+  .nav__link[aria-expanded='true'] + .menu-services > .container {
+    transition:
+      opacity var(--duration-base) var(--ease-out),
+      transform var(--duration-base) var(--ease-out);
+  }
+
+  @starting-style {
+    .nav__link[aria-expanded='true'] + .menu-services > .container {
+      opacity: 0;
+      transform: translateY(var(--panel-shift));
+    }
+  }
+
+  /* While Services is open the page under it dims and blurs, so the eye stays on the
+     panel; a click on it closes the panel (header.ts) */
+  .site-header__scrim {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    height: 100vh;
+    background-color: var(--menu-scrim);
+    backdrop-filter: blur(var(--blur-glass));
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transition:
+      opacity var(--duration-base) var(--ease-out),
       visibility 0s linear var(--duration-base);
   }
 
-  /* Invisible bridge so the pointer can travel from link to panel */
-  .mega::before,
-  .dropdown::before {
-    content: '';
-    position: absolute;
-    inset: calc((var(--panel-gap) + var(--nav-pill-pad)) * -1) 0 auto;
-    height: calc(var(--panel-gap) + var(--nav-pill-pad));
-  }
-
-  .nav__link[aria-expanded='true'] + .mega,
-  .nav__link[aria-expanded='true'] + .dropdown {
+  .site-header.is-panel-open .site-header__scrim {
     opacity: 1;
     visibility: visible;
-    transform: none;
+    pointer-events: auto;
     transition-delay: 0s;
   }
 
-  /* Simple dropdown */
-  .dropdown {
-    min-width: var(--dropdown-min-width);
-    padding: var(--space-2xs);
-  }
-
-  .dropdown__list {
+  /* One column per category, hairlines between them */
+  .menu-services__groups {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
     margin: 0;
   }
 
-  .dropdown__link {
-    display: block;
-    padding: var(--space-2xs) var(--space-xs);
-    border-radius: var(--radius-xs);
-    font-size: var(--font-size-nav);
-    font-weight: var(--font-weight-medium);
-  }
-
-  .dropdown__link:hover,
-  .dropdown__link:focus-visible {
-    color: var(--color-accent);
-    background-color: var(--color-bg-subtle);
-  }
-
-  .dropdown__footer {
-    margin-top: var(--space-2xs);
-    padding: var(--space-xs) var(--space-xs) var(--space-3xs);
-    border-top: var(--border-thin);
-    border-image: var(--rule-fade) 1;
-  }
-
-  /* Mega menu: anchored to the nav pill rather than its own item */
-  .nav__item--mega {
-    position: static;
-  }
-
-  .mega {
-    top: calc(100% + var(--panel-gap));
-    display: grid;
-    grid-template-columns: 1fr var(--mega-aside-width);
-    width: min(var(--mega-width), calc(100vw - var(--container-gutter) * 2));
-    overflow: hidden;
-  }
-
-  .mega__main {
-    padding: var(--space-l) var(--space-l) var(--space-m);
-  }
-
-  .mega__heading {
-    margin-bottom: var(--space-m);
-    font-size: var(--font-size-nav);
-    font-weight: var(--font-weight-medium);
-  }
-
-  .mega__grid {
-    display: grid;
-    grid-template-columns: repeat(2, 1fr);
-    gap: var(--space-2xs) var(--space-m);
-    margin: 0;
-  }
-
-  .mega__service {
-    display: flex;
-    align-items: center;
-    gap: var(--space-xs);
-    padding: var(--space-2xs);
-    margin: calc(var(--space-2xs) * -1);
-    border-radius: var(--radius-md);
-    transition: background-color var(--duration-base) var(--ease-standard);
-  }
-
-  .mega__service:hover,
-  .mega__service:focus-visible {
-    background-color: var(--color-bg-subtle);
-  }
-
-  .mega__icon {
-    display: grid;
-    place-items: center;
-    width: var(--icon-tile-size);
-    height: var(--icon-tile-size);
-    border: var(--border-thin);
-    border-radius: var(--radius-sm);
-    background: var(--color-surface);
-    color: var(--color-text);
-    transition:
-      color var(--duration-base) var(--ease-standard),
-      border-color var(--duration-base) var(--ease-standard);
-  }
-
-  .mega__service:hover .mega__icon {
-    color: var(--color-accent);
-    border-color: var(--color-accent-muted);
-  }
-
-  .mega__service-text {
+  .menu-services__group {
     display: flex;
     flex-direction: column;
-    gap: var(--space-3xs);
+    /* All the space above the columns sits inside them, so the hairlines
+       between them and the care gradient run up to the panel's edge */
+    padding: var(--space-2xl) var(--menu-column-gap) var(--space-m);
   }
 
-  .mega__service-title {
+  /* The first column starts flush with the container, in line with the
+     founder's photo below it */
+  .menu-services__group:first-child {
+    padding-inline-start: 0;
+  }
+
+  .menu-services__group + .menu-services__group {
+    border-left: var(--border-thin);
+  }
+
+  .menu-services__eyebrow {
+    margin-bottom: var(--space-s);
+    color: var(--color-text-muted);
+  }
+
+  .menu-services__eyebrow:hover {
+    color: var(--color-accent);
+  }
+
+  .menu-services__list {
+    margin: 0;
+  }
+
+  .menu-services__link {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-2xs);
+    padding: var(--space-xs) 0;
     font-size: var(--font-size-nav);
-    font-weight: var(--font-weight-medium);
+    line-height: var(--line-height-snug);
   }
 
-  .mega__service-desc {
+  .menu-services__link:hover,
+  .menu-services__link:focus-visible {
+    color: var(--color-accent);
+  }
+
+  /* The buttons' long arrow, faint on every row; on hover it turns accent
+     and its line stretches out (StretchArrow) */
+  .site-header :global(.menu-services__arrow) {
+    --stretch-arrow-size: var(--menu-arrow-size);
+
+    color: var(--color-border-strong);
+  }
+
+  .site-header :global(.menu-services__arrow svg) {
+    transition: color var(--duration-base) var(--ease-standard);
+  }
+
+  .menu-services__link:hover,
+  .menu-services__link:focus-visible,
+  .mobile-services__link:hover,
+  .mobile-services__link:focus-visible {
+    --stretch-arrow-reach: var(--space-xs);
+  }
+
+  .menu-services__link:hover :global(.menu-services__arrow),
+  .menu-services__link:focus-visible :global(.menu-services__arrow),
+  .mobile-services__link:hover :global(.menu-services__arrow),
+  .mobile-services__link:focus-visible :global(.menu-services__arrow) {
+    color: var(--color-accent);
+  }
+
+  .menu-services__note {
+    margin-top: auto;
+    padding-top: var(--space-s);
     font-size: var(--font-size-small);
     color: var(--color-text-muted);
   }
 
-  .mega__aside {
-    padding: var(--space-l) var(--space-m);
+  /* Care & Support: the soft menu gradient, alive. Two pools of light drift
+     slowly through it (only while it is shown), and a third follows the
+     pointer on desktop (header.ts sets --care-x and --care-y). */
+  .menu-care {
+    --care-drift-time: 11s;
+    --care-drift-time-alt: 14s;
+    --care-pool-size: 22rem;
+    --care-pool-a: color-mix(in srgb, var(--color-accent-muted) 85%, transparent);
+    --care-pool-b: color-mix(in srgb, var(--color-ai-glow-soft) 80%, transparent);
+    /* Where each pool starts (corner offsets) and how far it drifts */
+    --care-pool-a-at: -30% auto auto -40%;
+    --care-pool-b-at: auto -45% -35% auto;
+    --care-drift-a: 40% 55%;
+    --care-drift-b: -50% -60%;
+    --care-drift-scale-a: 1.2;
+    --care-drift-scale-b: 0.85;
+    --care-glow-size: 11rem;
+    --care-glow: color-mix(in srgb, var(--color-accent-subtle) 85%, transparent);
+
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
     background: var(--gradient-menu-aside);
   }
 
-  .mega__list {
-    display: grid;
-    gap: var(--space-xs);
-    margin: 0;
+  .menu-care::before,
+  .menu-care::after {
+    content: '';
+    position: absolute;
+    inset: var(--care-pool-a-at);
+    z-index: var(--z-below);
+    width: var(--care-pool-size);
+    aspect-ratio: 1;
+    border-radius: var(--radius-pill);
+    background: radial-gradient(closest-side, var(--care-pool-a), transparent);
+    animation: care-drift-a var(--care-drift-time) var(--ease-in-out) infinite alternate;
   }
 
-  .mega__list-link {
+  .menu-care::after {
+    inset: var(--care-pool-b-at);
+    background: radial-gradient(closest-side, var(--care-pool-b), transparent);
+    animation-name: care-drift-b;
+    animation-duration: var(--care-drift-time-alt);
+  }
+
+  @keyframes care-drift-a {
+    to {
+      translate: var(--care-drift-a);
+      scale: var(--care-drift-scale-a);
+    }
+  }
+
+  @keyframes care-drift-b {
+    to {
+      translate: var(--care-drift-b);
+      scale: var(--care-drift-scale-b);
+    }
+  }
+
+  .menu-care__light {
+    position: absolute;
+    inset: 0;
+    z-index: var(--z-below);
+    background: radial-gradient(
+      var(--care-glow-size) circle at var(--care-x, 50%) var(--care-y, 30%),
+      var(--care-glow),
+      transparent
+    );
+    opacity: 0;
+    transition: opacity var(--duration-slow) var(--ease-out);
+  }
+
+  .menu-care:hover .menu-care__light {
+    opacity: 1;
+  }
+
+  /* The founder's line: a person instead of a pitch */
+  .menu-founder {
+    display: flex;
+    align-items: center;
+    gap: var(--space-xs);
+    padding-block: var(--space-l);
+    border-top: var(--border-thin);
+    border-image: var(--rule-fade) 1;
+  }
+
+  .site-header :global(.menu-founder__avatar) {
+    display: grid;
+    flex-shrink: 0;
+    place-items: center;
+    width: var(--founder-avatar-size);
+    height: var(--founder-avatar-size);
+    border-radius: var(--radius-pill);
+    object-fit: cover;
+    background: var(--gradient-avatar);
+    color: var(--color-on-accent);
+    font-size: var(--font-size-small);
+  }
+
+  .menu-founder__text {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: var(--space-3xs);
+    min-width: 0;
+    font-size: var(--font-size-small);
+  }
+
+  .menu-founder__title {
+    font-weight: var(--font-weight-medium);
+  }
+
+  .menu-founder__note {
+    color: var(--color-text-muted);
+  }
+
+  .menu-founder__links {
+    display: flex;
+    gap: var(--space-m);
+  }
+
+  .menu-founder__link {
     display: inline-flex;
     align-items: center;
     gap: var(--space-2xs);
     font-size: var(--font-size-small);
-  }
-
-  .mega__list-link:hover {
-    color: var(--color-accent);
-  }
-
-  .mega__list-link :global(.mega__sparkle) {
-    color: var(--color-accent);
-  }
-
-  .mega__cta {
-    grid-column: 1 / -1;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: var(--space-l);
-    padding: var(--space-m) var(--space-l);
-    border-top: var(--border-thin);
-    border-image: var(--rule-fade) 1;
-  }
-
-  .mega__cta-title {
     font-weight: var(--font-weight-medium);
   }
 
-  .mega__cta-text {
-    font-size: var(--paragraph-size-sm);
-    color: var(--color-text-muted);
+  .menu-founder__link:hover {
+    color: var(--color-accent);
+  }
+
+  .menu-founder :global(.menu-founder__all) {
+    margin-inline-start: var(--space-s);
   }
 
   /* ----------------------------------------------------------------------
-     Mobile navigation
+     Phone menu: full screen on the soft grey, behind the white header bar.
+     Services slides a second panel in over it, the same groups as the
+     desktop columns in white cards.
      ---------------------------------------------------------------------- */
   .mobile-nav {
-    margin-top: var(--space-2xs);
-    padding: var(--space-m);
-    max-height: calc(100svh - var(--header-height) - var(--space-2xl));
-    overflow-y: auto;
-    overscroll-behavior: contain;
-    border-radius: var(--radius-lg);
-    background-color: var(--color-surface);
-    box-shadow: var(--shadow-lg);
+    --mobile-nav-stagger: 45ms;
+    --mobile-nav-push: calc(var(--space-2xl) * -1);
+
+    position: fixed;
+    inset: 0;
+    z-index: var(--z-below);
+    overflow: hidden;
+    background-color: var(--color-bg-soft);
+    color: var(--color-text);
     animation: mobile-nav-in var(--duration-base) var(--ease-out);
   }
 
@@ -695,8 +864,71 @@ import { navigation, site } from '../../data/site';
     display: none;
   }
 
+  /* The menu paints over the header's own background (it sits below the
+     bar in the header's stacking context), so it draws the white bar
+     itself; both panels start under it and scroll beneath nothing */
+  .mobile-nav::before {
+    content: '';
+    position: absolute;
+    inset: 0 0 auto;
+    height: var(--header-height);
+    background-color: var(--color-surface);
+    box-shadow: var(--shadow-card);
+  }
+
+  /* The page stays put under the open menu */
+  :global(html:has(.site-header.is-menu-open)) {
+    overflow: hidden;
+  }
+
+  .mobile-nav__main,
+  .mobile-services {
+    position: absolute;
+    inset: var(--header-height) 0 0;
+    display: flex;
+    flex-direction: column;
+    padding: var(--space-m) var(--container-gutter) var(--space-l);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    transition:
+      transform var(--duration-slow) var(--ease-out),
+      opacity var(--duration-slow) var(--ease-out),
+      visibility 0s linear var(--duration-slow);
+  }
+
+  /* Services open: the menu steps back and fades as the panel slides over,
+     and hides once that is done (each side shows at once, hides last) */
+  .mobile-nav__main {
+    transition-delay: 0s;
+  }
+
+  .mobile-nav[data-services-open] .mobile-nav__main {
+    opacity: 0;
+    transform: translateX(var(--mobile-nav-push));
+    visibility: hidden;
+    transition-delay: 0s, 0s, var(--duration-slow);
+  }
+
+  .mobile-services {
+    background-color: var(--color-bg-soft);
+    transform: translateX(100%);
+    visibility: hidden;
+  }
+
+  .mobile-nav[data-services-open] .mobile-services {
+    transform: none;
+    visibility: visible;
+    transition-delay: 0s;
+  }
+
   .mobile-nav__list {
-    margin: 0 0 var(--space-m);
+    margin: 0;
+  }
+
+  .mobile-nav__item,
+  .mobile-nav__foot {
+    animation: mobile-nav-item-in var(--duration-slow) var(--ease-out) backwards;
+    animation-delay: calc(var(--i) * var(--mobile-nav-stagger));
   }
 
   .mobile-nav__item + .mobile-nav__item {
@@ -708,44 +940,112 @@ import { navigation, site } from '../../data/site';
     display: flex;
     align-items: center;
     justify-content: space-between;
+    width: 100%;
     padding: var(--space-s) 0;
-    font-size: var(--font-size-h5);
+    font-size: var(--font-size-h1);
     font-weight: var(--font-weight-medium);
+    line-height: var(--line-height-heading);
+    letter-spacing: var(--letter-spacing-h1);
+    color: inherit;
+    text-align: start;
     cursor: pointer;
-    list-style: none;
   }
 
-  .mobile-nav__link::-webkit-details-marker {
-    display: none;
+  .mobile-nav :global(.mobile-nav__next) {
+    flex-shrink: 0;
+    transform: rotate(-90deg);
   }
 
-  .mobile-nav__group[open] :global(.mobile-nav__chevron) {
-    transform: rotate(180deg);
-  }
-
-  .mobile-nav__sublist {
+  .mobile-nav__foot {
     display: grid;
+    justify-items: start;
     gap: var(--space-2xs);
-    margin: 0;
-    padding: 0 0 var(--space-s) var(--space-xs);
+    margin-top: auto;
+    padding-top: var(--space-xl);
+    font-size: var(--font-size-small);
   }
 
-  .mobile-nav__sublink {
+  .mobile-nav__contact {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2xs);
+  }
+
+  .mobile-services__top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-s);
+    margin-bottom: var(--space-2xs);
+    font-size: var(--font-size-small);
+  }
+
+  .mobile-services__back {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2xs);
+    padding-block: var(--space-2xs);
     color: var(--color-text-muted);
+    cursor: pointer;
   }
 
-  .mobile-nav__sublink:hover {
+  .mobile-services :global(.mobile-services__back-icon) {
+    transform: rotate(90deg);
+  }
+
+  .mobile-services__all {
     color: var(--color-accent);
   }
 
-  .mobile-nav :global(.mobile-nav__cta) {
-    width: 100%;
+  .mobile-services__eyebrow {
+    display: inline-block;
+    margin: var(--space-m) 0 var(--space-2xs);
+    color: var(--color-text-muted);
+  }
+
+  .mobile-services__card {
+    margin: 0;
+    padding-inline: var(--space-s);
+    border-radius: var(--radius-md);
+    background-color: var(--color-surface);
+  }
+
+  .mobile-services__card li + li {
+    border-top: var(--border-thin);
+    border-image: var(--rule-fade) 1;
+  }
+
+  .mobile-services__link {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-xs);
+    padding-block: var(--space-s);
+  }
+
+  .menu-founder--card {
+    flex-wrap: wrap;
+    margin-top: var(--space-l);
+    padding: var(--space-s);
+    border: none;
+    border-radius: var(--radius-md);
+    background-color: var(--color-surface);
+  }
+
+  .menu-founder--card .menu-founder__links {
+    flex-basis: 100%;
   }
 
   @keyframes mobile-nav-in {
     from {
       opacity: 0;
-      transform: translateY(calc(var(--space-2xs) * -1));
+    }
+  }
+
+  @keyframes mobile-nav-item-in {
+    from {
+      opacity: 0;
+      transform: translateY(var(--space-s));
     }
   }
 

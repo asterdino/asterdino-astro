@@ -178,8 +178,11 @@ export const gradients = [
     name: '--gradient-hero',
     use: 'Hero background (HeroBackdrop): blue on the homepage, near-black with a blue glow under data-hero-tone="night"',
   },
-  { name: '--gradient-icon-tile', use: 'Service and menu icon tiles' },
-  { name: '--gradient-menu-aside', use: 'Mega menu side panel' },
+  { name: '--gradient-icon-tile', use: 'Service icon tiles' },
+  {
+    name: '--gradient-menu-aside',
+    use: 'Care & Support in the Services menu, with drifting pools of light over it',
+  },
   { name: '--gradient-avatar', use: 'Testimonial initials' },
   { name: '--gradient-text-accent', use: 'Gradient headline text on dark' },
   { name: '--gradient-media-edge', use: 'Lifts the bottom edge of dark media cards on black' },
@@ -213,7 +216,7 @@ export const typeScale = [
     range: '16px',
     sample: 'Clear milestones, constant communication and zero guesswork.',
   },
-  { name: '--font-size-nav', range: '15px', sample: 'Services  Work  Industries  About' },
+  { name: '--font-size-nav', range: '15px', sample: 'Services  Case Studies  About Us  Journal' },
   {
     name: '--font-size-small',
     range: '14px',
@@ -302,7 +305,7 @@ export const layoutTokens = [
     use: 'Centred feature column (800px, narrower on smaller screens): the Solutions card; How it works starts its steps on its left edge',
   },
   { name: '--grid-gap', use: 'Gap between cards in grids and carousels' },
-  { name: '--header-height', use: 'Floating header pill' },
+  { name: '--header-height', use: 'Header row' },
   { name: '--header-offset', use: 'Space reserved under the fixed header' },
   {
     name: '--hero-max-height',
@@ -419,7 +422,7 @@ export const componentTokens = [
   { name: '--button-height', use: 'Button height' },
   { name: '--button-sm-height', use: 'Small button height (header, tight spots)' },
   { name: '--icon-button-size', use: 'Round utility buttons (carousel arrows)' },
-  { name: '--icon-tile-size', use: 'Square icon tiles in menus' },
+  { name: '--icon-tile-size', use: 'Square icon tiles (service index, contact form)' },
   { name: '--card-pad', use: 'Inner padding of cards' },
   { name: '--texture-noise-size', use: 'Tile size of the film-grain texture' },
 ];

@@ -293,7 +293,7 @@
   --feature-width: clamp(36rem, 100vw - 36rem, 50rem);
   --grid-gap: var(--space-m);
 
-  --header-height: 4.75rem; /* 76px header row */
+  --header-height: 5rem; /* 80px header row */
   --hero-max-height: 48rem; /* 768px — cap on the hero's height, which trims its own bottom gap from it */
   --header-offset: calc(var(--header-height) + var(--space-m));
 

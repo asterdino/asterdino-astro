@@ -6,8 +6,8 @@
  * real Asterdino details before launch.
  */
 import type { IconName } from '../lib/icons';
-import { getService, serviceCategories, servicesHref } from './services';
-import { caseStudiesHref, industries, industriesHref } from './home';
+import { getCategory, serviceCategories, servicesHref } from './services';
+import { caseStudiesHref, faq, industriesHref } from './home';
 import { aboutHref, journalHref, testimonialsHref } from './pages';
 
 export interface NavLink {
@@ -15,24 +15,9 @@ export interface NavLink {
   href: string;
 }
 
-export interface MegaMenuService extends NavLink {
-  icon: IconName;
-  description: string;
-}
-
 export interface NavItem extends NavLink {
-  /** Simple dropdown list */
-  children?: NavLink[];
-  /** Footer link shown below a simple dropdown */
-  childrenCta?: NavLink;
-  /** Rich mega menu (used by "Services") */
-  mega?: {
-    heading: string;
-    services: MegaMenuService[];
-    asideHeading: string;
-    aside: NavLink[];
-    cta: { title: string; text: string; link: NavLink };
-  };
+  /** Opens the full-width panel (see `servicesMenu`) instead of a page */
+  panel?: 'services';
 }
 
 export interface SocialLink extends NavLink {
@@ -65,64 +50,49 @@ export const site = {
      *  In development (astro dev has no PHP) the form fakes a send instead. */
     formEndpoint: '/api/contact.php',
   },
-  primaryCta: { label: 'Talk to us', href: '/#contact' },
+  primaryCta: { label: 'Talk to us', href: '/contact/' },
   /** The contact page */
   contactHref: '/contact/',
 } as const;
 
+/** The header. "Talk to us" (site.primaryCta) takes the place of a Contact link. */
 export const navigation: NavItem[] = [
-  {
-    label: 'Services',
-    href: servicesHref,
-    mega: {
-      heading: 'Our services',
-      /* One tile per category, then the overview */
-      services: [
-        ...serviceCategories.map((category) => ({
-          label: category.label,
-          href: category.href,
-          icon: category.icon,
-          description: category.tagline,
-        })),
-        { label: 'All services', href: servicesHref, icon: 'layers', description: 'See everything we do' },
-      ],
-      asideHeading: 'Popular services',
-      aside: [
-        'business-corporate-websites',
-        'ecommerce-development',
-        'ai-agents-chatbots',
-        'workflow-crm-automation',
-        'logo-visual-identity',
-        'search-engine-optimization',
-      ].map((slug) => {
-        const service = getService(slug);
-        return { label: service.title, href: service.href };
-      }),
-      cta: {
-        title: 'Not sure where to start?',
-        text: 'We’ll review your current setup and recommend the right next step.',
-        link: { label: 'Book a 30-Minute Strategy Call', href: '/contact/' },
-      },
-    },
-  },
-  {
-    label: 'Industries',
-    href: industriesHref,
-    children: industries.items.map((industry) => ({ label: industry.title, href: industry.href })),
-    childrenCta: { label: 'All industries', href: industriesHref },
-  },
+  { label: 'Services', href: servicesHref, panel: 'services' },
   { label: 'Case Studies', href: caseStudiesHref },
-  {
-    label: 'Company',
-    href: aboutHref,
-    children: [
-      { label: 'About Us', href: aboutHref },
-      { label: 'Testimonials', href: testimonialsHref },
-    ],
-  },
+  { label: 'About Us', href: aboutHref },
+  { label: 'Testimonials', href: testimonialsHref },
   { label: 'Journal', href: journalHref },
-  { label: 'Contact Us', href: site.contactHref },
 ];
+
+const care = getCategory('care-and-support');
+
+/**
+ * The Services panel: one column per category, Care & Support last on the
+ * living gradient, since it applies to everything we build. Under them, a
+ * line from the founder in place of a sales pitch. On phones the same
+ * groups slide in over the menu.
+ */
+export const servicesMenu = {
+  label: 'Our services',
+  groups: [...serviceCategories.filter((category) => category !== care), care].map((category) => ({
+    label: category.label,
+    href: category.href,
+    /** Care & Support's column is the living one */
+    living: category === care,
+    note: category === care ? 'For everything we build' : undefined,
+    services: category.services.map((service) => ({ label: service.title, href: service.href })),
+  })),
+  all: { label: 'All services', href: servicesHref },
+  /** The phone menu's way back from the services */
+  back: 'Back to the menu',
+  founder: {
+    name: faq.contact.name,
+    title: 'Talk to the founder, not a sales team',
+    note: `${faq.contact.name} replies within one business day`,
+    email: 'Email',
+    whatsapp: 'WhatsApp',
+  },
+};
 
 /** The AI assistants, each opened on a new chat with a ready-made prompt
  *  through the public "new chat with a query" link it supports. Used by the

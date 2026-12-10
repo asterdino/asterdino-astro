@@ -874,11 +874,12 @@ const principles = [
             card takes its place; as the slide eases in, that card grows back to the full page
             (--duration-slow, --ease-out). About 1.35s in all. Going back through history the cards slide
             down. It is a cross-document view transition, so each page is still a normal page load; browsers
-            without it just load the page, and reduced motion turns it off. BaseLayout renders it once in the
-            head, with its styles inline (style is:inline) rather than in the bundled CSS, so the arriving
-            page's opt-in is always there in time. The size and slide animations are kept apart from the
-            corner rounding, so they run on the compositor and stay smooth while the new page is still
-            loading. Click any link out of this guide to see it.
+            without it just load the page, and reduced motion turns it off, as do Chromium browsers on Android
+            (they cancel it when the address bar comes back). BaseLayout renders it once in the head, with its
+            styles inline (style is:inline) rather than in the bundled CSS, so the arriving page's opt-in is
+            always there in time. The size and slide animations are kept apart from the corner rounding, so
+            they run on the compositor and stay smooth while the new page is still loading. Click any link out
+            of this guide to see it.
           </p>
 
           <h3 class="guide-subtitle">Process dial</h3>
@@ -1174,16 +1175,42 @@ const principles = [
 
           <h3 class="guide-subtitle">Header</h3>
           <p class="guide-note">
-            The header is fixed and transparent at the top of the page. It turns white over dark and brand
-            sections, hides while the visitor scrolls down and comes back when they scroll up
-            (scripts/header.ts). On desktop the nav sits in a glass pill in the middle. At 1180px and below
-            the nav folds into a menu: the CTA, then a round 40px toggle (--button-sm-height) with the same
-            glass edges as the pill. The toggle has three 1.5px bars of staggered length (full, 55%, 78%),
-            which a mouse draws out to full length one after another. Opening glides the outer bars together
-            as the middle one shrinks away, then turns them into an X with a slight overshoot. Closing turns
-            them back level, then parts them. When the collapsed header comes back on scroll up, it sits on a
-            white bar (--color-surface, --shadow-card and --shadow-sm) in its light theme, and the bar fades
-            out again at the very top. On phones the CTA is the small size.
+            The header is fixed: a --header-height row with the logo, the nav and the CTA. It is transparent
+            at the top of the page and turns white over dark and brand sections. It hides while the visitor
+            scrolls down and comes back when they scroll up (scripts/header.ts) on a white bar
+            (--color-surface, --shadow-card and --shadow-sm) in its light theme; the bar fades out again at
+            the very top. It is white while any menu is open, too. The nav is five plain links in the middle:
+            Services, Case Studies, About Us, Testimonials and Journal (data in site.ts), with a hairline
+            drawn under the one that is hovered or open. There is no Contact link: the CTA (“Talk to us”) is
+            the way in. The menu never numbers its items.
+          </p>
+          <p class="guide-note">
+            Services opens a full-width white panel under the bar (a hairline on top that fades at both ends,
+            --shadow-md under it), its content in the wide container, lined up with the logo. The bar, logo
+            and links turn light at once as it opens, so bar and panel go white together; the page under it
+            dims (a 40% wash of --color-text-strong, blurred by --blur-glass) to keep the eye on the panel,
+            and a click there closes it. Closed the panel is display: none, so its images load only when it
+            first opens; its content rises in (@starting-style) and the whole panel fades out
+            (allow-discrete). One column per category between vertical hairlines: the category as an eyebrow
+            linking to its page, then its services as rows at --font-size-nav, each with the buttons' long
+            arrow (StretchArrow, 18px) in --color-border-strong that turns accent and stretches on hover. Care
+            &amp; Support comes last, since it applies to everything we build, on the soft
+            --gradient-menu-aside made alive: two pools of accent light drift slowly through it and a third
+            follows the pointer. Under the columns, the founder's line (photo, “Talk to the founder, not a
+            sales team”, email and WhatsApp) and an outline “All services” Button.
+          </p>
+          <p class="guide-note">
+            At 1180px and below the nav folds into a menu: the CTA, then a round 40px toggle
+            (--button-sm-height) with glass edges. The toggle has three 1.5px bars of staggered length (full,
+            55%, 78%), which a mouse draws out to full length one after another. Opening glides the outer bars
+            together as the middle one shrinks away, then turns them into an X with a slight overshoot.
+            Closing turns them back level, then parts them. The menu opens full screen on --color-bg-soft
+            under the white bar, and the page under it stays still. Its links are at --font-size-h1 between
+            fading hairlines and rise in one after another; email and WhatsApp sit at the foot. Services
+            slides a second panel in over it (the menu steps back and fades): a back button and “All
+            services”, then each category as an eyebrow over a white card of rows with the same faint arrows,
+            Care &amp; Support on the living gradient, and the founder's line as a card at the end. Escape or
+            the back button slides it away again. On phones the CTA is the small size.
           </p>
 
           <h3 class="guide-subtitle">Footer</h3>

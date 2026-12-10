@@ -1,17 +1,20 @@
 /**
  * Header behaviour:
- *  - desktop dropdowns open on hover (fine pointers) and on click/keyboard
- *  - Escape / outside click closes menus
- *  - mobile panel toggle
- *  - hides while scrolling down, reappears when scrolling up; on the
- *    collapsed header (≤ 1180px) it comes back on a white bar (`is-solid`),
- *    always in its light theme, and the bar fades away again at the very top
+ *  - the Services panel opens on hover (fine pointers) and on click/keyboard
+ *  - Escape, an outside click or a click on the dimmed page closes menus
+ *  - Care & Support's light follows the pointer
+ *  - the full-screen phone menu, and the Services panel that slides over it
+ *  - hides while scrolling down, reappears when scrolling up on a white bar
+ *    (`is-solid`), always in its light theme; the bar fades away again at
+ *    the very top. It is white while any menu is open, too.
  *  - `is-on-dark` while a `[data-header-dark]` section sits behind the
  *    header (Section.astro marks every dark or brand section; the footer
  *    is marked too), so the logo, nav and menu toggle turn white; the CTA
  *    ([data-header-actions]) takes that section's data-surface
  */
 const HOVER_CLOSE_DELAY = 160;
+/** Asks the scroll state to run again (a menu opened or closed) */
+const REFRESH_EVENT = 'header:refresh';
 const SCROLL_HIDE_THRESHOLD = 140;
 const SCROLL_DELTA = 6;
 /** Below this, the page counts as "at the top" */
@@ -22,6 +25,7 @@ export function initHeader(): void {
   if (!header) return;
 
   initDropdowns(header);
+  initCareLight(header);
   initMobileNav(header);
   initScrollState(header);
 }
@@ -56,6 +60,7 @@ function initDropdowns(header: HTMLElement): void {
 
   const setOpen = (item: HTMLElement, open: boolean) => {
     item.querySelector('button')?.setAttribute('aria-expanded', String(open));
+    header.dispatchEvent(new Event(REFRESH_EVENT));
   };
 
   const closeAll = (except?: HTMLElement) => {
@@ -97,8 +102,25 @@ function initDropdowns(header: HTMLElement): void {
     });
   });
 
+  // Outside the header, or on the dimmed page under the open panel
   document.addEventListener('click', (event) => {
-    if (!header.contains(event.target as Node)) closeAll();
+    const target = event.target as Element;
+    if (!header.contains(target) || target.closest('[data-header-scrim]')) closeAll();
+  });
+}
+
+function initCareLight(header: HTMLElement): void {
+  header.querySelectorAll<HTMLElement>('[data-care-light]').forEach((panel) => {
+    let frame = 0;
+    panel.addEventListener('pointermove', (event) => {
+      if (frame) return;
+      frame = window.requestAnimationFrame(() => {
+        const box = panel.getBoundingClientRect();
+        panel.style.setProperty('--care-x', `${event.clientX - box.left}px`);
+        panel.style.setProperty('--care-y', `${event.clientY - box.top}px`);
+        frame = 0;
+      });
+    });
   });
 }
 
@@ -107,24 +129,46 @@ function initMobileNav(header: HTMLElement): void {
   const panel = header.querySelector<HTMLElement>('[data-mobile-nav]');
   if (!toggle || !panel) return;
 
+  const servicesToggle = panel.querySelector<HTMLButtonElement>('[data-mobile-services]');
+  const servicesPanel = panel.querySelector<HTMLElement>('[data-mobile-services-panel]');
+  const back = panel.querySelector<HTMLButtonElement>('[data-mobile-back]');
+
+  /** Services slides in over the menu; focus follows to its back button */
+  const setServices = (open: boolean, moveFocus = true) => {
+    panel.toggleAttribute('data-services-open', open);
+    servicesToggle?.setAttribute('aria-expanded', String(open));
+    if (servicesPanel) {
+      servicesPanel.inert = !open;
+      if (open) servicesPanel.scrollTop = 0;
+    }
+    if (moveFocus) (open ? back : servicesToggle)?.focus({ preventScroll: true });
+  };
+
   const setOpen = (open: boolean) => {
     toggle.setAttribute('aria-expanded', String(open));
     toggle.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
     panel.hidden = !open;
+    if (!open) setServices(false, false);
     header.classList.toggle('is-menu-open', open);
+    header.dispatchEvent(new Event(REFRESH_EVENT));
   };
 
   toggle.addEventListener('click', () => setOpen(toggle.getAttribute('aria-expanded') !== 'true'));
+  servicesToggle?.addEventListener('click', () => setServices(true));
+  back?.addEventListener('click', () => setServices(false));
 
   panel.querySelectorAll('[data-mobile-close]').forEach((link) => {
     link.addEventListener('click', () => setOpen(false));
   });
 
   document.addEventListener('keydown', (event) => {
-    if (event.key === 'Escape' && !panel.hidden) {
-      setOpen(false);
-      toggle.focus();
+    if (event.key !== 'Escape' || panel.hidden) return;
+    if (panel.hasAttribute('data-services-open')) {
+      setServices(false);
+      return;
     }
+    setOpen(false);
+    toggle.focus();
   });
 
   window.matchMedia('(min-width: 1181px)').addEventListener('change', (event) => {
@@ -135,7 +179,6 @@ function initMobileNav(header: HTMLElement): void {
 function initScrollState(header: HTMLElement): void {
   const darkSections = Array.from(document.querySelectorAll<HTMLElement>('[data-header-dark]'));
   const actions = header.querySelector<HTMLElement>('[data-header-actions]');
-  const collapsed = window.matchMedia('(max-width: 1180px)');
   let lastY = window.scrollY;
   let ticking = false;
   let solid = false;
@@ -143,8 +186,8 @@ function initScrollState(header: HTMLElement): void {
   const update = () => {
     const y = window.scrollY;
     const delta = y - lastY;
-    const menuOpen =
-      header.classList.contains('is-menu-open') || header.querySelector('[aria-expanded="true"]') !== null;
+    const panelOpen = header.querySelector('[data-dropdown] [aria-expanded="true"]') !== null;
+    const menuOpen = header.classList.contains('is-menu-open') || panelOpen;
 
     header.classList.toggle('is-scrolled', y > SCROLL_TOP);
 
@@ -157,14 +200,17 @@ function initScrollState(header: HTMLElement): void {
       else if (!hide) solid = false;
       lastY = y;
     }
-    if (y <= SCROLL_TOP || !collapsed.matches) solid = false;
-    header.classList.toggle('is-solid', solid);
+    if (y <= SCROLL_TOP) solid = false;
+    // An open menu sits on the white bar as well
+    const showSolid = solid || menuOpen;
+    header.classList.toggle('is-solid', showSolid);
+    header.classList.toggle('is-panel-open', panelOpen);
 
     // On the white bar the header keeps its light theme
-    const behind = solid ? undefined : darkSectionBehind(header, darkSections);
+    const behind = showSolid ? undefined : darkSectionBehind(header, darkSections);
     header.classList.toggle('is-on-dark', Boolean(behind));
     // The CTA takes the surface of the section behind it (the hero is
-    // "brand"), so it is black over the hero and accent elsewhere
+    // "brand"), so it is white over the hero and accent elsewhere
     if (actions) actions.dataset.surface = behind?.dataset.surface ?? 'light';
     ticking = false;
   };
@@ -180,6 +226,7 @@ function initScrollState(header: HTMLElement): void {
     { passive: true },
   );
   window.addEventListener('resize', update, { passive: true });
+  header.addEventListener(REFRESH_EVENT, update);
 
   update();
   // Turn on theme transitions only after the first theme has been painted
