@@ -1,0 +1,39 @@
+---
+/**
+ * /testimonials/: a placeholder until the page gets its own content. The
+ * PageHero, with the Company pages beside it, then the homepage's
+ * testimonials, video reviews and contact sections.
+ * Text: `testimonialsPage` in src/data/pages.ts.
+ */
+import BaseLayout from '../layouts/BaseLayout.astro';
+import JsonLd from '../components/seo/JsonLd.astro';
+import PageHero from '../components/sections/PageHero.astro';
+import Testimonials from '../components/sections/Testimonials.astro';
+import VideoReviews from '../components/sections/VideoReviews.astro';
+import Contact from '../components/sections/Contact.astro';
+import { companyPages, crumbsText, testimonialsHref, testimonialsPage } from '../data/pages';
+import { breadcrumbs } from '../lib/schema';
+
+const crumbs = [
+  { label: crumbsText.home, href: '/' },
+  { label: testimonialsPage.title, href: testimonialsHref },
+];
+---
+
+<BaseLayout title={testimonialsPage.seo.title} description={testimonialsPage.seo.description}>
+  <JsonLd slot="head" nodes={[breadcrumbs(crumbs)]} />
+  <PageHero
+    crumbs={crumbs}
+    crumbsLabel={crumbsText.label}
+    eyebrow={testimonialsPage.eyebrow}
+    title={testimonialsPage.title}
+    lead={testimonialsPage.lead}
+    links={{
+      heading: companyPages.heading,
+      items: companyPages.links.map((link) => ({ ...link, current: link.href === testimonialsHref })),
+    }}
+  />
+  <Testimonials />
+  <VideoReviews />
+  <Contact />
+</BaseLayout>

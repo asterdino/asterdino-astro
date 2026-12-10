@@ -319,9 +319,13 @@ export interface Industry {
   title: string;
   text: string;
   art: ArtVariant;
-  /** The industry's page (placeholders until the pages exist) */
+  /** The industry's page: /industries/<slug>/ */
+  slug: string;
   href: string;
 }
+
+/** The industries overview page; each industry's page sits under it */
+export const industriesHref = '/industries/';
 
 export const industries = {
   eyebrow: 'Industries',
@@ -330,40 +334,53 @@ export const industries = {
   footnote: '* Every engagement is shaped around your market, your customers and your data requirements.',
   items: [
     {
-      title: 'SaaS',
-      text: 'Product-led sites that explain complex software simply and turn visitors into trials and demos.',
-      art: 'bars',
-      href: '/industries/saas',
-    },
-    {
-      title: 'Agencies',
-      text: 'Portfolio-driven websites that showcase your best work and make it easy for clients to say yes.',
-      art: 'prism',
-      href: '/industries/agencies',
-    },
-    {
-      title: 'eCommerce',
+      title: 'E-commerce & Retail',
+      slug: 'ecommerce-retail',
       text: 'Fast, beautiful storefronts with frictionless checkout, rich product pages and smart merchandising.',
       art: 'orbs',
-      href: '/industries/ecommerce',
+      href: `${industriesHref}ecommerce-retail/`,
     },
     {
-      title: 'Healthcare',
-      text: 'Accessible, trustworthy sites with clear booking journeys and privacy built in from day one.',
-      art: 'rings',
-      href: '/industries/healthcare',
+      title: 'Technology & SaaS',
+      slug: 'technology-saas',
+      text: 'Product-led sites that explain complex software simply and turn visitors into trials and demos.',
+      art: 'bars',
+      href: `${industriesHref}technology-saas/`,
     },
     {
-      title: 'Finance',
-      text: 'Credible, compliant websites that make complex products clear and build confidence at every step.',
-      art: 'grid',
-      href: '/industries/finance',
-    },
-    {
-      title: 'Real Estate',
+      title: 'Real Estate & Property',
+      slug: 'real-estate-property',
       text: 'Listing-rich sites with powerful search, beautiful galleries and lead capture that actually converts.',
       art: 'waves',
-      href: '/industries/real-estate',
+      href: `${industriesHref}real-estate-property/`,
+    },
+    {
+      title: 'Healthcare & Wellness',
+      slug: 'healthcare-wellness',
+      text: 'Accessible, trustworthy sites with clear booking journeys and privacy built in from day one.',
+      art: 'rings',
+      href: `${industriesHref}healthcare-wellness/`,
+    },
+    {
+      title: 'Education & E-learning',
+      slug: 'education-elearning',
+      text: 'Course sites and learning platforms that make enrolling simple and keep students coming back.',
+      art: 'prism',
+      href: `${industriesHref}education-elearning/`,
+    },
+    {
+      title: 'Logistics & Supply Chain',
+      slug: 'logistics-supply-chain',
+      text: 'Clear, credible sites that explain your network, win freight buyers and cut back-and-forth.',
+      art: 'grid',
+      href: `${industriesHref}logistics-supply-chain/`,
+    },
+    {
+      title: 'Travel & Hospitality',
+      slug: 'travel-hospitality',
+      text: 'Inspiring sites with direct booking that fill rooms, tables and tours without the middlemen.',
+      art: 'ribbons',
+      href: `${industriesHref}travel-hospitality/`,
     },
   ] satisfies Industry[],
 };
@@ -384,9 +401,13 @@ export interface Project {
   quote: { text: string; name: string; role: string };
   /** What we delivered, shown as tags in the client results */
   services: string[];
-  /** The project's details page (its image links there) */
+  /** The project's case study page: /case-studies/<slug>/ (its image links there) */
+  slug: string;
   href: string;
 }
+
+/** The case studies overview page; each project's case study sits under it */
+export const caseStudiesHref = '/case-studies/';
 
 /** Client results: one tab per project, logos along the bottom. */
 export const results = {
@@ -421,7 +442,8 @@ export const projects = {
         role: 'COO, Northwind',
       },
       services: ['Positioning', 'Site architecture', 'Astro build'],
-      href: '/work/logistics-website-redesign',
+      slug: 'logistics-website-redesign',
+      href: `${caseStudiesHref}logistics-website-redesign/`,
     },
     {
       client: 'Lumen & Co',
@@ -438,7 +460,8 @@ export const projects = {
         role: 'Founder, Lumen & Co',
       },
       services: ['Shopify theme', 'Product pages', 'Checkout UX'],
-      href: '/work/skincare-storefront',
+      slug: 'skincare-storefront',
+      href: `${caseStudiesHref}skincare-storefront/`,
     },
     {
       client: 'Vertex Labs',
@@ -455,7 +478,8 @@ export const projects = {
         role: 'VP Marketing, Vertex Labs',
       },
       services: ['Messaging', 'Product tours', 'Webflow system'],
-      href: '/work/saas-marketing-site',
+      slug: 'saas-marketing-site',
+      href: `${caseStudiesHref}saas-marketing-site/`,
     },
     {
       client: 'Halcyon Health',
@@ -472,7 +496,8 @@ export const projects = {
         role: 'Operations Lead, Halcyon Health',
       },
       services: ['Accessibility', 'Booking flow', 'Integrations'],
-      href: '/work/clinic-booking-platform',
+      slug: 'clinic-booking-platform',
+      href: `${caseStudiesHref}clinic-booking-platform/`,
     },
     {
       client: 'Brightpath',
@@ -489,7 +514,8 @@ export const projects = {
         role: 'CEO, Brightpath',
       },
       services: ['Course catalogue', 'Enrolment flow', 'Learner dashboard'],
-      href: '/work/online-learning-platform',
+      slug: 'online-learning-platform',
+      href: `${caseStudiesHref}online-learning-platform/`,
     },
   ] satisfies Project[],
 };

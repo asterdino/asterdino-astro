@@ -1,0 +1,53 @@
+---
+/**
+ * /industries/<slug>/: one per industry in `industries` (src/data/home.ts).
+ * A placeholder until each gets its own content: the PageHero (the
+ * industry's title and line), every industry beside it, then the contact
+ * section.
+ */
+import type { GetStaticPaths } from 'astro';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import JsonLd from '../../components/seo/JsonLd.astro';
+import PageHero from '../../components/sections/PageHero.astro';
+import Contact from '../../components/sections/Contact.astro';
+import { industries, type Industry } from '../../data/home';
+import { crumbsText, industriesPage } from '../../data/pages';
+import { breadcrumbs } from '../../lib/schema';
+
+export const getStaticPaths = (() =>
+  industries.items.map((industry) => ({
+    params: { slug: industry.slug },
+    props: { industry },
+  }))) satisfies GetStaticPaths;
+
+interface Props {
+  industry: Industry;
+}
+
+const { industry } = Astro.props;
+const crumbs = [
+  { label: crumbsText.home, href: '/' },
+  { label: industriesPage.title, href: industriesPage.href },
+  { label: industry.title, href: industry.href },
+];
+---
+
+<BaseLayout title={industry.title} description={industry.text}>
+  <JsonLd slot="head" nodes={[breadcrumbs(crumbs)]} />
+  <PageHero
+    crumbs={crumbs}
+    crumbsLabel={crumbsText.label}
+    eyebrow={industriesPage.eyebrow}
+    title={industry.title}
+    lead={industry.text}
+    links={{
+      heading: industriesPage.all,
+      items: industries.items.map((item) => ({
+        label: item.title,
+        href: item.href,
+        current: item.slug === industry.slug,
+      })),
+    }}
+  />
+  <Contact />
+</BaseLayout>

@@ -1,0 +1,38 @@
+---
+/**
+ * /industries/: a placeholder until the page gets its own content. The
+ * PageHero, with every industry beside it, then the homepage's industries
+ * carousel and contact section. Text: `industriesPage` in src/data/pages.ts.
+ */
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import JsonLd from '../../components/seo/JsonLd.astro';
+import PageHero from '../../components/sections/PageHero.astro';
+import Industries from '../../components/sections/Industries.astro';
+import Contact from '../../components/sections/Contact.astro';
+import { industries } from '../../data/home';
+import { crumbsText, industriesPage } from '../../data/pages';
+import { breadcrumbs } from '../../lib/schema';
+
+const page = industriesPage;
+const crumbs = [
+  { label: crumbsText.home, href: '/' },
+  { label: page.title, href: page.href },
+];
+---
+
+<BaseLayout title={page.seo.title} description={page.seo.description}>
+  <JsonLd slot="head" nodes={[breadcrumbs(crumbs)]} />
+  <PageHero
+    crumbs={crumbs}
+    crumbsLabel={crumbsText.label}
+    eyebrow={page.eyebrow}
+    title={page.title}
+    lead={page.lead}
+    links={{
+      heading: page.all,
+      items: industries.items.map((industry) => ({ label: industry.title, href: industry.href })),
+    }}
+  />
+  <Industries />
+  <Contact />
+</BaseLayout>

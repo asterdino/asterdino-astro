@@ -13,9 +13,12 @@ an item there, rename its image too.
 
 ## File names
 
-- `saas.jpg` — SaaS
-- `agencies.jpg` — Agencies
-- `ecommerce.jpg` — eCommerce
-- `healthcare.jpg` — Healthcare
-- `finance.jpg` — Finance
-- `real-estate.jpg` — Real Estate
+- `e-commerce-retail.jpg` — E-commerce & Retail
+- `technology-saas.jpg` — Technology & SaaS
+- `real-estate-property.jpg` — Real Estate & Property
+- `healthcare-wellness.jpg` — Healthcare & Wellness
+- `education-e-learning.jpg` — Education & E-learning
+- `logistics-supply-chain.jpg` — Logistics & Supply Chain
+- `travel-hospitality.jpg` — Travel & Hospitality
+
+`agencies.avif` is no longer used (there is no Agencies card); keep it or delete it.

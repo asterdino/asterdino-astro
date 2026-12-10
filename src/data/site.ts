@@ -7,6 +7,8 @@
  */
 import type { IconName } from '../lib/icons';
 import { getService, serviceCategories, servicesHref } from './services';
+import { caseStudiesHref, industries, industriesHref } from './home';
+import { aboutHref, journalHref, testimonialsHref } from './pages';
 
 export interface NavLink {
   label: string;
@@ -103,32 +105,23 @@ export const navigation: NavItem[] = [
       },
     },
   },
-  { label: 'Work', href: '/#results' },
   {
     label: 'Industries',
-    href: '/#industries',
-    children: [
-      { label: 'SaaS', href: '/#industries' },
-      { label: 'Agencies', href: '/#industries' },
-      { label: 'eCommerce', href: '/#industries' },
-      { label: 'Healthcare', href: '/#industries' },
-      { label: 'Finance', href: '/#industries' },
-      { label: 'Real Estate', href: '/#industries' },
-    ],
-    childrenCta: { label: 'All industries', href: '/#industries' },
+    href: industriesHref,
+    children: industries.items.map((industry) => ({ label: industry.title, href: industry.href })),
+    childrenCta: { label: 'All industries', href: industriesHref },
   },
+  { label: 'Case Studies', href: caseStudiesHref },
   {
-    label: 'About',
-    href: '/#process',
+    label: 'Company',
+    href: aboutHref,
     children: [
-      { label: 'Who we are', href: '/#process' },
-      { label: 'Process', href: '/#process' },
-      { label: 'Testimonials', href: '/#testimonials' },
-      { label: 'Design guide', href: '/design-guide' },
+      { label: 'About Us', href: aboutHref },
+      { label: 'Testimonials', href: testimonialsHref },
     ],
   },
-  { label: 'FAQ', href: '/#faq' },
-  { label: 'Contact', href: site.contactHref },
+  { label: 'Journal', href: journalHref },
+  { label: 'Contact Us', href: site.contactHref },
 ];
 
 /* "Ask AI about Asterdino": each link opens the assistant with a ready-made
@@ -153,9 +146,11 @@ export const footer = {
   },
   agency: [
     { label: 'Services', href: servicesHref },
-    { label: 'Work', href: '/#results' },
-    { label: 'Industries', href: '/#industries' },
-    { label: 'Process', href: '/#process' },
+    { label: 'Industries', href: industriesHref },
+    { label: 'Case Studies', href: caseStudiesHref },
+    { label: 'About Us', href: aboutHref },
+    { label: 'Testimonials', href: testimonialsHref },
+    { label: 'Journal', href: journalHref },
     { label: 'Contact', href: site.contactHref },
   ] satisfies NavLink[],
   ai: [

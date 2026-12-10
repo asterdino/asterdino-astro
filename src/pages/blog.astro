@@ -1,0 +1,34 @@
+---
+/**
+ * /blog/ (the Journal): a placeholder until the first articles. The
+ * PageHero, with the Company pages beside it, then the contact section.
+ * Text: `journalPage` in src/data/pages.ts.
+ */
+import BaseLayout from '../layouts/BaseLayout.astro';
+import JsonLd from '../components/seo/JsonLd.astro';
+import PageHero from '../components/sections/PageHero.astro';
+import Contact from '../components/sections/Contact.astro';
+import { companyPages, crumbsText, journalHref, journalPage } from '../data/pages';
+import { breadcrumbs } from '../lib/schema';
+
+const crumbs = [
+  { label: crumbsText.home, href: '/' },
+  { label: journalPage.title, href: journalHref },
+];
+---
+
+<BaseLayout title={journalPage.seo.title} description={journalPage.seo.description}>
+  <JsonLd slot="head" nodes={[breadcrumbs(crumbs)]} />
+  <PageHero
+    crumbs={crumbs}
+    crumbsLabel={crumbsText.label}
+    eyebrow={journalPage.eyebrow}
+    title={journalPage.title}
+    lead={journalPage.lead}
+    links={{
+      heading: companyPages.heading,
+      items: companyPages.links.map((link) => ({ ...link, current: link.href === journalHref })),
+    }}
+  />
+  <Contact />
+</BaseLayout>

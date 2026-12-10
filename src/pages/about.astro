@@ -1,0 +1,38 @@
+---
+/**
+ * /about/: a placeholder until the page gets its own content. The PageHero,
+ * with the Company pages beside it, then the homepage's why-us, process and
+ * contact sections. Text: `aboutPage` in src/data/pages.ts.
+ */
+import BaseLayout from '../layouts/BaseLayout.astro';
+import JsonLd from '../components/seo/JsonLd.astro';
+import PageHero from '../components/sections/PageHero.astro';
+import WhyUs from '../components/sections/WhyUs.astro';
+import ProcessDial from '../components/sections/ProcessDial.astro';
+import Contact from '../components/sections/Contact.astro';
+import { aboutHref, aboutPage, companyPages, crumbsText } from '../data/pages';
+import { breadcrumbs } from '../lib/schema';
+
+const crumbs = [
+  { label: crumbsText.home, href: '/' },
+  { label: aboutPage.title, href: aboutHref },
+];
+---
+
+<BaseLayout title={aboutPage.seo.title} description={aboutPage.seo.description}>
+  <JsonLd slot="head" nodes={[breadcrumbs(crumbs)]} />
+  <PageHero
+    crumbs={crumbs}
+    crumbsLabel={crumbsText.label}
+    eyebrow={aboutPage.eyebrow}
+    title={aboutPage.title}
+    lead={aboutPage.lead}
+    links={{
+      heading: companyPages.heading,
+      items: companyPages.links.map((link) => ({ ...link, current: link.href === aboutHref })),
+    }}
+  />
+  <WhyUs />
+  <ProcessDial />
+  <Contact />
+</BaseLayout>

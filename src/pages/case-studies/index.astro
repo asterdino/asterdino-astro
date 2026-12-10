@@ -1,0 +1,38 @@
+---
+/**
+ * /case-studies/: a placeholder until the page gets its own content. The
+ * PageHero, with every case study beside it, then the homepage's client
+ * results and contact sections. Text: `caseStudiesPage` in src/data/pages.ts.
+ */
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import JsonLd from '../../components/seo/JsonLd.astro';
+import PageHero from '../../components/sections/PageHero.astro';
+import ClientResults from '../../components/sections/ClientResults.astro';
+import Contact from '../../components/sections/Contact.astro';
+import { projects } from '../../data/home';
+import { caseStudiesPage, crumbsText } from '../../data/pages';
+import { breadcrumbs } from '../../lib/schema';
+
+const page = caseStudiesPage;
+const crumbs = [
+  { label: crumbsText.home, href: '/' },
+  { label: page.title, href: page.href },
+];
+---
+
+<BaseLayout title={page.seo.title} description={page.seo.description}>
+  <JsonLd slot="head" nodes={[breadcrumbs(crumbs)]} />
+  <PageHero
+    crumbs={crumbs}
+    crumbsLabel={crumbsText.label}
+    eyebrow={page.eyebrow}
+    title={page.title}
+    lead={page.lead}
+    links={{
+      heading: page.title,
+      items: projects.items.map((project) => ({ label: project.title, href: project.href })),
+    }}
+  />
+  <ClientResults />
+  <Contact />
+</BaseLayout>
