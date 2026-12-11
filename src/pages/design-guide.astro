@@ -16,15 +16,18 @@ import AbstractArt from '../components/art/AbstractArt.astro';
 import ClientMark from '../components/art/ClientMark.astro';
 import CarouselControls from '../components/ui/CarouselControls.astro';
 import StretchArrow from '../components/ui/StretchArrow.astro';
+import LinkArrow from '../components/ui/LinkArrow.astro';
+import RollText from '../components/ui/RollText.astro';
 import VerifiedBadge from '../components/ui/VerifiedBadge.astro';
 import ToggleMark from '../components/ui/ToggleMark.astro';
+import Asterisk from '../components/ui/Asterisk.astro';
 import SegmentedSwitch from '../components/ui/SegmentedSwitch.astro';
 import ServiceCard from '../components/ui/ServiceCard.astro';
 import ClientProof from '../components/ui/ClientProof.astro';
-import Breadcrumbs from '../components/ui/Breadcrumbs.astro';
 import PostCard from '../components/blog/PostCard.astro';
 import AuthorAvatar from '../components/blog/AuthorAvatar.astro';
 import ShareLinks from '../components/blog/ShareLinks.astro';
+import CaseCard from '../components/case-studies/CaseCard.astro';
 import GuideSection from '../components/guide/GuideSection.astro';
 import TokenName from '../components/guide/TokenName.astro';
 import TokenTable from '../components/guide/TokenTable.astro';
@@ -33,8 +36,9 @@ import type { ArtVariant } from '../lib/art';
 import { clients, techStack } from '../data/home';
 import { categoryCard, getCategory, getService, serviceCard, servicesHref } from '../data/services';
 import { site } from '../data/site';
-import { journalHref, crumbsText } from '../data/pages';
+import { journalHref } from '../data/pages';
 import { authors } from '../data/blog';
+import { caseStudiesPage, getCaseStudy } from '../data/case-studies';
 import { getPosts, pickFeatured } from '../lib/blog';
 import { absoluteUrl } from '../lib/schema';
 import {
@@ -74,6 +78,8 @@ const artVariants: ArtVariant[] = ['bars', 'prism', 'orbs', 'rings', 'grid', 'wa
 const journalPosts = await getPosts();
 const demoFeatured = pickFeatured(journalPosts);
 const demoPosts = journalPosts.filter((post) => post !== demoFeatured).slice(0, 2);
+// Two case study cards: one with a photo, one with its industry's art
+const demoCases = [getCaseStudy('logistics-website-redesign'), getCaseStudy('ai-inbox-assistant')];
 const principles = [
   {
     title: 'Tokens first',
@@ -510,13 +516,36 @@ const principles = [
 
           <h3 class="guide-subtitle">Stretch arrow</h3>
           <p class="guide-note">
-            The button arrow on its own, for card links. A parent sets --stretch-arrow-reach on hover and the
-            arrow grows to it. Hover the link.
+            The button arrow on its own, for buttons and controls only (the gallery's previous and next). A
+            parent sets --stretch-arrow-shift on hover (--space-2xs) and the arrow slides on by that much at
+            its own length. Hover the button. Links never use it: they take the link arrow below.
+          </p>
+          <div class="demo-panel">
+            <button class="arrow-demo arrow-demo--stretch" type="button">
+              Next
+              <StretchArrow />
+            </button>
+          </div>
+
+          <h3 class="guide-subtitle">Link arrow</h3>
+          <p class="guide-note">
+            LinkArrow: the diagonal arrow, up and to the right, for every link that ends in an arrow (a case
+            study's title, a service in a list, a menu row, “Read case study”). On hover it shoots once: the
+            arrow flies off up and to the right as a second comes in from the bottom left; on leave it simply
+            runs back (--duration-slow, --ease-out), all inside the icon's own box. The link's label is a
+            RollText, which rolls in step: the text slides up out of its line as a copy rolls in from below,
+            and rolls back on leave. It plays when its link, or an ancestor marked data-arrow-trigger (a whole
+            card), is hovered or focused. Size: --link-arrow-size (the button arrow's size by default);
+            colour: currentColor. Hover the links.
           </p>
           <div class="demo-panel">
             <a class="arrow-demo" href="#buttons">
-              Explore the service
-              <StretchArrow />
+              <RollText text="Explore the service" />
+              <LinkArrow />
+            </a>
+            <a class="arrow-demo arrow-demo--accent" href="#buttons">
+              <RollText text="Read case study" />
+              <LinkArrow />
             </a>
           </div>
 
@@ -685,13 +714,35 @@ const principles = [
             </span>
           </div>
 
+          <h3 class="guide-subtitle">Asterisk</h3>
+          <p class="guide-note">
+            The studio's asterisk: eight arms flaring a little towards their tips, fused at a small round hub.
+            Use it wherever a number or a bullet would otherwise mark a chapter or a list item (each practice
+            and each service on the services page). 1em square in currentColor, so size it with font-size. A
+            parent sets --asterisk-open: 1 on hover and the mark spins a quarter turn, landing upright; with
+            draw, the arms grow out of the hub one after another when the nearest [data-reveal] is revealed.
+            Not a toggle: open and close rows use the Toggle mark. Hover the rows.
+          </p>
+          <div class="demo-panel">
+            <span class="asterisk-demo">
+              <Asterisk /> Resting
+            </span>
+            <span class="asterisk-demo asterisk-demo--open">
+              <Asterisk /> Turned
+            </span>
+            <span class="asterisk-demo asterisk-demo--large">
+              <Asterisk />
+            </span>
+          </div>
+
           <h3 class="guide-subtitle">Segmented switch</h3>
           <p class="guide-note">
             A two-way pill switch for showing one of two views where both cannot sit side by side. A white
             thumb slides under the chosen option, and the switch writes its value to the target's data-show
             attribute; the section's CSS shows or hides from that. An option can carry the Asterdino mark,
-            blue while chosen. Why us uses it on phones to show one comparison card at a time; keep it
-            phone-only there and let wider screens show both.
+            blue while chosen, or an Icon (icon). Why us uses it on phones to show one comparison card at a
+            time; keep it phone-only there and let wider screens show both. The case studies use it at every
+            size, with the grid and list icons, to switch the work between cards and an index.
           </p>
           <div class="demo-panel switch-demo">
             <SegmentedSwitch
@@ -705,6 +756,18 @@ const principles = [
             <p id="guide-switch-demo" class="switch-demo__output" data-show="us">
               <span data-for="us">Showing the Asterdino side</span>
               <span data-for="them">Showing the other side</span>
+            </p>
+            <SegmentedSwitch
+              label="View"
+              target="guide-view-demo"
+              options={[
+                { value: 'grid', label: 'Grid', icon: 'grid' },
+                { value: 'list', label: 'List', icon: 'list' },
+              ]}
+            />
+            <p id="guide-view-demo" class="switch-demo__output" data-show="grid">
+              <span data-for="grid">Showing the cards</span>
+              <span data-for="list">Showing the index</span>
             </p>
           </div>
 
@@ -741,15 +804,15 @@ const principles = [
           <p class="guide-note">
             One card per service or category (ServiceCard), on --color-bg-subtle with a hairline and
             --radius-lg: the media tile with the notch at its bottom left, then the title, one line, a short
-            list (three items, the line's muted colour, each after a small dot of the same colour, --space-2xs
-            apart) and an outline Button (size sm) at the bottom, so the buttons line up across a row. The
-            tile shows src/assets/services/&lt;slug&gt;.jpg when it exists, otherwise the icon on the soft
-            blue tile (--gradient-icon-tile) with film grain. A service lists its first deliverables, a
-            category its first services. The button is the client's next step, verb first and different on
-            every card ("Launch your store", "Automate the busywork"; categories "Explore …"), never "View
-            service": the `action` of each service and category in src/data/services. serviceCard() and
-            categoryCard() build the props. Used in the homepage Services carousels, the category grids and
-            the “more services” carousels.
+            list (three items at --paragraph-size-sm in --color-text-muted, each after the blue check,
+            --space-xs apart, as ServiceCatalog's “What we deliver”) and an outline Button (size sm) at the
+            bottom, so the buttons line up across a row. The tile shows src/assets/services/&lt;slug&gt;.jpg
+            when it exists, otherwise the icon on the soft blue tile (--gradient-icon-tile) with film grain. A
+            service lists its first deliverables, a category its first services. The button is the client's
+            next step, verb first and different on every card ("Launch your store", "Automate the busywork";
+            categories "Explore …"), never "View service": the `action` of each service and category in
+            src/data/services. serviceCard() and categoryCard() build the props. Used in the homepage Services
+            carousels, the category grids and the “more services” carousels.
           </p>
           <ul class="service-card-demo" role="list">
             {demoServiceCards.map((card) => (
@@ -786,22 +849,27 @@ const principles = [
             ))}
           </ul>
 
-          <h3 class="guide-subtitle">Breadcrumbs</h3>
+          <h3 class="guide-subtitle">Case card</h3>
           <p class="guide-note">
-            Breadcrumbs is the trail for pages that open on a light section instead of PageHero (a Journal
-            article): small, --color-text-muted, a "/" between crumbs, the current page in --color-text and
-            cut short with an ellipsis when it runs long. Pair it with breadcrumbs() from src/lib/schema.ts.
+            CaseCard (src/components/case-studies) is one case study, straight on the section's ground like
+            PostCard: the project image (3:2, the card notch at its bottom left, eased in on hover) with the
+            headline result on a strong glass pill at its top left, clear of the notch at every size; the
+            ClientMark beside the industry and year as an eyebrow; the title with the LinkArrow inside its
+            link (accent on hover, the arrow playing its move, the card marked data-arrow-trigger; the colour
+            set on the link alone, so text and arrow fade together); the outcome in one muted line; and the
+            services as Tags. The whole card is the title's link. The image is
+            src/assets/projects/&lt;title&gt;.jpg, or the industry's AbstractArt until there is one. Where a
+            pointer can hover, the result pill and the eyebrow wait for it: the pill fades in dropping a touch
+            from above (--case-card-detail-drop), the eyebrow fades in; touch screens and keyboard focus show
+            them. Every size it sets is a --case-card-* property.
           </p>
-          <div class="component-demo">
-            <Breadcrumbs
-              label={crumbsText.label}
-              crumbs={[
-                { label: crumbsText.home, href: '/' },
-                { label: 'Journal', href: journalHref },
-                { label: 'Your homepage is not a brochure', href: journalHref },
-              ]}
-            />
-          </div>
+          <ul class="case-card-demo" role="list">
+            {demoCases.map((project) => (
+              <li>
+                <CaseCard project={project} />
+              </li>
+            ))}
+          </ul>
 
           <h3 class="guide-subtitle">Author avatar and share links</h3>
           <p class="guide-note">
@@ -953,13 +1021,19 @@ const principles = [
           <p class="guide-note">
             PageHero is the hero of every inner page: HeroBackdrop in its night tone (near-black with a
             deep-blue glow, and the cursor-stirred flow in blue) with notch="bottom" and data-surface="dark",
-            so the header turns white and the main Button stays blue. Everything is left-aligned: a breadcrumb
-            trail, an eyebrow with the sparkle, the page’s only h1, a lead and, when given, the hero buttons.
-            The default slot is the page’s own row under them (2xl below), for pieces that belong to that
-            page. On the right, an optional glass panel links to the pages beside this one and marks the
-            current one (aria-current). Below 1024px the panel moves under the text; on phones the panel and
-            the outline button are hidden so the call to action stays in view. It always uses the standard
-            container, like the homepage hero. See it on{' '}
+            so the header turns white and the main Button stays blue. Everything is left-aligned: the page’s
+            name as a slash eyebrow (the last crumb, in --color-eyebrow-inverse, as on the Journal and its
+            posts; a single case study or industry shows its category instead, so it never repeats the title),
+            the page’s only h1, a lead and, when given, the hero buttons. No breadcrumb trail shows on any
+            page: the trail goes to search engines only, through breadcrumbs() in the page’s JSON-LD. The top
+            padding is the homepage hero’s (--header-offset + --space-3xl) plus --page-hero-top-extra
+            (--space-l on desktop, 0 from tablet down), so the page’s name sits on the line of the homepage
+            eyebrow; the grid is top-aligned so a tall link panel never moves it. The default slot is the
+            page’s own row under them (2xl below), for pieces that belong to that page. On the right, an
+            optional glass panel links to the pages beside this one and marks the current one (aria-current).
+            Below 1024px the panel moves under the text; on phones the panel and the outline button are hidden
+            so the call to action stays in view. It always uses the standard container, like the homepage
+            hero. See it on{' '}
             <a class="link-underline guide-text-link" href={servicesHref}>
               the services page
             </a>{' '}
@@ -973,7 +1047,12 @@ const principles = [
             <strong>HeroFacts</strong> (src/components/ui) is a row of short facts for that slot: a mono label
             over a value, the value an underlined link when it has an href. One row spread across the
             container on desktop, three across on tablet, and on phones a list with each label beside its
-            value. The contact page lists its email, WhatsApp, reply time, calls and location with it.
+            value. The contact page lists its email, WhatsApp, reply time, calls and location with it; the
+            services page lists its five practices, each label the practice's service count and each value a
+            link down to its chapter. variant="stats" is the record instead: equal columns, each a large
+            number (--font-size-h2, regular, tight, --letter-spacing-h1) over its label, the numbers on one
+            line however long the labels run; two by two on phones. The case studies page shows the studio's
+            track record with it.
           </p>
 
           <h3 class="guide-subtitle">Contact page</h3>
@@ -1059,14 +1138,63 @@ const principles = [
               optional outline Button to the parent page.
             </li>
             <li>
-              <strong>ServiceIndex</strong> (light, services page only): one row per category, with an icon
-              tile, count, title and summary on the left and its services as icon links on the right.
+              <strong>ServiceCatalog</strong> (light, services page only, #practices, no heading of its own:
+              the hero introduces it): every practice as a chapter, a long fading hairline (--rule-fade)
+              between chapters. Its head: the name (h3 size, as the homepage's sub-headings) above the list,
+              the lead above the picture. Under it, two equal columns (--space-2xl apart, and --space-2xl
+              above and below each divider), zigzagging: the picture on the right in the first chapter, on the
+              left in the next (--catalog-flip), and so on. The list: the services as a numbered accordion on
+              native details, one open at a time, using the FAQ's smooth open and close (scripts/faq.ts) and
+              ToggleMark; the first starts open. A row is its mono number, the name (h5 size, as the FAQ's
+              questions) and the mark, no icon; accent on hover and once open, rows between fading hairlines,
+              none under the last. Open, it shows “What we deliver” (eyebrow) over the service's deliverables
+              in two columns (--paragraph-size-sm, --color-text-muted, --space-xs between rows), each after
+              the blue check, then the link to the service in the links' style (RollText and LinkArrow, in
+              accent). The picture (3:2, --radius-lg; the photo from src/assets/services or its icon on the
+              soft blue tile with film grain) has the open service's name under it and cross-fades when
+              another row opens (scripts/service-catalog.ts). Tablet and phones drop the picture column (no
+              zigzag) and show the picture inside the open row; phones list the deliverables in one column,
+              full width (no indent under the number). Each chapter's id is its category's slug, so the hero's
+              jump list links to it. Content: serviceCategories and servicesHub.practices.
+            </li>
+            <li>
+              <strong>ServiceStarts</strong> (soft, services page only, #start): “Start wherever you are”.
+              Situations as white cards (--color-surface, a hairline, --radius-lg), three across, two on
+              tablet, one on phones. Each card: an outline Icon in a 48px hairline ring, the situation (h5
+              size, as the homepage's card titles), one line at --paragraph-size-sm in --color-text-muted,
+              then, at the card's foot so they line up along a row, “We'd start with” and its services as
+              links between fading hairlines, each with RollText and the LinkArrow (accent on hover). The last
+              tile is brand blue (data-surface="brand") under film grain, with a white Button to book a call.
+              The cards run in .container--wide under a standard-width heading. Content: servicesHub.starts,
+              the services named by slug.
+            </li>
+            <li>
+              <strong>ServiceProcess</strong> (light, services page only, #process): how a project starts, as
+              a staircase. Four steps climb from the bottom left to the top right, each --process-rise higher
+              than the last; the SectionHeader and an outline Button sit in the free corner over the two
+              lowest. One line (--color-border-strong, always shown, never drawn in) runs through a small
+              round accent node on each step, right along the step and up to the next node, the corners
+              without a node bent to --radius-lg; the last runs on and fades out. A short accent current runs
+              along it from the first node to the last at an even speed, rests 2s and goes again
+              (scripts/process-wire.ts; none with reduced motion). Under each node: the timing (mono accent),
+              the title (h5 size) and one muted line, rising in on scroll. Tablet puts the header on its own
+              row over a shallower staircase; phones make it a timeline down the left edge. Content:
+              servicesHub.process.
             </li>
           </ul>
           <p class="guide-note">
             A service page runs PageHero → ServiceIncludes → ServiceOutcomes → ServiceSteps → ServiceCards
             (related) → Contact (its category pre-ticked) → Faq (its own questions). A category page swaps the
             first two for a ServiceCards grid of its services and ends its cards with the other categories.
+          </p>
+          <p class="guide-note">
+            <a class="link-underline guide-text-link" href={servicesHref}>
+              The services page
+            </a>{' '}
+            runs PageHero (no link panel; HeroFacts lists the practices) → ServiceCatalog → ServiceStarts →
+            ServiceProcess → CaseGallery (soft, #work) → Contact → Faq (its own questions, servicesHub.faq).
+            Its sections never repeat a homepage section. The research behind it is in
+            docs/services-page-notes.md.
           </p>
 
           <h3 class="guide-subtitle">Journal</h3>
@@ -1120,6 +1248,70 @@ const principles = [
             the footer's “Ask AI” uses too). Then “More good reads” (soft, notch both: three PostCards, the
             same category first, and an outline Button to the Journal); no Contact. Each article adds
             BlogPosting structured data, the archive a Blog; both are in the sitemap.
+          </p>
+
+          <h3 class="guide-subtitle">Case studies</h3>
+          <p class="guide-note">
+            <a class="link-underline guide-text-link" href={caseStudiesPage.href}>
+              The case studies page
+            </a>
+            runs PageHero (with HeroFacts variant="stats", the studio's record) → CaseSpotlight (light) →
+            CaseIndex (soft, #work) → CaseVoices (inverse) → Contact → Faq (its own questions). Its sections
+            live in src/components/case-studies, each a notched Section with a display, wide SectionHeader:
+          </p>
+          <ul class="guide-list" role="list">
+            <li>
+              <strong>CaseSpotlight</strong>: the featured project's image (card notch, 7fr) beside its facts
+              (client with its mark, industry, timeline, launch) and a --color-bg-subtle board of before and
+              after results: each a pair of bars drawn to scale, before in --color-accent-muted, after in
+              --color-accent, that grow in from the left as it scrolls into view, then the blue Button.
+              Stacked below 1024px, the facts four across on tablet.
+            </li>
+            <li>
+              <strong>CaseIndex</strong>: every project, two ways. The toolbar is the Journal's: service chips
+              (one at a time, mono counts, black when picked) and an industry menu (a white hairline pill), a
+              fading hairline, then the number of matches and the Grid / List SegmentedSwitch. Grid: CaseCards
+              two across (one on phones). List: an index between fading hairlines, numbered by CSS counter
+              over whatever the filter leaves (number, client, title and kind, industry, result, year, arrow);
+              with a mouse, the project's image follows the pointer over the rows and tilts with its speed.
+              Tablet drops the industry column (the menu moves beside the switch); phones stack each row, the
+              menu on its own row and the chips scrolling under a fade. Filters and view are kept in the
+              address (?service=, ?industry=, ?view=list), with the Journal's empty state when nothing matches
+              (scripts/case-filter.ts). Hidden toolbar and plain grid without JavaScript.
+            </li>
+            <li>
+              <strong>CaseGallery</strong> (on the services page): the case studies as a cover-flow in the
+              wide container. Every card is a white card (a hairline, --radius-lg, --shadow-md) stacked in one
+              grid cell and moved out to its spot in a ring (--offset, --distance): the middle one sharp and
+              in front, each step out smaller (0.12), turned inward (16°), blurred (0.15rem) and fogged with
+              --color-bg-soft (0.3), two each side; the ring loops. The stage cuts the cards at the content's
+              edge and fades them over --space-3xl. Card: the project image (16:10) with the industry on a
+              glass Tag, client and kind of work as an eyebrow, the headline (h5), the result in accent, the
+              services as Tags and “Read case study” with the LinkArrow over a fading hairline. Under it the
+              middle project's quote (h4 size, regular, centred; the quotes share one cell so the controls
+              never move), then a round play / pause button and a dot per project: the current dot a 40px pill
+              that fills in accent over --gallery-interval (6s) while autoplay runs, then the next project
+              comes in. Round white arrows with the StretchArrow sit just outside the middle card; a card
+              beside it, a dot, a swipe or a mouse drag (the cards follow the pointer) bring a project in and
+              stop autoplay; hover, focus or an off-screen gallery pause it. Then an outline Button to every
+              case study. Built on tabs (the dots are tabs, the quotes their panels) with tabs-autoplay
+              (scripts/case-gallery.ts); only the middle card can be reached by keyboard or screen reader.
+              Phones: a 74vw card, its neighbours peeking in at the screen's edges, no arrows. Reduced motion:
+              the cards jump, and nothing plays by itself.
+            </li>
+            <li>
+              <strong>CaseVoices</strong>: two rows of quote cards gliding in opposite directions in the wide
+              container, faded at both ends: each card the ClientMark, the result in --color-accent-soft, the
+              quote and the person over an inverse hairline. A row stops under the pointer, a round button
+              stops both, and they stop off screen (scripts/case-voices.ts). Reduced motion or no JavaScript:
+              still rows that scroll by hand.
+            </li>
+          </ul>
+          <p class="guide-note">
+            The projects are the five client results in src/data/home.ts plus more in
+            src/data/case-studies.ts, each with its industry, service categories and headline result for the
+            filter and cards. The page adds a CollectionPage of them, BreadcrumbList and FAQPage structured
+            data; each project has its own page at /case-studies/&lt;slug&gt;/.
           </p>
 
           <h3 class="guide-subtitle">Content and SEO</h3>
@@ -1211,12 +1403,12 @@ const principles = [
             Closing turns them back level, then parts them. The menu opens full screen on --color-bg-soft
             under the white bar, and the page under it stays still. Its links are quiet rows:
             --font-size-body-lg at the regular weight, --space-m above and below, a fading hairline under
-            each, and a faint long arrow (the chevron for Services) that turns accent on touch; they rise in
-            one after another, and the founder's card (photo, line, email and WhatsApp) sits at the foot.
-            Services slides a second panel in over it (the menu steps back and fades): a back button and “All
-            services”, then each category as an eyebrow over a white card of rows with the buttons' long arrow
-            (StretchArrow, 18px) in --color-border-strong, Care &amp; Support on its grainy gradient. Escape
-            or the back button slides it away again. On phones the CTA is the small size.
+            each, and a faint diagonal link arrow (the chevron for Services) that turns accent on touch; they
+            rise in one after another, and the founder's card (photo, line, email and WhatsApp) sits at the
+            foot. Services slides a second panel in over it (the menu steps back and fades): a back button and
+            “All services”, then each category as an eyebrow over a white card of rows with the links'
+            diagonal arrow (LinkArrow, 18px) in --color-border-strong, Care &amp; Support on its grainy
+            gradient. Escape or the back button slides it away again. On phones the CTA is the small size.
           </p>
 
           <h3 class="guide-subtitle">Footer</h3>
@@ -1961,9 +2153,23 @@ const principles = [
     text-decoration: none;
   }
 
+  .arrow-demo--stretch {
+    padding: 0;
+    border: 0;
+    background: none;
+    font: inherit;
+    cursor: pointer;
+  }
+
+  .arrow-demo--stretch:hover,
+  .arrow-demo--stretch:focus-visible {
+    --stretch-arrow-shift: var(--space-2xs);
+  }
+
+  .arrow-demo--accent,
   .arrow-demo:hover,
   .arrow-demo:focus-visible {
-    --stretch-arrow-reach: var(--space-s);
+    color: var(--color-text-accent);
   }
 
   /* Components ------------------------------------------------------------- */
@@ -2017,13 +2223,36 @@ const principles = [
   }
 
   .switch-demo__output[data-show='us'] [data-for='them'],
-  .switch-demo__output[data-show='them'] [data-for='us'] {
+  .switch-demo__output[data-show='them'] [data-for='us'],
+  .switch-demo__output[data-show='grid'] [data-for='list'],
+  .switch-demo__output[data-show='list'] [data-for='grid'] {
     display: none;
   }
 
   .toggle-demo--open {
     --toggle-mark-open: 1;
 
+    color: var(--color-accent);
+  }
+
+  .asterisk-demo {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2xs);
+    font-weight: var(--font-weight-medium);
+    color: var(--color-text-muted);
+    transition: color var(--duration-base) var(--ease-standard);
+  }
+
+  .asterisk-demo:hover,
+  .asterisk-demo--open {
+    --asterisk-open: 1;
+
+    color: var(--color-accent);
+  }
+
+  .asterisk-demo--large {
+    font-size: var(--font-size-h2);
     color: var(--color-accent);
   }
 
@@ -2044,6 +2273,15 @@ const principles = [
     --post-card-demo-columns: 1;
 
     margin-bottom: var(--space-xl);
+  }
+
+  .case-card-demo {
+    --case-card-demo-columns: 2;
+
+    display: grid;
+    grid-template-columns: repeat(var(--case-card-demo-columns), minmax(0, 1fr));
+    gap: var(--space-2xl) var(--grid-gap);
+    margin: 0 0 var(--space-s);
   }
 
   .avatar-demo {
@@ -2220,6 +2458,10 @@ const principles = [
 
     .post-card-demo {
       --post-card-demo-columns: 1;
+    }
+
+    .case-card-demo {
+      --case-card-demo-columns: 1;
     }
   }
 </style>

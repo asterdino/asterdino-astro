@@ -67,6 +67,8 @@ import Moon from '@lucide/astro/icons/moon';
 import Eye from '@lucide/astro/icons/eye';
 import Clock from '@lucide/astro/icons/clock';
 import LinkIcon from '@lucide/astro/icons/link';
+import LayoutGrid from '@lucide/astro/icons/layout-grid';
+import List from '@lucide/astro/icons/list';
 
 export const strokeIcons = {
   'arrow-left': ArrowLeft,
@@ -132,6 +134,9 @@ export const strokeIcons = {
   eye: Eye,
   clock: Clock,
   link: LinkIcon,
+  /* Case studies: the grid / list view switch */
+  grid: LayoutGrid,
+  list: List,
 } as const;
 
 export interface CustomIcon {

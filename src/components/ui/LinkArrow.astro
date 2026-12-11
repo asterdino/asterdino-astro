@@ -1,0 +1,90 @@
+---
+/**
+ * The links' arrow: a diagonal arrow pointing up and to the right, for text
+ * and card links (a case study's title, a service in a list, a menu row).
+ * Buttons keep their own long arrow (Button, StretchArrow).
+ *
+ * On hover it shoots once: the arrow flies off up and to the right as a
+ * second comes in from the bottom left to take its place. On leave it
+ * simply runs back. All of it happens inside the icon's own box (clipped),
+ * never across the text. Pair the label with RollText, which rolls in step.
+ *
+ * It plays when the nearest link, or an ancestor marked
+ * `data-arrow-trigger` (a whole card), is hovered or focused:
+ *
+ *   <a href="…">Read the case study <LinkArrow /></a>
+ *   <article data-arrow-trigger>… <a href="…">Title <LinkArrow /></a></article>
+ *
+ * Size: --link-arrow-size (defaults to the button arrow's size). Colour:
+ * currentColor. Decorative (aria-hidden): the link carries the name.
+ */
+interface Props {
+  class?: string;
+}
+
+const { class: className } = Astro.props;
+---
+
+<span class:list={['link-arrow', className]} aria-hidden="true">
+  <svg class="link-arrow__glyph link-arrow__glyph--first" viewBox="0 0 24 24">
+    <path d="M6.5 17.5 L17.5 6.5 M8.5 6.5 H17.5 V15.5"></path>
+  </svg>
+  <svg class="link-arrow__glyph link-arrow__glyph--second" viewBox="0 0 24 24">
+    <path d="M6.5 17.5 L17.5 6.5 M8.5 6.5 H17.5 V15.5"></path>
+  </svg>
+</span>
+
+<style>
+  .link-arrow {
+    --link-arrow-size: calc(1.4 * var(--font-size-button));
+    --link-arrow-stroke: 2;
+    /* The shot's speed, in step with RollText */
+    --link-arrow-duration: var(--duration-slow);
+    --link-arrow-ease: var(--ease-out);
+    /* Where each arrow sits: the first in place, the second behind */
+    --link-arrow-first: 0 0;
+    --link-arrow-second: -100% 100%;
+
+    position: relative;
+    display: inline-block;
+    flex-shrink: 0;
+    width: var(--link-arrow-size);
+    height: var(--link-arrow-size);
+    vertical-align: middle;
+    overflow: hidden;
+  }
+
+  /* Hover: the first shoots off, the second takes its place */
+  :global(:is(a, [data-arrow-trigger]):is(:hover, :focus-visible)) .link-arrow,
+  :global([data-arrow-trigger]:focus-within) .link-arrow {
+    --link-arrow-first: 100% -100%;
+    --link-arrow-second: 0 0;
+  }
+
+  .link-arrow__glyph {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: var(--link-arrow-stroke);
+    stroke-linecap: butt;
+    stroke-linejoin: miter;
+    transition: translate var(--link-arrow-duration) var(--link-arrow-ease);
+  }
+
+  .link-arrow__glyph--first {
+    translate: var(--link-arrow-first);
+  }
+
+  .link-arrow__glyph--second {
+    translate: var(--link-arrow-second);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .link-arrow__glyph {
+      transition: none;
+    }
+  }
+</style>

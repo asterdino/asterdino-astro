@@ -1,0 +1,741 @@
+---
+/**
+ * Every case study, on a soft notched section (#work), in two layouts.
+ *
+ * The toolbar: service chips on the left (one category at a time, each with
+ * its count; "All" clears it) and an industry menu on the right, over a
+ * hairline that fades out toward both ends. Under it, the number of matches
+ * and the Grid / List switch (SegmentedSwitch with icons).
+ *
+ *  - Grid: CaseCards, two across (one on phones).
+ *  - List: an index, one row per project between fading hairlines: its
+ *    number, client, title and kind, industry, result and year, then an
+ *    arrow. Rows are numbered by CSS counter, so they count 01, 02 … over
+ *    whatever the filter leaves. With a mouse, a preview of the project
+ *    follows the pointer over the rows, tilting a little with its speed.
+ *    Tablet drops the industry column; phones stack each row.
+ *
+ * Service and industry work together; with no match, an empty state offers
+ * to show everything. The choice is kept in the address (?service=,
+ * ?industry=, ?view=list), so a link can open the list filtered. Without
+ * JavaScript the toolbar stays hidden and the grid shows every project.
+ *
+ * Behaviour: scripts/case-filter.ts (filter, view, preview).
+ * Content: caseIndex and caseStudies in src/data/case-studies.ts.
+ */
+import { Image } from 'astro:assets';
+import Section from '../layout/Section.astro';
+import SectionHeader from '../ui/SectionHeader.astro';
+import SegmentedSwitch from '../ui/SegmentedSwitch.astro';
+import Button from '../ui/Button.astro';
+import Icon from '../ui/Icon.astro';
+import LinkArrow from '../ui/LinkArrow.astro';
+import RollText from '../ui/RollText.astro';
+import AbstractArt from '../art/AbstractArt.astro';
+import ClientMark from '../art/ClientMark.astro';
+import CaseCard from './CaseCard.astro';
+import { industries } from '../../data/home';
+import { serviceCategories } from '../../data/services';
+import { caseIndex, caseStudies, industryOf } from '../../data/case-studies';
+import { findImage } from '../../lib/images';
+
+const { eyebrow, title, description, filter, view, count, columns, empty } = caseIndex;
+
+const chips = serviceCategories
+  .map((category) => ({
+    slug: category.slug,
+    label: category.label,
+    count: caseStudies.filter((project) => project.categories.includes(category.slug)).length,
+  }))
+  .filter((chip) => chip.count > 0);
+
+const industryOptions = industries.items
+  .map((industry) => ({
+    slug: industry.slug,
+    label: industry.title,
+    count: caseStudies.filter((project) => project.industry === industry.slug).length,
+  }))
+  .filter((option) => option.count > 0);
+
+const items = caseStudies.map((project) => ({
+  project,
+  industry: industryOf(project),
+  image: findImage('projects', project.title),
+}));
+
+/** What the filter reads off each item, in both views */
+const filterData = (project: (typeof caseStudies)[number]) => ({
+  'data-case': project.slug,
+  'data-categories': project.categories.join(' '),
+  'data-industry': project.industry,
+});
+---
+
+<Section id="work" tone="soft" notch="both" class="cases" aria-labelledby="cases-title" data-cases>
+  <div class="container">
+    <SectionHeader id="cases-title" eyebrow={eyebrow} title={title} description={description} display wide />
+  </div>
+
+  <div class="container">
+    <div class="cases__controls">
+      <div class="cases__chips" role="group" aria-label={filter.label}>
+        <button class="cases__chip" type="button" aria-pressed="true" data-filter-all>
+          {filter.all} <span class="cases__chip-count">({caseStudies.length})</span>
+        </button>
+        {chips.map((chip) => (
+          <button class="cases__chip" type="button" aria-pressed="false" data-filter-service={chip.slug}>
+            {chip.label} <span class="cases__chip-count">({chip.count})</span>
+          </button>
+        ))}
+      </div>
+
+      <label class="cases__select">
+        <select class="cases__select-input" aria-label={filter.industry.label} data-filter-industry>
+          <option value="">{filter.industry.all}</option>
+          {industryOptions.map((option) => (
+            <option value={option.slug}>
+              {option.label} ({option.count})
+            </option>
+          ))}
+        </select>
+        <Icon name="chevron-down" size={16} class="cases__select-chevron" />
+      </label>
+
+      <p
+        class="cases__count"
+        aria-live="polite"
+        data-case-count
+        data-one={count(1).replace('1', '{n}')}
+        data-many={count(2).replace('2', '{n}')}
+      >
+        {count(caseStudies.length)}
+      </p>
+
+      <SegmentedSwitch
+        label={view.label}
+        target="case-views"
+        class="cases__view"
+        options={[
+          { value: 'grid', label: view.grid, icon: 'grid' },
+          { value: 'list', label: view.list, icon: 'list' },
+        ]}
+      />
+    </div>
+
+    <div class="cases__views" id="case-views" data-show="grid">
+      {/* Grid ------------------------------------------------------------ */}
+      <ul class="cases__grid" role="list">
+        {items.map(({ project }, index) => (
+          <li class="cases__item" {...filterData(project)}>
+            <CaseCard project={project} delay={(index % 2) * 80} />
+          </li>
+        ))}
+      </ul>
+
+      {/* List ------------------------------------------------------------ */}
+      <div class="cases__list-wrap" data-case-list>
+        <div class="cases__heads" aria-hidden="true">
+          <span class="cases__head cases__head--index">#</span>
+          <span class="cases__head cases__head--client">{columns.client}</span>
+          <span class="cases__head cases__head--project">{columns.project}</span>
+          <span class="cases__head cases__head--industry">{columns.industry}</span>
+          <span class="cases__head cases__head--result">{columns.result}</span>
+          <span class="cases__head cases__head--year">{columns.year}</span>
+        </div>
+
+        <ol class="cases__list" role="list">
+          {items.map(({ project, industry }) => (
+            <li class="cases__row" {...filterData(project)}>
+              <a class="cases__row-link" href={project.href}>
+                <span class="cases__cell cases__cell--index" aria-hidden="true"></span>
+                <span class="cases__cell cases__cell--client">
+                  <ClientMark name={project.client} mark={project.mark} />
+                </span>
+                <span class="cases__cell cases__cell--project">
+                  <span class="cases__row-title">
+                    <RollText text={project.title} />
+                  </span>
+                  <span class="cases__row-kind">{project.category}</span>
+                </span>
+                <span class="cases__cell cases__cell--industry">{industry.title}</span>
+                <span class="cases__cell cases__cell--result">
+                  <strong class="cases__row-value">{project.result.value}</strong> {project.result.label}
+                </span>
+                <span class="cases__cell cases__cell--year">{project.year}</span>
+                <span class="cases__cell cases__cell--arrow" aria-hidden="true">
+                  <LinkArrow />
+                </span>
+              </a>
+            </li>
+          ))}
+        </ol>
+
+        {/* With a mouse: the hovered project's image follows the pointer */}
+        <div class="cases__preview" aria-hidden="true" data-case-preview>
+          {items.map(({ project, industry, image }) => (
+            <div class="cases__preview-item" data-case-preview-item={project.slug}>
+              {image ? (
+                <Image
+                  src={image}
+                  alt=""
+                  widths={[400, 640]}
+                  sizes="20rem"
+                  loading="lazy"
+                  class="cases__preview-image"
+                />
+              ) : (
+                <AbstractArt variant={industry.art} seed={project.title} class="cases__preview-image" />
+              )}
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+
+    <div class="cases__empty" hidden data-case-empty>
+      <span class="cases__empty-icon">
+        <Icon name="search" size={24} />
+      </span>
+      <p class="cases__empty-title">{empty.title}</p>
+      <p class="cases__empty-text">{empty.text}</p>
+      <Button variant="outline" size="sm" arrow={false} data-filter-reset>
+        {empty.reset}
+      </Button>
+    </div>
+  </div>
+</Section>
+
+<script>
+  import { initCaseFilter } from '../../scripts/case-filter';
+  initCaseFilter();
+</script>
+
+<style>
+  .cases {
+    /* Controls: the chips and the industry menu, a hairline, then the count
+       and the view switch. Tablet moves the menu down beside the switch;
+       phones give it a row of its own above the chips, which scroll
+       sideways under a fade */
+    --cases-controls-columns: minmax(0, 1fr) auto;
+    --cases-controls-areas: 'chips select' 'rule rule' 'count view';
+    --cases-chips-wrap: wrap;
+    --cases-chips-overflow: visible;
+    --cases-chips-mask: none;
+    --cases-chips-end: 0px;
+    --cases-fade: var(--space-l);
+    --cases-count-opacity: 0.6;
+    --cases-control: var(--icon-button-size);
+    --cases-icon: 1.125rem;
+    --cases-select-width: 15rem;
+    /* Grid */
+    --cases-columns: 2;
+    --cases-column-gap: var(--space-xl);
+    --cases-card-gap: var(--space-3xl);
+    /* List: the columns, and which show */
+    --cases-row-columns: 2.5rem 11rem minmax(0, 1.5fr) minmax(0, 1fr) minmax(0, 1.1fr) 3.5rem 1.5rem;
+    --cases-row-areas: 'index client project industry result year arrow';
+    --cases-row-pad: var(--space-m);
+    --cases-line-align: center;
+    --cases-line-gap: 0px;
+    --cases-industry-display: block;
+    --cases-heads-display: grid;
+    --cases-mark-size: 1.5rem;
+    /* List hover: the title slides over */
+    --cases-row-shift: var(--space-2xs);
+    /* The preview that follows the pointer */
+    --cases-preview-width: 20rem;
+    --cases-preview-ratio: 3 / 2;
+    --cases-preview-from: 0.85;
+    /* Empty state */
+    --cases-empty-measure: 26rem;
+  }
+
+  /* Controls ---------------------------------------------------------------- */
+  .cases__controls {
+    display: grid;
+    grid-template-columns: var(--cases-controls-columns);
+    grid-template-areas: var(--cases-controls-areas);
+    align-items: center;
+    gap: var(--space-s) var(--space-xs);
+    margin-bottom: var(--space-xl);
+  }
+
+  /* The hairline under the filters, fading out toward both ends */
+  .cases__controls::after {
+    content: '';
+    grid-area: rule;
+    height: var(--border-width);
+    background-image: var(--rule-fade);
+  }
+
+  /* Without JavaScript nothing would filter or switch, so nothing offers to */
+  :global(html:not(.js)) .cases__controls {
+    display: none;
+  }
+
+  .cases__chips {
+    grid-area: chips;
+    display: flex;
+    flex-wrap: var(--cases-chips-wrap);
+    align-items: center;
+    gap: var(--space-3xs);
+    min-width: 0;
+    margin-inline-end: var(--cases-chips-end);
+    overflow-x: var(--cases-chips-overflow);
+    scrollbar-width: none;
+    mask-image: var(--cases-chips-mask);
+  }
+
+  .cases__chips::-webkit-scrollbar {
+    display: none;
+  }
+
+  /* Plain words at rest, a hairline pill on hover, black when picked (as
+     the Journal's chips) */
+  .cases__chip {
+    display: inline-flex;
+    flex-shrink: 0;
+    align-items: baseline;
+    gap: var(--space-3xs);
+    padding: var(--space-xs) var(--space-s);
+    border: var(--border-width) solid transparent;
+    border-radius: var(--radius-pill);
+    background-color: transparent;
+    font-size: var(--font-size-nav);
+    font-weight: var(--font-weight-medium);
+    line-height: var(--line-height-heading);
+    color: var(--color-text-muted);
+    white-space: nowrap;
+    cursor: pointer;
+    transition:
+      color var(--duration-base) var(--ease-standard),
+      background-color var(--duration-base) var(--ease-standard),
+      border-color var(--duration-base) var(--ease-standard);
+  }
+
+  .cases__chip:hover {
+    border-color: var(--color-border-strong);
+    color: var(--color-text);
+  }
+
+  .cases__chip[aria-pressed='true'] {
+    border-color: transparent;
+    background-color: var(--color-button-primary-bg);
+    color: var(--color-button-primary-text);
+  }
+
+  .cases__chip-count {
+    font-family: var(--font-mono);
+    font-size: var(--font-size-eyebrow);
+    font-weight: var(--font-weight-regular);
+    font-variant-numeric: tabular-nums;
+    opacity: var(--cases-count-opacity);
+  }
+
+  /* The industry menu: a white hairline pill, as the Journal's sort */
+  .cases__select {
+    grid-area: select;
+    position: relative;
+    display: flex;
+    align-items: center;
+    width: var(--cases-select-width);
+    height: var(--cases-control);
+    border: var(--border-width) solid var(--color-border);
+    border-radius: var(--radius-pill);
+    background-color: var(--color-surface);
+    font-size: var(--font-size-nav);
+    cursor: pointer;
+    transition:
+      border-color var(--duration-base) var(--ease-standard),
+      box-shadow var(--duration-base) var(--ease-standard);
+  }
+
+  .cases__select:hover {
+    border-color: var(--color-border-hover);
+  }
+
+  .cases__select:has(.cases__select-input:focus-visible) {
+    border-color: var(--color-accent);
+    box-shadow: var(--shadow-focus-halo);
+  }
+
+  .cases__select-input {
+    flex: 1;
+    min-width: 0;
+    height: 100%;
+    padding-inline: var(--space-m) calc(var(--space-s) + var(--cases-icon) + var(--space-2xs));
+    border: 0;
+    background-color: transparent;
+    font: inherit;
+    font-weight: var(--font-weight-medium);
+    color: var(--color-text-strong);
+    text-overflow: ellipsis;
+    cursor: pointer;
+    appearance: none;
+  }
+
+  .cases__select-input:focus-visible {
+    outline: none;
+  }
+
+  .cases__select :global(.cases__select-chevron) {
+    position: absolute;
+    right: var(--space-s);
+    color: var(--color-text-muted);
+    pointer-events: none;
+  }
+
+  /* Under the hairline: how many match, and the Grid / List switch */
+  .cases__count {
+    grid-area: count;
+    font-family: var(--font-mono);
+    font-size: var(--font-size-small);
+    color: var(--color-text-muted);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .cases__controls :global(.cases__view) {
+    grid-area: view;
+  }
+
+  /* Views: the switch writes grid or list to data-show ------------------------ */
+  .cases__views[data-show='grid'] .cases__list-wrap,
+  .cases__views[data-show='list'] .cases__grid {
+    display: none;
+  }
+
+  /* An item that comes back (filter or view change) fades up, one after
+     another */
+  [data-case][data-entering] {
+    animation: cases-enter var(--duration-slow) var(--ease-out) var(--cases-enter-delay, 0ms) both;
+  }
+
+  @keyframes cases-enter {
+    from {
+      opacity: 0;
+      transform: translateY(var(--space-m));
+    }
+  }
+
+  /* Grid -------------------------------------------------------------------- */
+  .cases__grid {
+    display: grid;
+    grid-template-columns: repeat(var(--cases-columns), minmax(0, 1fr));
+    column-gap: var(--cases-column-gap);
+    row-gap: var(--cases-card-gap);
+  }
+
+  /* List -------------------------------------------------------------------- */
+  .cases__list-wrap {
+    position: relative;
+  }
+
+  .cases__heads,
+  .cases__row-link {
+    grid-template-columns: var(--cases-row-columns);
+    grid-template-areas: var(--cases-row-areas);
+    align-items: var(--cases-line-align);
+    gap: var(--cases-line-gap) var(--space-m);
+  }
+
+  .cases__heads {
+    display: var(--cases-heads-display);
+    padding-bottom: var(--space-s);
+    border-bottom: var(--border-thin);
+    border-image: var(--rule-fade) 1;
+  }
+
+  .cases__head {
+    font-family: var(--font-mono);
+    font-size: var(--font-size-eyebrow);
+    line-height: var(--line-height-snug);
+    letter-spacing: var(--letter-spacing-eyebrow);
+    text-transform: uppercase;
+    color: var(--color-text-muted);
+  }
+
+  .cases__head--index {
+    grid-area: index;
+  }
+
+  .cases__head--client {
+    grid-area: client;
+  }
+
+  .cases__head--project {
+    grid-area: project;
+  }
+
+  .cases__head--industry {
+    grid-area: industry;
+    display: var(--cases-industry-display);
+  }
+
+  .cases__head--result {
+    grid-area: result;
+  }
+
+  .cases__head--year {
+    grid-area: year;
+  }
+
+  .cases__list {
+    counter-reset: case;
+  }
+
+  .cases__row {
+    counter-increment: case;
+    border-bottom: var(--border-thin);
+    border-image: var(--rule-fade) 1;
+  }
+
+  .cases__row-link {
+    --cases-row-ink: var(--color-text-strong);
+    --cases-row-x: 0px;
+
+    position: relative;
+    display: grid;
+    padding-block: var(--cases-row-pad);
+    font-size: var(--paragraph-size);
+    color: var(--color-text);
+  }
+
+  .cases__row-link:hover,
+  .cases__row-link:focus-visible {
+    --cases-row-ink: var(--color-text-accent);
+    --cases-row-x: var(--cases-row-shift);
+  }
+
+  .cases__row-link:focus-visible {
+    outline: var(--focus-ring);
+    outline-offset: calc(var(--focus-ring-offset) * -1);
+    border-radius: var(--radius-xs);
+  }
+
+  .cases__cell {
+    min-width: 0;
+    line-height: var(--line-height-snug);
+  }
+
+  .cases__cell--index {
+    grid-area: index;
+    font-family: var(--font-mono);
+    font-size: var(--font-size-small);
+    color: var(--color-text-muted);
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* 01, 02 … over the rows the filter leaves */
+  .cases__cell--index::before {
+    content: counter(case, decimal-leading-zero);
+  }
+
+  .cases__cell--client {
+    grid-area: client;
+  }
+
+  .cases__cell--client :global(.client-mark) {
+    --client-mark-size: var(--cases-mark-size);
+
+    font-size: var(--font-size-body);
+  }
+
+  .cases__cell--project {
+    grid-area: project;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3xs);
+    translate: var(--cases-row-x) 0;
+    transition: translate var(--duration-base) var(--ease-out);
+  }
+
+  .cases__row-title {
+    font-size: var(--font-size-h5);
+    font-weight: var(--font-weight-medium);
+    line-height: var(--line-height-heading);
+    letter-spacing: var(--letter-spacing-heading);
+    color: var(--cases-row-ink);
+    transition: color var(--duration-base) var(--ease-standard);
+  }
+
+  .cases__row-kind {
+    font-size: var(--font-size-small);
+    color: var(--color-text-muted);
+  }
+
+  .cases__cell--industry {
+    grid-area: industry;
+    display: var(--cases-industry-display);
+    color: var(--color-text-muted);
+  }
+
+  .cases__cell--result {
+    grid-area: result;
+    color: var(--color-text-muted);
+  }
+
+  .cases__row-value {
+    font-weight: var(--font-weight-semibold);
+    color: var(--color-text-strong);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .cases__cell--year {
+    grid-area: year;
+    font-family: var(--font-mono);
+    font-size: var(--font-size-small);
+    color: var(--color-text-muted);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .cases__cell--arrow {
+    grid-area: arrow;
+    display: grid;
+    align-items: center;
+    justify-items: start;
+    color: var(--cases-row-ink);
+    transition: color var(--duration-base) var(--ease-standard);
+  }
+
+  /* The preview: a card the script moves to the pointer (--cases-preview-x /
+     -y, a tilt from its speed); shown while a row is hovered */
+  .cases__preview {
+    --cases-preview-scale: var(--cases-preview-from);
+    --cases-preview-opacity: 0;
+
+    position: absolute;
+    top: 0;
+    left: 0;
+    z-index: var(--z-raised);
+    width: var(--cases-preview-width);
+    aspect-ratio: var(--cases-preview-ratio);
+    overflow: hidden;
+    border-radius: var(--radius-lg);
+    background-color: var(--color-media-ground);
+    box-shadow: var(--shadow-lg);
+    opacity: var(--cases-preview-opacity);
+    pointer-events: none;
+    translate: var(--cases-preview-x, 0px) var(--cases-preview-y, 0px);
+    rotate: var(--cases-preview-tilt, 0deg);
+    scale: var(--cases-preview-scale);
+    transition:
+      opacity var(--duration-base) var(--ease-out),
+      scale var(--duration-base) var(--ease-out);
+  }
+
+  .cases__preview[data-active] {
+    --cases-preview-scale: 1;
+    --cases-preview-opacity: 1;
+  }
+
+  .cases__preview-item {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    transition: opacity var(--duration-base) var(--ease-standard);
+  }
+
+  .cases__preview-item[data-current] {
+    opacity: 1;
+  }
+
+  .cases__preview-item :global(.cases__preview-image) {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: top;
+  }
+
+  /* Touch screens and reduced motion: no preview */
+  @media (hover: none), (prefers-reduced-motion: reduce) {
+    .cases__preview {
+      display: none;
+    }
+  }
+
+  /* Empty state --------------------------------------------------------------- */
+  .cases__empty {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--space-xs);
+    padding-block: var(--space-3xl);
+    text-align: center;
+  }
+
+  .cases__empty[hidden] {
+    display: none;
+  }
+
+  .cases__empty-icon {
+    display: grid;
+    place-items: center;
+    width: var(--icon-button-size);
+    aspect-ratio: 1;
+    margin-bottom: var(--space-2xs);
+    border-radius: var(--radius-pill);
+    background-color: var(--color-surface);
+    color: var(--color-text-accent);
+  }
+
+  .cases__empty-title {
+    font-size: var(--font-size-h4);
+    font-weight: var(--font-weight-medium);
+    line-height: var(--line-height-heading);
+    color: var(--color-text-strong);
+  }
+
+  .cases__empty-text {
+    max-width: var(--cases-empty-measure);
+    margin-bottom: var(--space-s);
+    color: var(--color-text-muted);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    [data-case][data-entering] {
+      animation: none;
+    }
+
+    .cases__cell--project,
+    .cases__cell--arrow {
+      transition: none;
+    }
+  }
+
+  @media (max-width: 1024px) {
+    .cases {
+      --cases-controls-columns: minmax(0, 1fr) auto auto;
+      --cases-controls-areas: 'chips chips chips' 'rule rule rule' 'count select view';
+      --cases-row-columns: 2.5rem 10rem minmax(0, 1.4fr) minmax(0, 1.2fr) 3.5rem 1.5rem;
+      --cases-row-areas: 'index client project result year arrow';
+      --cases-industry-display: none;
+    }
+  }
+
+  @media (max-width: 767px) {
+    .cases {
+      --cases-chips-wrap: nowrap;
+      --cases-chips-overflow: auto;
+      --cases-chips-mask: linear-gradient(90deg, var(--color-bg) calc(100% - var(--cases-fade)), transparent);
+      /* The chips run to the screen's edge and scroll out under the fade */
+      --cases-chips-end: calc(var(--container-gutter) * -1);
+      --cases-controls-columns: minmax(0, 1fr) auto;
+      --cases-controls-areas: 'select select' 'chips chips' 'rule rule' 'count view';
+      --cases-select-width: 100%;
+      --cases-columns: 1;
+      --cases-card-gap: var(--space-2xl);
+      /* Each row stacks: client and year, then the title, then the result */
+      --cases-row-columns: 2rem minmax(0, 1fr) auto;
+      --cases-row-areas: 'index client year' 'index project project' 'index result arrow';
+      --cases-heads-display: none;
+      --cases-row-pad: var(--space-s);
+      --cases-line-align: start;
+      --cases-line-gap: var(--space-2xs);
+    }
+
+    .cases__chip:last-child {
+      margin-inline-end: var(--cases-fade);
+    }
+  }
+</style>

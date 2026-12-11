@@ -36,6 +36,8 @@ import { Image } from 'astro:assets';
 import Section from '../layout/Section.astro';
 import SectionHeader from '../ui/SectionHeader.astro';
 import Icon from '../ui/Icon.astro';
+import LinkArrow from '../ui/LinkArrow.astro';
+import RollText from '../ui/RollText.astro';
 import { solutions } from '../../data/home';
 import { getService } from '../../data/services';
 import { findImage } from '../../lib/images';
@@ -198,8 +200,8 @@ const scenarios = solutions.scenarios.map((scenario, index) => ({
                   {scenario.outcome}
                 </p>
                 <a class="solutions__plan" href={labels.plan.href}>
-                  {labels.plan.label}
-                  <Icon name="arrow-right" size={16} strokeWidth={2} class="solutions__plan-icon" />
+                  <RollText text={labels.plan.label} />
+                  <LinkArrow class="solutions__plan-icon" />
                 </a>
               </div>
             </div>
@@ -237,6 +239,8 @@ const scenarios = solutions.scenarios.map((scenario, index) => ({
        square, so they get different widths to look the same scale. */
     --solutions-robot-width: 36rem;
     --solutions-human-width: 27rem;
+    /* The plan link's diagonal arrow (LinkArrow) */
+    --solutions-plan-arrow-size: 1.125rem;
     /* The beam that runs from each hand's fingertip to the card edge. The
        card is the shared --feature-width column (How it works lines its
        steps up with its left edge) */
@@ -782,11 +786,7 @@ const scenarios = solutions.scenarios.map((scenario, index) => ({
   }
 
   .solutions__plan :global(.solutions__plan-icon) {
-    transition: translate var(--duration-base) var(--ease-out);
-  }
-
-  .solutions__plan:hover :global(.solutions__plan-icon) {
-    translate: var(--space-3xs) 0;
+    --link-arrow-size: var(--solutions-plan-arrow-size);
   }
 
   /* Line under the card, same pattern as the process section's */

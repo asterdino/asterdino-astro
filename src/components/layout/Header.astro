@@ -17,7 +17,8 @@ import Logo from '../ui/Logo.astro';
 import Button from '../ui/Button.astro';
 import Icon from '../ui/Icon.astro';
 import BrandIcon from '../ui/BrandIcon.astro';
-import StretchArrow from '../ui/StretchArrow.astro';
+import LinkArrow from '../ui/LinkArrow.astro';
+import RollText from '../ui/RollText.astro';
 import { navigation, servicesMenu, site } from '../../data/site';
 import { findImage } from '../../lib/images';
 import { initials } from '../../lib/text';
@@ -197,8 +198,8 @@ const mobileServicesId = 'mobile-services';
               </button>
             ) : (
               <a class="mobile-nav__link" href={item.href} data-mobile-close>
-                {item.label}
-                <StretchArrow class="menu-services__arrow" />
+                <RollText text={item.label} />
+                <LinkArrow class="menu-services__arrow" />
               </a>
             )}
           </li>
@@ -260,8 +261,8 @@ const mobileServicesId = 'mobile-services';
             {group.services.map((service) => (
               <li>
                 <a class="mobile-services__link" href={service.href} data-mobile-close>
-                  {service.label}
-                  <StretchArrow class="menu-services__arrow" />
+                  <RollText text={service.label} />
+                  <LinkArrow class="menu-services__arrow" />
                 </a>
               </li>
             ))}
@@ -730,27 +731,33 @@ const mobileServicesId = 'mobile-services';
     margin: 0;
   }
 
+  /* On hover an underline draws in under the name, in its own colour (as
+     .link-underline does); the link is only as wide as its name, and the
+     line sits under the text, not under the row's padding */
   .menu-services__link {
-    display: flex;
+    --menu-link-underline: 0%;
+
+    display: inline-flex;
     align-items: center;
-    justify-content: space-between;
     gap: var(--space-xs);
     padding: var(--menu-row-pad) 0;
     font-size: var(--font-size-nav);
     line-height: var(--line-height-snug);
     color: var(--color-text-muted);
-    transition: color var(--duration-base) var(--ease-standard);
+    background: linear-gradient(currentColor, currentColor) 0 100% / var(--menu-link-underline)
+      var(--border-width) no-repeat content-box;
+    transition: background-size var(--duration-base) var(--ease-out);
   }
 
   .menu-services__link:hover,
   .menu-services__link:focus-visible {
-    color: var(--color-accent);
+    --menu-link-underline: 100%;
   }
 
-  /* The phone menu's rows end in the buttons' long arrow, faint until
-     pointed at; then it turns accent and its line stretches out (StretchArrow) */
+  /* The phone menu's rows end in the links' diagonal arrow, faint until
+     pointed at; then it turns accent and plays its move (LinkArrow) */
   .site-header :global(.menu-services__arrow) {
-    --stretch-arrow-size: var(--menu-arrow-size);
+    --link-arrow-size: var(--menu-arrow-size);
   }
 
   .site-header :global(.menu-services__arrow) {
@@ -759,11 +766,6 @@ const mobileServicesId = 'mobile-services';
 
   .site-header :global(.menu-services__arrow svg) {
     transition: color var(--duration-base) var(--ease-standard);
-  }
-
-  .mobile-services__link:hover,
-  .mobile-services__link:focus-visible {
-    --stretch-arrow-reach: var(--space-xs);
   }
 
   .mobile-services__link:hover :global(.menu-services__arrow),
@@ -1002,11 +1004,6 @@ const mobileServicesId = 'mobile-services';
   .mobile-nav__link:hover :global(.mobile-nav__next),
   .mobile-nav__link:focus-visible :global(.mobile-nav__next) {
     color: var(--color-accent);
-  }
-
-  .mobile-nav__link:hover,
-  .mobile-nav__link:focus-visible {
-    --stretch-arrow-reach: var(--space-xs);
   }
 
   .mobile-nav__link:hover :global(.menu-services__arrow),

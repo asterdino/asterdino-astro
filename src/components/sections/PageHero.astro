@@ -4,8 +4,11 @@
  * with a deep-blue glow) with the cursor-stirred flow, white text, and
  * notch="bottom".
  *
- * Left-aligned, top to bottom: the breadcrumb trail, the eyebrow, the h1,
- * the lead, then the calls to action when given. The default slot is the
+ * Left-aligned, top to bottom: the page's name as a slash eyebrow (as on
+ * the Journal and its posts; a single case study or industry passes its
+ * category as `label` instead, so it doesn't repeat the title), the h1, the lead, then the calls to action
+ * when given. The full breadcrumb trail goes to search engines only (the
+ * page's JSON-LD), not on screen. The default slot is the
  * page's own row under them, full width: the contact page puts its facts
  * there (HeroFacts). On the right, from desktop, an optional glass panel of
  * related links (the services in this category, say), the current page
@@ -17,7 +20,8 @@
  */
 import Section from '../layout/Section.astro';
 import Button from '../ui/Button.astro';
-import Icon from '../ui/Icon.astro';
+import LinkArrow from '../ui/LinkArrow.astro';
+import RollText from '../ui/RollText.astro';
 import HeroBackdrop from '../art/HeroBackdrop.astro';
 
 interface Link {
@@ -26,10 +30,11 @@ interface Link {
 }
 
 interface Props {
-  /** Home first; the last crumb is this page */
+  /** Home first; the last crumb is this page, and its name shows over the title */
   crumbs: Link[];
-  crumbsLabel: string;
-  eyebrow: string;
+  /** Shown over the title in place of the page's name: a single case study's
+      or industry's category, as a post shows its own */
+  label?: string;
   title: string;
   lead: string;
   primary?: Link;
@@ -38,9 +43,8 @@ interface Props {
   links?: { heading: string; items: (Link & { current?: boolean })[] };
 }
 
-const { crumbs, crumbsLabel, eyebrow, title, lead, primary, secondary, links } = Astro.props;
-const trail = crumbs.slice(0, -1);
-const here = crumbs.at(-1);
+const { crumbs, label, title, lead, primary, secondary, links } = Astro.props;
+const here = label ?? crumbs.at(-1)?.label;
 const hasRow = Astro.slots.has('default');
 ---
 
@@ -50,34 +54,18 @@ const hasRow = Astro.slots.has('default');
   class="page-hero"
   aria-labelledby="page-hero-title"
   data-surface="dark"
-  padTop="calc(var(--header-offset) + var(--space-2xl))"
+  padTop="calc(var(--header-offset) + var(--space-3xl) + var(--page-hero-top-extra))"
 >
   <HeroBackdrop slot="surface" tone="night" flow />
 
   <div class="container page-hero__inner">
-    <nav class="page-hero__crumbs" aria-label={crumbsLabel}>
-      <ol class="page-hero__trail" role="list">
-        {trail.map((crumb) => (
-          <li class="page-hero__crumb">
-            <a class="page-hero__crumb-link" href={crumb.href}>
-              {crumb.label}
-            </a>
-          </li>
-        ))}
-        {here && (
-          <li class="page-hero__crumb" aria-current="page">
-            {here.label}
-          </li>
-        )}
-      </ol>
-    </nav>
-
     <div class="page-hero__grid">
       <div class="page-hero__main">
-        <p class="page-hero__eyebrow page-hero__rise" style="--page-hero-step: 0">
-          <Icon name="sparkle" size={30} />
-          {eyebrow}
-        </p>
+        {here && (
+          <p class="page-hero__label eyebrow eyebrow--slash page-hero__rise" style="--page-hero-step: 0">
+            {here}
+          </p>
+        )}
         <h1 id="page-hero-title" class="page-hero__title text-display">
           {title}
         </h1>
@@ -111,8 +99,8 @@ const hasRow = Astro.slots.has('default');
             {links.items.map((item) => (
               <li>
                 <a class="page-hero__link" href={item.href} aria-current={item.current ? 'page' : undefined}>
-                  <span>{item.label}</span>
-                  <Icon name="arrow-right" size={16} strokeWidth={1.75} class="page-hero__link-arrow" />
+                  <RollText text={item.label} />
+                  <LinkArrow class="page-hero__link-arrow" />
                 </a>
               </li>
             ))}
@@ -134,65 +122,38 @@ const hasRow = Astro.slots.has('default');
     /* Width of the link panel beside the title, and the title's measure */
     --page-hero-panel-width: 22rem;
     --page-hero-title-measure: 16em;
-    /* How far a link's arrow slides in on hover */
-    --page-hero-arrow-shift: var(--space-2xs);
+    /* A link's diagonal arrow (LinkArrow), shown on hover */
+    --page-hero-arrow-size: 1.125rem;
     /* Breakpoints swap these */
     --page-hero-columns: minmax(0, 1fr) var(--page-hero-panel-width);
-    --page-hero-crumbs-gap: var(--space-2xl);
     --page-hero-panel-display: block;
     --page-hero-panel-max: none;
+    /* Added to the homepage hero's top padding so the page's name sits on
+       the line of the homepage eyebrow. On desktop that hero is capped in
+       height and laid out from the bottom, which drops its eyebrow one step;
+       on tablet and phones it fills the screen and its eyebrow sits at the
+       padding itself */
+    --page-hero-top-extra: var(--space-l);
 
     color: var(--color-hero-text);
   }
 
-  /* Breadcrumbs: small, muted, "/" between crumbs ---------------------------- */
-  .page-hero__crumbs {
-    margin-bottom: var(--page-hero-crumbs-gap);
-  }
-
-  .page-hero__trail {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--space-2xs);
-    margin: 0;
-    font-size: var(--font-size-small);
-    line-height: var(--line-height-heading);
-    color: var(--color-text-inverse-muted);
-  }
-
-  .page-hero__crumb + .page-hero__crumb::before {
-    content: '/' / '';
-    margin-inline-end: var(--space-2xs);
-  }
-
-  .page-hero__crumb[aria-current] {
-    color: var(--color-text-inverse);
-  }
-
-  .page-hero__crumb-link {
-    color: inherit;
-    transition: color var(--duration-base) var(--ease-standard);
-  }
-
-  .page-hero__crumb-link:hover {
-    color: var(--color-text-inverse);
-  }
-
   /* Title block and panel ------------------------------------------------------ */
+  /* Top-aligned, so the page's name keeps its line however tall the link
+     panel beside it runs */
   .page-hero__grid {
     display: grid;
     grid-template-columns: var(--page-hero-columns);
-    align-items: end;
+    align-items: start;
     gap: var(--space-2xl);
   }
 
-  .page-hero__eyebrow {
-    display: inline-flex;
-    align-items: center;
-    gap: var(--space-2xs);
+  /* The page's name, as the Journal's eyebrow. The hero's top padding
+     (--header-offset + --space-3xl + --page-hero-top-extra) puts it on the
+     line of the homepage hero's eyebrow */
+  .page-hero__label {
     margin-bottom: var(--space-l);
-    font-size: var(--font-size-body);
-    line-height: var(--line-height-heading);
+    color: var(--color-eyebrow-inverse);
   }
 
   .page-hero__title {
@@ -254,7 +215,6 @@ const hasRow = Astro.slots.has('default');
   .page-hero__link {
     --page-hero-link-ink: var(--color-text-inverse-soft);
     --page-hero-arrow-opacity: 0;
-    --page-hero-arrow-x: calc(var(--page-hero-arrow-shift) * -1);
 
     display: flex;
     align-items: center;
@@ -273,16 +233,13 @@ const hasRow = Astro.slots.has('default');
   .page-hero__link[aria-current] {
     --page-hero-link-ink: var(--color-text-inverse);
     --page-hero-arrow-opacity: 1;
-    --page-hero-arrow-x: 0;
   }
 
   .page-hero__link :global(.page-hero__link-arrow) {
-    flex-shrink: 0;
+    --link-arrow-size: var(--page-hero-arrow-size);
+
     opacity: var(--page-hero-arrow-opacity);
-    translate: var(--page-hero-arrow-x) 0;
-    transition:
-      opacity var(--duration-base) var(--ease-out),
-      translate var(--duration-base) var(--ease-out);
+    transition: opacity var(--duration-base) var(--ease-out);
   }
 
   @keyframes page-hero-rise {
@@ -294,6 +251,7 @@ const hasRow = Astro.slots.has('default');
 
   @media (max-width: 1024px) {
     .page-hero {
+      --page-hero-top-extra: 0rem;
       --page-hero-columns: minmax(0, 1fr);
       --page-hero-panel-max: var(--container-narrow);
     }
@@ -301,7 +259,6 @@ const hasRow = Astro.slots.has('default');
 
   @media (max-width: 767px) {
     .page-hero {
-      --page-hero-crumbs-gap: var(--space-xl);
       --page-hero-panel-display: none;
     }
 

@@ -4,12 +4,12 @@
  * arrow in <Button> (1.4 × the button text size, a 24-unit view box with
  * the line running into the head's point).
  *
- * It stretches instead of moving: the tail holds and the line grows by
- * --stretch-arrow-reach, pushing the head on. A parent sets that (e.g. on
- * hover); the arrow transitions to it and back.
+ * It slides on: a parent sets --stretch-arrow-shift (e.g. on hover) and the
+ * whole arrow moves right by that much, keeping its length, then back. The
+ * move takes no room in the layout. Every arrow on the site is this one.
  *
  *   <StretchArrow />
- *   .card:hover { --stretch-arrow-reach: var(--space-s); }
+ *   .card:hover { --stretch-arrow-shift: var(--space-2xs); }
  *
  * Colour: currentColor. Decorative (aria-hidden): the link carries the name.
  */
@@ -40,14 +40,10 @@ const { class: className } = Astro.props;
     position: relative;
     display: block;
     flex-shrink: 0;
-    width: calc(var(--stretch-arrow-size) + var(--stretch-arrow-reach, 0rem));
+    width: var(--stretch-arrow-size);
     height: var(--stretch-arrow-size);
-    /* The stretch takes no room in the layout: centred or not, the arrow
-       keeps its rest footprint and the tail its place */
-    margin-right: calc(var(--stretch-arrow-reach, 0rem) * -1);
-    transition:
-      width var(--duration-base) var(--ease-out),
-      margin-right var(--duration-base) var(--ease-out);
+    translate: var(--stretch-arrow-shift, 0rem) 0;
+    transition: translate var(--duration-base) var(--ease-out);
   }
 
   .stretch-arrow__head,

@@ -385,7 +385,8 @@ export const industries = {
 };
 
 /* ---------------------------------------------------------------------------
-   Projects: shown in the client results tabs, under the services
+   Projects: shown in the client results tabs, under the services. The case
+   studies page lists these and more (src/data/case-studies.ts).
    --------------------------------------------------------------------------- */
 export interface Project {
   client: string;
@@ -403,6 +404,12 @@ export interface Project {
   /** The project's case study page: /case-studies/<slug>/ (its image links there) */
   slug: string;
   href: string;
+  /** Case studies page: the industry's slug (from `industries`) and the
+   *  service categories' slugs (src/data/services), for the filter */
+  industry: string;
+  categories: string[];
+  /** The headline result, on the case study's card: "3×" "more demo requests" */
+  result: { value: string; label: string };
 }
 
 /** The case studies overview page; each project's case study sits under it */
@@ -443,6 +450,9 @@ export const projects = {
       services: ['Positioning', 'Site architecture', 'Astro build'],
       slug: 'logistics-website-redesign',
       href: `${caseStudiesHref}logistics-website-redesign/`,
+      industry: 'logistics-supply-chain',
+      categories: ['websites-and-apps', 'brand-and-creative'],
+      result: { value: '3×', label: 'more demo requests' },
     },
     {
       client: 'Lumen & Co',
@@ -461,6 +471,9 @@ export const projects = {
       services: ['Shopify theme', 'Product pages', 'Checkout UX'],
       slug: 'skincare-storefront',
       href: `${caseStudiesHref}skincare-storefront/`,
+      industry: 'ecommerce-retail',
+      categories: ['websites-and-apps'],
+      result: { value: '+38%', label: 'checkout conversion' },
     },
     {
       client: 'Vertex Labs',
@@ -479,6 +492,9 @@ export const projects = {
       services: ['Messaging', 'Product tours', 'Webflow system'],
       slug: 'saas-marketing-site',
       href: `${caseStudiesHref}saas-marketing-site/`,
+      industry: 'technology-saas',
+      categories: ['websites-and-apps', 'growth-marketing'],
+      result: { value: '+64%', label: 'trial sign-ups' },
     },
     {
       client: 'Halcyon Health',
@@ -497,6 +513,9 @@ export const projects = {
       services: ['Accessibility', 'Booking flow', 'Integrations'],
       slug: 'clinic-booking-platform',
       href: `${caseStudiesHref}clinic-booking-platform/`,
+      industry: 'healthcare-wellness',
+      categories: ['websites-and-apps', 'ai-and-automation'],
+      result: { value: '72%', label: 'of bookings now online' },
     },
     {
       client: 'Brightpath',
@@ -515,6 +534,9 @@ export const projects = {
       services: ['Course catalogue', 'Enrolment flow', 'Learner dashboard'],
       slug: 'online-learning-platform',
       href: `${caseStudiesHref}online-learning-platform/`,
+      industry: 'education-elearning',
+      categories: ['websites-and-apps', 'care-and-support'],
+      result: { value: '+41%', label: 'course completions' },
     },
   ] satisfies Project[],
 };

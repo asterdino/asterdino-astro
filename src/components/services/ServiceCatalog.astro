@@ -1,0 +1,438 @@
+---
+/**
+ * The services overview: every practice as a chapter, one after another.
+ *
+ * The section has no heading of its own (the hero introduces it). A chapter
+ * opens with the practice's name, its lead beside it. Under that, two
+ * columns, zigzagging: the first chapter's picture on the right, the next
+ * on the left, and so on. A long fading hairline divides the chapters. Left: the practice's services as a numbered accordion
+ * (native <details>, one open at a time, the FAQ's smooth open and close
+ * and + / − mark; the first starts open). A row is the number, the name and
+ * the mark, no icon. Open, it shows "What we deliver": the service's six
+ * deliverables in two columns, each after the blue check, then a link to
+ * the service's page in the links' style (RollText and LinkArrow). Beside
+ * it, a picture of the open service, its name under it; it swaps when
+ * another row opens. Type follows the homepage: the name at h3 size, the
+ * rows at h5 like the FAQ's questions.
+ *
+ * Tablet and phones drop the right column: the picture sits inside the
+ * open row, above its deliverables. The pictures are
+ * src/assets/services/<slug>.jpg, or else the service's icon on the soft
+ * blue tile with film grain, as on the service cards.
+ *
+ * Each chapter's id is its category's slug, so the hero's jump list links
+ * to it.
+ */
+import { Image } from 'astro:assets';
+import Section from '../layout/Section.astro';
+import Icon from '../ui/Icon.astro';
+import ToggleMark from '../ui/ToggleMark.astro';
+import LinkArrow from '../ui/LinkArrow.astro';
+import RollText from '../ui/RollText.astro';
+import type { Service, ServiceCategory } from '../../data/services';
+import { findImage } from '../../lib/images';
+
+interface Props {
+  /** Names the section for screen readers ("Our practices") */
+  label: string;
+  categories: ServiceCategory[];
+  /** "What we deliver", over each service's deliverables */
+  includes: string;
+}
+
+const { label, categories, includes } = Astro.props;
+const number = (index: number) => String(index + 1).padStart(2, '0');
+const photoOf = (service: Service) => findImage('services', service.slug);
+---
+
+<Section id="practices" tone="light" notch="both" aria-label={label}>
+  <div class="container">
+    <div class="catalog">
+      {categories.map((category) => (
+        <section class="chapter" id={category.slug} aria-labelledby={`chapter-${category.slug}`} data-catalog>
+          <header class="chapter__head">
+            <h3 class="chapter__title" id={`chapter-${category.slug}`}>
+              {category.label}
+            </h3>
+            <p class="chapter__lead">{category.lead}</p>
+          </header>
+
+          <div class="chapter__split">
+            <div class="chapter__list" data-faq>
+              {category.services.map((service, index) => {
+                const photo = photoOf(service);
+                return (
+                  <details
+                    class="catalog-row"
+                    name={category.slug}
+                    open={index === 0}
+                    data-catalog-row={index}
+                  >
+                    <summary class="catalog-row__head">
+                      <span class="catalog-row__index" aria-hidden="true">
+                        {number(index)}
+                      </span>
+                      <h4 class="catalog-row__title">{service.title}</h4>
+                      <ToggleMark class="catalog-row__toggle" />
+                    </summary>
+                    <div class="catalog-row__panel">
+                      <div class="catalog-row__inner">
+                        <figure class="catalog-media catalog-media--inline" aria-hidden="true">
+                          {photo ? (
+                            <Image
+                              src={photo}
+                              alt=""
+                              widths={[480, 800]}
+                              sizes="(max-width: 767px) 90vw, 45vw"
+                              loading="lazy"
+                              class="catalog-media__image"
+                            />
+                          ) : (
+                            <Icon name={service.icon} size={56} strokeWidth={0.9} />
+                          )}
+                        </figure>
+                        <p class="catalog-row__label eyebrow">{includes}</p>
+                        <ul class="catalog-row__includes" role="list">
+                          {service.includes.map((point) => (
+                            <li>
+                              <Icon name="check" size={16} strokeWidth={2} class="catalog-row__check" />
+                              {point.title}
+                            </li>
+                          ))}
+                        </ul>
+                        <a class="catalog-row__link" href={service.href}>
+                          <RollText text={service.action} />
+                          <LinkArrow />
+                        </a>
+                      </div>
+                    </div>
+                  </details>
+                );
+              })}
+            </div>
+
+            <div class="chapter__aside" aria-hidden="true">
+              {category.services.map((service, index) => {
+                const photo = photoOf(service);
+                return (
+                  <figure
+                    class="catalog-media catalog-media--aside"
+                    data-catalog-media={index}
+                    data-active={index === 0 ? '' : undefined}
+                  >
+                    <div class="catalog-media__frame">
+                      {photo ? (
+                        <Image
+                          src={photo}
+                          alt=""
+                          widths={[640, 960, 1280]}
+                          sizes="(max-width: 1024px) 0px, 36rem"
+                          loading="lazy"
+                          class="catalog-media__image"
+                        />
+                      ) : (
+                        <Icon name={service.icon} size={72} strokeWidth={0.8} />
+                      )}
+                    </div>
+                    <figcaption class="catalog-media__caption">{service.title}</figcaption>
+                  </figure>
+                );
+              })}
+            </div>
+          </div>
+        </section>
+      ))}
+    </div>
+  </div>
+</Section>
+
+<script>
+  import { initFaq } from '../../scripts/faq';
+  import { initServiceCatalog } from '../../scripts/service-catalog';
+  initFaq();
+  initServiceCatalog();
+</script>
+
+<style>
+  .catalog {
+    /* The chapters, and the two columns of each */
+    --catalog-chapter-gap: var(--space-2xl);
+    --catalog-columns: minmax(0, 1fr) minmax(0, 1fr);
+    --catalog-column-gap: var(--space-2xl);
+    --catalog-media-ratio: 3 / 2;
+    /* The open row's content starts under the name, not the number */
+    --catalog-inner-indent: calc(var(--catalog-index-width) + var(--space-s));
+    --catalog-aside-display: grid;
+    --catalog-inline-display: none;
+    --catalog-index-width: 2rem;
+    --catalog-includes-columns: repeat(2, minmax(0, 1fr));
+    --catalog-grain-opacity: 0.35;
+    /* Zigzag: every second chapter puts its picture (and lead) first */
+    --catalog-flip: -1;
+
+    display: grid;
+  }
+
+  .chapter {
+    --catalog-order: 0;
+
+    scroll-margin-top: var(--header-offset);
+  }
+
+  .chapter:nth-child(even) {
+    --catalog-order: var(--catalog-flip);
+  }
+
+  /* A long divider between chapters, fading at both ends */
+  .chapter + .chapter {
+    margin-top: var(--catalog-chapter-gap);
+    padding-top: var(--catalog-chapter-gap);
+    border-top: var(--border-thin);
+    border-image: var(--rule-fade) 1;
+  }
+
+  /* Chapter head: the name above the list, the lead above the picture */
+
+  .chapter__head {
+    display: grid;
+    grid-template-columns: var(--catalog-columns);
+    align-items: end;
+    gap: var(--space-m) var(--catalog-column-gap);
+    margin-bottom: var(--space-xl);
+  }
+
+  .chapter__title {
+    font-size: var(--font-size-h3);
+    font-weight: var(--font-weight-medium);
+    line-height: var(--line-height-heading);
+    letter-spacing: var(--letter-spacing-heading);
+    color: var(--color-text-strong);
+  }
+
+  .chapter__lead {
+    order: var(--catalog-order);
+    font-size: var(--paragraph-size);
+    line-height: var(--paragraph-line-height-relaxed);
+    color: var(--color-text-muted);
+    text-wrap: pretty;
+  }
+
+  .chapter__split {
+    display: grid;
+    grid-template-columns: var(--catalog-columns);
+    align-items: start;
+    gap: var(--catalog-column-gap);
+  }
+
+  /* The accordion ------------------------------------------------------------ */
+  .chapter__list {
+    border-top: var(--border-thin);
+    border-image: var(--rule-fade) 1;
+  }
+
+  .catalog-row {
+    border-bottom: var(--border-thin);
+    border-image: var(--rule-fade) 1;
+  }
+
+  .catalog-row:last-child {
+    border-bottom: 0;
+  }
+
+  .catalog-row__head {
+    display: grid;
+    grid-template-columns: var(--catalog-index-width) minmax(0, 1fr) auto;
+    align-items: center;
+    gap: var(--space-s);
+    padding-block: var(--space-m);
+    cursor: pointer;
+    list-style: none;
+  }
+
+  .catalog-row__head::-webkit-details-marker {
+    display: none;
+  }
+
+  .catalog-row__index {
+    font-family: var(--font-mono);
+    font-size: var(--font-size-eyebrow);
+    font-weight: var(--font-weight-medium);
+    letter-spacing: var(--letter-spacing-eyebrow);
+    color: var(--color-text-muted);
+    transition: color var(--duration-base) var(--ease-standard);
+  }
+
+  .catalog-row__title {
+    font-size: var(--font-size-h5);
+    font-weight: var(--font-weight-medium);
+    line-height: var(--line-height-snug);
+    letter-spacing: var(--letter-spacing-heading);
+    color: var(--color-text-strong);
+    transition: color var(--duration-base) var(--ease-standard);
+  }
+
+  .catalog-row__head :global(.catalog-row__toggle) {
+    color: var(--catalog-toggle-ink, var(--color-text-strong));
+    transition: color var(--duration-base) var(--ease-standard);
+  }
+
+  .catalog-row__head:hover .catalog-row__title,
+  .catalog-row__head:hover .catalog-row__index {
+    color: var(--color-accent);
+  }
+
+  .catalog-row__head:hover {
+    --catalog-toggle-ink: var(--color-accent);
+  }
+
+  /* Open. While a row closes it is still [open]; .is-closing hands the look
+     back at the start of the animation */
+  .catalog-row[open]:not(.is-closing) {
+    --toggle-mark-open: 1;
+    --catalog-toggle-ink: var(--color-accent);
+  }
+
+  .catalog-row[open]:not(.is-closing) .catalog-row__index {
+    color: var(--color-accent);
+  }
+
+  /* The panel holds no padding, so its height can run to zero (faq.ts) */
+  .catalog-row__panel {
+    overflow: hidden;
+  }
+
+  .catalog-row__inner {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--space-m);
+    padding: 0 0 var(--space-xl) var(--catalog-inner-indent);
+  }
+
+  .catalog-row__label {
+    color: var(--color-text-muted);
+  }
+
+  .catalog-row__includes {
+    align-self: stretch;
+    display: grid;
+    grid-template-columns: var(--catalog-includes-columns);
+    gap: var(--space-xs) var(--space-l);
+    margin: 0;
+  }
+
+  .catalog-row__includes li {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--space-2xs);
+    font-size: var(--paragraph-size-sm);
+    line-height: var(--line-height-snug);
+    color: var(--color-text-muted);
+  }
+
+  .catalog-row__includes :global(.catalog-row__check) {
+    flex-shrink: 0;
+    color: var(--color-accent);
+  }
+
+  .catalog-row__link {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2xs);
+    margin-top: var(--space-2xs);
+    font-size: var(--paragraph-size);
+    font-weight: var(--font-weight-medium);
+    color: var(--color-text-accent);
+  }
+
+  /* The picture --------------------------------------------------------------- */
+  .chapter__aside {
+    order: var(--catalog-order);
+    display: var(--catalog-aside-display);
+  }
+
+  .catalog-media {
+    margin: 0;
+  }
+
+  .catalog-media--aside {
+    grid-area: 1 / 1;
+    opacity: 0;
+    visibility: hidden;
+    transition:
+      opacity var(--duration-base) var(--ease-standard),
+      visibility var(--duration-base);
+  }
+
+  .catalog-media--aside[data-active] {
+    opacity: 1;
+    visibility: visible;
+  }
+
+  .catalog-media__frame,
+  .catalog-media--inline {
+    position: relative;
+    display: grid;
+    place-items: center;
+    aspect-ratio: var(--catalog-media-ratio);
+    border-radius: var(--radius-lg);
+    background: var(--gradient-icon-tile);
+    color: var(--color-text);
+    overflow: hidden;
+    isolation: isolate;
+  }
+
+  /* Film grain on the drawn tile, as on the service cards */
+  .catalog-media__frame::before,
+  .catalog-media--inline::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: var(--z-below);
+    background-image: var(--texture-noise);
+    background-size: var(--texture-noise-size);
+    opacity: var(--catalog-grain-opacity);
+    mix-blend-mode: multiply;
+    pointer-events: none;
+  }
+
+  .catalog-media :global(.catalog-media__image) {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .catalog-media__caption {
+    margin-top: var(--space-s);
+    font-size: var(--paragraph-size-sm);
+    color: var(--color-text-muted);
+  }
+
+  .catalog-media--inline {
+    display: var(--catalog-inline-display);
+    align-self: stretch;
+  }
+
+  /* Tablet: one column; the picture moves into the open row */
+  @media (max-width: 1024px) {
+    .catalog {
+      --catalog-columns: minmax(0, 1fr);
+      --catalog-aside-display: none;
+      --catalog-inline-display: grid;
+      --catalog-chapter-gap: var(--space-xl);
+      --catalog-flip: 0;
+    }
+  }
+
+  /* Phones: the deliverables in one column, the open row's content
+     full width */
+  @media (max-width: 767px) {
+    .catalog {
+      --catalog-includes-columns: minmax(0, 1fr);
+      --catalog-index-width: 1.5rem;
+      --catalog-inner-indent: 0rem;
+    }
+  }
+</style>

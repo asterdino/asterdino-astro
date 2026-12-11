@@ -40,9 +40,8 @@ export const contactPage = {
     description:
       'Book a free 30-minute call or send a few lines about your project. Asterdino replies within one business day with a clear scope and a fixed quote.',
   },
-  breadcrumb: { label: 'Breadcrumb', home: 'Home', here: 'Contact' },
+  breadcrumb: { home: 'Home', here: 'Contact' },
   hero: {
-    eyebrow: 'Contact',
     title: 'Let’s talk',
     lead: 'Book a free 30-minute call, or send a few lines about your project. We reply either way within one business day, and after the call you get a clear scope and a fixed quote.',
     factsLabel: 'How to reach us',

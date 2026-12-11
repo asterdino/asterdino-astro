@@ -1,0 +1,219 @@
+---
+/**
+ * "Start wherever you are": for visitors who know their situation but not
+ * the service. A soft (light grey) section with a grid of white cards,
+ * three across.
+ * Each card is a situation: an outline icon in a hairline ring, a title,
+ * one line, then "We'd start with" over the services we would begin with,
+ * each a link with the links' diagonal arrow (LinkArrow) between fading
+ * hairlines. The last
+ * tile stays brand blue with a white Button to book a call, for anyone who
+ * still isn't sure.
+ *
+ * The heading sits in the standard container; the cards run in the wide
+ * one. Two across on tablet, one on phones.
+ */
+import Section from '../layout/Section.astro';
+import SectionHeader from '../ui/SectionHeader.astro';
+import Button from '../ui/Button.astro';
+import Icon from '../ui/Icon.astro';
+import LinkArrow from '../ui/LinkArrow.astro';
+import RollText from '../ui/RollText.astro';
+import type { StartingPoint } from '../../data/services';
+
+interface Props {
+  eyebrow: string;
+  title: string;
+  description: string;
+  /** "We'd start with", over each card's services */
+  label: string;
+  items: StartingPoint[];
+  help: { title: string; text: string; action: { label: string; href: string } };
+}
+
+const { eyebrow, title, description, label, items, help } = Astro.props;
+---
+
+<Section id="start" tone="soft" notch="both" aria-labelledby="start-title">
+  <div class="container">
+    <SectionHeader id="start-title" eyebrow={eyebrow} title={title} description={description} display wide />
+  </div>
+
+  {/* The heading lines up with every other section; the cards stretch wider */}
+  <div class="container container--wide">
+    <ul class="starts" role="list" data-reveal-group>
+      {items.map((item, index) => (
+        <li class="start" data-reveal>
+          <span class="start__icon" aria-hidden="true">
+            <Icon name={item.icon} size={22} strokeWidth={1.5} />
+          </span>
+          <h3 class="start__title" id={`start-${index}`}>
+            {item.title}
+          </h3>
+          <p class="start__text">{item.text}</p>
+          <p class="start__label eyebrow">{label}</p>
+          <ul class="start__services" role="list" aria-labelledby={`start-${index}`}>
+            {item.services.map((service) => (
+              <li>
+                <a class="start__service" href={service.href}>
+                  <RollText text={service.title} />
+                  <LinkArrow />
+                </a>
+              </li>
+            ))}
+          </ul>
+        </li>
+      ))}
+
+      <li class="start start--help" data-surface="brand" data-reveal>
+        <span class="start__icon" aria-hidden="true">
+          <Icon name="phone-call" size={22} strokeWidth={1.5} />
+        </span>
+        <h3 class="start__title">{help.title}</h3>
+        <p class="start__text">{help.text}</p>
+        <div class="start__cta">
+          <Button href={help.action.href} variant="white">
+            {help.action.label}
+          </Button>
+        </div>
+      </li>
+    </ul>
+  </div>
+</Section>
+
+<style>
+  .starts {
+    --starts-columns: 3;
+    --start-icon-size: 3rem;
+
+    display: grid;
+    grid-template-columns: repeat(var(--starts-columns), minmax(0, 1fr));
+    gap: var(--grid-gap);
+    margin: var(--section-heading-gap) 0 0;
+  }
+
+  /* A situation: a white card on the soft ground. The help tile swaps
+     these for its blue */
+  .start {
+    --start-bg: var(--color-surface);
+    --start-edge: var(--color-border);
+    --start-ink: var(--color-text-strong);
+    --start-text: var(--color-text-muted);
+    --start-ring: var(--border-thin);
+
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    padding: var(--card-pad);
+    border: var(--border-width) solid var(--start-edge);
+    border-radius: var(--radius-lg);
+    background-color: var(--start-bg);
+    color: var(--start-ink);
+  }
+
+  /* The way out for anyone still unsure: brand blue, under film grain */
+  .start--help {
+    --start-bg: var(--color-accent);
+    --start-edge: transparent;
+    --start-ink: var(--color-text-inverse);
+    --start-text: var(--color-text-inverse-soft);
+    --start-ring: var(--border-thin-inverse);
+    --start-grain: 0.35;
+
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+  }
+
+  .start--help::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: var(--z-below);
+    background-image: var(--texture-noise);
+    background-size: var(--texture-noise-size);
+    mix-blend-mode: overlay;
+    opacity: var(--start-grain);
+    pointer-events: none;
+  }
+
+  .start__icon {
+    display: grid;
+    place-items: center;
+    width: var(--start-icon-size);
+    aspect-ratio: 1;
+    margin-bottom: var(--space-l);
+    border: var(--start-ring);
+    border-radius: var(--radius-pill);
+  }
+
+  .start__title {
+    font-size: var(--font-size-h5);
+    font-weight: var(--font-weight-medium);
+    line-height: var(--line-height-heading);
+    letter-spacing: var(--letter-spacing-heading);
+  }
+
+  .start__text {
+    margin-top: var(--space-xs);
+    font-size: var(--paragraph-size-sm);
+    line-height: var(--paragraph-line-height);
+    color: var(--start-text);
+    text-wrap: pretty;
+  }
+
+  .start__label {
+    margin-top: auto;
+    padding-top: var(--space-xl);
+    color: var(--color-text-muted);
+  }
+
+  .start__services {
+    align-self: stretch;
+    margin: var(--space-xs) 0 0;
+  }
+
+  .start__services > li + li {
+    border-top: var(--border-thin);
+    border-image: var(--rule-fade) 1;
+  }
+
+  /* A service we'd start with: the name and the arrow, which slides on.
+     The colour is set here alone, so text and arrow fade together */
+  .start__service {
+    --start-service-ink: var(--color-text);
+
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-s);
+    padding-block: var(--space-xs);
+    font-size: var(--paragraph-size);
+    line-height: var(--line-height-snug);
+    color: var(--start-service-ink);
+  }
+
+  .start__service:hover,
+  .start__service:focus-visible {
+    --start-service-ink: var(--color-text-accent);
+  }
+
+  /* The label and the button sit at the foot of the card, so they line up
+     across a row */
+  .start__cta {
+    margin-top: auto;
+    padding-top: var(--space-xl);
+  }
+
+  @media (max-width: 1024px) {
+    .starts {
+      --starts-columns: 2;
+    }
+  }
+
+  @media (max-width: 767px) {
+    .starts {
+      --starts-columns: 1;
+    }
+  }
+</style>

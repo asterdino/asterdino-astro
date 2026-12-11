@@ -1,0 +1,64 @@
+---
+/**
+ * A link's label that rolls with its LinkArrow. On hover the text slides up
+ * out of its line and a copy rolls in from below, in step with the arrow's
+ * shot (same trigger, timing and easing); on leave it simply rolls back.
+ * It works on titles that wrap, too: the copy sits one full block below.
+ *
+ *   <a href="…"><RollText text="Read case study" /> <LinkArrow /></a>
+ *
+ * Plays when the nearest link, or an ancestor marked data-arrow-trigger, is
+ * hovered or focused. The copy is aria-hidden, so the name is read once.
+ */
+interface Props {
+  text: string;
+  class?: string;
+}
+
+const { text, class: className } = Astro.props;
+---
+
+<span class:list={['roll-text', className]}>
+  <span class="roll-text__line">{text}</span>
+  <span class="roll-text__line roll-text__line--copy" aria-hidden="true">
+    {text}
+  </span>
+</span>
+
+<style>
+  .roll-text {
+    /* In step with LinkArrow */
+    --roll-text-duration: var(--duration-slow);
+    --roll-text-ease: var(--ease-out);
+    --roll-text-y: 0%;
+
+    position: relative;
+    display: inline-block;
+    vertical-align: bottom;
+    overflow: hidden;
+  }
+
+  :global(:is(a, [data-arrow-trigger]):is(:hover, :focus-visible)) .roll-text,
+  :global([data-arrow-trigger]:focus-within) .roll-text {
+    --roll-text-y: -100%;
+  }
+
+  .roll-text__line {
+    display: block;
+    translate: 0 var(--roll-text-y);
+    transition: translate var(--roll-text-duration) var(--roll-text-ease);
+  }
+
+  .roll-text__line--copy {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    width: 100%;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .roll-text__line {
+      transition: none;
+    }
+  }
+</style>

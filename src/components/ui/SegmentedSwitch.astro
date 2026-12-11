@@ -19,14 +19,18 @@
  *   <div id="why-compare" data-show="us">…</div>
  *
  * The first option starts selected. `mark` puts the Asterdino mark before
- * the label, in brand blue while selected.
+ * the label, in brand blue while selected; `icon` puts an outline Icon
+ * there instead (the case studies' Grid / List switch).
  */
 import Logo from './Logo.astro';
+import Icon from './Icon.astro';
+import type { IconName } from '../../lib/icons';
 
 interface Option {
   value: string;
   label: string;
   mark?: boolean;
+  icon?: IconName;
 }
 
 interface Props {
@@ -59,6 +63,7 @@ const { label, target, options, class: className } = Astro.props;
       data-value={option.value}
     >
       {option.mark && <Logo variant="mark" label="" class="segmented-switch__mark" />}
+      {option.icon && <Icon name={option.icon} size={16} strokeWidth={1.75} />}
       {option.label}
     </button>
   ))}

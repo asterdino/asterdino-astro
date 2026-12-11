@@ -1,0 +1,387 @@
+---
+/**
+ * The featured case study, on a light notched section: the project's image
+ * (the card notch at its bottom left) beside its numbers.
+ *
+ * Right: the client, industry, timeline and launch as small labelled facts,
+ * then a soft board of before / after results. Each result names what was
+ * measured and the change in plain words ("3× more"), then two bars drawn
+ * to scale against the larger number: before in pale accent, after in the
+ * accent, each with its number at the end. The bars grow in from the left
+ * as the column scrolls into view (before first, after a beat later). Then
+ * the blue Button to the full case study.
+ *
+ * Tablet and phones: the image on top, the numbers under it.
+ *
+ * Content: caseSpotlight in src/data/case-studies.ts (the project is picked
+ * by its slug). PLACEHOLDER figures until the real ones are measured.
+ */
+import { Image } from 'astro:assets';
+import Section from '../layout/Section.astro';
+import SectionHeader from '../ui/SectionHeader.astro';
+import Button from '../ui/Button.astro';
+import AbstractArt from '../art/AbstractArt.astro';
+import ClientMark from '../art/ClientMark.astro';
+import { caseSpotlight, getCaseStudy, industryOf } from '../../data/case-studies';
+import { findImage } from '../../lib/images';
+
+const { eyebrow, title, description, timeline, launched, labels, results, action } = caseSpotlight;
+const project = getCaseStudy(caseSpotlight.slug);
+const industry = industryOf(project);
+const image = findImage('projects', project.title);
+
+/** Each bar's length: its number as a share of the larger one */
+const share = (value: number, other: number) => `${Math.round((value / Math.max(value, other)) * 100)}%`;
+const format = (value: number, unit: string) => `${value}${unit}`;
+---
+
+<Section id="featured" tone="light" notch="both" class="spotlight" aria-labelledby="spotlight-title">
+  <div class="container">
+    <SectionHeader
+      id="spotlight-title"
+      eyebrow={eyebrow}
+      title={title}
+      description={description}
+      display
+      wide
+    />
+  </div>
+
+  <div class="container spotlight__grid">
+    <a class="spotlight__media notch-card" href={project.href} tabindex="-1" aria-hidden="true" data-reveal>
+      {image ? (
+        <Image
+          src={image}
+          alt=""
+          widths={[640, 960, 1280, 1600]}
+          sizes="(max-width: 1024px) 100vw, 46rem"
+          loading="lazy"
+          class="spotlight__image"
+        />
+      ) : (
+        <AbstractArt variant={industry.art} seed={project.title} class="spotlight__image" />
+      )}
+    </a>
+
+    <div class="spotlight__details" data-reveal style="--reveal-delay: 120ms">
+      <dl class="spotlight__facts">
+        <div class="spotlight__fact">
+          <dt class="spotlight__fact-label eyebrow">{labels.client}</dt>
+          <dd class="spotlight__fact-value">
+            <ClientMark name={project.client} mark={project.mark} />
+          </dd>
+        </div>
+        <div class="spotlight__fact">
+          <dt class="spotlight__fact-label eyebrow">{labels.industry}</dt>
+          <dd class="spotlight__fact-value">{industry.title}</dd>
+        </div>
+        <div class="spotlight__fact">
+          <dt class="spotlight__fact-label eyebrow">{labels.timeline}</dt>
+          <dd class="spotlight__fact-value">{timeline}</dd>
+        </div>
+        <div class="spotlight__fact">
+          <dt class="spotlight__fact-label eyebrow">{labels.launched}</dt>
+          <dd class="spotlight__fact-value">{launched}</dd>
+        </div>
+      </dl>
+
+      <div class="spotlight__board">
+        <div class="spotlight__board-head">
+          <h3 class="spotlight__board-title eyebrow">{results.title}</h3>
+          <p class="spotlight__legend" aria-hidden="true">
+            <span class="spotlight__key spotlight__key--before">{results.before}</span>
+            <span class="spotlight__key spotlight__key--after">{results.after}</span>
+          </p>
+        </div>
+
+        <ul class="spotlight__metrics" role="list">
+          {results.items.map((item) => (
+            <li class="spotlight__metric">
+              <p class="spotlight__metric-head">
+                <span class="spotlight__metric-label">{item.label}</span>
+                <span class="spotlight__change">{item.change}</span>
+              </p>
+              <p
+                class="spotlight__bar spotlight__bar--before"
+                style={`--spotlight-share: ${share(item.before, item.after)}`}
+              >
+                <span class="spotlight__track" aria-hidden="true">
+                  <span class="spotlight__fill"></span>
+                </span>
+                <span class="spotlight__value">
+                  <span class="visually-hidden">{results.before}:</span>
+                  {format(item.before, item.unit)}
+                </span>
+              </p>
+              <p
+                class="spotlight__bar spotlight__bar--after"
+                style={`--spotlight-share: ${share(item.after, item.before)}`}
+              >
+                <span class="spotlight__track" aria-hidden="true">
+                  <span class="spotlight__fill"></span>
+                </span>
+                <span class="spotlight__value">
+                  <span class="visually-hidden">{results.after}:</span>
+                  {format(item.after, item.unit)}
+                </span>
+              </p>
+            </li>
+          ))}
+        </ul>
+      </div>
+
+      <Button href={project.href} class="spotlight__action">
+        {action}
+      </Button>
+    </div>
+  </div>
+</Section>
+
+<style>
+  .spotlight {
+    --spotlight-columns: minmax(0, 7fr) minmax(0, 5fr);
+    /* The image fills its column's height on desktop; stacked, it keeps
+       the screenshots' 3:2 */
+    --spotlight-media-ratio: auto;
+    --spotlight-media-min: 28rem;
+    --spotlight-zoom: 1.03;
+    /* Facts two by two beside the image; in one row once stacked */
+    --spotlight-facts: 2;
+    --spotlight-mark-size: 1.5rem;
+    /* Result bars: their thickness, and the room kept for the numbers */
+    --spotlight-bar: 0.5rem;
+    --spotlight-value-width: 3.5rem;
+    --spotlight-key: 0.625rem;
+  }
+
+  .spotlight__grid {
+    display: grid;
+    grid-template-columns: var(--spotlight-columns);
+    gap: var(--space-2xl);
+  }
+
+  /* Image ------------------------------------------------------------------ */
+  .spotlight__media {
+    position: relative;
+    aspect-ratio: var(--spotlight-media-ratio);
+    min-height: var(--spotlight-media-min);
+    overflow: hidden;
+    background-color: var(--color-media-ground);
+  }
+
+  .spotlight__media :global(.spotlight__image) {
+    position: absolute;
+    inset: 0;
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: top;
+    transition: transform var(--duration-slower) var(--ease-out);
+  }
+
+  .spotlight__media:hover :global(.spotlight__image) {
+    transform: scale(var(--spotlight-zoom));
+  }
+
+  /* Facts ------------------------------------------------------------------ */
+  .spotlight__details {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--space-l);
+  }
+
+  .spotlight__facts {
+    display: grid;
+    grid-template-columns: repeat(var(--spotlight-facts), minmax(0, 1fr));
+    gap: var(--space-m) var(--space-l);
+    width: 100%;
+  }
+
+  .spotlight__fact {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2xs);
+  }
+
+  .spotlight__fact-label {
+    color: var(--color-text-muted);
+  }
+
+  .spotlight__fact-value {
+    font-size: var(--paragraph-size-lg);
+    font-weight: var(--font-weight-medium);
+    line-height: var(--line-height-snug);
+    color: var(--color-text-strong);
+  }
+
+  .spotlight__fact-value :global(.client-mark) {
+    --client-mark-size: var(--spotlight-mark-size);
+
+    font-size: inherit;
+    color: inherit;
+  }
+
+  /* Results board ---------------------------------------------------------- */
+  .spotlight__board {
+    width: 100%;
+    padding: var(--card-pad);
+    border-radius: var(--radius-lg);
+    background-color: var(--color-bg-subtle);
+  }
+
+  .spotlight__board-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-2xs) var(--space-s);
+    margin-bottom: var(--space-m);
+  }
+
+  .spotlight__board-title {
+    --eyebrow-weight: var(--font-weight-medium);
+
+    color: var(--color-text-strong);
+  }
+
+  .spotlight__legend {
+    display: flex;
+    gap: var(--space-s);
+    font-size: var(--font-size-small);
+    line-height: var(--line-height-heading);
+    color: var(--color-text-muted);
+  }
+
+  .spotlight__key {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2xs);
+  }
+
+  .spotlight__key::before {
+    content: '';
+    width: var(--spotlight-key);
+    aspect-ratio: 1;
+    border-radius: var(--radius-pill);
+    background-color: var(--spotlight-ink);
+  }
+
+  .spotlight__key--before,
+  .spotlight__bar--before {
+    --spotlight-ink: var(--color-accent-muted);
+    --spotlight-value-ink: var(--color-text-muted);
+    --spotlight-delay: 0ms;
+  }
+
+  .spotlight__key--after,
+  .spotlight__bar--after {
+    --spotlight-ink: var(--color-accent);
+    --spotlight-value-ink: var(--color-text-strong);
+    --spotlight-delay: var(--duration-base);
+  }
+
+  .spotlight__metrics {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-m);
+  }
+
+  .spotlight__metric + .spotlight__metric {
+    padding-top: var(--space-m);
+    border-top: var(--border-thin);
+    border-image: var(--rule-fade) 1;
+  }
+
+  .spotlight__metric-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--space-3xs) var(--space-s);
+    margin-bottom: var(--space-xs);
+    font-size: var(--paragraph-size);
+    line-height: var(--line-height-snug);
+  }
+
+  .spotlight__metric-label {
+    color: var(--color-text-strong);
+  }
+
+  .spotlight__change {
+    font-weight: var(--font-weight-semibold);
+    color: var(--color-text-accent);
+  }
+
+  /* One bar: the track takes the room, the number sits after it */
+  .spotlight__bar {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) var(--spotlight-value-width);
+    align-items: center;
+    gap: var(--space-xs);
+  }
+
+  .spotlight__bar + .spotlight__bar {
+    margin-top: var(--space-2xs);
+  }
+
+  .spotlight__track {
+    display: block;
+    height: var(--spotlight-bar);
+  }
+
+  /* Grown in from the left once the column is revealed (scripts/reveal.ts);
+     without JavaScript the bars show at full length */
+  .spotlight__fill {
+    display: block;
+    width: var(--spotlight-share);
+    height: 100%;
+    border-radius: var(--radius-pill);
+    background-color: var(--spotlight-ink);
+    transform: scaleX(var(--spotlight-grow, 1));
+    transform-origin: left;
+    transition: transform var(--duration-slower) var(--ease-out);
+    transition-delay: calc(var(--spotlight-delay) + var(--duration-slow));
+  }
+
+  :global(.js) .spotlight__details:not(:global(.is-revealed)) {
+    --spotlight-grow: 0;
+  }
+
+  .spotlight__value {
+    font-family: var(--font-mono);
+    font-size: var(--font-size-small);
+    line-height: var(--line-height-heading);
+    color: var(--spotlight-value-ink);
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .spotlight__details :global(.spotlight__action) {
+    margin-top: auto;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .spotlight__fill,
+    .spotlight__media :global(.spotlight__image) {
+      transition: none;
+    }
+  }
+
+  @media (max-width: 1024px) {
+    .spotlight {
+      --spotlight-columns: minmax(0, 1fr);
+      --spotlight-media-ratio: 3 / 2;
+      --spotlight-media-min: 0;
+      --spotlight-facts: 4;
+    }
+  }
+
+  @media (max-width: 767px) {
+    .spotlight {
+      --spotlight-facts: 2;
+      --spotlight-value-width: 3rem;
+    }
+  }
+</style>

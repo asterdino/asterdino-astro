@@ -7,6 +7,10 @@
  *
  * Desktop: one row, spread across the container. Tablet: three across.
  * Phones: a list, each label beside its value.
+ *
+ * variant="stats" is for headline numbers (the case studies' track
+ * record): each value large and light, over its label, in equal columns
+ * at every width down to phones, where they go two by two.
  */
 import type { HeroFact } from '../../data/contact';
 
@@ -14,12 +18,17 @@ interface Props {
   items: HeroFact[];
   /** Names the list for screen readers */
   label: string;
+  variant?: 'facts' | 'stats';
 }
 
-const { items, label } = Astro.props;
+const { items, label, variant = 'facts' } = Astro.props;
 ---
 
-<dl class="hero-facts" aria-label={label} style={`--hero-facts-count: ${items.length}`}>
+<dl
+  class:list={['hero-facts', `hero-facts--${variant}`]}
+  aria-label={label}
+  style={`--hero-facts-count: ${items.length}`}
+>
   {items.map((item) => (
     <div class="hero-facts__item">
       <dt class="hero-facts__label eyebrow">{item.label}</dt>
@@ -48,8 +57,13 @@ const { items, label } = Astro.props;
     --hero-facts-justify: space-between;
     --hero-facts-item-direction: column;
     --hero-facts-item-align: stretch;
+    --hero-facts-item-justify: flex-start;
     --hero-facts-label-width: auto;
     --hero-facts-row-gap: var(--space-l);
+    --hero-facts-value-size: var(--paragraph-size-lg);
+    --hero-facts-value-weight: var(--font-weight-medium);
+    --hero-facts-value-leading: var(--line-height-snug);
+    --hero-facts-value-tracking: var(--letter-spacing-normal);
 
     display: grid;
     grid-template-columns: var(--hero-facts-columns);
@@ -61,6 +75,7 @@ const { items, label } = Astro.props;
     display: flex;
     flex-direction: var(--hero-facts-item-direction);
     align-items: var(--hero-facts-item-align);
+    justify-content: var(--hero-facts-item-justify);
     gap: var(--space-2xs);
     min-width: 0;
   }
@@ -72,9 +87,10 @@ const { items, label } = Astro.props;
   }
 
   .hero-facts__value {
-    font-size: var(--paragraph-size-lg);
-    font-weight: var(--font-weight-medium);
-    line-height: var(--line-height-snug);
+    font-size: var(--hero-facts-value-size);
+    font-weight: var(--hero-facts-value-weight);
+    line-height: var(--hero-facts-value-leading);
+    letter-spacing: var(--hero-facts-value-tracking);
     color: var(--color-text-inverse);
     overflow-wrap: anywhere;
   }
@@ -92,21 +108,40 @@ const { items, label } = Astro.props;
     text-decoration-color: var(--color-text-inverse);
   }
 
+  /* Headline numbers: the value large and light, over its label, in equal
+     columns (the value comes second in the markup, so it reads after the
+     label) */
+  .hero-facts--stats {
+    --hero-facts-columns: repeat(var(--hero-facts-count), minmax(0, 1fr));
+    --hero-facts-justify: stretch;
+    --hero-facts-item-direction: column-reverse;
+    /* Reversed, the end is the top: every value on one line */
+    --hero-facts-item-justify: flex-end;
+    --hero-facts-value-size: var(--font-size-h2);
+    --hero-facts-value-weight: var(--font-weight-regular);
+    --hero-facts-value-leading: var(--line-height-tight);
+    --hero-facts-value-tracking: var(--letter-spacing-h1);
+  }
+
   @media (max-width: 1024px) {
-    .hero-facts {
+    .hero-facts--facts {
       --hero-facts-columns: repeat(3, minmax(0, 1fr));
       --hero-facts-justify: stretch;
     }
   }
 
   @media (max-width: 767px) {
-    .hero-facts {
+    .hero-facts--facts {
       /* Room for the longest label ("WhatsApp") */
       --hero-facts-label-width: 6.5rem;
       --hero-facts-columns: minmax(0, 1fr);
       --hero-facts-item-direction: row;
       --hero-facts-item-align: baseline;
       --hero-facts-row-gap: var(--space-s);
+    }
+
+    .hero-facts--stats {
+      --hero-facts-columns: repeat(2, minmax(0, 1fr));
     }
   }
 </style>

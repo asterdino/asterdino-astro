@@ -1,0 +1,731 @@
+---
+/**
+ * The case studies as a cover-flow gallery.
+ *
+ * Every card sits in one place, moved out to its spot in a ring around the
+ * card in the middle (--offset: 0 in the middle, 1 the next on its right,
+ * -1 on its left). The middle card is sharp and in front. Its neighbours
+ * shrink, turn away and blur, and a wash of the section's ground fogs them
+ * a little more the further out they are. Only GALLERY_REACH cards show each
+ * side, and the ring loops.
+ *
+ * Under the cards, the middle project's client quote, then the controls:
+ * a round play / pause button and one dot per project. The current dot is a
+ * longer pill that fills while autoplay runs and the next project comes in
+ * when it is full. Round arrows sit just outside the middle card. A card
+ * beside the middle one, an arrow or a dot brings that project in. So does
+ * a swipe or a mouse drag, and the cards follow the pointer while it moves.
+ * Any of these stops autoplay. Hover, keyboard focus, an off-screen gallery
+ * or a hidden browser tab pause it. Last, an outline Button to every case
+ * study.
+ *
+ * Underneath it is a set of tabs (scripts/tabs.ts): the dots are the tabs
+ * and the quotes their panels; autoplay is scripts/tabs-autoplay.ts and the
+ * cards follow the selected tab (scripts/case-gallery.ts).
+ *
+ * Card: the project image (or its industry's art) with the industry on a
+ * glass Tag, the client and kind of work, the headline, the headline result,
+ * the services as Tags and "Read case study" over a fading hairline. Only
+ * the middle card's link can be reached; the rest are hidden from screen
+ * readers.
+ *
+ * Phones: one card with its neighbours peeking in at the edges, no arrows
+ * (swipe or use the dots).
+ */
+import { Image } from 'astro:assets';
+import Section from '../layout/Section.astro';
+import SectionHeader from '../ui/SectionHeader.astro';
+import Button from '../ui/Button.astro';
+import Icon from '../ui/Icon.astro';
+import Tag from '../ui/Tag.astro';
+import StretchArrow from '../ui/StretchArrow.astro';
+import LinkArrow from '../ui/LinkArrow.astro';
+import RollText from '../ui/RollText.astro';
+import AbstractArt from '../art/AbstractArt.astro';
+import type { Project } from '../../data/home';
+import { industryOf } from '../../data/case-studies';
+import { findImage } from '../../lib/images';
+import { ringOffset } from '../../lib/ring';
+
+interface Props {
+  id: string;
+  eyebrow: string;
+  title: string;
+  description: string;
+  projects: Project[];
+  labels: {
+    /** Names the whole gallery */
+    gallery: string;
+    /** Names the row of dots */
+    tabs: string;
+    previous: string;
+    next: string;
+    pause: string;
+    play: string;
+    /** The foot of each card */
+    read: string;
+  };
+  /** The Button under the gallery */
+  all: { label: string; href: string };
+}
+
+const { id, eyebrow, title, description, projects, labels, all } = Astro.props;
+
+/** Cards shown each side of the middle one; keep in step with case-gallery.ts */
+const GALLERY_REACH = 2;
+
+const slides = projects.map((project, index) => {
+  const offset = ringOffset(index, 0, projects.length);
+  return {
+    project,
+    industry: industryOf(project),
+    image: findImage('projects', project.title),
+    offset,
+    distance: Math.abs(offset),
+  };
+});
+---
+
+<Section id={id} tone="soft" notch="both" aria-labelledby={`${id}-title`}>
+  <div class="container">
+    <SectionHeader
+      id={`${id}-title`}
+      eyebrow={eyebrow}
+      title={title}
+      description={description}
+      display
+      wide
+    />
+  </div>
+
+  <div class="container container--wide">
+    <div
+      class="gallery"
+      role="region"
+      aria-roledescription="carousel"
+      aria-label={labels.gallery}
+      data-gallery
+      data-gallery-reach={GALLERY_REACH}
+      data-tabs
+      data-reveal
+    >
+      <div class="gallery__stage" data-gallery-stage>
+        <ul class="gallery__track" role="list" data-gallery-track>
+          {slides.map(({ project, industry, image, offset, distance }) => (
+            <li
+              class="gallery__slide"
+              data-gallery-slide
+              data-active={offset === 0 ? '' : undefined}
+              data-far={distance > GALLERY_REACH ? '' : undefined}
+              aria-hidden={offset === 0 ? undefined : 'true'}
+              style={`--offset: ${offset}; --distance: ${distance}`}
+            >
+              <article class="gallery-card" data-arrow-trigger>
+                <div class="gallery-card__media">
+                  {image ? (
+                    <Image
+                      src={image}
+                      alt=""
+                      widths={[480, 720, 960]}
+                      sizes="(max-width: 767px) 80vw, 26rem"
+                      loading="lazy"
+                      class="gallery-card__image"
+                    />
+                  ) : (
+                    <AbstractArt variant={industry.art} seed={project.title} class="gallery-card__image" />
+                  )}
+                  <Tag variant="glass" class="gallery-card__industry">
+                    {industry.title}
+                  </Tag>
+                </div>
+
+                <div class="gallery-card__body">
+                  <p class="gallery-card__meta eyebrow">
+                    {project.client} · {project.category}
+                  </p>
+                  <h3 class="gallery-card__title">{project.headline}</h3>
+                  <p class="gallery-card__result">
+                    <span class="gallery-card__result-value">{project.result.value}</span>
+                    {project.result.label}
+                  </p>
+                  <ul class="gallery-card__tags" role="list">
+                    {project.services.map((service) => (
+                      <li>
+                        <Tag>{service}</Tag>
+                      </li>
+                    ))}
+                  </ul>
+                  <a
+                    class="gallery-card__link eyebrow"
+                    href={project.href}
+                    tabindex={offset === 0 ? undefined : -1}
+                    aria-label={`${labels.read}: ${project.title}`}
+                  >
+                    <RollText text={labels.read} />
+                    <LinkArrow />
+                  </a>
+                </div>
+              </article>
+            </li>
+          ))}
+        </ul>
+
+        <button
+          class="gallery__arrow gallery__arrow--previous"
+          type="button"
+          aria-label={labels.previous}
+          hidden
+          data-gallery-previous
+        >
+          <StretchArrow />
+        </button>
+        <button
+          class="gallery__arrow gallery__arrow--next"
+          type="button"
+          aria-label={labels.next}
+          hidden
+          data-gallery-next
+        >
+          <StretchArrow />
+        </button>
+      </div>
+
+      <div class="gallery__quotes">
+        {projects.map((project, index) => (
+          <figure
+            class="gallery__quote"
+            role="tabpanel"
+            id={`${id}-quote-${index}`}
+            aria-labelledby={`${id}-tab-${index}`}
+            hidden={index !== 0}
+          >
+            <blockquote class="gallery__quote-text">
+              <p>“{project.quote.text}”</p>
+            </blockquote>
+            <figcaption class="gallery__quote-by eyebrow">
+              {project.quote.name} · {project.quote.role}
+            </figcaption>
+          </figure>
+        ))}
+      </div>
+
+      <div class="gallery__controls" hidden data-gallery-controls>
+        <button
+          class="gallery__toggle"
+          type="button"
+          aria-label={labels.pause}
+          data-label-pause={labels.pause}
+          data-label-play={labels.play}
+          hidden
+          data-gallery-toggle
+        >
+          <Icon name="pause" size={14} strokeWidth={2} class="gallery__toggle-pause" />
+          <Icon name="play" size={14} strokeWidth={2} class="gallery__toggle-play" />
+        </button>
+        <div class="gallery__dots" role="tablist" aria-label={labels.tabs}>
+          {projects.map((project, index) => (
+            <button
+              class="gallery__dot"
+              type="button"
+              role="tab"
+              id={`${id}-tab-${index}`}
+              aria-controls={`${id}-quote-${index}`}
+              aria-selected={index === 0 ? 'true' : 'false'}
+              aria-label={`${project.client}: ${project.title}`}
+              tabindex={index === 0 ? undefined : -1}
+            >
+              <span class="gallery__dot-track">
+                <span class="gallery__dot-fill" data-gallery-progress></span>
+              </span>
+            </button>
+          ))}
+        </div>
+      </div>
+
+      <div class="gallery__more">
+        <Button href={all.href} variant="outline">
+          {all.label}
+        </Button>
+      </div>
+    </div>
+  </div>
+</Section>
+
+<script>
+  import { initCaseGalleries } from '../../scripts/case-gallery';
+  initCaseGalleries();
+</script>
+
+<style>
+  .gallery {
+    /* The middle card's width; every neighbour is placed from it */
+    --gallery-card-width: 24rem;
+    /* From one card's centre to the next */
+    --gallery-step: calc(var(--gallery-card-width) * 0.98);
+    /* Per step out from the middle: how much a card shrinks, turns, blurs
+       and fogs over */
+    --gallery-shrink: 0.12;
+    --gallery-turn: 16deg;
+    --gallery-blur: 0.15rem;
+    --gallery-fog: 0.3;
+    /* Camera distance for the turn */
+    --gallery-depth: 75rem;
+    /* How the cards travel to their new spots; a drag sets this to 0ms so
+       they follow the pointer at once */
+    --gallery-move: var(--duration-slow);
+    /* The pointer's drag, set by case-gallery.ts */
+    --gallery-drag: 0px;
+    /* Time each project stays up while autoplay runs */
+    --gallery-interval: 6s;
+    --gallery-image-ratio: 16 / 10;
+    --gallery-quote-measure: 46rem;
+    --gallery-dot: 0.5rem;
+    --gallery-dot-active: 2.5rem;
+    --gallery-dot-hit: 1.5rem;
+    --gallery-toggle-size: var(--button-sm-height);
+    /* Phones hide the arrows: a swipe or the dots move the cards there */
+    --gallery-arrows: visible;
+    /* The stage fades the cards out over this much at each side; phones
+       stretch it to the screen's edges (--gallery-bleed) so the neighbours
+       peek in */
+    --gallery-edge: var(--space-3xl);
+    --gallery-bleed: 0px;
+  }
+
+  [data-dragging] {
+    --gallery-move: 0ms;
+  }
+
+  [data-paused] {
+    --gallery-play-state: paused;
+  }
+
+  /* Stage -------------------------------------------------------------------- */
+  /* The cards run off at the sides; the stage cuts them at the content's
+     edge (overflow-x, so the page never scrolls sideways) and fades them
+     out toward it. A mask reads only alpha, so any solid colour token does
+     for its opaque middle. Vertical swipes still scroll the page. */
+  .gallery__stage {
+    position: relative;
+    margin-inline: var(--gallery-bleed);
+    overflow-x: clip;
+    touch-action: pan-y;
+    mask-image: linear-gradient(
+      90deg,
+      transparent,
+      var(--color-text) var(--gallery-edge),
+      var(--color-text) calc(100% - var(--gallery-edge)),
+      transparent
+    );
+  }
+
+  /* Every card in one grid cell, as tall as the tallest, so the stage takes
+     their height without measuring */
+  .gallery__track {
+    display: grid;
+    grid-template-areas: 'card';
+    justify-content: center;
+    margin: 0;
+    /* Room for the cards' shadows inside the stage's mask */
+    padding-block: var(--space-xl);
+    perspective: var(--gallery-depth);
+  }
+
+  .gallery__slide {
+    --gallery-slide-show: 1;
+    --gallery-slide-visibility: visible;
+
+    grid-area: card;
+    z-index: calc(var(--z-raised) - var(--distance));
+    width: var(--gallery-card-width);
+    transform: translateX(calc(var(--offset) * var(--gallery-step) + var(--gallery-drag)))
+      rotateY(calc(var(--offset) * var(--gallery-turn) * -1))
+      scale(calc(1 - var(--distance) * var(--gallery-shrink)));
+    filter: blur(calc(var(--distance) * var(--gallery-blur)));
+    opacity: var(--gallery-slide-show);
+    visibility: var(--gallery-slide-visibility);
+    transition:
+      transform var(--gallery-move) var(--ease-out),
+      filter var(--gallery-move) var(--ease-out),
+      opacity var(--gallery-move) var(--ease-out),
+      visibility var(--gallery-move);
+  }
+
+  /* Past the reach: gone, and out of the way */
+  .gallery__slide[data-far] {
+    --gallery-slide-show: 0;
+    --gallery-slide-visibility: hidden;
+  }
+
+  /* A neighbour is a button to bring itself in (case-gallery.ts) */
+  .gallery__slide:not([data-active]) {
+    cursor: pointer;
+  }
+
+  /* Card --------------------------------------------------------------------- */
+  .gallery-card {
+    --gallery-card-ink: var(--color-text-strong);
+    --gallery-card-zoom: 1;
+
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    overflow: hidden;
+    border: var(--border-thin);
+    border-radius: var(--radius-lg);
+    background-color: var(--color-surface);
+    box-shadow: var(--shadow-md);
+  }
+
+  /* The fog: the section's ground over a card, thicker further out */
+  .gallery-card::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: var(--z-raised);
+    background-color: var(--color-bg-soft);
+    opacity: calc(var(--distance) * var(--gallery-fog));
+    pointer-events: none;
+    transition: opacity var(--gallery-move) var(--ease-out);
+  }
+
+  [data-active] .gallery-card:hover,
+  [data-active] .gallery-card:focus-within {
+    --gallery-card-ink: var(--color-text-accent);
+    --gallery-card-zoom: 1.04;
+  }
+
+  .gallery-card__media {
+    position: relative;
+    aspect-ratio: var(--gallery-image-ratio);
+    overflow: hidden;
+    background-color: var(--color-media-ground);
+  }
+
+  .gallery-card__media :global(.gallery-card__image) {
+    position: absolute;
+    inset: 0;
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: top;
+    scale: var(--gallery-card-zoom);
+    transition: scale var(--duration-slower) var(--ease-out);
+  }
+
+  .gallery-card__media :global(.gallery-card__industry) {
+    position: absolute;
+    bottom: var(--space-s);
+    left: var(--space-s);
+  }
+
+  .gallery-card__body {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: var(--space-xs);
+    padding: var(--space-m) var(--space-l) var(--space-l);
+  }
+
+  .gallery-card__meta {
+    color: var(--color-text-muted);
+  }
+
+  .gallery-card__title {
+    font-size: var(--font-size-h5);
+    font-weight: var(--font-weight-medium);
+    line-height: var(--line-height-snug);
+    letter-spacing: var(--letter-spacing-heading);
+    color: var(--color-text-strong);
+    text-wrap: pretty;
+  }
+
+  .gallery-card__result {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0 var(--space-2xs);
+    font-size: var(--font-size-small);
+    line-height: var(--line-height-snug);
+    color: var(--color-text-muted);
+  }
+
+  .gallery-card__result-value {
+    font-size: var(--font-size-h5);
+    font-weight: var(--font-weight-semibold);
+    color: var(--color-text-accent);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .gallery-card__tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2xs);
+    margin: var(--space-3xs) 0 0;
+  }
+
+  /* "Read case study" at the foot, over a fading hairline. The colour is set
+     here alone, so the words and the arrow fade together */
+  .gallery-card__link {
+    display: flex;
+    align-items: center;
+    gap: var(--space-xs);
+    margin-top: auto;
+    padding-top: var(--space-m);
+    border-top: var(--border-thin);
+    border-image: var(--rule-fade) 1;
+    color: var(--gallery-card-ink);
+  }
+
+  /* The link covers the whole card */
+  .gallery-card__link::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: var(--z-base);
+  }
+
+  .gallery-card__link:focus-visible {
+    outline: none;
+  }
+
+  .gallery-card__link:focus-visible::after {
+    outline: var(--focus-ring);
+    outline-offset: calc(var(--focus-ring-offset) * -1);
+    border-radius: var(--radius-lg);
+  }
+
+  /* Arrows: round, white, just outside the middle card ------------------------ */
+  .gallery__arrow {
+    --gallery-arrow-reach: calc(var(--gallery-card-width) / 2 + var(--space-l) + var(--icon-button-size) / 2);
+
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    z-index: var(--z-raised);
+    display: grid;
+    place-items: center;
+    width: var(--icon-button-size);
+    aspect-ratio: 1;
+    border: var(--border-thin);
+    border-radius: var(--radius-pill);
+    background-color: var(--color-surface);
+    box-shadow: var(--shadow-md);
+    color: var(--color-text);
+    font-size: var(--font-size-button);
+    visibility: var(--gallery-arrows);
+    translate: calc(-50% + var(--gallery-arrow-side) * var(--gallery-arrow-reach)) -50%;
+    transition: border-color var(--duration-base) var(--ease-standard);
+  }
+
+  .gallery__arrow--previous {
+    --gallery-arrow-side: -1;
+  }
+
+  .gallery__arrow--next {
+    --gallery-arrow-side: 1;
+  }
+
+  .gallery__arrow[hidden] {
+    display: none;
+  }
+
+  .gallery__arrow:hover,
+  .gallery__arrow:focus-visible {
+    --stretch-arrow-shift: var(--space-3xs);
+
+    border-color: var(--color-border-hover);
+  }
+
+  /* The previous arrow is the next one, mirrored */
+  .gallery__arrow--previous :global(.stretch-arrow) {
+    scale: -1 1;
+  }
+
+  /* Quotes: stacked in one cell, so a longer quote never moves the controls ---- */
+  .gallery__quotes {
+    display: grid;
+    grid-template-areas: 'quote';
+    max-width: var(--gallery-quote-measure);
+    margin: var(--space-xl) auto 0;
+    text-align: center;
+  }
+
+  /* A hidden quote keeps its room but leaves the page and the accessibility
+     tree (visibility), fading out as the next one fades in */
+  .gallery__quote {
+    --gallery-quote-show: 1;
+    --gallery-quote-visibility: visible;
+
+    grid-area: quote;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--space-s);
+    opacity: var(--gallery-quote-show);
+    visibility: var(--gallery-quote-visibility);
+    transition:
+      opacity var(--duration-slow) var(--ease-out),
+      visibility var(--duration-slow);
+  }
+
+  .gallery__quote[hidden] {
+    --gallery-quote-show: 0;
+    --gallery-quote-visibility: hidden;
+  }
+
+  .gallery__quote-text {
+    font-size: var(--font-size-h4);
+    font-weight: var(--font-weight-regular);
+    line-height: var(--line-height-snug);
+    letter-spacing: var(--letter-spacing-heading);
+    color: var(--color-text-strong);
+    text-wrap: balance;
+  }
+
+  .gallery__quote-by {
+    color: var(--color-text-muted);
+  }
+
+  /* Controls: play / pause and the dots, centred -------------------------------- */
+  .gallery__controls {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-s);
+    margin-top: var(--space-l);
+  }
+
+  .gallery__controls[hidden] {
+    display: none;
+  }
+
+  .gallery__toggle {
+    --gallery-toggle-pause: none;
+    --gallery-toggle-play: block;
+
+    display: grid;
+    place-items: center;
+    width: var(--gallery-toggle-size);
+    aspect-ratio: 1;
+    border: var(--border-thin);
+    border-radius: var(--radius-pill);
+    background-color: var(--color-surface);
+    color: var(--color-text);
+    transition: border-color var(--duration-base) var(--ease-standard);
+  }
+
+  .gallery__toggle:hover {
+    border-color: var(--color-border-hover);
+  }
+
+  .gallery__toggle[hidden] {
+    display: none;
+  }
+
+  /* Playing shows pause; stopped shows play */
+  [data-autoplay='on'] .gallery__toggle {
+    --gallery-toggle-pause: block;
+    --gallery-toggle-play: none;
+  }
+
+  .gallery__toggle :global(.gallery__toggle-pause) {
+    display: var(--gallery-toggle-pause);
+  }
+
+  .gallery__toggle :global(.gallery__toggle-play) {
+    display: var(--gallery-toggle-play);
+  }
+
+  .gallery__dots {
+    display: flex;
+    align-items: center;
+  }
+
+  /* Each dot is a bigger target than it looks */
+  .gallery__dot {
+    --gallery-dot-width: var(--gallery-dot);
+    --gallery-dot-ground: var(--color-border-strong);
+    --gallery-dot-filled: 0;
+
+    display: grid;
+    place-items: center;
+    height: var(--gallery-dot-hit);
+    padding-inline: var(--space-3xs);
+  }
+
+  .gallery__dot:hover {
+    --gallery-dot-ground: var(--color-border-hover);
+  }
+
+  .gallery__dot[aria-selected='true'] {
+    --gallery-dot-width: var(--gallery-dot-active);
+    --gallery-dot-ground: var(--color-accent-subtle);
+    --gallery-dot-filled: 1;
+  }
+
+  .gallery__dot-track {
+    width: var(--gallery-dot-width);
+    height: var(--gallery-dot);
+    overflow: hidden;
+    border-radius: var(--radius-pill);
+    background-color: var(--gallery-dot-ground);
+    transition:
+      width var(--duration-base) var(--ease-out),
+      background-color var(--duration-base) var(--ease-standard);
+  }
+
+  /* The current dot is full; with autoplay it fills over the interval, and
+     the next project comes in when it ends */
+  .gallery__dot-fill {
+    display: block;
+    height: 100%;
+    background-color: var(--color-accent);
+    transform-origin: left;
+    scale: var(--gallery-dot-filled) 1;
+  }
+
+  [data-autoplay='on'] .gallery__dot[aria-selected='true'] .gallery__dot-fill {
+    animation: gallery-progress var(--gallery-interval) linear both;
+    animation-play-state: var(--gallery-play-state, running);
+  }
+
+  @keyframes gallery-progress {
+    from {
+      scale: 0 1;
+    }
+  }
+
+  .gallery__more {
+    display: flex;
+    justify-content: center;
+    margin-top: var(--space-xl);
+  }
+
+  @media (max-width: 1024px) {
+    .gallery {
+      --gallery-card-width: 21rem;
+      --gallery-step: calc(var(--gallery-card-width) * 0.9);
+    }
+  }
+
+  /* Phones: one card, its neighbours peeking in, no arrows */
+  @media (max-width: 767px) {
+    .gallery {
+      --gallery-card-width: min(74vw, 19rem);
+      --gallery-step: calc(var(--gallery-card-width) * 0.84);
+      --gallery-turn: 10deg;
+      --gallery-arrows: hidden;
+      --gallery-edge: var(--space-m);
+      --gallery-bleed: calc(var(--container-gutter) * -1);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .gallery {
+      --gallery-move: 0ms;
+    }
+  }
+</style>

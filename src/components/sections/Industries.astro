@@ -9,7 +9,8 @@ import { Image } from 'astro:assets';
 import Section from '../layout/Section.astro';
 import SectionHeader from '../ui/SectionHeader.astro';
 import Carousel from '../ui/Carousel.astro';
-import StretchArrow from '../ui/StretchArrow.astro';
+import LinkArrow from '../ui/LinkArrow.astro';
+import RollText from '../ui/RollText.astro';
 import AbstractArt from '../art/AbstractArt.astro';
 import { industries } from '../../data/home';
 import { findImage } from '../../lib/images';
@@ -50,11 +51,13 @@ import { findImage } from '../../lib/images';
                   <AbstractArt variant={industry.art} seed={industry.title} class="industry-card__art" />
                 )}
                 <span class="industry-card__overlay" aria-hidden="true" />
-                <h3 class="industry-card__title">{industry.title}</h3>
+                <h3 class="industry-card__title">
+                  <RollText text={industry.title} />
+                </h3>
                 <p class="industry-card__text">{industry.text}</p>
               </div>
               <span class="industry-card__arrow">
-                <StretchArrow />
+                <LinkArrow />
               </span>
             </a>
           </article>
@@ -86,7 +89,6 @@ import { findImage } from '../../lib/images';
   .industry-card__link:focus-visible {
     --industry-zoom: 1.06;
     --industry-arrow-ink: var(--color-accent);
-    --stretch-arrow-reach: var(--space-s);
   }
 
   .industry-card__surface {

@@ -1,0 +1,75 @@
+---
+/**
+ * The studio's asterisk: eight arms that flare a little towards their tips,
+ * fused at a small round hub. It marks a chapter or a list item where a
+ * number would otherwise go (the services overview uses it for each
+ * practice and each service).
+ *
+ * It turns on: a parent sets --asterisk-open to 1 (e.g. on hover) and the
+ * mark spins a quarter turn, landing upright, then back. With `draw`, the
+ * arms also grow out of the hub one after another when the nearest
+ * [data-reveal] around it is revealed.
+ *
+ *   <Asterisk />
+ *   <Asterisk draw class="chapter__mark" />
+ *   .row:hover { --asterisk-open: 1; }
+ *
+ * Size: 1em (set font-size on the class you pass). Colour: currentColor.
+ * Decorative (aria-hidden).
+ */
+interface Props {
+  /** Grow the arms out of the hub on scroll reveal */
+  draw?: boolean;
+  class?: string;
+}
+
+const { draw = false, class: className } = Astro.props;
+
+/* One arm in a 24-unit view box, pointing up from just below the centre;
+   the other seven are the same arm turned in 45° steps */
+const ARM = 'M10.61 13.34 L13.39 13.34 L13.76 2.02 L10.24 2.02 Z';
+const ARMS = 8;
+const HUB_RADIUS = 1.6;
+---
+
+<svg
+  class:list={['asterisk', { 'asterisk--draw': draw }, className]}
+  viewBox="0 0 24 24"
+  aria-hidden="true"
+  focusable="false"
+>
+  <circle cx="12" cy="12" r={HUB_RADIUS}></circle>
+  {Array.from({ length: ARMS }, (_, index) => (
+    <path class="asterisk__arm" d={ARM} style={`--asterisk-arm: ${index}`} />
+  ))}
+</svg>
+
+<style>
+  .asterisk {
+    /* 1 shows the arms in full; reveal sets 0 until the block shows */
+    --asterisk-drawn: 1;
+
+    display: block;
+    flex-shrink: 0;
+    width: 1em;
+    height: 1em;
+    overflow: visible;
+    fill: currentColor;
+    rotate: calc(var(--asterisk-open, 0) * 90deg);
+    transition: rotate var(--duration-slow) var(--ease-out);
+  }
+
+  /* Each arm turns about the centre to its place and grows from the hub */
+  .asterisk__arm {
+    transform-box: view-box;
+    transform-origin: center;
+    transform: rotate(calc(var(--asterisk-arm) * 45deg)) scale(1, var(--asterisk-drawn));
+    transition: transform var(--duration-slow) var(--ease-out);
+    transition-delay: calc(var(--reveal-delay, 0ms) + var(--asterisk-arm) * var(--duration-fast) / 3);
+  }
+
+  /* Until its block is revealed, a drawing mark shows only its hub */
+  :global(.js [data-reveal]:not(.is-revealed)) .asterisk--draw {
+    --asterisk-drawn: 0;
+  }
+</style>

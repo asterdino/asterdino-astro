@@ -1,20 +1,21 @@
 /**
  * The inner pages linked from the navigation: About Us, Testimonials, Case
  * Studies and Industries (overviews and one page per item). Each opens with
- * a PageHero; its text lives here. The Journal's text is in ./blog.ts.
+ * a PageHero; its text lives here. The Journal's text is in ./blog.ts, the
+ * case studies' in ./case-studies.ts.
  *
  * NOTE: these pages are placeholders. The heroes are short on purpose, and
  * the sections under them are the homepage's own, until each page gets its
  * real content.
  */
-import { caseStudiesHref, industriesHref } from './home';
+import { industriesHref } from './home';
 
 export const aboutHref = '/about/';
 export const testimonialsHref = '/testimonials/';
 export const journalHref = '/blog/';
 
 /** Every page's breadcrumb trail starts here */
-export const crumbsText = { home: 'Home', label: 'Breadcrumb', company: 'Company' };
+export const crumbsText = { home: 'Home', company: 'Company' };
 
 export const companyPages = {
   heading: 'Company',
@@ -30,7 +31,6 @@ export const aboutPage = {
     title: 'About Us',
     description: 'Who we are: a web design, AI automation and branding studio working from Dhaka and London.',
   },
-  eyebrow: 'Company',
   title: 'About Us',
   lead: 'A small studio of designers, developers and marketers who stay with you long after launch.',
 };
@@ -40,23 +40,8 @@ export const testimonialsPage = {
     title: 'Testimonials',
     description: 'What our clients say about working with Asterdino, in their own words and on video.',
   },
-  eyebrow: 'Company',
   title: 'Testimonials',
   lead: 'What our clients say about working with us, in their own words.',
-};
-
-export const caseStudiesPage = {
-  href: caseStudiesHref,
-  seo: {
-    title: 'Case Studies',
-    description:
-      'Websites, apps and brands we’ve designed, built and shipped, and what they did for the business.',
-  },
-  eyebrow: 'Case Studies',
-  title: 'Case Studies',
-  lead: 'What we changed, what it did for the business, and what the client says now.',
-  /** The glass panel on each case study */
-  more: 'More case studies',
 };
 
 export const industriesPage = {
@@ -65,7 +50,6 @@ export const industriesPage = {
     title: 'Industries',
     description: 'The industries we design, build and automate for, from e-commerce to travel.',
   },
-  eyebrow: 'Industries',
   title: 'Industries',
   lead: 'We tailor every site to your audience, goals and compliance needs.',
   /** The glass panel on each industry's page */

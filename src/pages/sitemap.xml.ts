@@ -5,7 +5,8 @@
 import type { APIRoute } from 'astro';
 import { allServices, serviceCategories, servicesHref } from '../data/services';
 import { legalPages } from '../data/legal';
-import { caseStudiesHref, industries, industriesHref, projects } from '../data/home';
+import { caseStudiesHref, industries, industriesHref } from '../data/home';
+import { caseStudies } from '../data/case-studies';
 import { aboutHref, journalHref, testimonialsHref } from '../data/pages';
 import { absoluteUrl } from '../lib/schema';
 import { getPosts } from '../lib/blog';
@@ -25,7 +26,7 @@ const paths = [
   journalHref,
   ...posts.map((post) => post.href),
   caseStudiesHref,
-  ...projects.items.map((project) => project.href),
+  ...caseStudies.map((project) => project.href),
   industriesHref,
   ...industries.items.map((industry) => industry.href),
 ];

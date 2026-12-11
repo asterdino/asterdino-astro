@@ -25,6 +25,9 @@ interface Panel {
 
 export function initFaq(): void {
   document.querySelectorAll<HTMLElement>('[data-faq]').forEach((list) => {
+    // More than one section on a page may call this: set each list up once
+    if (list.dataset.faqReady) return;
+    list.dataset.faqReady = 'true';
     const panels: Panel[] = [];
 
     list.querySelectorAll<HTMLDetailsElement>('details').forEach((item) => {

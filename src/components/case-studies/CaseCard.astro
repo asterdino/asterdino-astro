@@ -1,0 +1,284 @@
+---
+/**
+ * One case study as a card, straight on the section's ground (no surface).
+ * Top to bottom: the project image with the card notch at its bottom left
+ * and the headline result on a glass pill at its top left ("3× more demo
+ * requests"); the client's mark beside the industry and year; the
+ * project's title with the buttons' arrow; the outcome in one line; and the
+ * services delivered as Tags.
+ *
+ * The whole card is one link (the title's, stretched over it). Hover: the
+ * image eases in, the title turns accent and its arrow moves on. Where a
+ * pointer can hover, the result pill and the industry and year wait for it:
+ * the pill fades in, dropping a touch from above, the eyebrow fades in.
+ * Touch screens show both all the time; keyboard focus shows them too.
+ *
+ * Image: src/assets/projects/<project-title>.jpg (see the README there),
+ * or the industry's generated art until there is one.
+ */
+import { Image } from 'astro:assets';
+import AbstractArt from '../art/AbstractArt.astro';
+import ClientMark from '../art/ClientMark.astro';
+import LinkArrow from '../ui/LinkArrow.astro';
+import RollText from '../ui/RollText.astro';
+import Tag from '../ui/Tag.astro';
+import { results, type Project } from '../../data/home';
+import { caseIndex, industryOf } from '../../data/case-studies';
+import { findImage } from '../../lib/images';
+
+interface Props {
+  project: Project;
+  titleTag?: 'h2' | 'h3';
+  /** Reveal stagger, in ms */
+  delay?: number;
+  class?: string;
+}
+
+const { project, titleTag: Title = 'h3', delay = 0, class: className } = Astro.props;
+const industry = industryOf(project);
+const image = findImage('projects', project.title);
+---
+
+<article
+  class:list={['case-card', className]}
+  data-arrow-trigger
+  data-reveal
+  style={`--reveal-delay: ${delay}ms`}
+>
+  <div class="case-card__media notch-card">
+    {image ? (
+      <Image
+        src={image}
+        alt=""
+        widths={[480, 720, 960, 1280]}
+        sizes="(max-width: 767px) 100vw, (max-width: 1024px) 50vw, 40rem"
+        loading="lazy"
+        class="case-card__image"
+      />
+    ) : (
+      <AbstractArt variant={industry.art} seed={project.title} class="case-card__image" />
+    )}
+    <p class="case-card__result">
+      <span class="case-card__result-value">{project.result.value}</span>
+      <span class="case-card__result-label">{project.result.label}</span>
+    </p>
+  </div>
+
+  <div class="case-card__body">
+    <div class="case-card__meta">
+      <ClientMark name={project.client} mark={project.mark} />
+      <p class="case-card__where eyebrow">
+        {industry.title} · {project.year}
+      </p>
+    </div>
+
+    <Title class="case-card__title">
+      <a class="case-card__link" href={project.href} aria-label={`${caseIndex.read} ${project.title}`}>
+        <RollText text={project.title} />
+        <LinkArrow />
+      </a>
+    </Title>
+
+    <p class="case-card__headline">{project.headline}</p>
+
+    <ul class="case-card__tags" role="list" aria-label={results.labels.services}>
+      {project.services.map((service) => (
+        <li>
+          <Tag>{service}</Tag>
+        </li>
+      ))}
+    </ul>
+  </div>
+</article>
+
+<style>
+  .case-card {
+    /* Image: the screenshots are about 3:2, cropped from the top */
+    --case-card-ratio: 3 / 2;
+    --case-card-zoom: 1.04;
+    /* Client mark beside the industry */
+    --case-card-mark-size: 1.5rem;
+    /* Title colour; hover swaps it, and moves the arrow on */
+    --case-card-title-ink: var(--color-text-strong);
+    /* Hover details (the result pill and the eyebrow): shown unless the
+       pointer can hover, see the end */
+    --case-card-detail-show: 1;
+    --case-card-detail-drop: 0px;
+
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-m);
+    height: 100%;
+  }
+
+  .case-card:hover,
+  .case-card:focus-within {
+    --case-card-title-ink: var(--color-text-accent);
+  }
+
+  /* Image ------------------------------------------------------------------ */
+  .case-card__media {
+    position: relative;
+    aspect-ratio: var(--case-card-ratio);
+    overflow: hidden;
+    background-color: var(--color-media-ground);
+  }
+
+  .case-card__media :global(.case-card__image) {
+    position: absolute;
+    inset: 0;
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: top;
+    transition: transform var(--duration-slower) var(--ease-out);
+  }
+
+  .case-card:hover :global(.case-card__image) {
+    transform: scale(var(--case-card-zoom));
+  }
+
+  /* The headline result: a glass pill at the image's top left, away from
+     the notch */
+  .case-card__result {
+    position: absolute;
+    top: var(--space-s);
+    left: var(--space-s);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0 var(--space-2xs);
+    max-width: calc(100% - var(--space-s) * 2);
+    padding: var(--space-2xs) var(--space-s);
+    border-radius: var(--radius-md);
+    background-color: var(--color-surface-glass-strong);
+    box-shadow: var(--shadow-glass);
+    backdrop-filter: blur(var(--blur-glass));
+    color: var(--color-text-strong);
+    opacity: var(--case-card-detail-show);
+    translate: 0 var(--case-card-detail-drop);
+    transition:
+      opacity var(--duration-base) var(--ease-out),
+      translate var(--duration-base) var(--ease-out);
+  }
+
+  .case-card__result-value {
+    font-size: var(--font-size-h5);
+    font-weight: var(--font-weight-semibold);
+    line-height: var(--line-height-heading);
+    letter-spacing: var(--letter-spacing-heading);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .case-card__result-label {
+    font-size: var(--font-size-small);
+    line-height: var(--line-height-snug);
+    color: var(--color-text-muted);
+  }
+
+  /* Text ------------------------------------------------------------------- */
+  .case-card__body {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: var(--space-xs);
+  }
+
+  .case-card__meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-2xs) var(--space-s);
+    margin-bottom: var(--space-3xs);
+  }
+
+  .case-card__meta :global(.client-mark) {
+    --client-mark-size: var(--case-card-mark-size);
+
+    font-size: var(--font-size-body);
+  }
+
+  .case-card__where {
+    color: var(--color-text-muted);
+    opacity: var(--case-card-detail-show);
+    transition: opacity var(--duration-base) var(--ease-out);
+  }
+
+  .case-card__title {
+    font-size: var(--font-size-h4);
+    font-weight: var(--font-weight-medium);
+    line-height: var(--line-height-heading);
+    letter-spacing: var(--letter-spacing-heading);
+  }
+
+  /* The title and its arrow, in the link: the colour is set here alone, so
+     both fade once and together (the base link transition) */
+  .case-card__link {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-xs);
+    color: var(--case-card-title-ink);
+  }
+
+  /* The title's link covers the whole card */
+  .case-card__link::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: var(--z-base);
+    border-radius: var(--radius-lg);
+  }
+
+  .case-card__link:focus-visible {
+    outline: none;
+  }
+
+  .case-card__link:focus-visible::after {
+    outline: var(--focus-ring);
+    outline-offset: var(--focus-ring-offset);
+  }
+
+  .case-card__headline {
+    font-size: var(--paragraph-size);
+    line-height: var(--paragraph-line-height);
+    color: var(--color-text-muted);
+    text-wrap: pretty;
+  }
+
+  .case-card__tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2xs);
+    margin-top: auto;
+    padding-top: var(--space-xs);
+  }
+
+  /* Where a pointer can hover, the details wait for it (the pill starts a
+     touch above its place) */
+  @media (hover: hover) {
+    .case-card {
+      --case-card-detail-show: 0;
+      --case-card-detail-drop: calc(var(--space-2xs) * -1);
+    }
+
+    .case-card:hover,
+    .case-card:focus-within {
+      --case-card-detail-show: 1;
+      --case-card-detail-drop: 0px;
+    }
+  }
+
+  /* Reduced motion: the details only fade */
+  @media (prefers-reduced-motion: reduce) {
+    .case-card {
+      --case-card-detail-drop: 0px;
+    }
+
+    .case-card__media :global(.case-card__image) {
+      transition: none;
+    }
+  }
+</style>

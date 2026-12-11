@@ -37,13 +37,7 @@ const crumbs = [
 <BaseLayout title={contactPage.seo.title} description={contactPage.seo.description}>
   <JsonLd slot="head" nodes={[breadcrumbs(crumbs)]} />
 
-  <PageHero
-    crumbs={crumbs}
-    crumbsLabel={contactPage.breadcrumb.label}
-    eyebrow={hero.eyebrow}
-    title={hero.title}
-    lead={hero.lead}
-  >
+  <PageHero crumbs={crumbs} title={hero.title} lead={hero.lead}>
     <HeroFacts items={contactPage.facts} label={hero.factsLabel} />
   </PageHero>
 

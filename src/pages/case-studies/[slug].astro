@@ -1,6 +1,7 @@
 ---
 /**
- * /case-studies/<slug>/: one per project in `projects` (src/data/home.ts).
+ * /case-studies/<slug>/: one per case study in `caseStudies`
+ * (src/data/case-studies.ts).
  * A placeholder until each gets its own story: the PageHero (the project's
  * category, title and headline), the other case studies beside it, then the
  * contact section.
@@ -10,12 +11,13 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 import JsonLd from '../../components/seo/JsonLd.astro';
 import PageHero from '../../components/sections/PageHero.astro';
 import Contact from '../../components/sections/Contact.astro';
-import { projects, type Project } from '../../data/home';
-import { caseStudiesPage, crumbsText } from '../../data/pages';
+import type { Project } from '../../data/home';
+import { caseStudies, caseStudiesPage } from '../../data/case-studies';
+import { crumbsText } from '../../data/pages';
 import { breadcrumbs } from '../../lib/schema';
 
 export const getStaticPaths = (() =>
-  projects.items.map((project) => ({
+  caseStudies.map((project) => ({
     params: { slug: project.slug },
     props: { project },
   }))) satisfies GetStaticPaths;
@@ -27,7 +29,7 @@ interface Props {
 const { project } = Astro.props;
 const crumbs = [
   { label: crumbsText.home, href: '/' },
-  { label: caseStudiesPage.title, href: caseStudiesPage.href },
+  { label: caseStudiesPage.eyebrow, href: caseStudiesPage.href },
   { label: project.title, href: project.href },
 ];
 ---
@@ -36,13 +38,12 @@ const crumbs = [
   <JsonLd slot="head" nodes={[breadcrumbs(crumbs)]} />
   <PageHero
     crumbs={crumbs}
-    crumbsLabel={crumbsText.label}
-    eyebrow={project.category}
+    label={project.category}
     title={project.title}
     lead={project.headline}
     links={{
       heading: caseStudiesPage.more,
-      items: projects.items.map((item) => ({
+      items: caseStudies.map((item) => ({
         label: item.title,
         href: item.href,
         current: item.slug === project.slug,

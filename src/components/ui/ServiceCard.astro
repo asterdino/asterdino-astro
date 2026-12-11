@@ -3,7 +3,8 @@
  * A service card: the media tile (a photo from
  * src/assets/services/<image>.jpg, or else the icon on the soft blue tile
  * with film grain) with the notch at its bottom left, then the title, one
- * line, a short list with small dots in the same muted colour and an
+ * line, a short muted list, each point after the blue check (as the
+ * services page's "What we deliver"), and an
  * outline button with the client's next step ("Launch your store"). The
  * button keeps to the bottom, so the buttons line up across a row.
  *
@@ -78,7 +79,10 @@ const photo = image ? findImage('services', image) : undefined;
     {points.length > 0 && (
       <ul class="service-card__points" aria-label="What’s included">
         {points.map((point) => (
-          <li class="service-card__point">{point}</li>
+          <li class="service-card__point">
+            <Icon name="check" size={16} strokeWidth={2} class="service-card__check" />
+            {point}
+          </li>
         ))}
       </ul>
     )}
@@ -100,7 +104,6 @@ const photo = image ? findImage('services', image) : undefined;
     --service-pad: var(--space-xs);
     --service-body-pad: var(--space-s);
     --service-grain-opacity: 0.35;
-    --service-dot: 0.3125rem; /* 5px */
 
     display: flex;
     flex-direction: column;
@@ -190,31 +193,28 @@ const photo = image ? findImage('services', image) : undefined;
     color: var(--color-text-muted);
   }
 
-  /* A short list in the line's muted colour, each item after a small dot
-     of the same colour */
+  /* A short list in the line's muted colour, each point after the blue
+     check, as the services page's "What we deliver" */
   .service-card__points {
     display: grid;
-    gap: var(--space-3xs);
+    gap: var(--space-xs);
     margin: 0 0 var(--space-l);
     padding: 0;
     list-style: none;
-    font-size: var(--font-size-small);
+    font-size: var(--paragraph-size-sm);
+    line-height: var(--line-height-snug);
     color: var(--color-text-muted);
   }
 
   .service-card__point {
     display: flex;
-    align-items: center;
-    gap: var(--space-xs);
+    align-items: flex-start;
+    gap: var(--space-2xs);
   }
 
-  .service-card__point::before {
-    content: '';
+  .service-card__points :global(.service-card__check) {
     flex-shrink: 0;
-    width: var(--service-dot);
-    aspect-ratio: 1;
-    border-radius: var(--radius-pill);
-    background-color: currentColor;
+    color: var(--color-accent);
   }
 
   .service-card__body :global(.service-card__link) {

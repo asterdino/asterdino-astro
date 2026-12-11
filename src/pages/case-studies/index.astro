@@ -1,38 +1,62 @@
 ---
 /**
- * /case-studies/: a placeholder until the page gets its own content. The
- * PageHero, with every case study beside it, then the homepage's client
- * results and contact sections. Text: `caseStudiesPage` in src/data/pages.ts.
+ * /case-studies/: every project we can show, and what it did.
+ *  1. PageHero, with the track record as headline numbers (HeroFacts
+ *     variant="stats") and buttons to start a project or browse the work.
+ *  2. CaseSpotlight (light): the featured case study's before / after.
+ *  3. CaseIndex (soft, #work): every case study, filtered by service and
+ *     industry, as a grid of cards or a list.
+ *  4. CaseVoices (inverse): client quotes beside their results, gliding.
+ *  5. Contact, then the page's own FAQ.
+ *
+ * Text and projects: src/data/case-studies.ts.
  */
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import JsonLd from '../../components/seo/JsonLd.astro';
 import PageHero from '../../components/sections/PageHero.astro';
-import ClientResults from '../../components/sections/ClientResults.astro';
+import HeroFacts from '../../components/ui/HeroFacts.astro';
+import CaseSpotlight from '../../components/case-studies/CaseSpotlight.astro';
+import CaseIndex from '../../components/case-studies/CaseIndex.astro';
+import CaseVoices from '../../components/case-studies/CaseVoices.astro';
 import Contact from '../../components/sections/Contact.astro';
-import { projects } from '../../data/home';
-import { caseStudiesPage, crumbsText } from '../../data/pages';
-import { breadcrumbs } from '../../lib/schema';
+import Faq from '../../components/sections/Faq.astro';
+import { caseFaq, caseStudies, caseStudiesPage } from '../../data/case-studies';
+import { crumbsText } from '../../data/pages';
+import { breadcrumbs, caseStudiesNode, faqPage } from '../../lib/schema';
 
 const page = caseStudiesPage;
 const crumbs = [
   { label: crumbsText.home, href: '/' },
-  { label: page.title, href: page.href },
+  { label: page.eyebrow, href: page.href },
 ];
 ---
 
 <BaseLayout title={page.seo.title} description={page.seo.description}>
-  <JsonLd slot="head" nodes={[breadcrumbs(crumbs)]} />
+  <JsonLd
+    slot="head"
+    nodes={[
+      breadcrumbs(crumbs),
+      caseStudiesNode(page.href, page.seo.title, page.seo.description, caseStudies),
+      faqPage(caseFaq.items),
+    ]}
+  />
   <PageHero
     crumbs={crumbs}
-    crumbsLabel={crumbsText.label}
-    eyebrow={page.eyebrow}
     title={page.title}
     lead={page.lead}
-    links={{
-      heading: page.title,
-      items: projects.items.map((project) => ({ label: project.title, href: project.href })),
-    }}
-  />
-  <ClientResults />
+    primary={page.primary}
+    secondary={page.secondary}
+  >
+    <HeroFacts items={page.stats.items} label={page.stats.label} variant="stats" />
+  </PageHero>
+  <CaseSpotlight />
+  <CaseIndex />
+  <CaseVoices />
   <Contact />
+  <Faq
+    eyebrow={caseFaq.eyebrow}
+    title={caseFaq.title}
+    description={caseFaq.description}
+    items={caseFaq.items}
+  />
 </BaseLayout>

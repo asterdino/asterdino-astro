@@ -6,6 +6,7 @@
 import { site } from '../data/site';
 import type { Faq, Service, ServiceCategory } from '../data/services';
 import type { Post } from './blog';
+import type { Project } from '../data/home';
 
 export type SchemaNode = Record<string, unknown>;
 
@@ -131,4 +132,28 @@ export const blogNode = (href: string, name: string, description: string, posts:
     url: absoluteUrl(post.href),
     datePublished: post.date.toISOString(),
   })),
+});
+
+/** The case studies page: a collection, its projects as a numbered list */
+export const caseStudiesNode = (
+  href: string,
+  name: string,
+  description: string,
+  projects: Project[],
+): SchemaNode => ({
+  '@type': 'CollectionPage',
+  '@id': `${absoluteUrl(href)}#collection`,
+  name,
+  description,
+  url: absoluteUrl(href),
+  publisher: { '@id': organizationId },
+  mainEntity: {
+    '@type': 'ItemList',
+    itemListElement: projects.map((project, index) => ({
+      '@type': 'ListItem',
+      position: index + 1,
+      name: project.title,
+      url: absoluteUrl(project.href),
+    })),
+  },
 });

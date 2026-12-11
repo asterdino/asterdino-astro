@@ -1,0 +1,367 @@
+---
+/**
+ * Client voices: what clients said after launch, each beside the result
+ * their project delivered, on a black notched section.
+ *
+ * Two rows of quote cards glide sideways in opposite directions, endlessly
+ * (each row holds its cards twice; the copy is hidden from screen readers),
+ * fading out at both ends of the wide container. A row stops while the
+ * pointer is on it; the round button under the rows stops or starts both.
+ * Each card: the client's mark and the result ("3× more demo requests"),
+ * the quote, then the person (avatar, name with the verified seal, role).
+ *
+ * Reduced motion: still rows that scroll sideways by hand, no copies and no
+ * button.
+ *
+ * Content: the quote and result of every case study (caseStudies) and the
+ * labels in caseVoices, src/data/case-studies.ts. Avatars:
+ * src/assets/testimonials/<person-name>.jpg, else initials.
+ * Behaviour: scripts/case-voices.ts (the button; the rows also stop while
+ * off screen). Without JavaScript the rows stand still, as with reduced
+ * motion.
+ */
+import { Image } from 'astro:assets';
+import Section from '../layout/Section.astro';
+import SectionHeader from '../ui/SectionHeader.astro';
+import Icon from '../ui/Icon.astro';
+import VerifiedBadge from '../ui/VerifiedBadge.astro';
+import ClientMark from '../art/ClientMark.astro';
+import { caseStudies, caseVoices } from '../../data/case-studies';
+import { findImage } from '../../lib/images';
+import { initials } from '../../lib/text';
+
+const { eyebrow, title, description, labels } = caseVoices;
+const voices = caseStudies.map((project) => ({
+  project,
+  avatar: findImage('testimonials', project.quote.name),
+}));
+const half = Math.ceil(voices.length / 2);
+const rows = [voices.slice(0, half), voices.slice(half)];
+---
+
+<Section id="voices" tone="inverse" notch="both" class="voices" aria-labelledby="voices-title" data-voices>
+  <div class="container">
+    <SectionHeader
+      id="voices-title"
+      eyebrow={eyebrow}
+      title={title}
+      description={description}
+      tone="inverse"
+      display
+      wide
+    />
+  </div>
+
+  <div class="container container--wide voices__stage" data-reveal>
+    {rows.map((row, rowIndex) => (
+      <div class:list={['voices__row', rowIndex === 1 && 'voices__row--reverse']}>
+        <ul
+          class="voices__track"
+          role="list"
+          aria-label={labels.list}
+          style={`--voices-count: ${row.length}`}
+        >
+          {[...row, ...row].map(({ project, avatar }, index) => {
+            const copy = index >= row.length;
+            return (
+              <li
+                class:list={['voices__item', copy && 'voices__item--copy']}
+                aria-hidden={copy ? 'true' : undefined}
+              >
+                <figure class="voice">
+                  <div class="voice__head">
+                    <ClientMark name={project.client} mark={project.mark} />
+                    <p class="voice__result">
+                      <span class="voice__result-value">{project.result.value}</span>
+                      {project.result.label}
+                    </p>
+                  </div>
+                  <blockquote class="voice__quote">
+                    <p>“{project.quote.text}”</p>
+                  </blockquote>
+                  <figcaption class="voice__author">
+                    {avatar ? (
+                      <Image
+                        src={avatar}
+                        alt=""
+                        widths={[96, 192]}
+                        sizes="2.5rem"
+                        loading="lazy"
+                        class="voice__avatar"
+                      />
+                    ) : (
+                      <span class="voice__avatar" aria-hidden="true">
+                        {initials(project.quote.name)}
+                      </span>
+                    )}
+                    <span class="voice__person">
+                      <span class="voice__name">
+                        {project.quote.name}
+                        <VerifiedBadge />
+                      </span>
+                      <span class="voice__role">{project.quote.role}</span>
+                    </span>
+                  </figcaption>
+                </figure>
+              </li>
+            );
+          })}
+        </ul>
+      </div>
+    ))}
+
+    <div class="voices__controls">
+      <button
+        class="voices__toggle"
+        type="button"
+        aria-label={labels.pause}
+        data-label-pause={labels.pause}
+        data-label-play={labels.play}
+        data-voices-toggle
+      >
+        <Icon name="pause" size={16} strokeWidth={2} class="voices__toggle-pause" />
+        <Icon name="play" size={16} strokeWidth={2} class="voices__toggle-play" />
+      </button>
+    </div>
+  </div>
+</Section>
+
+<script>
+  import { initCaseVoices } from '../../scripts/case-voices';
+  initCaseVoices();
+</script>
+
+<style>
+  .voices {
+    /* A card's width and the room after it (a margin, so a row's two
+       halves are exactly the same length) */
+    --voices-card: 26rem;
+    --voices-gap: var(--grid-gap);
+    /* How long each card takes to pass: a row's loop is this per card */
+    --voices-card-time: calc(var(--duration-ambient) * 4);
+    --voices-fade: var(--space-3xl);
+    --voices-avatar: 2.5rem;
+    --voices-mark-size: 1.5rem;
+    /* The rows glide unless paused (the button, or a pointer on the row) */
+    --voices-state: running;
+    --voices-animation: voices-glide;
+    --voices-overflow: hidden;
+    --voices-copy: flex;
+    --voices-controls: flex;
+  }
+
+  .voices[data-playing='false'] {
+    --voices-state: paused;
+  }
+
+  .voices__stage {
+    display: flex;
+    flex-direction: column;
+    gap: var(--voices-gap);
+  }
+
+  /* A row: its ends fade out over the section's black */
+  .voices__row {
+    overflow-x: var(--voices-overflow);
+    scrollbar-width: none;
+    mask-image: linear-gradient(
+      90deg,
+      transparent,
+      var(--color-bg) var(--voices-fade),
+      var(--color-bg) calc(100% - var(--voices-fade)),
+      transparent
+    );
+  }
+
+  .voices__row::-webkit-scrollbar {
+    display: none;
+  }
+
+  .voices__row:hover {
+    --voices-state: paused;
+  }
+
+  .voices__row--reverse {
+    --voices-direction: reverse;
+  }
+
+  /* --voices-count (inline) is how many cards the row holds */
+  .voices__track {
+    display: flex;
+    width: max-content;
+    animation: var(--voices-animation) calc(var(--voices-card-time) * var(--voices-count)) linear infinite
+      var(--voices-direction, normal);
+    animation-play-state: var(--voices-state);
+  }
+
+  /* Half way: the copy has taken the original's place */
+  @keyframes voices-glide {
+    to {
+      translate: -50% 0;
+    }
+  }
+
+  .voices__item {
+    --voices-item-display: flex;
+
+    display: var(--voices-item-display);
+    width: var(--voices-card);
+    margin-inline-end: var(--voices-gap);
+  }
+
+  .voices__item--copy {
+    --voices-item-display: var(--voices-copy);
+  }
+
+  /* A card ----------------------------------------------------------------- */
+  .voice {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-m);
+    width: 100%;
+    padding: var(--card-pad);
+    border: var(--border-thin-inverse);
+    border-radius: var(--radius-lg);
+    background-color: var(--color-surface-inverse-glass);
+  }
+
+  .voice__head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-2xs) var(--space-s);
+  }
+
+  .voice__head :global(.client-mark) {
+    --client-mark-size: var(--voices-mark-size);
+
+    font-size: var(--font-size-body);
+    color: var(--color-text-inverse-soft);
+  }
+
+  .voice__result {
+    display: inline-flex;
+    align-items: baseline;
+    gap: var(--space-3xs);
+    font-size: var(--font-size-small);
+    line-height: var(--line-height-heading);
+    color: var(--color-text-inverse-muted);
+  }
+
+  .voice__result-value {
+    font-weight: var(--font-weight-semibold);
+    color: var(--color-accent-soft);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .voice__quote {
+    flex: 1;
+    font-size: var(--paragraph-size-lg);
+    line-height: var(--paragraph-line-height-relaxed);
+    color: var(--color-text-inverse);
+    text-wrap: pretty;
+  }
+
+  .voice__author {
+    display: flex;
+    align-items: center;
+    gap: var(--space-xs);
+    padding-top: var(--space-m);
+    border-top: var(--border-thin-inverse);
+    border-image: var(--rule-fade-inverse) 1;
+  }
+
+  .voice__author :global(.voice__avatar) {
+    flex-shrink: 0;
+    display: grid;
+    place-items: center;
+    width: var(--voices-avatar);
+    height: var(--voices-avatar);
+    border-radius: var(--radius-pill);
+    background: var(--gradient-avatar);
+    color: var(--color-text-inverse);
+    font-size: var(--font-size-small);
+    font-weight: var(--font-weight-semibold);
+    object-fit: cover;
+  }
+
+  .voice__person {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3xs);
+    min-width: 0;
+  }
+
+  .voice__name {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2xs);
+    font-weight: var(--font-weight-medium);
+    line-height: var(--line-height-heading);
+    color: var(--color-text-inverse);
+  }
+
+  .voice__role {
+    font-size: var(--font-size-small);
+    line-height: var(--line-height-heading);
+    color: var(--color-text-inverse-muted);
+  }
+
+  /* Pause / play ------------------------------------------------------------ */
+  .voices__controls {
+    display: var(--voices-controls);
+    justify-content: flex-end;
+    padding-top: var(--space-xs);
+  }
+
+  .voices__toggle {
+    display: grid;
+    place-items: center;
+    width: var(--icon-button-size);
+    height: var(--icon-button-size);
+    border: var(--border-thin-inverse);
+    border-radius: var(--radius-pill);
+    color: var(--color-text-inverse);
+    cursor: pointer;
+    transition:
+      background-color var(--duration-base) var(--ease-standard),
+      color var(--duration-base) var(--ease-standard);
+  }
+
+  .voices__toggle:hover {
+    background-color: var(--color-button-secondary-bg);
+    color: var(--color-text);
+  }
+
+  /* The button shows what it will do: pause while playing, play while paused */
+  .voices__toggle[data-chosen='true'] :global(.voices__toggle-play),
+  .voices__toggle[data-chosen='false'] :global(.voices__toggle-pause) {
+    display: none;
+  }
+
+  /* Reduced motion, or no JavaScript to pause them: still rows to scroll by
+     hand, no copies, no button */
+  :global(html:not(.js)) .voices {
+    --voices-animation: none;
+    --voices-overflow: auto;
+    --voices-copy: none;
+    --voices-controls: none;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .voices {
+      --voices-animation: none;
+      --voices-overflow: auto;
+      --voices-copy: none;
+      --voices-controls: none;
+    }
+  }
+
+  @media (max-width: 767px) {
+    .voices {
+      --voices-card: 18rem;
+      --voices-fade: var(--space-l);
+    }
+  }
+</style>
