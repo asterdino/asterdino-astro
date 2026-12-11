@@ -1186,18 +1186,22 @@ const principles = [
           </p>
           <p class="guide-note">
             Services opens a full-width white panel under the bar (a hairline on top that fades at both ends,
-            --shadow-md under it), its content in the wide container, lined up with the logo. The bar, logo
-            and links turn light at once as it opens, so bar and panel go white together; the page under it
-            dims (a 40% wash of --color-text-strong, blurred by --blur-glass) to keep the eye on the panel,
-            and a click there closes it. Closed the panel is display: none, so its images load only when it
-            first opens; its content rises in (@starting-style) and the whole panel fades out
-            (allow-discrete). One column per category between vertical hairlines: the category as an eyebrow
-            linking to its page, then its services as rows at --font-size-nav, each with the buttons' long
-            arrow (StretchArrow, 18px) in --color-border-strong that turns accent and stretches on hover. Care
-            &amp; Support comes last, since it applies to everything we build, on the soft
-            --gradient-menu-aside made alive: two pools of accent light drift slowly through it and a third
-            follows the pointer. Under the columns, the founder's line (photo, “Talk to the founder, not a
-            sales team”, email and WhatsApp) and an outline “All services” Button.
+            --shadow-md under it), its content sized to fit and centred under the nav. The bar, logo and links
+            turn light at once as it opens, so bar and panel go white together; the page under it dims (a 40%
+            wash of --color-text-strong, blurred by --blur-glass) to keep the eye on the panel, and a click
+            there closes it. Closed the panel is display: none, so its images load only when it first opens;
+            its content rises in (@starting-style) and the whole panel fades out (allow-discrete). Inside, the
+            four practices sit in a 2 × 2 grid, a hairline that fades at both ends between the two rows and no
+            vertical lines. Each practice opens with its icon (accent) and its name a step up from its
+            services (--font-size-body-lg, medium, --color-text); its services follow in --color-text-muted at
+            --font-size-nav, starting under the name rather than the icon, with no arrows; both turn accent on
+            hover. Beside them, Care &amp; Support on its own card, since it applies to everything we build:
+            --gradient-menu-aside (pale at the top, deepest at the bottom so the notch reads on the white
+            panel) under the service cards' film grain, its name styled like the practices' (icon and all),
+            the site's small notch cut into its bottom left (.notch-card), no arrows, its services under the
+            icon, and under its name a summary line that swaps for the one-liner of the service pointed at,
+            with room kept for the longest so nothing moves. Under it all, the founder's line (photo, “Talk to
+            the founder, not a sales team”, email and WhatsApp) and an outline “All services” Button.
           </p>
           <p class="guide-note">
             At 1180px and below the nav folds into a menu: the CTA, then a round 40px toggle
@@ -1205,12 +1209,14 @@ const principles = [
             55%, 78%), which a mouse draws out to full length one after another. Opening glides the outer bars
             together as the middle one shrinks away, then turns them into an X with a slight overshoot.
             Closing turns them back level, then parts them. The menu opens full screen on --color-bg-soft
-            under the white bar, and the page under it stays still. Its links are at --font-size-h1 between
-            fading hairlines and rise in one after another; email and WhatsApp sit at the foot. Services
-            slides a second panel in over it (the menu steps back and fades): a back button and “All
-            services”, then each category as an eyebrow over a white card of rows with the same faint arrows,
-            Care &amp; Support on the living gradient, and the founder's line as a card at the end. Escape or
-            the back button slides it away again. On phones the CTA is the small size.
+            under the white bar, and the page under it stays still. Its links are quiet rows:
+            --font-size-body-lg at the regular weight, --space-m above and below, a fading hairline under
+            each, and a faint long arrow (the chevron for Services) that turns accent on touch; they rise in
+            one after another, and the founder's card (photo, line, email and WhatsApp) sits at the foot.
+            Services slides a second panel in over it (the menu steps back and fades): a back button and “All
+            services”, then each category as an eyebrow over a white card of rows with the buttons' long arrow
+            (StretchArrow, 18px) in --color-border-strong, Care &amp; Support on its grainy gradient. Escape
+            or the back button slides it away again. On phones the CTA is the small size.
           </p>
 
           <h3 class="guide-subtitle">Footer</h3>

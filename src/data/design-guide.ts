@@ -181,7 +181,7 @@ export const gradients = [
   { name: '--gradient-icon-tile', use: 'Service icon tiles' },
   {
     name: '--gradient-menu-aside',
-    use: 'Care & Support in the Services menu, with drifting pools of light over it',
+    use: 'Care & Support in the Services menu (desktop card and phone list), under film grain',
   },
   { name: '--gradient-avatar', use: 'Testimonial initials' },
   { name: '--gradient-text-accent', use: 'Gradient headline text on dark' },

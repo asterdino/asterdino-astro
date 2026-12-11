@@ -156,7 +156,7 @@
 
   /* Gradients */
   --gradient-icon-tile: linear-gradient(180deg, var(--palette-brand-200) 0%, var(--palette-white) 100%);
-  --gradient-menu-aside: linear-gradient(180deg, var(--palette-brand-100) 0%, var(--palette-white) 100%);
+  --gradient-menu-aside: linear-gradient(165deg, var(--palette-brand-50) 0%, var(--palette-brand-200) 100%);
   --gradient-avatar: linear-gradient(135deg, var(--palette-brand-400) 0%, var(--palette-brand-700) 100%);
   --gradient-text-accent: linear-gradient(90deg, var(--palette-brand-300) 0%, var(--palette-white) 100%);
   /* Lifts the bottom edge of dark media so its notch reads on a black section */

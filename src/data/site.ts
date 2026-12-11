@@ -77,10 +77,17 @@ export const servicesMenu = {
   groups: [...serviceCategories.filter((category) => category !== care), care].map((category) => ({
     label: category.label,
     href: category.href,
+    icon: category.icon,
+    /** Care & Support's line over its services until one is pointed at */
+    summary: category.summary,
     /** Care & Support's column is the living one */
     living: category === care,
     note: category === care ? 'For everything we build' : undefined,
-    services: category.services.map((service) => ({ label: service.title, href: service.href })),
+    services: category.services.map((service) => ({
+      label: service.title,
+      href: service.href,
+      summary: service.summary,
+    })),
   })),
   all: { label: 'All services', href: servicesHref },
   /** The phone menu's way back from the services */

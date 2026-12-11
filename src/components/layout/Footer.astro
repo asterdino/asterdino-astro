@@ -115,7 +115,7 @@ const newTab = '(opens in a new tab)';
       </section>
 
       <nav class="site-footer__menu" aria-labelledby="footer-agency">
-        <h2 class="site-footer__label eyebrow eyebrow--slash" id="footer-agency">
+        <h2 class="site-footer__label eyebrow--slash" id="footer-agency">
           {labels.agency}
         </h2>
         <ul class="site-footer__links" role="list">
@@ -128,7 +128,7 @@ const newTab = '(opens in a new tab)';
       </nav>
 
       <nav class="site-footer__menu" aria-labelledby="footer-services">
-        <h2 class="site-footer__label eyebrow eyebrow--slash" id="footer-services">
+        <h2 class="site-footer__label eyebrow--slash" id="footer-services">
           {labels.services}
         </h2>
         <ul class="site-footer__links" role="list">
@@ -141,7 +141,7 @@ const newTab = '(opens in a new tab)';
       </nav>
 
       <section class="site-footer__contact" aria-labelledby="footer-contact">
-        <h2 class="site-footer__label eyebrow eyebrow--slash" id="footer-contact">
+        <h2 class="site-footer__label eyebrow--slash" id="footer-contact">
           {labels.contact}
         </h2>
         <ul class="site-footer__links site-footer__links--contact" role="list">
@@ -419,11 +419,15 @@ const newTab = '(opens in a new tab)';
     margin-top: var(--space-s);
   }
 
-  /* Column labels: the site's "/ eyebrow" in the muted white, the slash in
-     brand blue */
+  /* Column labels: styled like the category titles in the header's Services
+     panel (a step above the links, medium, full white), the slash before
+     each in brand blue where the panel has its blue icon */
   .site-footer__label {
     margin-bottom: var(--space-m);
-    color: var(--color-text-inverse-muted);
+    font-size: var(--font-size-body-lg);
+    font-weight: var(--font-weight-medium);
+    line-height: var(--line-height-snug);
+    color: var(--color-text-inverse);
   }
 
   .site-footer__label::before {

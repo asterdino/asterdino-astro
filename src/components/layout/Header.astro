@@ -1,14 +1,15 @@
 ---
 /**
  * Full-width header: logo left, the nav as plain links in the centre, the
- * CTA right. Services opens a full-width panel under the bar: one column
- * per category, Care & Support last on the living gradient, the founder's
- * line underneath. Collapsed (≤ 1180px) the CTA sits before a round menu
+ * CTA right. Services opens a full-width panel under the bar: the four
+ * practices in a 2 × 2 grid, Care & Support beside them on a grainy blue
+ * card (the site's small notch at its bottom left), the founder's line
+ * underneath. Collapsed (≤ 1180px) the CTA sits before a round menu
  * toggle whose three bars morph into an X, and the menu opens full screen;
  * there Services slides a second panel in over it. On phones the CTA is
  * the small size. The bar turns white while a menu is open and when it
  * comes back on scroll up (.is-solid).
- * Behaviour (menus, the care light, the services slide, hide-on-scroll)
+ * Behaviour (menus, Care's summary line, the services slide, hide-on-scroll)
  * lives in `src/scripts/header.ts`.
  */
 import { Image } from 'astro:assets';
@@ -22,6 +23,8 @@ import { findImage } from '../../lib/images';
 import { initials } from '../../lib/text';
 
 const { groups, founder } = servicesMenu;
+const practices = groups.filter((group) => !group.living);
+const care = groups.find((group) => group.living);
 const founderPhoto = findImage('team', founder.name);
 const panelId = 'nav-services';
 const mobileServicesId = 'mobile-services';
@@ -44,31 +47,54 @@ const mobileServicesId = 'mobile-services';
               </button>
 
               <div class="menu-services" id={panelId} data-dropdown-panel>
-                <div class="container container--wide">
-                  <ul class="menu-services__groups" role="list" aria-label={servicesMenu.label}>
-                    {groups.map((group) => (
-                      <li
-                        class:list={['menu-services__group', group.living && 'menu-care']}
-                        data-care-light={group.living ? '' : undefined}
-                      >
-                        {group.living && <span class="menu-care__light" aria-hidden="true" />}
-                        <a class="menu-services__eyebrow eyebrow" href={group.href}>
-                          {group.label}
+                <div class="menu-services__inner">
+                  <div class="menu-services__grid">
+                    <ul class="menu-groups" role="list" aria-label={servicesMenu.label}>
+                      {practices.map((group) => (
+                        <li class="menu-group">
+                          <a class="menu-group__title" href={group.href}>
+                            <Icon name={group.icon} size={20} class="menu-group__icon" />
+                            {group.label}
+                          </a>
+                          <ul class="menu-services__list" role="list">
+                            {group.services.map((service) => (
+                              <li>
+                                <a class="menu-services__link" href={service.href}>
+                                  {service.label}
+                                </a>
+                              </li>
+                            ))}
+                          </ul>
+                        </li>
+                      ))}
+                    </ul>
+
+                    {care && (
+                      <div class="menu-services__care menu-care notch-card" data-lede-scope>
+                        <a class="menu-group__title" href={care.href}>
+                          <Icon name={care.icon} size={20} class="menu-group__icon" />
+                          {care.label}
                         </a>
+                        <p class="menu-lede" data-lede>
+                          {care.summary}
+                        </p>
                         <ul class="menu-services__list" role="list">
-                          {group.services.map((service) => (
+                          {care.services.map((service) => (
                             <li>
-                              <a class="menu-services__link" href={service.href}>
+                              <a
+                                class="menu-services__link"
+                                href={service.href}
+                                data-summary={service.summary}
+                              >
                                 {service.label}
-                                <StretchArrow class="menu-services__arrow" />
                               </a>
                             </li>
                           ))}
                         </ul>
-                        {group.note && <p class="menu-services__note">{group.note}</p>}
-                      </li>
-                    ))}
-                  </ul>
+                        {care.note && <p class="menu-services__note">{care.note}</p>}
+                      </div>
+                    )}
+                  </div>
 
                   <div class="menu-founder">
                     {founderPhoto ? (
@@ -167,11 +193,12 @@ const mobileServicesId = 'mobile-services';
                 data-mobile-services
               >
                 {item.label}
-                <Icon name="chevron-down" size={22} strokeWidth={1.25} class="mobile-nav__next" />
+                <Icon name="chevron-down" size={18} strokeWidth={1.5} class="mobile-nav__next" />
               </button>
             ) : (
               <a class="mobile-nav__link" href={item.href} data-mobile-close>
                 {item.label}
+                <StretchArrow class="menu-services__arrow" />
               </a>
             )}
           </li>
@@ -179,14 +206,36 @@ const mobileServicesId = 'mobile-services';
       </ul>
 
       <div class="mobile-nav__foot" style={`--i: ${navigation.length}`}>
-        <a class="mobile-nav__contact" href={site.contact.emailHref}>
-          <Icon name="mail" size={16} />
-          {site.contact.email}
-        </a>
-        <a class="mobile-nav__contact" href={site.contact.whatsappHref} target="_blank" rel="noopener">
-          <BrandIcon name="Whatsapp" size={16} />
-          {founder.whatsapp}
-        </a>
+        <div class="menu-founder menu-founder--card">
+          {founderPhoto ? (
+            <Image
+              src={founderPhoto}
+              alt=""
+              widths={[48, 96]}
+              sizes="2.5rem"
+              loading="lazy"
+              class="menu-founder__avatar"
+            />
+          ) : (
+            <span class="menu-founder__avatar" aria-hidden="true">
+              {initials(founder.name)}
+            </span>
+          )}
+          <p class="menu-founder__text">
+            <span class="menu-founder__title">{founder.title}</span>
+            <span class="menu-founder__note">{founder.note}</span>
+          </p>
+          <div class="menu-founder__links">
+            <a class="menu-founder__link" href={site.contact.emailHref}>
+              <Icon name="mail" size={16} />
+              {founder.email}
+            </a>
+            <a class="menu-founder__link" href={site.contact.whatsappHref} target="_blank" rel="noopener">
+              <BrandIcon name="Whatsapp" size={16} />
+              {founder.whatsapp}
+            </a>
+          </div>
+        </div>
       </div>
     </div>
 
@@ -219,37 +268,6 @@ const mobileServicesId = 'mobile-services';
           </ul>
         </section>
       ))}
-
-      <div class="menu-founder menu-founder--card">
-        {founderPhoto ? (
-          <Image
-            src={founderPhoto}
-            alt=""
-            widths={[48, 96]}
-            sizes="2.5rem"
-            loading="lazy"
-            class="menu-founder__avatar"
-          />
-        ) : (
-          <span class="menu-founder__avatar" aria-hidden="true">
-            {initials(founder.name)}
-          </span>
-        )}
-        <p class="menu-founder__text">
-          <span class="menu-founder__title">{founder.title}</span>
-          <span class="menu-founder__note">{founder.note}</span>
-        </p>
-        <div class="menu-founder__links">
-          <a class="menu-founder__link" href={site.contact.emailHref}>
-            <Icon name="mail" size={16} />
-            {founder.email}
-          </a>
-          <a class="menu-founder__link" href={site.contact.whatsappHref} target="_blank" rel="noopener">
-            <BrandIcon name="Whatsapp" size={16} />
-            {founder.whatsapp}
-          </a>
-        </div>
-      </div>
     </div>
   </div>
 </header>
@@ -268,7 +286,6 @@ const mobileServicesId = 'mobile-services';
     --header-logo-height: 1.5rem;
     --founder-avatar-size: 2.5rem;
     --menu-arrow-size: 1.125rem; /* 18px; the buttons' arrow is 21px */
-    --menu-column-gap: var(--space-m);
     --menu-scrim: color-mix(in srgb, var(--color-text-strong) 40%, transparent);
 
     position: fixed;
@@ -557,6 +574,15 @@ const mobileServicesId = 'mobile-services';
      ---------------------------------------------------------------------- */
   .menu-services {
     --panel-shift: calc(var(--space-2xs) * -1);
+    --menu-group-width: 17rem;
+    --menu-care-width: 19rem;
+    --menu-group-icon: 1.25rem; /* 20px, the icon's size */
+    --menu-group-icon-gap: var(--space-xs);
+    /* Space above and below each service: 4px on short screens (a 768px
+       laptop, where the window is about 650px tall), easing up to 8px by a
+       900px-tall window (a 1080p screen), so the panel always fits */
+    --menu-row-pad: clamp(var(--space-3xs), 2vh - 0.625rem, var(--space-2xs));
+    --menu-lede-lines: 3;
 
     position: absolute;
     top: 100%;
@@ -581,14 +607,14 @@ const mobileServicesId = 'mobile-services';
     transition: none;
   }
 
-  .nav__link[aria-expanded='true'] + .menu-services > .container {
+  .nav__link[aria-expanded='true'] + .menu-services > .menu-services__inner {
     transition:
       opacity var(--duration-base) var(--ease-out),
       transform var(--duration-base) var(--ease-out);
   }
 
   @starting-style {
-    .nav__link[aria-expanded='true'] + .menu-services > .container {
+    .nav__link[aria-expanded='true'] + .menu-services > .menu-services__inner {
       opacity: 0;
       transform: translateY(var(--panel-shift));
     }
@@ -598,7 +624,9 @@ const mobileServicesId = 'mobile-services';
      panel; a click on it closes the panel (header.ts) */
   .site-header__scrim {
     position: absolute;
-    top: 100%;
+    /* Starts a little under the panel's top edge (the panel covers it), so
+       its blur never bleeds through the seam below the bar */
+    top: calc(100% + var(--space-s));
     left: 0;
     right: 0;
     height: 100vh;
@@ -619,38 +647,83 @@ const mobileServicesId = 'mobile-services';
     transition-delay: 0s;
   }
 
-  /* One column per category, hairlines between them */
-  .menu-services__groups {
+  /* Sized to its content and centred under the nav */
+  .menu-services__inner {
+    width: fit-content;
+    max-width: 100%;
+    margin-inline: auto;
+    padding-top: var(--space-l);
+  }
+
+  /* The four practices in a 2 × 2 grid, Care & Support on its card beside them */
+  .menu-services__grid {
     display: grid;
-    grid-template-columns: repeat(5, minmax(0, 1fr));
+    grid-template-columns: auto var(--menu-care-width);
+    column-gap: var(--space-2xl);
+    padding-bottom: var(--space-l);
+  }
+
+  /* Two rows of two, a hairline that fades at both ends between them (the
+     grid's ::before, its own row across both columns) */
+  .menu-groups {
+    display: grid;
+    grid-template-columns: repeat(2, var(--menu-group-width));
+    column-gap: var(--space-2xl);
+    row-gap: var(--space-l);
+    align-content: start;
     margin: 0;
+    padding-top: var(--space-l);
   }
 
-  .menu-services__group {
-    display: flex;
-    flex-direction: column;
-    /* All the space above the columns sits inside them, so the hairlines
-       between them and the care gradient run up to the panel's edge */
-    padding: var(--space-2xl) var(--menu-column-gap) var(--space-m);
+  .menu-groups::before {
+    content: '';
+    grid-row: 2;
+    grid-column: 1 / -1;
+    border-top: var(--border-thin);
+    border-image: var(--rule-fade) 1;
   }
 
-  /* The first column starts flush with the container, in line with the
-     founder's photo below it */
-  .menu-services__group:first-child {
-    padding-inline-start: 0;
+  .menu-group:nth-child(n + 3) {
+    grid-row: 3;
   }
 
-  .menu-services__group + .menu-services__group {
-    border-left: var(--border-thin);
+  /* The practice: its icon, then its name, a step up from the services and
+     in full black */
+  .menu-group__title {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--menu-group-icon-gap);
+    margin-bottom: var(--space-2xs);
+    font-size: var(--font-size-body-lg);
+    font-weight: var(--font-weight-medium);
+    line-height: var(--line-height-snug);
+    color: var(--color-text);
+    transition: color var(--duration-base) var(--ease-standard);
   }
 
-  .menu-services__eyebrow {
-    margin-bottom: var(--space-s);
-    color: var(--color-text-muted);
-  }
-
-  .menu-services__eyebrow:hover {
+  .menu-group__title:hover,
+  .menu-group__title:focus-visible {
     color: var(--color-accent);
+  }
+
+  .menu-group__title :global(.menu-group__icon) {
+    flex-shrink: 0;
+    color: var(--color-accent);
+  }
+
+  /* The services start under the name, not under the icon */
+  .menu-group .menu-services__list {
+    padding-inline-start: calc(var(--menu-group-icon) + var(--menu-group-icon-gap));
+  }
+
+  /* What you are about to open: Care & Support's summary, swapped for the
+     summary of the service pointed at (header.ts). Room for its longest
+     line count is kept, so nothing below it moves. */
+  .menu-lede {
+    min-height: calc(var(--menu-lede-lines) * 1lh);
+    margin: 0 0 var(--space-s);
+    font-size: var(--font-size-small);
+    color: var(--color-text-muted);
   }
 
   .menu-services__list {
@@ -661,10 +734,12 @@ const mobileServicesId = 'mobile-services';
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: var(--space-2xs);
-    padding: var(--space-xs) 0;
+    gap: var(--space-xs);
+    padding: var(--menu-row-pad) 0;
     font-size: var(--font-size-nav);
     line-height: var(--line-height-snug);
+    color: var(--color-text-muted);
+    transition: color var(--duration-base) var(--ease-standard);
   }
 
   .menu-services__link:hover,
@@ -672,11 +747,13 @@ const mobileServicesId = 'mobile-services';
     color: var(--color-accent);
   }
 
-  /* The buttons' long arrow, faint on every row; on hover it turns accent
-     and its line stretches out (StretchArrow) */
+  /* The phone menu's rows end in the buttons' long arrow, faint until
+     pointed at; then it turns accent and its line stretches out (StretchArrow) */
   .site-header :global(.menu-services__arrow) {
     --stretch-arrow-size: var(--menu-arrow-size);
+  }
 
+  .site-header :global(.menu-services__arrow) {
     color: var(--color-border-strong);
   }
 
@@ -684,18 +761,30 @@ const mobileServicesId = 'mobile-services';
     transition: color var(--duration-base) var(--ease-standard);
   }
 
-  .menu-services__link:hover,
-  .menu-services__link:focus-visible,
   .mobile-services__link:hover,
   .mobile-services__link:focus-visible {
     --stretch-arrow-reach: var(--space-xs);
   }
 
-  .menu-services__link:hover :global(.menu-services__arrow),
-  .menu-services__link:focus-visible :global(.menu-services__arrow),
   .mobile-services__link:hover :global(.menu-services__arrow),
   .mobile-services__link:focus-visible :global(.menu-services__arrow) {
     color: var(--color-accent);
+  }
+
+  /* Care & Support's card, with the site's small notch cut into its bottom
+     left (.notch-card); the bottom padding keeps the note clear of the cut */
+  .menu-services__care {
+    display: flex;
+    flex-direction: column;
+    padding: var(--space-l);
+    padding-bottom: calc(var(--notch-sm-depth) + var(--space-s));
+    border-radius: var(--radius-lg);
+  }
+
+  /* Its summary lines up with the name, past the icon; its services start
+     under the icon */
+  .menu-services__care .menu-lede {
+    padding-inline-start: calc(var(--menu-group-icon) + var(--menu-group-icon-gap));
   }
 
   .menu-services__note {
@@ -705,24 +794,11 @@ const mobileServicesId = 'mobile-services';
     color: var(--color-text-muted);
   }
 
-  /* Care & Support: the soft menu gradient, alive. Two pools of light drift
-     slowly through it (only while it is shown), and a third follows the
-     pointer on desktop (header.ts sets --care-x and --care-y). */
+  /* Care & Support: a soft blue gradient (darkest at the bottom, so its
+     notch reads on the white panel) under the same film grain as the
+     service cards, multiplied so it shows on the light end too */
   .menu-care {
-    --care-drift-time: 11s;
-    --care-drift-time-alt: 14s;
-    --care-pool-size: 22rem;
-    --care-pool-a: color-mix(in srgb, var(--color-accent-muted) 85%, transparent);
-    --care-pool-b: color-mix(in srgb, var(--color-ai-glow-soft) 80%, transparent);
-    /* Where each pool starts (corner offsets) and how far it drifts */
-    --care-pool-a-at: -30% auto auto -40%;
-    --care-pool-b-at: auto -45% -35% auto;
-    --care-drift-a: 40% 55%;
-    --care-drift-b: -50% -60%;
-    --care-drift-scale-a: 1.2;
-    --care-drift-scale-b: 0.85;
-    --care-glow-size: 11rem;
-    --care-glow: color-mix(in srgb, var(--color-accent-subtle) 85%, transparent);
+    --care-grain-opacity: 0.35;
 
     position: relative;
     isolation: isolate;
@@ -730,55 +806,16 @@ const mobileServicesId = 'mobile-services';
     background: var(--gradient-menu-aside);
   }
 
-  .menu-care::before,
-  .menu-care::after {
+  .menu-care::before {
     content: '';
-    position: absolute;
-    inset: var(--care-pool-a-at);
-    z-index: var(--z-below);
-    width: var(--care-pool-size);
-    aspect-ratio: 1;
-    border-radius: var(--radius-pill);
-    background: radial-gradient(closest-side, var(--care-pool-a), transparent);
-    animation: care-drift-a var(--care-drift-time) var(--ease-in-out) infinite alternate;
-  }
-
-  .menu-care::after {
-    inset: var(--care-pool-b-at);
-    background: radial-gradient(closest-side, var(--care-pool-b), transparent);
-    animation-name: care-drift-b;
-    animation-duration: var(--care-drift-time-alt);
-  }
-
-  @keyframes care-drift-a {
-    to {
-      translate: var(--care-drift-a);
-      scale: var(--care-drift-scale-a);
-    }
-  }
-
-  @keyframes care-drift-b {
-    to {
-      translate: var(--care-drift-b);
-      scale: var(--care-drift-scale-b);
-    }
-  }
-
-  .menu-care__light {
     position: absolute;
     inset: 0;
     z-index: var(--z-below);
-    background: radial-gradient(
-      var(--care-glow-size) circle at var(--care-x, 50%) var(--care-y, 30%),
-      var(--care-glow),
-      transparent
-    );
-    opacity: 0;
-    transition: opacity var(--duration-slow) var(--ease-out);
-  }
-
-  .menu-care:hover .menu-care__light {
-    opacity: 1;
+    background-image: var(--texture-noise);
+    background-size: var(--texture-noise-size);
+    opacity: var(--care-grain-opacity);
+    mix-blend-mode: multiply;
+    pointer-events: none;
   }
 
   /* The founder's line: a person instead of a pitch */
@@ -931,8 +968,10 @@ const mobileServicesId = 'mobile-services';
     animation-delay: calc(var(--i) * var(--mobile-nav-stagger));
   }
 
-  .mobile-nav__item + .mobile-nav__item {
-    border-top: var(--border-thin);
+  /* Quiet rows: body-size type at the regular weight, a tall tap target
+     and a fading hairline under each */
+  .mobile-nav__item {
+    border-bottom: var(--border-thin);
     border-image: var(--rule-fade) 1;
   }
 
@@ -940,35 +979,45 @@ const mobileServicesId = 'mobile-services';
     display: flex;
     align-items: center;
     justify-content: space-between;
+    gap: var(--space-s);
     width: 100%;
-    padding: var(--space-s) 0;
-    font-size: var(--font-size-h1);
-    font-weight: var(--font-weight-medium);
-    line-height: var(--line-height-heading);
-    letter-spacing: var(--letter-spacing-h1);
+    padding-block: var(--space-m);
+    font-size: var(--font-size-body-lg);
+    font-weight: var(--font-weight-regular);
+    line-height: var(--line-height-snug);
     color: inherit;
     text-align: start;
     cursor: pointer;
   }
 
+  /* Services opens the slide-over (a chevron), every other row leaves (the
+     long arrow), both faint until the row is pointed at */
   .mobile-nav :global(.mobile-nav__next) {
     flex-shrink: 0;
+    color: var(--color-text-placeholder);
     transform: rotate(-90deg);
+    transition: color var(--duration-base) var(--ease-standard);
   }
 
+  .mobile-nav__link:hover :global(.mobile-nav__next),
+  .mobile-nav__link:focus-visible :global(.mobile-nav__next) {
+    color: var(--color-accent);
+  }
+
+  .mobile-nav__link:hover,
+  .mobile-nav__link:focus-visible {
+    --stretch-arrow-reach: var(--space-xs);
+  }
+
+  .mobile-nav__link:hover :global(.menu-services__arrow),
+  .mobile-nav__link:focus-visible :global(.menu-services__arrow) {
+    color: var(--color-accent);
+  }
+
+  /* The founder's card closes the menu, at the foot of the screen */
   .mobile-nav__foot {
-    display: grid;
-    justify-items: start;
-    gap: var(--space-2xs);
     margin-top: auto;
     padding-top: var(--space-xl);
-    font-size: var(--font-size-small);
-  }
-
-  .mobile-nav__contact {
-    display: inline-flex;
-    align-items: center;
-    gap: var(--space-2xs);
   }
 
   .mobile-services__top {
@@ -1025,7 +1074,6 @@ const mobileServicesId = 'mobile-services';
 
   .menu-founder--card {
     flex-wrap: wrap;
-    margin-top: var(--space-l);
     padding: var(--space-s);
     border: none;
     border-radius: var(--radius-md);
@@ -1051,7 +1099,9 @@ const mobileServicesId = 'mobile-services';
 
   /* Breakpoint: collapse navigation (≤ 1180px) */
   @media (max-width: 1180px) {
-    .site-header__nav {
+    /* The Services panel lives in the desktop nav; its overlay goes with it */
+    .site-header__nav,
+    .site-header__scrim {
       display: none;
     }
 

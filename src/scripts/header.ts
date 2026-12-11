@@ -2,7 +2,8 @@
  * Header behaviour:
  *  - the Services panel opens on hover (fine pointers) and on click/keyboard
  *  - Escape, an outside click or a click on the dimmed page closes menus
- *  - Care & Support's light follows the pointer
+ *  - in the Services panel, pointing at a Care & Support service puts its
+ *    summary in the line under the card's name
  *  - the full-screen phone menu, and the Services panel that slides over it
  *  - hides while scrolling down, reappears when scrolling up on a white bar
  *    (`is-solid`), always in its light theme; the bar fades away again at
@@ -13,6 +14,8 @@
  *    ([data-header-actions]) takes that section's data-surface
  */
 const HOVER_CLOSE_DELAY = 160;
+/** The summary line's fade when it changes, in ms */
+const LEDE_FADE = 200;
 /** Asks the scroll state to run again (a menu opened or closed) */
 const REFRESH_EVENT = 'header:refresh';
 const SCROLL_HIDE_THRESHOLD = 140;
@@ -25,7 +28,7 @@ export function initHeader(): void {
   if (!header) return;
 
   initDropdowns(header);
-  initCareLight(header);
+  initLedes(header);
   initMobileNav(header);
   initScrollState(header);
 }
@@ -109,17 +112,36 @@ function initDropdowns(header: HTMLElement): void {
   });
 }
 
-function initCareLight(header: HTMLElement): void {
-  header.querySelectorAll<HTMLElement>('[data-care-light]').forEach((panel) => {
-    let frame = 0;
-    panel.addEventListener('pointermove', (event) => {
-      if (frame) return;
-      frame = window.requestAnimationFrame(() => {
-        const box = panel.getBoundingClientRect();
-        panel.style.setProperty('--care-x', `${event.clientX - box.left}px`);
-        panel.style.setProperty('--care-y', `${event.clientY - box.top}px`);
-        frame = 0;
-      });
+/**
+ * Each `[data-lede-scope]` (Care & Support in the Services panel) has one
+ * `[data-lede]` line: its own summary at rest, the summary of the service
+ * pointed at or focused (`data-summary`) while there is one.
+ */
+function initLedes(header: HTMLElement): void {
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+  header.querySelectorAll<HTMLElement>('[data-lede-scope]').forEach((scope) => {
+    const lede = scope.querySelector<HTMLElement>('[data-lede]');
+    const list = scope.querySelector<HTMLElement>('ul');
+    if (!lede || !list) return;
+    const atRest = lede.textContent?.trim() ?? '';
+
+    const say = (text: string) => {
+      if (lede.textContent === text) return;
+      lede.textContent = text;
+      if (!reduceMotion.matches) {
+        lede.animate([{ opacity: 0 }, { opacity: 1 }], { duration: LEDE_FADE, easing: 'ease-out' });
+      }
+    };
+
+    list.querySelectorAll<HTMLElement>('[data-summary]').forEach((link) => {
+      const summary = link.dataset.summary ?? atRest;
+      link.addEventListener('pointerenter', () => say(summary));
+      link.addEventListener('focus', () => say(summary));
+    });
+    list.addEventListener('pointerleave', () => say(atRest));
+    list.addEventListener('focusout', (event) => {
+      if (!list.contains(event.relatedTarget as Node | null)) say(atRest);
     });
   });
 }
@@ -200,6 +222,10 @@ function initScrollState(header: HTMLElement): void {
       else if (!hide) solid = false;
       lastY = y;
     }
+    // A menu open below the top keeps the bar white once it closes, too:
+    // scrolling with it open never hides the bar, so without this the bar
+    // would be left there see-through over the page until the next scroll
+    if (menuOpen && y > SCROLL_TOP) solid = true;
     if (y <= SCROLL_TOP) solid = false;
     // An open menu sits on the white bar as well
     const showSolid = solid || menuOpen;
