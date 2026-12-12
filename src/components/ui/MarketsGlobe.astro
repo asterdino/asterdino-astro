@@ -22,6 +22,20 @@
  *  - the caller can lower the map with --globe-drop (it runs on into the
  *    space below the figure, and the figure gets that much shorter); the
  *    clocks stay at the figure's foot
+ *  - the caller can hold the draw-in back with --globe-delay (a time)
+ *
+ * `burn`: on first view the land burns into being from the top down, like
+ * paper burning in reverse (scripts/burn-reveal.ts, WebGL on a canvas over
+ * the map, timed by a CSS animation on the canvas that waits for the draw-
+ * in), and the studio, arcs and cities come in as it settles. On black the
+ * fire is light (a white-hot edge cooling to accent, sea and land alike); on
+ * white it's the accent drawn over the page, and only the land really
+ * catches. The SVG land waits hidden and takes over when it ends.
+ *
+ * Variants: `tone="dark"` for a black surface (the land a dim accent, the
+ * rings and the studio's name in the inverse colours); `clocks={false}` and
+ * `regions={false}` leave out the clocks and the region Tags, so only the
+ * studio's name shows (the about page's hero).
  *
  * The map is drawn when the site builds (src/lib/globe.ts), so the page gets
  * a plain SVG; nodes and labels are HTML laid over it, so they keep their
@@ -39,15 +53,29 @@ import type { MarketsContent } from '../../data/contact';
 
 interface Props {
   content: MarketsContent;
+  tone?: 'light' | 'dark';
+  /** The row of live clocks */
+  clocks?: boolean;
+  /** The region Tags (on the map, or in a row under it on phones) */
+  regions?: boolean;
+  /** The land burns in on first view */
+  burn?: boolean;
 }
 
-const { content } = Astro.props;
+const { content, tone = 'light', clocks = true, regions = true, burn = false } = Astro.props;
 const globe = drawGlobe(content);
 const place = (x: number, y: number) => `--x: ${x}%; --y: ${y}%;`;
 ---
 
-<figure class="globe" data-globe>
+<figure
+  class:list={['globe', { 'globe--dark': tone === 'dark', 'globe--burn': burn }]}
+  data-globe
+  data-burn={burn ? tone : undefined}
+  data-burn-path={burn ? '.globe__land' : undefined}
+>
   <div class="globe__stage" style={`--globe-ratio: ${globe.ratio};`}>
+    <!-- Under the SVG, so the arcs draw over the burning land -->
+    {burn && <canvas class="globe__burn" aria-hidden="true" data-burn-canvas />}
     <svg class="globe__map" viewBox={globe.viewBox} aria-hidden="true">
       <defs>
         <linearGradient
@@ -87,11 +115,12 @@ const place = (x: number, y: number) => `--x: ${x}%; --y: ${y}%;`;
           data-globe-node
         />
       ))}
-      {globe.regions.map((region) => (
-        <span class="globe__region" style={`${place(region.x, region.y)} --globe-order: ${region.order};`}>
-          <Tag>{region.name}</Tag>
-        </span>
-      ))}
+      {regions &&
+        globe.regions.map((region) => (
+          <span class="globe__region" style={`${place(region.x, region.y)} --globe-order: ${region.order};`}>
+            <Tag>{region.name}</Tag>
+          </span>
+        ))}
       <span class="globe__home" style={place(globe.home.x, globe.home.y)}>
         <span class="globe__home-dot"></span>
         <span class="globe__home-label">
@@ -101,36 +130,42 @@ const place = (x: number, y: number) => `--x: ${x}%; --y: ${y}%;`;
       </span>
     </div>
   </div>
-  <ul class="globe__clocks" role="list" aria-label={content.clocks.label} data-globe-clocks hidden>
-    {content.clocks.places.map((place) => (
-      <li class:list={['globe__clock', { 'globe__clock--home': place.home }]} data-phase="day">
-        <span class="globe__clock-now">
-          <time class="globe__clock-time" data-globe-clock={place.zone}></time>
-          <span class="globe__clock-sun">
-            <Icon name="sun" size={16} />
+  {clocks && (
+    <ul class="globe__clocks" role="list" aria-label={content.clocks.label} data-globe-clocks hidden>
+      {content.clocks.places.map((place) => (
+        <li class:list={['globe__clock', { 'globe__clock--home': place.home }]} data-phase="day">
+          <span class="globe__clock-now">
+            <time class="globe__clock-time" data-globe-clock={place.zone}></time>
+            <span class="globe__clock-sun">
+              <Icon name="sun" size={16} />
+            </span>
+            <span class="globe__clock-moon">
+              <Icon name="moon" size={16} />
+            </span>
           </span>
-          <span class="globe__clock-moon">
-            <Icon name="moon" size={16} />
-          </span>
-        </span>
-        <span class="globe__clock-name">{place.name}</span>
-      </li>
-    ))}
-  </ul>
+          <span class="globe__clock-name">{place.name}</span>
+        </li>
+      ))}
+    </ul>
+  )}
   <!-- Phones: the region Tags move off the map to a row under it -->
-  <ul class="globe__legend" role="list" aria-hidden="true">
-    {globe.regions.map((region) => (
-      <li>
-        <Tag>{region.name}</Tag>
-      </li>
-    ))}
-  </ul>
+  {regions && (
+    <ul class="globe__legend" role="list" aria-hidden="true">
+      {globe.regions.map((region) => (
+        <li>
+          <Tag>{region.name}</Tag>
+        </li>
+      ))}
+    </ul>
+  )}
   <figcaption class="visually-hidden">{content.mapLabel}</figcaption>
 </figure>
 
 <script>
+  import { initBurnReveal } from '../../scripts/burn-reveal';
   import { initMarketsGlobe } from '../../scripts/markets-globe';
   initMarketsGlobe();
+  initBurnReveal();
 </script>
 
 <style>
@@ -151,14 +186,30 @@ const place = (x: number, y: number) => `--x: ${x}%; --y: ${y}%;`;
     /* The glint: a short, soft light, as a share of its arc, at this peak */
     --globe-glint-length: 0.08;
     --globe-glint-opacity: 0.7;
-    /* Nodes: the cities, and the studio */
+    /* Nodes: the cities, and the studio, ringed in the surface colour; the
+       studio's name and note */
+    --globe-ring: var(--color-surface);
+    --globe-home-name: var(--color-text-strong);
+    --globe-home-note: var(--color-text-muted);
     --globe-node-size: 0.625rem;
     --globe-node-ring: calc(var(--border-width) * 2);
     --globe-home-size: 1rem;
     /* A glow or the studio's pulse: how strong it starts, how far it spreads */
     --globe-glow-opacity: 0.3;
     --globe-glow-scale: 2.4;
-    /* Draw-in: each arc starts this long after the one before */
+    /* Draw-in: when it starts (the caller's --globe-delay), and each arc
+       this long after the one before */
+    --globe-start: var(--globe-delay, 0s);
+    /* The studio pops in first; the arcs leave it this long after */
+    --globe-lead: var(--duration-base);
+    /* The burn (with `burn`): how long, and its colours on white, read by
+       the script: the edge in accent, cooling through the pale accent to
+       the tint; open sea only faintly (a share of the land's fire) */
+    --globe-burn-time: 6s;
+    --burn-hot: var(--color-accent);
+    --burn-warm: var(--color-accent-muted);
+    --burn-cool: var(--color-accent-subtle);
+    --burn-sea: 0.12;
     --globe-stagger: var(--duration-fast);
     --globe-draw: var(--duration-slower);
     /* The glint drifts out slowly; its city glows softly as it lands */
@@ -224,8 +275,10 @@ const place = (x: number, y: number) => `--x: ${x}%; --y: ${y}%;`;
     stop-opacity: 0;
   }
 
+  /* Hidden (--globe-land-visible: 0) while the burn draws it on a canvas */
   .globe__land {
     fill: url(#globe-land-fade);
+    opacity: var(--globe-land-visible, 1);
   }
 
   .globe__arc,
@@ -236,7 +289,7 @@ const place = (x: number, y: number) => `--x: ${x}%; --y: ${y}%;`;
 
   .globe__arc {
     /* The delay before this arc starts drawing */
-    --globe-wait: calc(var(--globe-order) * var(--globe-stagger));
+    --globe-wait: calc(var(--globe-start) + var(--globe-lead) + var(--globe-order) * var(--globe-stagger));
 
     stroke: var(--globe-arc);
     stroke-width: var(--globe-arc-width);
@@ -284,11 +337,13 @@ const place = (x: number, y: number) => `--x: ${x}%; --y: ${y}%;`;
 
   /* Cities: a ringed accent dot that pops in as its arc lands */
   .globe__node {
-    --globe-wait: calc(var(--globe-order) * var(--globe-stagger) + var(--globe-draw));
+    --globe-wait: calc(
+      var(--globe-start) + var(--globe-lead) + var(--globe-order) * var(--globe-stagger) + var(--globe-draw)
+    );
 
     width: var(--globe-node-size);
     aspect-ratio: 1;
-    border: var(--globe-node-ring) solid var(--color-surface);
+    border: var(--globe-node-ring) solid var(--globe-ring);
     border-radius: var(--radius-pill);
     background-color: var(--globe-arc);
     translate: -50% -50%;
@@ -325,7 +380,9 @@ const place = (x: number, y: number) => `--x: ${x}%; --y: ${y}%;`;
 
   /* Each region's Tag sits just above its cities */
   .globe__region {
-    --globe-wait: calc(var(--globe-order) * var(--globe-stagger) + var(--globe-draw));
+    --globe-wait: calc(
+      var(--globe-start) + var(--globe-lead) + var(--globe-order) * var(--globe-stagger) + var(--globe-draw)
+    );
 
     display: var(--globe-region-display);
     translate: -50% calc(-100% - var(--space-s));
@@ -333,7 +390,8 @@ const place = (x: number, y: number) => `--x: ${x}%; --y: ${y}%;`;
     transition: opacity var(--duration-slow) var(--ease-out) var(--globe-wait);
   }
 
-  /* The studio: a larger dot with a slow pulse, its name beside it */
+  /* The studio: a larger dot with a slow pulse, its name beside it. It
+     pops in first, its name fading in after it */
   .globe__home {
     display: flex;
     align-items: center;
@@ -346,10 +404,12 @@ const place = (x: number, y: number) => `--x: ${x}%; --y: ${y}%;`;
     flex: none;
     width: var(--globe-home-size);
     aspect-ratio: 1;
-    border: var(--globe-node-ring) solid var(--color-surface);
+    border: var(--globe-node-ring) solid var(--globe-ring);
     border-radius: var(--radius-pill);
     background-color: var(--globe-arc);
     box-shadow: var(--shadow-focus-halo);
+    scale: var(--globe-mark-scale);
+    transition: scale var(--duration-slow) var(--ease-spring) var(--globe-start);
   }
 
   .globe__home-dot::after {
@@ -360,14 +420,16 @@ const place = (x: number, y: number) => `--x: ${x}%; --y: ${y}%;`;
     display: grid;
     font-size: var(--font-size-eyebrow);
     line-height: var(--line-height-snug);
-    color: var(--color-text-muted);
+    color: var(--globe-home-note);
     white-space: nowrap;
+    opacity: var(--globe-mark-opacity);
+    transition: opacity var(--duration-slow) var(--ease-out) calc(var(--globe-start) + var(--duration-fast));
   }
 
   .globe__home-label strong {
     font-size: var(--font-size-small);
     font-weight: var(--font-weight-medium);
-    color: var(--color-text-strong);
+    color: var(--globe-home-name);
   }
 
   /* Centred under the map like the heading; each clock left aligned */
@@ -480,10 +542,77 @@ const place = (x: number, y: number) => `--x: ${x}%; --y: ${y}%;`;
     padding-inline: var(--container-gutter);
   }
 
+  /* On a black surface: the land a dim accent, the rings and the studio's
+     name in the inverse colours, the arcs a little brighter */
+  .globe--dark {
+    /* Land: the pale accent, thinned right down, so it reads as a muted
+       slate blue on black */
+    --globe-land: color-mix(in oklab, var(--color-accent-muted) 11%, transparent);
+    /* Arcs: fainter, so the glints that run along them stand out */
+    --globe-arc-opacity: 0.35;
+    --globe-ring: var(--color-bg-inverse);
+    --globe-home-name: var(--color-text-inverse);
+    --globe-home-note: var(--color-text-inverse-muted);
+    /* The fire on black: white-hot, cooling to accent; the sea burns too */
+    --burn-hot: var(--color-text-inverse);
+    --burn-warm: var(--color-accent-muted);
+    --burn-cool: var(--color-accent);
+    --burn-sea: 0.3;
+  }
+
+  /* The burn's canvas, over the map; only with motion allowed */
+  .globe__burn {
+    display: none;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    /* The studio, arcs and cities come in as the burn settles */
+    .globe--burn {
+      --globe-start: calc(var(--globe-delay, 0s) + var(--globe-burn-time) * 0.6);
+    }
+
+    /* The canvas's animation is the burn's clock (the script reads its
+       progress); it waits for the draw-in. The SVG land waits for the end */
+    .globe__burn {
+      position: absolute;
+      inset: 0;
+      display: block;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      animation: globe-burn-clock var(--globe-burn-time) linear var(--globe-delay, 0s) both paused;
+    }
+
+    .globe[data-drawn] .globe__burn {
+      animation-play-state: running;
+    }
+
+    :global(html.js) .globe--burn:not([data-burn-state='done']) {
+      --globe-land-visible: 0;
+    }
+
+    .globe[data-burn-state='done'] .globe__burn {
+      display: none;
+    }
+  }
+
+  /* Changes nothing: it only keeps time for the burn */
+  @keyframes globe-burn-clock {
+    from {
+      opacity: 1;
+    }
+
+    to {
+      opacity: 1;
+    }
+  }
+
   @media (prefers-reduced-motion: reduce) {
     .globe__arc,
     .globe__node,
-    .globe__region {
+    .globe__region,
+    .globe__home-dot,
+    .globe__home-label {
       transition: none;
     }
 

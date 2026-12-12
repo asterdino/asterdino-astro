@@ -9,15 +9,15 @@
  * a little more the further out they are. Only GALLERY_REACH cards show each
  * side, and the ring loops.
  *
- * Under the cards, the middle project's client quote, then the controls:
- * a round play / pause button and one dot per project. The current dot is a
- * longer pill that fills while autoplay runs and the next project comes in
- * when it is full. Round arrows sit just outside the middle card. A card
- * beside the middle one, an arrow or a dot brings that project in. So does
- * a swipe or a mouse drag, and the cards follow the pointer while it moves.
- * Any of these stops autoplay. Hover, keyboard focus, an off-screen gallery
- * or a hidden browser tab pause it. Last, an outline Button to every case
- * study.
+ * Under the cards, the middle project's client quote, then an outline
+ * Button to every case study. No arrows, dots or play button show: autoplay
+ * brings the next project in every --gallery-interval, and a click on a card
+ * beside the middle one, a swipe or a mouse drag brings one in by hand (the
+ * cards follow the pointer while it moves), which stops autoplay. Hover,
+ * keyboard focus, an off-screen gallery or a hidden browser tab pause it.
+ * The dots are still there, visually hidden: they are the tabs screen
+ * readers choose a project with, the current one's fill times autoplay, and
+ * they show (centred under the quote) only while keyboard focus is in them.
  *
  * Underneath it is a set of tabs (scripts/tabs.ts): the dots are the tabs
  * and the quotes their panels; autoplay is scripts/tabs-autoplay.ts and the
@@ -29,16 +29,13 @@
  * the middle card's link can be reached; the rest are hidden from screen
  * readers.
  *
- * Phones: one card with its neighbours peeking in at the edges, no arrows
- * (swipe or use the dots).
+ * Phones: one card with its neighbours peeking in at the edges.
  */
 import { Image } from 'astro:assets';
 import Section from '../layout/Section.astro';
 import SectionHeader from '../ui/SectionHeader.astro';
 import Button from '../ui/Button.astro';
-import Icon from '../ui/Icon.astro';
 import Tag from '../ui/Tag.astro';
-import StretchArrow from '../ui/StretchArrow.astro';
 import LinkArrow from '../ui/LinkArrow.astro';
 import RollText from '../ui/RollText.astro';
 import AbstractArt from '../art/AbstractArt.astro';
@@ -58,10 +55,6 @@ interface Props {
     gallery: string;
     /** Names the row of dots */
     tabs: string;
-    previous: string;
-    next: string;
-    pause: string;
-    play: string;
     /** The foot of each card */
     read: string;
   };
@@ -169,25 +162,6 @@ const slides = projects.map((project, index) => {
             </li>
           ))}
         </ul>
-
-        <button
-          class="gallery__arrow gallery__arrow--previous"
-          type="button"
-          aria-label={labels.previous}
-          hidden
-          data-gallery-previous
-        >
-          <StretchArrow />
-        </button>
-        <button
-          class="gallery__arrow gallery__arrow--next"
-          type="button"
-          aria-label={labels.next}
-          hidden
-          data-gallery-next
-        >
-          <StretchArrow />
-        </button>
       </div>
 
       <div class="gallery__quotes">
@@ -210,18 +184,6 @@ const slides = projects.map((project, index) => {
       </div>
 
       <div class="gallery__controls" hidden data-gallery-controls>
-        <button
-          class="gallery__toggle"
-          type="button"
-          aria-label={labels.pause}
-          data-label-pause={labels.pause}
-          data-label-play={labels.play}
-          hidden
-          data-gallery-toggle
-        >
-          <Icon name="pause" size={14} strokeWidth={2} class="gallery__toggle-pause" />
-          <Icon name="play" size={14} strokeWidth={2} class="gallery__toggle-play" />
-        </button>
         <div class="gallery__dots" role="tablist" aria-label={labels.tabs}>
           {projects.map((project, index) => (
             <button
@@ -282,9 +244,6 @@ const slides = projects.map((project, index) => {
     --gallery-dot: 0.5rem;
     --gallery-dot-active: 2.5rem;
     --gallery-dot-hit: 1.5rem;
-    --gallery-toggle-size: var(--button-sm-height);
-    /* Phones hide the arrows: a swipe or the dots move the cards there */
-    --gallery-arrows: visible;
     /* The stage fades the cards out over this much at each side; phones
        stretch it to the screen's edges (--gallery-bleed) so the neighbours
        peek in */
@@ -497,53 +456,6 @@ const slides = projects.map((project, index) => {
     border-radius: var(--radius-lg);
   }
 
-  /* Arrows: round, white, just outside the middle card ------------------------ */
-  .gallery__arrow {
-    --gallery-arrow-reach: calc(var(--gallery-card-width) / 2 + var(--space-l) + var(--icon-button-size) / 2);
-
-    position: absolute;
-    top: 50%;
-    left: 50%;
-    z-index: var(--z-raised);
-    display: grid;
-    place-items: center;
-    width: var(--icon-button-size);
-    aspect-ratio: 1;
-    border: var(--border-thin);
-    border-radius: var(--radius-pill);
-    background-color: var(--color-surface);
-    box-shadow: var(--shadow-md);
-    color: var(--color-text);
-    font-size: var(--font-size-button);
-    visibility: var(--gallery-arrows);
-    translate: calc(-50% + var(--gallery-arrow-side) * var(--gallery-arrow-reach)) -50%;
-    transition: border-color var(--duration-base) var(--ease-standard);
-  }
-
-  .gallery__arrow--previous {
-    --gallery-arrow-side: -1;
-  }
-
-  .gallery__arrow--next {
-    --gallery-arrow-side: 1;
-  }
-
-  .gallery__arrow[hidden] {
-    display: none;
-  }
-
-  .gallery__arrow:hover,
-  .gallery__arrow:focus-visible {
-    --stretch-arrow-shift: var(--space-3xs);
-
-    border-color: var(--color-border-hover);
-  }
-
-  /* The previous arrow is the next one, mirrored */
-  .gallery__arrow--previous :global(.stretch-arrow) {
-    scale: -1 1;
-  }
-
   /* Quotes: stacked in one cell, so a longer quote never moves the controls ---- */
   .gallery__quotes {
     display: grid;
@@ -589,7 +501,8 @@ const slides = projects.map((project, index) => {
     color: var(--color-text-muted);
   }
 
-  /* Controls: play / pause and the dots, centred -------------------------------- */
+  /* The dots: visually hidden (screen readers and autoplay use them), shown
+     centred while keyboard focus is in them -------------------------------- */
   .gallery__controls {
     display: flex;
     align-items: center;
@@ -602,41 +515,14 @@ const slides = projects.map((project, index) => {
     display: none;
   }
 
-  .gallery__toggle {
-    --gallery-toggle-pause: none;
-    --gallery-toggle-play: block;
-
-    display: grid;
-    place-items: center;
-    width: var(--gallery-toggle-size);
-    aspect-ratio: 1;
-    border: var(--border-thin);
-    border-radius: var(--radius-pill);
-    background-color: var(--color-surface);
-    color: var(--color-text);
-    transition: border-color var(--duration-base) var(--ease-standard);
-  }
-
-  .gallery__toggle:hover {
-    border-color: var(--color-border-hover);
-  }
-
-  .gallery__toggle[hidden] {
-    display: none;
-  }
-
-  /* Playing shows pause; stopped shows play */
-  [data-autoplay='on'] .gallery__toggle {
-    --gallery-toggle-pause: block;
-    --gallery-toggle-play: none;
-  }
-
-  .gallery__toggle :global(.gallery__toggle-pause) {
-    display: var(--gallery-toggle-pause);
-  }
-
-  .gallery__toggle :global(.gallery__toggle-play) {
-    display: var(--gallery-toggle-play);
+  .gallery__controls:not(:focus-within) {
+    position: absolute;
+    width: var(--border-width);
+    height: var(--border-width);
+    margin: calc(var(--border-width) * -1);
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
   }
 
   .gallery__dots {
@@ -711,13 +597,12 @@ const slides = projects.map((project, index) => {
     }
   }
 
-  /* Phones: one card, its neighbours peeking in, no arrows */
+  /* Phones: one card, its neighbours peeking in */
   @media (max-width: 767px) {
     .gallery {
       --gallery-card-width: min(74vw, 19rem);
       --gallery-step: calc(var(--gallery-card-width) * 0.84);
       --gallery-turn: 10deg;
-      --gallery-arrows: hidden;
       --gallery-edge: var(--space-m);
       --gallery-bleed: calc(var(--container-gutter) * -1);
     }

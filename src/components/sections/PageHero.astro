@@ -14,6 +14,10 @@
  * related links (the services in this category, say), the current page
  * marked. From tablet down the panel drops under the buttons; phones leave
  * it out, as the same links sit further down the page and in the footer.
+ * Or, in its place, the `aside` slot: art that takes the right half of the
+ * hero on desktop, centred on the title block (the services page's
+ * ServiceStack). It drops under the buttons the same way, and stays there
+ * on phones.
  *
  * The title paints straight away (it is usually the largest thing on the
  * page); the rest fades in after it.
@@ -46,12 +50,13 @@ interface Props {
 const { crumbs, label, title, lead, primary, secondary, links } = Astro.props;
 const here = label ?? crumbs.at(-1)?.label;
 const hasRow = Astro.slots.has('default');
+const hasAside = Astro.slots.has('aside');
 ---
 
 <Section
   tone="none"
   notch="bottom"
-  class="page-hero"
+  class:list={['page-hero', { 'page-hero--aside': hasAside }]}
   aria-labelledby="page-hero-title"
   data-surface="dark"
   padTop="calc(var(--header-offset) + var(--space-3xl) + var(--page-hero-top-extra))"
@@ -107,6 +112,12 @@ const hasRow = Astro.slots.has('default');
           </ul>
         </nav>
       )}
+
+      {hasAside && (
+        <div class="page-hero__aside page-hero__rise" style="--page-hero-step: 3">
+          <slot name="aside" />
+        </div>
+      )}
     </div>
 
     {hasRow && (
@@ -146,6 +157,16 @@ const hasRow = Astro.slots.has('default');
     grid-template-columns: var(--page-hero-columns);
     align-items: start;
     gap: var(--space-2xl);
+  }
+
+  /* With art beside the title, the two take half each and the art sits on
+     the middle of the title block */
+  .page-hero--aside {
+    --page-hero-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+
+  .page-hero__aside {
+    align-self: center;
   }
 
   /* The page's name, as the Journal's eyebrow. The hero's top padding

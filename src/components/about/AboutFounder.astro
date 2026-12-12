@@ -1,0 +1,310 @@
+---
+/**
+ * The about page's founder section, under the story: a soft grey, notched
+ * section with a display, wide SectionHeader, then three cards one height
+ * in the standard container.
+ *
+ * The founder: a tall photo card (the card notch at its foot) with the
+ * name, role and "Read more" over a dark shade at its bottom; Read more
+ * unfolds the short bio over the photo and turns into "Show less".
+ *
+ * The quote: a white card, an accent eyebrow over a fading hairline at the
+ * top, then at its foot an accent quote mark and the founder's words in
+ * large type (key phrases in the strong colour).
+ *
+ * The brand story (BrandStory): the black card whose words take turns,
+ * opening the full story in a dialog.
+ *
+ * Desktop: three across. Tablet: the photo on its own row, shorter, the
+ * other two side by side under it. Phones: one column.
+ * Behaviour: scripts/about-founder.ts (the bio), scripts/brand-story.ts.
+ *
+ * Photo: src/assets/about/founder.<ext>, else the FAQ card's photo
+ * (src/assets/team). Content: aboutContent.founder in src/data/about.ts.
+ */
+import { Image } from 'astro:assets';
+import Section from '../layout/Section.astro';
+import SectionHeader from '../ui/SectionHeader.astro';
+import ToggleMark from '../ui/ToggleMark.astro';
+import Icon from '../ui/Icon.astro';
+import BrandStory from './BrandStory.astro';
+import { aboutContent } from '../../data/about';
+import { findImage } from '../../lib/images';
+import { emphasis } from '../../lib/text';
+
+const { founder } = aboutContent;
+const { person, quote } = founder;
+const photo = findImage('about', 'founder') ?? findImage('team', person.name);
+---
+
+<Section tone="soft" notch="both" class="about-founder" aria-labelledby="about-founder-title">
+  <div class="container">
+    <SectionHeader eyebrow={founder.eyebrow} title={founder.title} id="about-founder-title" display wide />
+
+    <div class="about-founder__grid">
+      <article class="founder-card notch-card" data-surface="dark" aria-labelledby="founder-name" data-expand>
+        {photo && (
+          <Image
+            src={photo}
+            alt=""
+            widths={[480, 800, 1200]}
+            sizes="(max-width: 1024px) 100vw, 26rem"
+            quality={90}
+            loading="lazy"
+            class="founder-card__photo"
+          />
+        )}
+        <div class="founder-card__body">
+          <p class="founder-card__name" id="founder-name">
+            {person.name}
+          </p>
+          <p class="founder-card__role eyebrow">{person.role}</p>
+          <div class="founder-card__bio" id="founder-bio">
+            <div class="founder-card__bio-inner">
+              {person.bio.map((paragraph) => (
+                <p>
+                  {emphasis(paragraph).map((part) =>
+                    part.strong ? <strong>{part.text}</strong> : part.text,
+                  )}
+                </p>
+              ))}
+            </div>
+          </div>
+          <button
+            class="founder-card__more"
+            type="button"
+            aria-expanded="false"
+            aria-controls="founder-bio"
+            data-expand-toggle
+            data-label-more={founder.more}
+            data-label-less={founder.less}
+          >
+            <span data-expand-label>{founder.more}</span>
+            <ToggleMark />
+          </button>
+        </div>
+      </article>
+
+      <figure class="founder-quote">
+        <p class="founder-quote__eyebrow eyebrow eyebrow--slash">{quote.eyebrow}</p>
+        <Icon name="quote" class="founder-quote__mark" />
+        <blockquote class="founder-quote__text">
+          <p>
+            {emphasis(quote.text).map((part) => (part.strong ? <strong>{part.text}</strong> : part.text))}
+          </p>
+        </blockquote>
+        <figcaption class="visually-hidden">
+          {person.name}, {person.role}
+        </figcaption>
+      </figure>
+
+      <BrandStory />
+    </div>
+  </div>
+</Section>
+
+<script>
+  import { initExpanders } from '../../scripts/about-founder';
+  initExpanders();
+</script>
+
+<style>
+  .about-founder {
+    /* Desktop: three cards one height (the photo, the quote, the brand
+       story); below desktop the photo takes its own row */
+    --founder-columns: repeat(3, minmax(0, 1fr));
+    --founder-photo-span: auto;
+    --founder-height: 40rem;
+    /* The photo's focus, so the face stays in the frame */
+    --founder-focus: 50% 30%;
+    /* The photo leans in a touch while the bio is open */
+    --founder-zoom: 1.04;
+    /* The quote's size, its mark, and the card's least height */
+    --founder-quote-size: var(--font-size-h4);
+    --founder-quote-mark: var(--space-xl);
+    --founder-quote-min-height: auto;
+  }
+
+  .about-founder__grid {
+    display: grid;
+    grid-template-columns: var(--founder-columns);
+    gap: var(--grid-gap);
+  }
+
+  .founder-card {
+    grid-column: var(--founder-photo-span);
+  }
+
+  /* The founder ---------------------------------------------------------- */
+  .founder-card {
+    position: relative;
+    isolation: isolate;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    min-height: var(--founder-height);
+    padding: var(--card-pad) var(--card-pad) calc(var(--notch-sm-depth) + var(--card-pad));
+    overflow: hidden;
+    border-radius: var(--radius-lg);
+    background-color: var(--color-media-ground);
+    color: var(--color-text-inverse);
+  }
+
+  .founder-card :global(.founder-card__photo) {
+    position: absolute;
+    inset: 0;
+    z-index: var(--z-below);
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: var(--founder-focus);
+    transition: scale var(--duration-slower) var(--ease-out);
+  }
+
+  /* The shade under the text: deeper while the bio is open */
+  .founder-card::after {
+    --_shade-height: 55%;
+
+    content: '';
+    position: absolute;
+    inset: auto 0 0;
+    z-index: var(--z-below);
+    height: var(--_shade-height);
+    background-image: var(--gradient-photo-shade);
+    transition: height var(--duration-slow) var(--ease-out);
+  }
+
+  .founder-card[data-open]::after {
+    --_shade-height: 100%;
+  }
+
+  .founder-card[data-open] :global(.founder-card__photo) {
+    scale: var(--founder-zoom);
+  }
+
+  .founder-card__body {
+    display: grid;
+    justify-items: start;
+  }
+
+  .founder-card__name {
+    font-size: var(--font-size-h3);
+    font-weight: var(--font-weight-regular);
+    line-height: var(--line-height-heading);
+    letter-spacing: var(--letter-spacing-h1);
+  }
+
+  .founder-card__role {
+    margin-top: var(--space-2xs);
+    color: var(--color-text-inverse-soft);
+  }
+
+  /* Folded: a zero-height row that opens to its content */
+  .founder-card__bio {
+    display: grid;
+    grid-template-rows: var(--_rows);
+    transition: grid-template-rows var(--duration-slow) var(--ease-out);
+  }
+
+  .founder-card__bio {
+    --_rows: 0fr;
+  }
+
+  .founder-card__bio-inner {
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  [data-open] .founder-card__bio {
+    --_rows: 1fr;
+  }
+
+  .founder-card__bio-inner {
+    display: grid;
+    gap: var(--space-xs);
+    padding-top: var(--space-s);
+    font-size: var(--paragraph-size-sm);
+    line-height: var(--paragraph-line-height-relaxed);
+    color: var(--color-text-inverse-soft);
+  }
+
+  .founder-card__bio-inner strong {
+    font-weight: var(--font-weight-medium);
+    color: var(--color-text-inverse);
+  }
+
+  /* "Read more" with the + / −: plain text, no box */
+  .founder-card__more {
+    --toggle-mark-size: var(--space-l);
+
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-3xs);
+    margin-top: var(--space-s);
+    font-size: var(--font-size-small);
+    font-weight: var(--font-weight-medium);
+  }
+
+  [aria-expanded='true'].founder-card__more {
+    --toggle-mark-open: 1;
+  }
+
+  /* The quote ------------------------------------------------------------ */
+  /* A white card: the eyebrow at the top, the quote mark and the founder's
+     words at its foot */
+  .founder-quote {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-l);
+    min-height: var(--founder-quote-min-height);
+    margin: 0;
+    padding: var(--card-pad);
+    border-radius: var(--radius-lg);
+    background-color: var(--color-surface);
+  }
+
+  .founder-quote__eyebrow {
+    padding-top: var(--space-xs);
+    border-top: var(--border-thin);
+    border-image: var(--rule-fade) 1;
+    color: var(--color-accent);
+  }
+
+  .founder-quote :global(.founder-quote__mark) {
+    width: var(--founder-quote-mark);
+    height: var(--founder-quote-mark);
+    margin-top: auto;
+    color: var(--color-accent);
+  }
+
+  .founder-quote__text {
+    margin: 0;
+    font-size: var(--founder-quote-size);
+    font-weight: var(--font-weight-regular);
+    line-height: var(--line-height-snug);
+    letter-spacing: var(--letter-spacing-h1);
+    color: var(--color-text-muted);
+  }
+
+  .founder-quote__text strong {
+    font-weight: var(--font-weight-regular);
+    color: var(--color-text-strong);
+  }
+
+  @media (max-width: 1024px) {
+    .about-founder {
+      --founder-columns: repeat(2, minmax(0, 1fr));
+      --founder-photo-span: 1 / -1;
+      --founder-height: 36rem;
+    }
+  }
+
+  @media (max-width: 767px) {
+    .about-founder {
+      --founder-columns: minmax(0, 1fr);
+      --founder-height: 30rem;
+      --founder-quote-min-height: 20rem;
+      --story-card-min-height: 30rem;
+    }
+  }
+</style>

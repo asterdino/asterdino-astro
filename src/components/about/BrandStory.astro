@@ -1,0 +1,741 @@
+---
+/**
+ * The brand story: a black card (the card notch at its foot) and the
+ * dialog it opens.
+ *
+ * The card, top to bottom: "Brand story" as an eyebrow over a fading
+ * hairline; the art, one word at a time (what the studio does) rising into
+ * place out of a blur at the card's left, over a soft accent glow that
+ * moves with it, with a dot for each word (the current one a wider pill);
+ * then a short accent dash, the title, a teaser (its key words white) and
+ * an outline Button that opens the story.
+ *
+ * The dialog (native <dialog>, modal): the title and eyebrow over a hairline,
+ * the close button at the right; then the art on the left: the studio's
+ * mark inside a ring that draws itself in, four stops round it (design,
+ * build, automate, grow) popping in one after another and an accent dot
+ * orbiting, over a faint grid, with a "Replay" button; and on the right the
+ * chapters, which scroll: each a mono index with a short line, a big
+ * outlined number, the title and its text (a drop cap opens the first), a
+ * quote after an accent bar, or two closing lines. The story signs off in
+ * accent eyebrow caps. Phones: a full-screen sheet, the art over the
+ * chapters, all of it scrolling.
+ *
+ * Behaviour: scripts/about-story.ts (the words, the dialog, Replay).
+ * Reduced motion: the first word only, the art drawn at once.
+ * Content: aboutContent.story.card and .dialog in src/data/about.ts.
+ */
+import Button from '../ui/Button.astro';
+import Icon from '../ui/Icon.astro';
+import Logo from '../ui/Logo.astro';
+import { aboutContent } from '../../data/about';
+import { emphasis, twoDigits } from '../../lib/text';
+
+const { card, dialog } = aboutContent.story;
+
+/* The four stops round the ring, clockwise from the top, and where their
+   labels sit (outside the ring) */
+const RING = { centre: 200, radius: 128, label: 158 };
+const stops = dialog.orbit.map((name, index) => {
+  const angle = (index * Math.PI) / 2;
+  const x = RING.centre + Math.sin(angle) * RING.radius;
+  const y = RING.centre - Math.cos(angle) * RING.radius;
+  const lx = RING.centre + Math.sin(angle) * RING.label;
+  const ly = RING.centre - Math.cos(angle) * RING.label;
+  const anchor = index === 1 ? 'start' : index === 3 ? 'end' : 'middle';
+  return { name, x, y, lx, ly, anchor };
+});
+/* The faint grid behind it: a line every 40 units */
+const gridLines = Array.from({ length: 9 }, (_, index) => 40 + index * 40);
+---
+
+<article class="story-card notch-card" data-surface="dark" aria-labelledby="story-card-title" data-story-card>
+  <p class="story-card__label eyebrow">{card.label}</p>
+
+  <div class="story-card__art" aria-hidden="true">
+    <p class="story-card__words">
+      {card.words.map((word, index) => (
+        <span class="story-card__word" data-story-word data-state={index === 0 ? 'in' : undefined}>
+          {word}
+        </span>
+      ))}
+    </p>
+    <ol class="story-card__dots" role="list">
+      {card.words.map((_, index) => (
+        <li class="story-card__dot" data-current={index === 0 ? '' : undefined} />
+      ))}
+    </ol>
+  </div>
+
+  <div class="story-card__body">
+    <span class="story-card__dash" aria-hidden="true"></span>
+    <h3 class="story-card__title" id="story-card-title">
+      {card.title}
+    </h3>
+    <p class="story-card__teaser">
+      {emphasis(card.teaser).map((part) => (part.strong ? <strong>{part.text}</strong> : part.text))}
+    </p>
+    <Button
+      variant="outline"
+      size="sm"
+      class="story-card__open"
+      aria-haspopup="dialog"
+      aria-controls="story-dialog"
+      data-story-open
+    >
+      {card.open}
+    </Button>
+  </div>
+</article>
+
+<dialog class="story-dialog" id="story-dialog" aria-labelledby="story-dialog-title" data-story-dialog>
+  <div class="story-dialog__sheet">
+    <header class="story-dialog__head">
+      <div class="story-dialog__heading">
+        <h2 class="story-dialog__title" id="story-dialog-title">
+          {dialog.title}
+        </h2>
+        <p class="story-dialog__eyebrow eyebrow">{dialog.eyebrow}</p>
+      </div>
+      <button class="story-dialog__close" type="button" aria-label={dialog.close} data-story-close>
+        <Icon name="close" size={18} />
+      </button>
+    </header>
+
+    <div class="story-dialog__body">
+      <div class="story-dialog__art" data-story-art data-play>
+        <button class="story-dialog__replay eyebrow" type="button" data-story-replay>
+          <Icon name="refresh" size={12} />
+          {dialog.replay}
+        </button>
+
+        <div class="story-orbit" aria-hidden="true">
+          <svg class="story-orbit__drawing" viewBox="0 0 400 400">
+            <g class="story-orbit__grid">
+              {gridLines.map((at) => (
+                <path d={`M${at} 0 V400 M0 ${at} H400`} />
+              ))}
+            </g>
+            <circle
+              class="story-orbit__ring"
+              cx={RING.centre}
+              cy={RING.centre}
+              r={RING.radius}
+              pathLength="1"
+            />
+            {stops.map((stop, index) => (
+              <g class="story-orbit__stop" style={`--stop: ${index}`}>
+                <circle class="story-orbit__node" cx={stop.x} cy={stop.y} r="6" />
+                <text class="story-orbit__label" x={stop.lx} y={stop.ly} text-anchor={stop.anchor}>
+                  {stop.name}
+                </text>
+              </g>
+            ))}
+            <g class="story-orbit__runner">
+              <circle class="story-orbit__halo" cx={RING.centre} cy={RING.centre - RING.radius} r="14" />
+              <circle class="story-orbit__dot" cx={RING.centre} cy={RING.centre - RING.radius} r="5" />
+            </g>
+          </svg>
+          <Logo variant="mark" label="" class="story-orbit__mark" />
+        </div>
+
+        <p class="story-dialog__caption eyebrow" aria-hidden="true">
+          {dialog.orbit.join(' · ')}
+        </p>
+      </div>
+
+      <div class="story-dialog__chapters" tabindex="0" role="region" aria-label={dialog.eyebrow}>
+        {dialog.chapters.map((chapter, index) => (
+          <section class="story-chapter" aria-labelledby={`story-chapter-${index}`}>
+            <span class="story-chapter__number" aria-hidden="true">
+              {twoDigits(index + 1)}
+            </span>
+            <p class="story-chapter__index eyebrow" aria-hidden="true">
+              {twoDigits(index + 1)}
+            </p>
+            <h3 class="story-chapter__title" id={`story-chapter-${index}`}>
+              {chapter.title}
+            </h3>
+            {chapter.paragraphs.map((paragraph) => (
+              <p class="story-chapter__text">
+                {emphasis(paragraph).map((part) => (part.strong ? <strong>{part.text}</strong> : part.text))}
+              </p>
+            ))}
+            {chapter.quote && <blockquote class="story-chapter__quote">{chapter.quote}</blockquote>}
+            {chapter.lines && (
+              <p class="story-chapter__lines">
+                {chapter.lines.map((line) => (
+                  <span>{line}</span>
+                ))}
+              </p>
+            )}
+          </section>
+        ))}
+        <p class="story-dialog__signoff eyebrow">{dialog.signoff}</p>
+      </div>
+    </div>
+  </div>
+</dialog>
+
+<script>
+  import { initBrandStory } from '../../scripts/brand-story';
+  initBrandStory();
+</script>
+
+<style>
+  /* The card ----------------------------------------------------------------- */
+  .story-card {
+    /* The words: their size, how long each stays, the move and blur in and out */
+    --story-word-size: var(--font-size-h1);
+    --story-word-rise: 40%;
+    --story-word-blur: 0.5rem;
+    /* The glow behind the words, and how far it spreads past them */
+    --story-glow: radial-gradient(
+      closest-side,
+      color-mix(in srgb, var(--color-accent) 30%, transparent),
+      transparent
+    );
+    --story-glow-spread-y: var(--space-2xl);
+    --story-glow-spread-x: var(--space-3xl);
+    /* A dot, and the current one */
+    --story-dot: 0.375rem;
+    --story-dot-current: 1.5rem;
+    --story-dash: var(--space-l);
+
+    position: relative;
+    isolation: isolate;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-l);
+    /* The section can set a least height (phones, where rows size to content) */
+    min-height: var(--story-card-min-height, auto);
+    padding: var(--card-pad) var(--card-pad) calc(var(--notch-sm-depth) + var(--card-pad));
+    overflow: hidden;
+    border-radius: var(--radius-lg);
+    background: var(--gradient-ink-glow), var(--color-bg-inverse);
+    color: var(--color-text-inverse);
+  }
+
+  .story-card__label {
+    padding-top: var(--space-xs);
+    border-top: var(--border-thin-inverse);
+    border-image: var(--rule-fade-inverse) 1;
+    color: var(--color-text-inverse-muted);
+  }
+
+  /* The art: the words in one cell, at the left, centred top to bottom */
+  .story-card__art {
+    position: relative;
+    display: grid;
+    flex: 1;
+    align-content: center;
+    justify-items: start;
+    gap: var(--space-l);
+  }
+
+  .story-card__words {
+    position: relative;
+    display: grid;
+    font-size: var(--story-word-size);
+    font-weight: var(--font-weight-regular);
+    line-height: var(--line-height-tight);
+    letter-spacing: var(--letter-spacing-h1);
+  }
+
+  /* The glow sits behind the words and moves with them */
+  .story-card__words::before {
+    content: '';
+    position: absolute;
+    inset: calc(var(--story-glow-spread-y) * -1) calc(var(--story-glow-spread-x) * -1);
+    z-index: var(--z-below);
+    background-image: var(--story-glow);
+    pointer-events: none;
+  }
+
+  /* Waiting below; "in" holds it in place; "out" sends it on up */
+  .story-card__word {
+    --_word-opacity: 0;
+    --_word-shift: var(--story-word-rise);
+    --_word-blur: var(--story-word-blur);
+
+    grid-area: 1 / 1;
+    opacity: var(--_word-opacity);
+    translate: 0 var(--_word-shift);
+    filter: blur(var(--_word-blur));
+    transition:
+      opacity var(--duration-slow) var(--ease-out),
+      translate var(--duration-slow) var(--ease-out),
+      filter var(--duration-slow) var(--ease-out);
+  }
+
+  .story-card__word[data-state='in'] {
+    --_word-opacity: 1;
+    --_word-shift: 0;
+    --_word-blur: 0;
+  }
+
+  .story-card__word[data-state='out'] {
+    --_word-shift: calc(var(--story-word-rise) * -1);
+  }
+
+  .story-card__dots {
+    display: flex;
+    gap: var(--space-2xs);
+  }
+
+  .story-card__dot {
+    --_dot-width: var(--story-dot);
+    --_dot-colour: var(--color-border-inverse);
+
+    width: var(--_dot-width);
+    height: var(--story-dot);
+    border-radius: var(--radius-pill);
+    background-color: var(--_dot-colour);
+    transition:
+      width var(--duration-slow) var(--ease-out),
+      background-color var(--duration-slow) var(--ease-out);
+  }
+
+  .story-card__dot[data-current] {
+    --_dot-width: var(--story-dot-current);
+    --_dot-colour: var(--color-text-inverse);
+  }
+
+  .story-card__body {
+    display: grid;
+    justify-items: start;
+    gap: var(--space-xs);
+  }
+
+  .story-card__dash {
+    width: var(--story-dash);
+    height: var(--border-width-thick);
+    background-color: var(--color-accent);
+  }
+
+  .story-card__title {
+    font-size: var(--font-size-h4);
+    font-weight: var(--font-weight-medium);
+    line-height: var(--line-height-snug);
+  }
+
+  .story-card__teaser {
+    font-size: var(--paragraph-size-sm);
+    line-height: var(--paragraph-line-height-relaxed);
+    color: var(--color-text-inverse-muted);
+  }
+
+  .story-card__teaser strong {
+    font-weight: var(--font-weight-medium);
+    color: var(--color-text-inverse);
+  }
+
+  .story-card :global(.story-card__open) {
+    margin-top: var(--space-xs);
+  }
+
+  /* The dialog --------------------------------------------------------------- */
+  .story-dialog {
+    /* The sheet's size, and the chapters' big outlined numbers */
+    --story-sheet-width: 72rem;
+    --story-sheet-height: 46rem;
+    --story-sheet-gap: var(--space-l);
+    --story-columns: minmax(0, 5fr) minmax(0, 7fr);
+    --story-number-size: 5rem;
+    --story-dropcap-size: 3.4em;
+    /* The art: its ring and grid, how long the ring takes to draw and the
+       dot to go round */
+    --story-orbit-ink: var(--color-text-strong);
+    --story-orbit-draw: calc(var(--duration-slower) * 1.5);
+    --story-orbit-lap: calc(var(--duration-ambient) * 4);
+    --story-orbit-mark: 3.5rem;
+    --story-orbit-width: 24rem;
+    /* Line widths in the drawing's units (400 across) */
+    --story-orbit-line: 1.5;
+    --story-orbit-node-ring: 3;
+    --story-text-measure: 38rem;
+    /* The sheet rises in from a touch smaller */
+    --story-sheet-from: 0.98;
+    --story-sheet-radius: var(--radius-xl);
+    --story-pad: var(--space-xl);
+    /* Desktop: only the chapters scroll. Tablet down: the art drops over
+       them and everything under the head scrolls */
+    --story-body-scroll: hidden;
+    --story-chapters-scroll: auto;
+    --story-art-edge: var(--border-thin);
+
+    width: min(100% - var(--story-sheet-gap) * 2, var(--story-sheet-width));
+    max-width: none;
+    height: min(100% - var(--story-sheet-gap) * 2, var(--story-sheet-height));
+    max-height: none;
+    margin: auto;
+    padding: 0;
+    overflow: hidden;
+    border: 0;
+    border-radius: var(--story-sheet-radius);
+    background-color: var(--color-surface);
+    color: var(--color-text);
+    box-shadow: var(--shadow-lg);
+  }
+
+  .story-dialog::backdrop {
+    background-color: var(--color-scrim);
+    backdrop-filter: blur(var(--blur-glass));
+  }
+
+  .story-dialog[open] {
+    animation: story-sheet-in var(--duration-slow) var(--ease-out);
+  }
+
+  .story-dialog[open]::backdrop {
+    animation: story-fade-in var(--duration-slow) var(--ease-out);
+  }
+
+  @keyframes story-sheet-in {
+    from {
+      opacity: 0;
+      translate: 0 var(--space-xl);
+      scale: var(--story-sheet-from);
+    }
+  }
+
+  @keyframes story-fade-in {
+    from {
+      opacity: 0;
+    }
+  }
+
+  .story-dialog__sheet {
+    display: grid;
+    grid-template-rows: auto minmax(0, 1fr);
+    height: 100%;
+  }
+
+  .story-dialog__head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: var(--space-l);
+    padding: var(--space-xl) var(--story-pad) var(--space-l);
+    border-bottom: var(--border-thin);
+    border-image: var(--rule-fade) 1;
+  }
+
+  .story-dialog__heading {
+    display: grid;
+    gap: var(--space-xs);
+  }
+
+  .story-dialog__title {
+    font-size: var(--font-size-h2);
+    font-weight: var(--font-weight-regular);
+    line-height: var(--line-height-tight);
+    letter-spacing: var(--letter-spacing-h1);
+  }
+
+  .story-dialog__eyebrow {
+    color: var(--color-text-muted);
+  }
+
+  .story-dialog__close {
+    display: grid;
+    flex-shrink: 0;
+    place-items: center;
+    width: var(--icon-button-size);
+    height: var(--icon-button-size);
+    border: var(--border-thin);
+    border-radius: var(--radius-pill);
+    transition:
+      background-color var(--duration-base) var(--ease-standard),
+      color var(--duration-base) var(--ease-standard);
+  }
+
+  .story-dialog__close:hover {
+    background-color: var(--color-contrast);
+    color: var(--color-on-contrast);
+  }
+
+  .story-dialog__body {
+    display: grid;
+    grid-template-columns: var(--story-columns);
+    min-height: 0;
+    overflow-y: var(--story-body-scroll);
+    overscroll-behavior: contain;
+  }
+
+  /* The art ---------------------------------------------------------------- */
+  .story-dialog__art {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-l);
+    padding: var(--space-xl) var(--story-pad);
+    border-right: var(--story-art-edge);
+    background-color: var(--color-bg-soft);
+  }
+
+  .story-dialog__replay {
+    position: absolute;
+    top: var(--space-m);
+    right: var(--space-m);
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2xs);
+    padding: var(--space-2xs) var(--space-xs);
+    border: var(--border-thin);
+    border-radius: var(--radius-pill);
+    background-color: var(--color-surface);
+    transition: border-color var(--duration-base) var(--ease-standard);
+  }
+
+  .story-dialog__replay:hover {
+    border-color: var(--color-border-hover);
+  }
+
+  .story-orbit {
+    position: relative;
+    width: 100%;
+    max-width: var(--story-orbit-width);
+  }
+
+  .story-orbit__drawing {
+    width: 100%;
+    height: auto;
+    overflow: visible;
+  }
+
+  .story-orbit__grid {
+    stroke: var(--color-border);
+    stroke-width: var(--story-orbit-line);
+    fill: none;
+  }
+
+  .story-orbit__ring {
+    fill: none;
+    stroke: var(--color-border-strong);
+    stroke-width: var(--story-orbit-line);
+    stroke-dasharray: 1;
+    transform: rotate(-90deg);
+    transform-origin: center;
+  }
+
+  .story-orbit__node {
+    fill: var(--story-orbit-ink);
+    stroke: var(--color-surface);
+    stroke-width: var(--story-orbit-node-ring);
+  }
+
+  .story-orbit__label {
+    font-family: var(--font-mono);
+    font-size: var(--font-size-eyebrow);
+    letter-spacing: var(--letter-spacing-eyebrow);
+    text-transform: uppercase;
+    dominant-baseline: middle;
+    fill: var(--color-text-muted);
+  }
+
+  .story-orbit__stop {
+    transform-box: fill-box;
+    transform-origin: center;
+  }
+
+  .story-orbit__runner {
+    transform-origin: center;
+    transform-box: view-box;
+  }
+
+  .story-orbit__dot {
+    fill: var(--color-accent);
+  }
+
+  .story-orbit__halo {
+    fill: var(--color-accent-subtle);
+  }
+
+  .story-orbit :global(.story-orbit__mark) {
+    --logo-color: var(--story-orbit-ink);
+    --logo-height: var(--story-orbit-mark);
+
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    translate: -50% -50%;
+  }
+
+  /* Playing: the ring draws in, the stops pop in one by one, the mark rises,
+     then the dot sets off round the ring */
+  [data-play] .story-orbit__ring {
+    animation: story-ring-draw var(--story-orbit-draw) var(--ease-in-out) both;
+  }
+
+  [data-play] .story-orbit__stop {
+    animation: story-pop var(--duration-slow) var(--ease-spring) both;
+    animation-delay: calc(var(--story-orbit-draw) * 0.4 + var(--stop) * var(--duration-base));
+  }
+
+  [data-play] .story-orbit :global(.story-orbit__mark) {
+    animation: story-fade-in var(--duration-slower) var(--ease-out) both;
+  }
+
+  [data-play] .story-orbit__runner {
+    animation:
+      story-fade-in var(--duration-slow) var(--ease-out) var(--story-orbit-draw) both,
+      story-lap var(--story-orbit-lap) linear var(--story-orbit-draw) infinite;
+  }
+
+  @keyframes story-ring-draw {
+    from {
+      stroke-dashoffset: 1;
+    }
+
+    to {
+      stroke-dashoffset: 0;
+    }
+  }
+
+  @keyframes story-pop {
+    from {
+      opacity: 0;
+      scale: 0;
+    }
+  }
+
+  @keyframes story-lap {
+    to {
+      rotate: 1turn;
+    }
+  }
+
+  .story-dialog__caption {
+    color: var(--color-text-muted);
+    text-align: center;
+  }
+
+  /* The chapters ------------------------------------------------------------- */
+  .story-dialog__chapters {
+    display: grid;
+    align-content: start;
+    gap: var(--space-2xl);
+    padding: var(--space-xl) var(--story-pad) var(--space-2xl);
+    overflow-y: var(--story-chapters-scroll);
+    overscroll-behavior: contain;
+  }
+
+  .story-chapter {
+    position: relative;
+    display: grid;
+    gap: var(--space-s);
+    padding-bottom: var(--space-2xl);
+    border-bottom: var(--border-thin);
+    border-image: var(--rule-fade) 1;
+  }
+
+  .story-chapter__number {
+    position: absolute;
+    top: 0;
+    right: 0;
+    font-size: var(--story-number-size);
+    font-weight: var(--font-weight-regular);
+    line-height: var(--line-height-tight);
+    letter-spacing: var(--letter-spacing-display);
+    color: transparent;
+    -webkit-text-stroke: var(--border-width) var(--color-border-strong);
+    user-select: none;
+  }
+
+  /* "01 ——": the mono index with a short line after it */
+  .story-chapter__index {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2xs);
+    color: var(--color-accent);
+  }
+
+  .story-chapter__index::after {
+    content: '';
+    width: var(--space-l);
+    height: var(--border-width);
+    background-color: currentColor;
+  }
+
+  .story-chapter__title {
+    font-size: var(--font-size-h3);
+    font-weight: var(--font-weight-regular);
+    line-height: var(--line-height-heading);
+    letter-spacing: var(--letter-spacing-h1);
+  }
+
+  .story-chapter__text {
+    max-width: var(--story-text-measure);
+    font-size: var(--paragraph-size);
+    line-height: var(--paragraph-line-height-relaxed);
+    color: var(--color-text-muted);
+  }
+
+  .story-chapter__text strong {
+    font-weight: var(--font-weight-medium);
+    color: var(--color-text-strong);
+  }
+
+  /* A drop cap opens the story */
+  .story-chapter:first-child .story-chapter__text:first-of-type::first-letter {
+    float: left;
+    margin: var(--space-3xs) var(--space-2xs) 0 0;
+    font-size: var(--story-dropcap-size);
+    font-weight: var(--font-weight-medium);
+    line-height: var(--line-height-tight);
+    color: var(--color-text-strong);
+  }
+
+  .story-chapter__quote {
+    padding-left: var(--space-m);
+    border-left: var(--border-width-thick) solid var(--color-accent);
+    font-size: var(--font-size-h4);
+    line-height: var(--line-height-snug);
+    color: var(--color-text-strong);
+  }
+
+  .story-chapter__lines {
+    display: grid;
+    font-size: var(--font-size-h4);
+    line-height: var(--line-height-snug);
+    color: var(--color-text-strong);
+  }
+
+  .story-dialog__signoff {
+    color: var(--color-accent);
+    font-weight: var(--font-weight-semibold);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .story-card__word {
+      transition: none;
+    }
+  }
+
+  @media (max-width: 1024px) {
+    .story-dialog {
+      --story-columns: minmax(0, 1fr);
+      --story-body-scroll: auto;
+      --story-chapters-scroll: visible;
+      --story-art-edge: none;
+      --story-orbit-width: 18rem;
+    }
+  }
+
+  @media (max-width: 767px) {
+    .story-card {
+      --story-word-size: var(--font-size-h2);
+    }
+
+    /* A full-screen sheet */
+    .story-dialog {
+      --story-sheet-gap: 0px;
+      --story-sheet-radius: 0;
+      --story-number-size: 3.5rem;
+      --story-pad: var(--container-gutter);
+    }
+  }
+</style>

@@ -1,0 +1,456 @@
+---
+/**
+ * The about page's hero: a black section, at least one screen tall, and
+ * as tall as it takes to show the whole map, with the notch at its foot.
+ *
+ * The sky: low in the screen, the curved rim of a dark planet, wider than
+ * the screen, lit along its crest in accent with a soft halo, light
+ * pooling just under the crest and two beams of light lying on top of it
+ * (a wide accent one and a short pale one, each a hairline with a blurred
+ * copy). On the planet lies the world map from the contact page
+ * (MarketsGlobe, dark, without its clocks or region Tags): dim accent land
+ * with arcs out from Dhaka, the studio named. The planet is the map's own
+ * rim (lib/globe.ts), so the land follows its curve. Twinkling sparkles
+ * (scripts/sparkles.ts) fill the sky above, thickest over the crest. The
+ * horizon sits at a share of the screen's height, so a taller screen gets
+ * more sky rather than more empty black. Under it the section runs on
+ * until the whole map shows, its foot on the section's bottom edge (on
+ * phones a little short of it), the notch cutting into it. The
+ * sky is the section's surface, so the notch cuts it too.
+ *
+ * Above the horizon, centred in the space between the header and it: the
+ * studio's dino mark in white, then the statement as the page's h1.
+ *
+ * On load it plays once, in CSS: the mark fades in, then the statement's
+ * words come in one after another out of a blur, each key phrase swept
+ * with the accent marker as its last word lands; then the planet fades
+ * up, the beams open out along its crest and the sparkles fade in. Then
+ * the land burns into being from the top down, slowly, like paper burning
+ * in reverse: a ragged front that runs ahead in tongues and joins up, a
+ * flickering white-hot line, a glow cooling behind it and embers winking
+ * out (MarketsGlobe's burn). As it settles, Dhaka pops in and its arcs draw out to the
+ * cities.
+ *
+ * Reduced motion: everything shows at once and the sparkles hold still.
+ * Without WebGL the land just shows.
+ * Content: aboutContent.hero in src/data/about.ts.
+ */
+import Section from '../layout/Section.astro';
+import Logo from '../ui/Logo.astro';
+import MarketsGlobe from '../ui/MarketsGlobe.astro';
+import { aboutContent } from '../../data/about';
+import { contactPage } from '../../data/contact';
+import { drawGlobe } from '../../lib/globe';
+import { emphasis } from '../../lib/text';
+
+const { hero } = aboutContent;
+const { markets } = contactPage;
+/* The planet is the map's rim, sized against the map; the map's height
+   over its width, for the room the section keeps under the horizon */
+const { rim, ratio } = drawGlobe(markets);
+const [mapWide, mapHigh] = ratio.split('/').map(Number);
+const mapTall = Math.round((mapHigh / mapWide) * 10000) / 10000;
+/* The map sits inside the planet, which clips it: its width as a share of
+   the planet's */
+const mapShare = Math.round((100 / rim.width) * 1000) / 10;
+
+/* The statement as words, numbered in reading order for the load
+   animation; a marked phrase knows its last word's number */
+let count = 0;
+const statement = emphasis(hero.statement).map((part) => {
+  const tokens = part.text
+    .split(/(\s+)/)
+    .filter(Boolean)
+    .map((token) => (/^\s+$/.test(token) ? { text: ' ' } : { text: token, index: count++ }));
+  return { ...part, tokens, last: count - 1 };
+});
+---
+
+<Section
+  tone="inverse"
+  notch="bottom"
+  class="about-hero"
+  style={`--about-hero-words: ${count}; --about-hero-map-tall: ${mapTall};`}
+  aria-labelledby="about-hero-title"
+  padTop="var(--header-offset)"
+>
+  <div class="about-hero__sky" slot="surface">
+    <canvas class="about-hero__sparkles" data-sparkles></canvas>
+    <div class="about-hero__ground">
+      <div
+        class="about-hero__world"
+        style={`--about-hero-rim-width: ${rim.width}%; --about-hero-rim-ratio: ${rim.ratio};`}
+      >
+        <div class="about-hero__planet">
+          <div class="about-hero__map" style={`--about-hero-map-share: ${mapShare}%;`}>
+            <MarketsGlobe content={markets} tone="dark" clocks={false} regions={false} burn />
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="about-hero__beams">
+      <span class="about-hero__beam about-hero__beam--wide about-hero__beam--blur"></span>
+      <span class="about-hero__beam about-hero__beam--wide"></span>
+      <span class="about-hero__beam about-hero__beam--short about-hero__beam--blur"></span>
+      <span class="about-hero__beam about-hero__beam--short"></span>
+    </div>
+  </div>
+
+  <div class="container about-hero__stage">
+    <span class="about-hero__dino" aria-hidden="true">
+      <Logo variant="mark" label="" />
+    </span>
+    <h1 id="about-hero-title" class="about-hero__statement">
+      {statement.map((part) => {
+        const words = part.tokens.map((token) =>
+          token.index === undefined ? (
+            ' '
+          ) : (
+            <span class="about-hero__word" style={`--word: ${token.index};`}>
+              {token.text}
+            </span>
+          ),
+        );
+        return part.strong ? (
+          <span class="about-hero__mark" style={`--mark-at: ${part.last};`}>
+            {words}
+          </span>
+        ) : (
+          words
+        );
+      })}
+    </h1>
+  </div>
+</Section>
+
+<script>
+  import { initSparkles } from '../../scripts/sparkles';
+  initSparkles();
+</script>
+
+<style>
+  .about-hero {
+    /* The dino mark over the statement */
+    --about-hero-dino-height: clamp(1.75rem, 1.5rem + 1vw, 2.5rem);
+    /* The horizon: how far down the screen the planet's crest sits (a
+       share of the hero's height), and the map's width (the planet is a
+       third wider). It grows with the screen, but no wider than twice the
+       screen's height, so Dhaka stays above the fold */
+    --about-hero-horizon: 0.6;
+    --about-hero-world-width: min(max(100vw, 75rem), 200svh);
+    /* Where the horizon falls, from the top of the page, and the map's
+       height under it; the map's foot runs on through the section's bottom
+       space to its edge (on phones, to a little short of it) */
+    /* Pushes the horizon (and so the map, and the words centred above it)
+       further down the screen, for more room above the title */
+    --about-hero-push: var(--space-3xl);
+    --about-hero-horizon-at: calc(100svh * var(--about-hero-horizon) + var(--about-hero-push));
+    --about-hero-map-height: calc(var(--about-hero-world-width) * var(--about-hero-map-tall));
+    --about-hero-map-drop: var(--section-notch-pad-bottom);
+    /* The least room under the horizon: the rest of the screen (none on
+       phones, where the hero ends with the map) */
+    --about-hero-below-least: calc(100svh - var(--about-hero-horizon-at));
+    /* A true ellipse at any size (the pill radius flattens one this big) */
+    --about-hero-planet-round: 50%;
+    /* The planet and map fade out over this much of each side of the screen */
+    --about-hero-edge-fade: 22%;
+    /* The crest's light: its line, the halo round it and the light pooled
+       just under it */
+    --about-hero-rim: var(--color-accent-muted);
+    --about-hero-halo: color-mix(in srgb, var(--color-accent) 55%, transparent);
+    --about-hero-halo-blur: 5rem;
+    --about-hero-halo-spread: 0.25rem;
+    --about-hero-pool: color-mix(in srgb, var(--color-accent) 22%, transparent);
+    --about-hero-pool-size: 45% 14%;
+    /* The sparkles thin out away from the crest in this ellipse (its
+       radii); the beams lie along the crest at this width */
+    --about-hero-sparkle-fade: 55% 50%;
+    --about-hero-field-width: 48rem;
+    /* The beams: their colours, widths (share of the field) and the blur of
+       their glowing copies, the short beam's glow a little thicker */
+    --about-hero-beam-wide: var(--color-accent);
+    --about-hero-beam-short: var(--color-accent-muted);
+    --about-hero-beam-wide-width: 75%;
+    --about-hero-beam-short-width: 25%;
+    --about-hero-beam-blur: 0.25rem;
+    --about-hero-beam-glow: calc(var(--border-width) * 2);
+    --about-hero-beam-glow-short: calc(var(--border-width) * 5);
+    /* Sparkles: colour and radius range in CSS pixels (read by the script) */
+    --sparkles-color: var(--color-text-inverse);
+    --sparkles-min: 0.4;
+    --sparkles-max: 1;
+    /* The statement: its measure, and the marker band's top and bottom
+       within the line */
+    --about-hero-statement-measure: 24em;
+    --about-hero-mark: var(--color-accent);
+    --about-hero-mark-from: 58%;
+    --about-hero-mark-to: 94%;
+    /* On load: when the words start, the time between two words, and how
+       blurred a word starts */
+    --about-hero-start: 300ms;
+    --about-hero-word-step: 70ms;
+    --about-hero-word-blur: 0.5rem;
+    /* Once the words are in: the planet fades up, then the land burns in
+       from the top (taking this long), and as it settles Dhaka, its arcs
+       and the cities */
+    --about-hero-words-done: calc(
+      var(--about-hero-start) + var(--about-hero-words) * var(--about-hero-word-step)
+    );
+    --about-hero-burn-at: calc(var(--about-hero-words-done) + var(--duration-base));
+  }
+
+  /* The mark and statement, centred between the header and the horizon.
+     The stage keeps the room under the horizon clear: the whole map (less
+     its drop into the bottom space), and on desktop and tablet at least the
+     rest of the screen, so the black always fills it. */
+  .about-hero__stage {
+    --_below: max(
+      var(--about-hero-below-least),
+      calc(var(--about-hero-map-height) - var(--about-hero-map-drop))
+    );
+
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: calc(var(--about-hero-horizon-at) - var(--header-offset) + var(--_below));
+    padding-bottom: var(--_below);
+    text-align: center;
+  }
+
+  /* The sky ------------------------------------------------------------------ */
+  /* Behind everything, filling the section's surface (so the notch cuts
+     it); the horizon is a share of the screen, not of the section */
+  .about-hero__sky {
+    --_horizon: var(--about-hero-horizon-at);
+
+    position: absolute;
+    inset: 0;
+  }
+
+  /* The ground: the planet and map, fading out toward both sides of the
+     screen */
+  .about-hero__ground {
+    position: absolute;
+    inset: 0;
+    mask-image: linear-gradient(
+      90deg,
+      transparent,
+      var(--color-bg-inverse) var(--about-hero-edge-fade),
+      var(--color-bg-inverse) calc(100% - var(--about-hero-edge-fade)),
+      transparent
+    );
+  }
+
+  /* The world: the map, its top on the horizon, with the planet behind it */
+  .about-hero__world {
+    position: absolute;
+    top: var(--_horizon);
+    left: 50%;
+    width: var(--about-hero-world-width);
+    translate: -50% 0;
+    --globe-delay: var(--about-hero-burn-at);
+  }
+
+  /* The map inside it (the planet's round edge clips it) */
+  .about-hero__map {
+    position: absolute;
+    top: 0;
+    left: 50%;
+    width: var(--about-hero-map-share);
+    translate: -50% 0;
+  }
+
+  /* The planet: a dark ellipse, the map's rim, whose crest is the horizon,
+     lit along its edge; it holds the map */
+  .about-hero__planet {
+    position: absolute;
+    top: 0;
+    left: 50%;
+    width: var(--about-hero-rim-width);
+    aspect-ratio: var(--about-hero-rim-ratio);
+    translate: -50% 0;
+    overflow: hidden;
+    border-radius: var(--about-hero-planet-round);
+    background:
+      radial-gradient(var(--about-hero-pool-size) at 50% 0%, var(--about-hero-pool), transparent),
+      var(--color-bg-inverse);
+    box-shadow:
+      inset 0 var(--border-width-thick) 0 var(--about-hero-rim),
+      0 0 var(--about-hero-halo-blur) var(--about-hero-halo-spread) var(--about-hero-halo);
+  }
+
+  /* The beams lie along the crest */
+  .about-hero__beams {
+    position: absolute;
+    top: var(--_horizon);
+    left: 50%;
+    width: min(100%, var(--about-hero-field-width));
+    translate: -50% 0;
+  }
+
+  .about-hero__dino {
+    --logo-color: var(--color-logo-inverse);
+    --logo-height: var(--about-hero-dino-height);
+
+    margin-bottom: var(--space-xl);
+  }
+
+  /* Beams: a hairline fading out at both ends, and a blurred copy for glow */
+  .about-hero__beam {
+    --_beam: var(--about-hero-beam-wide);
+    --_beam-width: var(--about-hero-beam-wide-width);
+    --_beam-height: var(--border-width);
+    --_beam-blur: none;
+
+    position: absolute;
+    top: 0;
+    left: 50%;
+    width: var(--_beam-width);
+    height: var(--_beam-height);
+    translate: -50% 0;
+    background-image: linear-gradient(90deg, transparent, var(--_beam), transparent);
+    filter: var(--_beam-blur);
+  }
+
+  .about-hero__beam--short {
+    --_beam: var(--about-hero-beam-short);
+    --_beam-width: var(--about-hero-beam-short-width);
+  }
+
+  .about-hero__beam--blur {
+    --_beam-height: var(--about-hero-beam-glow);
+    --_beam-blur: blur(var(--about-hero-beam-blur));
+  }
+
+  .about-hero__beam--short.about-hero__beam--blur {
+    --_beam-height: var(--about-hero-beam-glow-short);
+  }
+
+  /* The sparkles fill the sky, thinning out in an ellipse from the
+     crest (the planet covers those under it); they fade in once drawn */
+  .about-hero__sparkles {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    opacity: 0;
+    mask-image: radial-gradient(
+      var(--about-hero-sparkle-fade) at 50% var(--_horizon),
+      var(--color-bg-inverse) 15%,
+      transparent
+    );
+    transition: opacity var(--duration-slower) var(--ease-out);
+  }
+
+  .about-hero__sparkles[data-ready] {
+    opacity: 1;
+  }
+
+  /* The statement --------------------------------------------------------- */
+  .about-hero__statement {
+    max-width: var(--about-hero-statement-measure);
+    font-size: var(--font-size-section-title);
+    font-weight: var(--font-weight-section-title);
+    line-height: var(--line-height-heading);
+    letter-spacing: var(--letter-spacing-h1);
+    text-wrap: balance;
+    color: var(--color-text-inverse);
+  }
+
+  /* A key phrase: the accent marker band under it */
+  .about-hero__mark {
+    background-image: linear-gradient(
+      transparent var(--about-hero-mark-from),
+      var(--about-hero-mark) var(--about-hero-mark-from),
+      var(--about-hero-mark) var(--about-hero-mark-to),
+      transparent var(--about-hero-mark-to)
+    );
+    background-repeat: no-repeat;
+    background-size: 100% 100%;
+    -webkit-box-decoration-break: clone;
+    box-decoration-break: clone;
+  }
+
+  /* On load ------------------------------------------------------------------ */
+  @media (prefers-reduced-motion: no-preference) {
+    .about-hero__dino {
+      animation: about-hero-rise var(--duration-slower) var(--ease-out) both;
+    }
+
+    .about-hero__word {
+      animation: about-hero-word-in var(--duration-slow) var(--ease-out) both;
+      animation-delay: calc(var(--about-hero-start) + var(--word) * var(--about-hero-word-step));
+    }
+
+    /* The marker sweeps in as the phrase's last word lands */
+    .about-hero__mark {
+      animation: about-hero-mark-in var(--duration-slow) var(--ease-out) both;
+      animation-delay: calc(var(--about-hero-start) + var(--mark-at) * var(--about-hero-word-step));
+    }
+
+    /* Then the planet rises into place, the beams open out along its
+       crest, and the sparkles follow */
+    .about-hero__planet {
+      animation: about-hero-planet-in var(--duration-slower) var(--ease-out) both;
+      animation-delay: var(--about-hero-words-done);
+    }
+
+    .about-hero__beam {
+      animation: about-hero-beam-in var(--duration-slower) var(--ease-out) both;
+      animation-delay: calc(var(--about-hero-words-done) + var(--duration-base));
+    }
+
+    .about-hero__sparkles {
+      transition-delay: calc(var(--about-hero-words-done) + var(--duration-slow));
+    }
+  }
+
+  @keyframes about-hero-planet-in {
+    from {
+      opacity: 0;
+    }
+  }
+
+  @keyframes about-hero-rise {
+    from {
+      opacity: 0;
+      translate: 0 var(--space-s);
+    }
+  }
+
+  @keyframes about-hero-word-in {
+    from {
+      opacity: 0;
+      filter: blur(var(--about-hero-word-blur));
+    }
+  }
+
+  @keyframes about-hero-mark-in {
+    from {
+      background-size: 0% 100%;
+    }
+  }
+
+  @keyframes about-hero-beam-in {
+    from {
+      opacity: 0;
+      scale: 0 1;
+    }
+  }
+
+  @media (max-width: 767px) {
+    .about-hero {
+      /* Narrow enough that Dhaka and its name stay on screen */
+      --about-hero-horizon: 0.68;
+      --about-hero-world-width: 125vw;
+      /* A thinner fade, so Dhaka's name near the edge stays clear */
+      --about-hero-edge-fade: 6%;
+      --about-hero-sparkle-fade: 90% 45%;
+      --about-hero-map-drop: calc(var(--section-notch-pad-bottom) - var(--space-xl));
+      --about-hero-below-least: 0px;
+      --about-hero-pool-size: 60% 12%;
+    }
+  }
+</style>

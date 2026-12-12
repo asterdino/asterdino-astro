@@ -69,6 +69,11 @@ export interface GlobeRegion extends GlobePlace {
 
 export interface GlobeDrawing {
   viewBox: string;
+  /** The rim: the ellipse of the dome's top parallel, which every place on
+      the map sits inside. Its top is the drawing's top, centred; its width
+      is a share of the drawing's (%), and `ratio` its width over height, so
+      a caller can draw the planet the map lies on */
+  rim: { width: number; ratio: string };
   /** Width over height, for CSS aspect-ratio */
   ratio: string;
   /** Top and bottom of the land's fade, in SVG units */
@@ -126,6 +131,13 @@ export function drawGlobe({ home, regions, frame }: Input): GlobeDrawing {
     ...frame.map((at) => project(at)[1] + FRAME_ROOM),
   );
   const height = bottom - top;
+  // The top parallel is a circle round the cone's apex, straight below the
+  // middle (before the flattening): from its top point and one on its side
+  const [, crest] = projection([centre, TOP_LATITUDE]) ?? [0, 0];
+  const [sideX, sideY] = projection([centre - 90, TOP_LATITUDE]) ?? [0, 0];
+  const half = WIDTH / 2;
+  const apex = ((half - sideX) ** 2 + sideY ** 2 - crest ** 2) / (2 * (sideY - crest));
+  const radius = apex - crest;
   // Only what shows is drawn, which keeps the path short (the clip works
   // before the flattening)
   projection.clipExtent([
@@ -194,6 +206,7 @@ export function drawGlobe({ home, regions, frame }: Input): GlobeDrawing {
 
   return {
     viewBox: `0 ${round(top)} ${WIDTH} ${round(height)}`,
+    rim: { width: round(((radius * 2) / WIDTH) * 100), ratio: `1 / ${SQUASH}` },
     ratio: `${WIDTH} / ${round(height)}`,
     fadeTop: round(top),
     fadeBottom: round(bottom),

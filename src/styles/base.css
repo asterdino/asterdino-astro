@@ -146,6 +146,12 @@ p {
   }
 }
 
+/* Dialogs ----------------------------------------------------------------- */
+/* The page holds still behind an open modal dialog */
+html:has(dialog:modal) {
+  overflow: hidden;
+}
+
 /* Focus ------------------------------------------------------------------- */
 :focus-visible {
   outline: var(--focus-ring);

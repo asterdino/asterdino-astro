@@ -1,0 +1,1158 @@
+---
+/**
+ * The services hero's layer stack: our five practices as one object, the
+ * studio's mark on top, two orbits of blue glass beads around it. At rest the
+ * layers sit together. Hovering the object (or tapping it, or pressing its
+ * button) opens it: the layers part, each lighting up as a numbered plate,
+ * and a glass card beside each names its practice, joined to its plate by a
+ * hairline. Each card links down to its practice's chapter. Hovering a card
+ * lights its plate and line.
+ *
+ * Drawn at build time from src/lib/service-stack.ts (the geometry) as one
+ * SVG, so nothing waits for script: CSS moves the plates (--stack-open is 0
+ * or 1), and scripts/service-stack.ts only opens and closes it, tilts it a
+ * little towards the pointer and holds the beads still while it is open or
+ * out of view.
+ *
+ * Desktop: the right column of PageHero (its `aside` slot), running a
+ * little past it. Tablet: under the buttons, centred. Phones: under the
+ * buttons, a little wider than the column; a tap opens it and the cards
+ * unfold as a list under the object, and the page scrolls so it is in view.
+ *
+ * Colours read the palette, as generated art; everything else is tokens.
+ */
+import type { ServiceCategory } from '../../data/services';
+import Icon from '../ui/Icon.astro';
+import markSvg from '../../../assets/logo/asterdino-mono.svg?raw';
+import {
+  ARTBOARD,
+  BASE,
+  BEADS,
+  CAP,
+  CARD_SIDES,
+  CX,
+  CY,
+  FACE_MATRIX,
+  MID,
+  MIDDLE_PLATE,
+  ORBIT_SECONDS,
+  PLATES,
+  RING_FLATTEN,
+  RING_RX,
+  SEAM,
+  bodyPath,
+  cardLeft,
+  cardSide,
+  connector,
+  facePoint,
+  ringPath,
+  ringPoint,
+  topPath,
+  topPoint,
+  type Slab,
+} from '../../lib/service-stack';
+
+interface Props {
+  categories: ServiceCategory[];
+  copy: { label: string; open: string; hint: string; hintTouch: string };
+}
+
+const { categories, copy } = Astro.props;
+const id = 'service-stack';
+const ref = (name: string) => `${id}-${name}`;
+const url = (name: string) => `url(#${ref(name)})`;
+const pad = (n: number) => String(n).padStart(2, '0');
+
+/* The studio's mark, laid flat on the top plate: its paths and centre */
+const markPaths = [...markSvg.matchAll(/ d="([^"]+)"/g)].map((match) => match[1]);
+const MARK_CENTRE = { x: 169, y: 109.5 };
+const MARK_SCALE = 0.36;
+/** Steps of the mark's extrusion, from where it meets the plate up */
+const MARK_STEPS = 6;
+const markPlane = (lift: number) =>
+  `translate(${CX} ${CAP.top - lift}) ${FACE_MATRIX.top} rotate(-45) scale(${MARK_SCALE}) translate(${-MARK_CENTRE.x} ${-MARK_CENTRE.y})`;
+
+/** A small slot or light on a side face */
+const faceMark = (slab: Slab, side: 'left' | 'right', u: number, v: number, w: number, h: number) => {
+  const [x, y] = facePoint(slab, side, u, v);
+  return { transform: `translate(${x} ${y}) ${FACE_MATRIX[side]}`, x: -w / 2, y: -h / 2, w, h };
+};
+
+/** A thin line along a side face */
+const panelLine = (slab: Slab, side: 'left' | 'right', v: number) => {
+  const [x1, y1] = facePoint(slab, side, 0.14, v);
+  const [x2, y2] = facePoint(slab, side, 0.86, v);
+  return { x1, y1, x2, y2 };
+};
+
+const slots = [
+  faceMark(BASE, 'right', 0.5, 0.62, 4.5, 4.5),
+  faceMark(BASE, 'right', 0.58, 0.62, 4.5, 4.5),
+  faceMark(BASE, 'right', 0.66, 0.62, 4.5, 4.5),
+  faceMark(BASE, 'left', 0.32, 0.62, 4.5, 4.5),
+  faceMark(BASE, 'left', 0.4, 0.62, 4.5, 4.5),
+];
+const midSlots = [
+  faceMark(MID, 'left', 0.62, 0.42, 34, 7.5),
+  faceMark(MID, 'left', 0.34, 0.42, 5, 5),
+  faceMark(MID, 'left', 0.42, 0.42, 5, 5),
+  faceMark(MID, 'right', 0.44, 0.42, 5, 5),
+  faceMark(MID, 'right', 0.52, 0.42, 5, 5),
+  faceMark(MID, 'right', 0.68, 0.42, 22, 4.5),
+];
+const led = faceMark(MID, 'left', 0.2, 0.42, 7, 2.6);
+const baseLines = [panelLine(BASE, 'left', 0.3), panelLine(BASE, 'right', 0.3)];
+const midLines = [panelLine(MID, 'left', 0.78), panelLine(MID, 'right', 0.78)];
+const fasteners = [
+  topPoint(MID, 0, -MID.half + 28),
+  topPoint(MID, -MID.half + 28, 0),
+  topPoint(MID, MID.half - 28, 0),
+  topPoint(MID, 0, MID.half - 28),
+];
+
+/** The plate's number, engraved near its front corner */
+const numberAt = (slab: Slab) => topPoint(slab, slab.half * 0.56, slab.half * 0.56);
+
+/** The floor under the stack, where its light pools */
+const floor = { ...BASE, top: BASE.top + BASE.depth + 30 };
+
+const plates = PLATES.map((plate, i) => ({
+  ...plate,
+  index: i,
+  style: [
+    `--plate-y: ${plate.travel}px`,
+    `--plate-scale: ${plate.scale}`,
+    `--plate-origin: ${CX}px ${plate.originY}px`,
+    `--plate-delay: ${plate.delay}`,
+  ].join('; '),
+}));
+
+const beads = BEADS.map((bead) => {
+  const rx = RING_RX[bead.ring];
+  const seconds = ORBIT_SECONDS[bead.ring];
+  const reverse = bead.ring === 1;
+  const start = bead.angle / 360;
+  return {
+    ...bead,
+    at: ringPoint(rx, bead.angle),
+    path: ringPath(rx),
+    dur: `${seconds}s`,
+    begin: `${-seconds * (reverse ? 1 - start : start)}s`,
+    reverse,
+  };
+});
+
+const cards = categories.map((category, i) => {
+  const side = cardSide(i);
+  const line = connector(i);
+  return {
+    category,
+    index: i,
+    side,
+    line,
+    style: [
+      `--card-top: ${(PLATES[i].cornerY / ARTBOARD) * 100}%`,
+      `--card-left: ${cardLeft(side)}%`,
+      `--card-width: ${CARD_SIDES[side].width}%`,
+      `--card-dir: ${side === 'right' ? 1 : -1}`,
+      `--card-index: ${i}`,
+    ].join('; '),
+    runStyle: `--run: ${line.plateX - line.nodeX}px; --run-delay: ${i}`,
+  };
+});
+---
+
+<div class="stack" data-service-stack data-open="false">
+  {/* The object, cropped to what it draws (--stack-bleed-*) */}
+  <div class="stack__stage">
+    {/* First, so the cards paint over it and come after it in tab order */}
+    <button
+      type="button"
+      class="stack__core"
+      aria-expanded="false"
+      aria-controls={ref('cards')}
+      aria-label={copy.open}
+      data-stack-core
+    ></button>
+
+    <div class="stack__tilt">
+      <div class="stack__float">
+        <svg class="stack__art" viewBox={`0 0 ${ARTBOARD} ${ARTBOARD}`} aria-hidden="true" focusable="false">
+          <defs>
+            <linearGradient id={ref('side')} x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0" style="stop-color: var(--stack-side-lit)"></stop>
+              <stop offset="0.46" style="stop-color: var(--stack-side)"></stop>
+              <stop offset="0.5" style="stop-color: var(--stack-side-dark)"></stop>
+              <stop offset="1" style="stop-color: var(--stack-side)"></stop>
+            </linearGradient>
+            <linearGradient id={ref('side-shade')} x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0.45" style="stop-color: var(--stack-shade); stop-opacity: 0"></stop>
+              <stop offset="1" style="stop-color: var(--stack-shade); stop-opacity: 0.5"></stop>
+            </linearGradient>
+            <linearGradient id={ref('top')} x1="0.1" y1="0" x2="0.9" y2="1">
+              <stop offset="0" style="stop-color: var(--stack-face-lit)"></stop>
+              <stop offset="1" style="stop-color: var(--stack-face)"></stop>
+            </linearGradient>
+            <linearGradient id={ref('inlay')} x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0" style="stop-color: var(--stack-inlay)"></stop>
+              <stop offset="1" style="stop-color: var(--stack-face-lit)"></stop>
+            </linearGradient>
+            <linearGradient id={ref('seam')} x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0" style="stop-color: var(--stack-light-hot)"></stop>
+              <stop offset="0.5" style="stop-color: var(--stack-light)"></stop>
+              <stop offset="1" style="stop-color: var(--stack-light-soft)"></stop>
+            </linearGradient>
+            <linearGradient id={ref('mark')} x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0" style="stop-color: var(--stack-mark-top-lit)"></stop>
+              <stop offset="1" style="stop-color: var(--stack-mark-top)"></stop>
+            </linearGradient>
+            <radialGradient id={ref('hole')} cx="0.5" cy="0.4" r="0.7">
+              <stop offset="0" style="stop-color: var(--stack-slot)"></stop>
+              <stop offset="1" style="stop-color: var(--stack-face)"></stop>
+            </radialGradient>
+            <linearGradient id={ref('bead')} x1="0.15" y1="0.1" x2="0.85" y2="0.95">
+              <stop offset="0" style="stop-color: var(--stack-bead-lit)"></stop>
+              <stop offset="0.5" style="stop-color: var(--stack-bead)"></stop>
+              <stop offset="1" style="stop-color: var(--stack-bead-deep)"></stop>
+            </linearGradient>
+            <radialGradient id={ref('bead-halo')} cx="0.5" cy="0.5" r="0.5">
+              <stop offset="0.5" style="stop-color: var(--stack-light); stop-opacity: 0.25"></stop>
+              <stop offset="1" style="stop-color: var(--stack-light); stop-opacity: 0"></stop>
+            </radialGradient>
+            <filter id={ref('blur-sm')} x="-40%" y="-40%" width="180%" height="180%">
+              <feGaussianBlur stdDeviation="3.5"></feGaussianBlur>
+            </filter>
+            <filter id={ref('blur-glow')} x="-40%" y="-40%" width="180%" height="180%">
+              <feGaussianBlur stdDeviation="9"></feGaussianBlur>
+            </filter>
+            <filter id={ref('blur-spill')} x="-40%" y="-40%" width="180%" height="180%">
+              <feGaussianBlur stdDeviation="18"></feGaussianBlur>
+            </filter>
+            <filter id={ref('blur-pool')} x="-30%" y="-30%" width="160%" height="160%">
+              <feGaussianBlur stdDeviation="26"></feGaussianBlur>
+            </filter>
+            <clipPath id={ref('back')}>
+              <rect x="-200" y="-200" width="1400" height={CY + 200}></rect>
+            </clipPath>
+            <clipPath id={ref('front')}>
+              <rect x="-200" y={CY} width="1400" height="700"></rect>
+            </clipPath>
+            {/* One bead of blue glass: a halo, the body, a rim and a shine */}
+            <symbol id={ref('bead-glass')} viewBox="-7 -7 14 14" overflow="visible">
+              <circle r="12" fill={url('bead-halo')}></circle>
+              <circle r="7" fill={url('bead')}></circle>
+              <circle r="6.5" class="stack__bead-rim"></circle>
+              <ellipse
+                cx="-2.2"
+                cy="-2.8"
+                rx="2.5"
+                ry="1.4"
+                transform="rotate(-30 -2.2 -2.8)"
+                class="stack__bead-shine"
+              ></ellipse>
+            </symbol>
+          </defs>
+
+          {/* The orbits, and the beads behind the stack */}
+          <g class="stack__orbits">
+            <ellipse
+              class="stack__orbit"
+              cx={CX}
+              cy={CY}
+              rx={RING_RX[0]}
+              ry={RING_RX[0] * RING_FLATTEN}
+            ></ellipse>
+            <ellipse
+              class="stack__orbit"
+              cx={CX}
+              cy={CY}
+              rx={RING_RX[1]}
+              ry={RING_RX[1] * RING_FLATTEN}
+            ></ellipse>
+            <g clip-path={url('back')} data-stack-beads>
+              {beads.map((bead) => (
+                <use
+                  href={`#${ref('bead-glass')}`}
+                  x={-bead.size}
+                  y={-bead.size}
+                  width={bead.size * 2}
+                  height={bead.size * 2}
+                >
+                  <animateMotion
+                    dur={bead.dur}
+                    begin={bead.begin}
+                    repeatCount="indefinite"
+                    path={bead.path}
+                    {...(bead.reverse ? { keyPoints: '1;0', keyTimes: '0;1', calcMode: 'linear' } : {})}
+                  />
+                </use>
+              ))}
+            </g>
+          </g>
+
+          {/* Light pooling on the floor under the stack */}
+          <path class="stack__pool" d={topPath(floor, -14)} filter={url('blur-pool')}></path>
+
+          {plates.map((plate) => (
+            <g class="stack__plate" data-stack-index={plate.index} style={plate.style}>
+              {plate.skirt > 0 && (
+                <path
+                  class="stack__skirt"
+                  d={bodyPath({
+                    ...plate.slab,
+                    top: plate.slab.top + plate.slab.depth - 1,
+                    depth: plate.skirt + 1,
+                  })}
+                  fill={url('side')}
+                />
+              )}
+
+              {plate.index === MIDDLE_PLATE && (
+                <>
+                  <g class="stack__pulse">
+                    <path
+                      class="stack__light"
+                      d={topPath(MID, 4, BASE.top - MID.top)}
+                      opacity="0.3"
+                      filter={url('blur-spill')}
+                    />
+                    <path class="stack__light" d={bodyPath(SEAM)} opacity="0.7" filter={url('blur-glow')} />
+                  </g>
+                  <path
+                    class="stack__light stack__light--open"
+                    d={bodyPath(SEAM)}
+                    filter={url('blur-glow')}
+                  />
+                  <path d={bodyPath(SEAM)} fill={url('seam')} />
+                </>
+              )}
+
+              <path d={bodyPath(plate.slab)} fill={url('side')} />
+              <path d={bodyPath(plate.slab)} fill={url('side-shade')} />
+              <path class="stack__edge" d={bodyPath(plate.slab)} />
+              <path class="stack__bevel" d={topPath(plate.slab)} />
+              <path d={topPath(plate.slab, 4.5)} fill={url('top')} class="stack__face" />
+
+              {plate.index < MIDDLE_PLATE && <path class="stack__groove" d={topPath(plate.slab, 10)} />}
+
+              {plate.index === 0 &&
+                slots.map((slot) => (
+                  <rect
+                    class="stack__slot"
+                    transform={slot.transform}
+                    x={slot.x}
+                    y={slot.y}
+                    width={slot.w}
+                    height={slot.h}
+                    rx={slot.h / 2}
+                  />
+                ))}
+              {plate.index === 1 && baseLines.map((line) => <line class="stack__panel-line" {...line} />)}
+
+              {plate.index === MIDDLE_PLATE && (
+                <>
+                  <path class="stack__groove" d={topPath(MID, 11)} />
+                  {midLines.map((line) => (
+                    <line class="stack__panel-line" {...line} />
+                  ))}
+                  {midSlots.map((slot) => (
+                    <rect
+                      class="stack__slot"
+                      transform={slot.transform}
+                      x={slot.x}
+                      y={slot.y}
+                      width={slot.w}
+                      height={slot.h}
+                      rx={slot.h / 2}
+                    />
+                  ))}
+                  <g class="stack__pulse" transform={led.transform}>
+                    <rect
+                      class="stack__light"
+                      x={led.x - 2}
+                      y={led.y - 3}
+                      width={led.w + 4}
+                      height={led.h + 6}
+                      rx={led.h}
+                      filter={url('blur-sm')}
+                    />
+                    <rect
+                      class="stack__led"
+                      x={led.x}
+                      y={led.y}
+                      width={led.w}
+                      height={led.h}
+                      rx={led.h / 2}
+                    />
+                  </g>
+                  {fasteners.map(([x, y]) => (
+                    <g transform={`translate(${x} ${y}) ${FACE_MATRIX.top}`}>
+                      <circle r="6.5" fill={url('hole')} class="stack__fastener" />
+                    </g>
+                  ))}
+                </>
+              )}
+
+              {plate.index > MIDDLE_PLATE && (
+                <>
+                  <path d={topPath(plate.slab, 19)} fill={url('inlay')} class="stack__groove" />
+                  <path class="stack__inlay-rim" d={topPath(plate.slab, 20.5)} />
+                </>
+              )}
+
+              {/* Lights up when its card is hovered */}
+              <g class="stack__halo" transform={`translate(${CX} ${plate.slab.top}) ${FACE_MATRIX.top}`}>
+                <circle
+                  class="stack__light"
+                  r={plate.slab.half * 0.57}
+                  filter={url('blur-spill')}
+                  opacity="0.35"
+                />
+                <circle class="stack__halo-ring" r={plate.slab.half * 0.37} />
+                <circle class="stack__halo-ring stack__halo-ring--dashed" r={plate.slab.half * 0.25} />
+              </g>
+
+              {plate.index < PLATES.length - 1 &&
+                (() => {
+                  const [x, y] = numberAt(plate.slab);
+                  return (
+                    <g
+                      class="stack__number"
+                      transform={`translate(${x} ${y}) ${FACE_MATRIX.top} rotate(-45)`}
+                    >
+                      <text class="stack__number-lip" y="0.9" font-size="25" letter-spacing="2.5">
+                        {pad(plate.index + 1)}
+                      </text>
+                      <text class="stack__number-ink" font-size="25" letter-spacing="2.5">
+                        {pad(plate.index + 1)}
+                      </text>
+                    </g>
+                  );
+                })()}
+
+              {plate.index === PLATES.length - 1 && (
+                <g class="stack__mark">
+                  <g transform={`${markPlane(0)}`} filter={url('blur-sm')} class="stack__mark-shadow">
+                    {markPaths.map((d) => (
+                      <path d={d} fill-rule="evenodd" />
+                    ))}
+                  </g>
+                  {Array.from({ length: MARK_STEPS }, (_, step) => (
+                    <g transform={markPlane(step)} class="stack__mark-side" style={`--mark-step: ${step}`}>
+                      {markPaths.map((d) => (
+                        <path d={d} fill-rule="evenodd" />
+                      ))}
+                    </g>
+                  ))}
+                  <g transform={markPlane(MARK_STEPS)}>
+                    {markPaths.map((d) => (
+                      <path d={d} fill-rule="evenodd" fill={url('mark')} class="stack__mark-top" />
+                    ))}
+                  </g>
+                </g>
+              )}
+            </g>
+          ))}
+
+          {/* Hairlines from each card to its plate */}
+          {cards.map(({ line, index }) => (
+            <g class="stack__connector" data-stack-index={index}>
+              <line class="stack__wire" x1={line.plateX} x2={line.nodeX} y1={line.y} y2={line.y} />
+              <line
+                class="stack__wire stack__wire--lit"
+                x1={line.plateX}
+                x2={line.nodeX}
+                y1={line.y}
+                y2={line.y}
+              />
+              <circle class="stack__wire-end" cx={line.plateX} cy={line.y} r="2.6" />
+              <circle class="stack__node-halo" cx={line.nodeX} cy={line.y} r="9" />
+              <circle class="stack__node" cx={line.nodeX} cy={line.y} r="3.6" />
+              <circle class="stack__run" cx={line.nodeX} cy={line.y} r="2.6" style={cards[index].runStyle} />
+            </g>
+          ))}
+
+          {/* The beads in front of the stack */}
+          <g class="stack__orbits" clip-path={url('front')} data-stack-beads>
+            {beads.map((bead) => (
+              <use
+                href={`#${ref('bead-glass')}`}
+                x={-bead.size}
+                y={-bead.size}
+                width={bead.size * 2}
+                height={bead.size * 2}
+              >
+                <animateMotion
+                  dur={bead.dur}
+                  begin={bead.begin}
+                  repeatCount="indefinite"
+                  path={bead.path}
+                  {...(bead.reverse ? { keyPoints: '1;0', keyTimes: '0;1', calcMode: 'linear' } : {})}
+                />
+              </use>
+            ))}
+          </g>
+        </svg>
+      </div>
+    </div>
+
+    <p class="stack__hint" aria-hidden="true">
+      <Icon name="pointer" class="stack__hint-icon" strokeWidth={1.8} />
+      <span class="stack__hint-hover">{copy.hint}</span>
+      <span class="stack__hint-touch">{copy.hintTouch}</span>
+    </p>
+  </div>
+
+  {/* The cards: over the stage beside their plates, riding the same tilt and
+     float; on phones a list under it that unfolds when it opens */}
+  <div class="stack__deck" data-stack-deck>
+    <div class="stack__tilt">
+      <div class="stack__float">
+        <ol class="stack__cards" id={ref('cards')} aria-label={copy.label}>
+          {cards.map(({ category, index, style }) => (
+            <li class="stack__card-place" style={style}>
+              <a class="stack__card" href={`#${category.slug}`} data-stack-card data-stack-index={index}>
+                <span class="stack__card-number">{pad(index + 1)}</span>
+                <span class="stack__card-title">{category.label}</span>
+                <Icon name={category.icon} class="stack__card-icon" strokeWidth={1.7} />
+                <span class="stack__card-text">{category.tagline}</span>
+              </a>
+            </li>
+          ))}
+        </ol>
+      </div>
+    </div>
+  </div>
+</div>
+
+<style>
+  .stack {
+    /* Colours of the art, read from the palette: a deep navy ceramic lit
+       from the upper left, blue light, glass beads */
+    --stack-ceramic: color-mix(in srgb, var(--palette-brand-900) 30%, var(--palette-ink-900));
+    --stack-face: color-mix(in srgb, var(--palette-black) 30%, var(--stack-ceramic));
+    --stack-face-lit: color-mix(in srgb, var(--palette-white) 12%, var(--stack-ceramic));
+    --stack-inlay: color-mix(in srgb, var(--palette-black) 45%, var(--stack-ceramic));
+    --stack-side: color-mix(in srgb, var(--palette-black) 20%, var(--stack-ceramic));
+    --stack-side-lit: color-mix(in srgb, var(--palette-white) 7%, var(--stack-ceramic));
+    --stack-side-dark: color-mix(in srgb, var(--palette-black) 55%, var(--stack-ceramic));
+    --stack-shade: var(--palette-black);
+    --stack-edge: var(--palette-white-a20);
+    --stack-edge-soft: var(--palette-white-a10);
+    --stack-slot: var(--palette-black);
+    --stack-light: var(--palette-brand-500);
+    --stack-light-soft: var(--palette-brand-400);
+    --stack-light-hot: var(--palette-ocean-200);
+    --stack-number: var(--palette-white-a40);
+    --stack-number-lip: var(--palette-black-a45);
+    --stack-orbit: var(--palette-white-a10);
+    --stack-bead-lit: var(--palette-brand-100);
+    --stack-bead: var(--palette-brand-400);
+    --stack-bead-deep: var(--palette-brand-700);
+    --stack-bead-shine: var(--palette-white);
+    --stack-mark-side-from: var(--palette-brand-900);
+    --stack-mark-side-to: var(--palette-brand-600);
+    --stack-mark-top: var(--palette-brand-500);
+    --stack-mark-top-lit: var(--palette-brand-300);
+    --stack-mark-shadow: var(--palette-black);
+
+    /* Motion: 0 at rest, 1 open (set from [data-open]) */
+    --stack-open: 0;
+    --stack-duration: var(--duration-slower);
+    /* Each plate starts this long behind the middle one */
+    --stack-stagger: 60ms;
+    /* Pointer tilt (script sets --stack-pointer-x/-y, -1 to 1) and the lean
+       back once open */
+    --stack-pointer-x: 0;
+    --stack-pointer-y: 0;
+    --stack-tilt: 3.5deg;
+    --stack-lean: 4deg;
+    --stack-perspective: 1400px;
+    /* The slow bob */
+    --stack-float: -1%;
+    --stack-float-time: 6.5s;
+    /* Cards: start this far in towards the stack, end this far out */
+    --stack-card-in: var(--space-2xs);
+    --stack-card-out: var(--space-3xs);
+    /* Card type follows the visual's width, so cards keep their place by
+       their plates */
+    --stack-card-size: clamp(var(--font-size-eyebrow), 1.75cqw, var(--font-size-nav));
+    /* The square's empty top and bottom spill over the hero's padding, so
+       the hero stays as tall as its text; it also runs a little past its
+       column on each side */
+    --stack-bleed-top: -13%;
+    --stack-bleed-bottom: -15%;
+    --stack-width: 112%;
+    --stack-shift: -6%;
+    /* Phones swap these: a stage wider than the column, cropped differently
+       once open, the cards as a list under it and no lines to them */
+    --stack-stage-width: 100%;
+    --stack-stage-shift: 0%;
+    --stack-open-bleed-top: var(--stack-bleed-top);
+    --stack-open-bleed-bottom: var(--stack-bleed-bottom);
+    --stack-deck-position: absolute;
+    --stack-deck-offset: var(--stack-bleed-top);
+    --stack-deck-ratio: 1;
+    --stack-deck-rows: 1fr;
+    --stack-deck-overflow: visible;
+    --stack-wires: 1;
+
+    container-type: inline-size;
+    position: relative;
+    /* Keeps the stage's negative margins inside, so the deck can line up */
+    display: flow-root;
+    width: var(--stack-width);
+    margin-inline-start: var(--stack-shift);
+    /* Opening scrolls it into view on phones: clear of the header */
+    scroll-margin-block: var(--header-offset) var(--space-m);
+  }
+
+  .stack[data-open='true'] {
+    --stack-open: 1;
+  }
+
+  .stack__stage {
+    position: relative;
+    width: var(--stack-stage-width);
+    aspect-ratio: 1;
+    margin-block: var(--stack-bleed-top) var(--stack-bleed-bottom);
+    margin-inline-start: var(--stack-stage-shift);
+    transition: margin var(--stack-duration) var(--ease-out);
+  }
+
+  .stack[data-open='true'] .stack__stage {
+    margin-block: var(--stack-open-bleed-top) var(--stack-open-bleed-bottom);
+  }
+
+  /* Over the stage on desktop and tablet; under it on phones, folded away
+     (grid rows 0fr) until it opens */
+  .stack__deck {
+    position: var(--stack-deck-position);
+    top: 0;
+    left: 0;
+    display: grid;
+    grid-template-rows: var(--stack-deck-rows);
+    width: 100%;
+    aspect-ratio: var(--stack-deck-ratio);
+    margin-top: var(--stack-deck-offset);
+    pointer-events: none;
+    transition: grid-template-rows var(--stack-duration) var(--ease-out);
+  }
+
+  .stack__deck > .stack__tilt {
+    min-height: 0;
+    overflow: var(--stack-deck-overflow);
+  }
+
+  /* Tilt toward the pointer, and the float ------------------------------- */
+  .stack__tilt {
+    position: var(--stack-layer-position, absolute);
+    inset: 0;
+    transform: perspective(var(--stack-perspective))
+      rotateX(calc(var(--stack-pointer-y) * var(--stack-tilt) * -1 + var(--stack-open) * var(--stack-lean)))
+      rotateY(calc(var(--stack-pointer-x) * var(--stack-tilt)));
+    transition: transform var(--duration-slow) var(--ease-out);
+    /* Lets the pointer through to the button under it; open cards take it */
+    pointer-events: none;
+  }
+
+  .stack__float {
+    position: var(--stack-layer-position, absolute);
+    inset: 0;
+    animation: stack-float var(--stack-float-time) var(--ease-in-out) infinite alternate;
+  }
+
+  .stack__art {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+    pointer-events: none;
+  }
+
+  /* Orbits and beads: they step back while the stack is open */
+  .stack__orbits {
+    opacity: calc(1 - var(--stack-open) * 0.85);
+    transition: opacity var(--duration-slow) var(--ease-out);
+  }
+
+  .stack__orbit {
+    fill: none;
+    stroke: var(--stack-orbit);
+    stroke-width: 1;
+  }
+
+  .stack__bead-rim {
+    fill: none;
+    stroke: var(--stack-bead-shine);
+    stroke-width: 0.8;
+    opacity: 0.5;
+  }
+
+  .stack__bead-shine {
+    fill: var(--stack-bead-shine);
+    opacity: 0.9;
+  }
+
+  .stack__pool {
+    fill: var(--stack-light);
+    opacity: calc(0.22 - var(--stack-open) * 0.1);
+    transition: opacity var(--duration-slow) var(--ease-out);
+  }
+
+  /* Plates ---------------------------------------------------------------- */
+  /* At rest they sit together; open, each moves to its own height and size.
+     The middle plate leads, the rest follow --plate-delay steps behind */
+  .stack__plate {
+    transform-box: view-box;
+    transform-origin: var(--plate-origin);
+    transform: translateY(calc(var(--stack-open) * var(--plate-y)))
+      scale(calc(1 + var(--stack-open) * (var(--plate-scale) - 1)));
+    transition: transform var(--stack-duration) var(--ease-out)
+      calc(var(--plate-delay) * var(--stack-stagger));
+  }
+
+  .stack__skirt,
+  .stack__number,
+  .stack__light--open {
+    opacity: var(--stack-open);
+    transition: opacity var(--duration-slow) var(--ease-out);
+  }
+
+  .stack__light--open {
+    opacity: calc(var(--stack-open) * 0.6);
+  }
+
+  .stack__edge {
+    fill: none;
+    stroke: var(--stack-edge-soft);
+    stroke-width: 1;
+  }
+
+  .stack__bevel {
+    fill: var(--stack-side-lit);
+    stroke: var(--stack-edge);
+    stroke-width: 1;
+  }
+
+  .stack__groove,
+  .stack__inlay-rim {
+    stroke: var(--stack-edge-soft);
+    stroke-width: 1.2;
+  }
+
+  .stack__groove:not([fill]),
+  .stack__inlay-rim {
+    fill: none;
+  }
+
+  .stack__panel-line {
+    stroke: var(--stack-edge-soft);
+    stroke-width: 0.9;
+  }
+
+  .stack__slot {
+    fill: var(--stack-slot);
+  }
+
+  .stack__fastener {
+    stroke: var(--stack-edge-soft);
+    stroke-width: 1;
+  }
+
+  .stack__light {
+    fill: var(--stack-light);
+  }
+
+  .stack__led {
+    fill: var(--stack-light-hot);
+  }
+
+  .stack__pulse {
+    animation: stack-pulse var(--duration-ambient) var(--ease-in-out) infinite alternate;
+  }
+
+  /* A plate's number, engraved: a dark lip under pale ink */
+  .stack__number text {
+    font-weight: var(--font-weight-medium);
+    text-anchor: middle;
+    dominant-baseline: central;
+  }
+
+  .stack__number-lip {
+    fill: var(--stack-number-lip);
+  }
+
+  .stack__number-ink {
+    fill: var(--stack-number);
+    transition: fill var(--duration-base) var(--ease-standard);
+  }
+
+  /* The rings that light a plate while its card is hovered */
+  .stack__halo {
+    opacity: 0;
+    transition: opacity var(--duration-base) var(--ease-out);
+  }
+
+  .stack__halo-ring {
+    fill: none;
+    stroke: var(--stack-light-soft);
+    stroke-width: 1.4;
+  }
+
+  .stack__halo-ring--dashed {
+    stroke-width: 1;
+    stroke-dasharray: 3 6;
+  }
+
+  .stack__plate.is-lit .stack__halo {
+    opacity: 1;
+  }
+
+  .stack__plate.is-lit .stack__number-ink {
+    fill: var(--stack-light-soft);
+  }
+
+  /* The mark: a stepped extrusion, dark where it meets the plate, a lit
+     face on top */
+  .stack__mark-shadow {
+    fill: var(--stack-mark-shadow);
+    opacity: 0.5;
+  }
+
+  .stack__mark-side {
+    fill: color-mix(
+      in srgb,
+      var(--stack-mark-side-to) calc(var(--mark-step) * 20%),
+      var(--stack-mark-side-from)
+    );
+  }
+
+  .stack__mark-top {
+    stroke: var(--stack-mark-top-lit);
+    stroke-width: 1.5;
+  }
+
+  /* Connectors -------------------------------------------------------------- */
+  .stack__connector {
+    opacity: calc(var(--stack-open) * var(--stack-wires));
+    transition: opacity var(--duration-base) var(--ease-out);
+  }
+
+  .stack[data-open='true'] .stack__connector {
+    transition-delay: var(--duration-slow);
+  }
+
+  .stack__wire {
+    stroke: var(--stack-edge);
+    stroke-width: 1;
+  }
+
+  .stack__wire--lit {
+    stroke: var(--stack-light-soft);
+    stroke-width: 1.2;
+    opacity: 0;
+    transition: opacity var(--duration-base) var(--ease-standard);
+  }
+
+  .stack__wire-end {
+    fill: var(--stack-edge);
+  }
+
+  .stack__node,
+  .stack__node-halo,
+  .stack__run {
+    fill: var(--stack-light);
+  }
+
+  .stack__node-halo {
+    opacity: 0.18;
+    transition: opacity var(--duration-base) var(--ease-standard);
+  }
+
+  .stack__connector.is-lit .stack__wire--lit {
+    opacity: 1;
+  }
+
+  .stack__connector.is-lit .stack__node-halo {
+    opacity: 0.4;
+  }
+
+  /* A bead runs each line, card to plate, while it is open */
+  .stack__run {
+    opacity: 0;
+    animation: stack-run calc(var(--duration-ambient) * 1.5) var(--ease-in-out)
+      calc(var(--run-delay) * var(--duration-base)) infinite;
+    animation-play-state: paused;
+  }
+
+  .stack[data-open='true'] .stack__run {
+    animation-play-state: running;
+  }
+
+  /* Cards ------------------------------------------------------------------- */
+  .stack__cards {
+    position: var(--stack-layer-position, absolute);
+    inset: 0;
+    display: grid;
+    align-content: start;
+    gap: var(--space-2xs);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    font-size: var(--stack-card-size);
+    pointer-events: none;
+  }
+
+  .stack__card-place {
+    position: var(--stack-layer-position, absolute);
+    top: var(--card-top);
+    left: var(--card-left);
+    width: var(--stack-place-width, var(--card-width));
+    translate: var(--stack-place-shift, 0 -50%);
+  }
+
+  .stack__card {
+    --stack-card-border: var(--color-border-inverse);
+    --stack-card-bg: var(--color-surface-inverse-glass);
+    /* Desktop: eases out sideways, away from the stack. Phones swap in a
+       rise, one card after another */
+    --stack-card-move: translateX(
+      calc(
+        var(--card-dir) *
+          (var(--stack-open) * (var(--stack-card-in) + var(--stack-card-out)) - var(--stack-card-in))
+      )
+    );
+    --stack-card-delay: var(--duration-base);
+
+    display: grid;
+    grid-template-columns: 1.6em minmax(0, 1fr);
+    column-gap: 0.5em;
+    row-gap: 0.3em;
+    align-items: center;
+    padding: 0.85em 0.95em;
+    border: var(--border-width) solid var(--stack-card-border);
+    border-radius: var(--radius-md);
+    background-color: var(--stack-card-bg);
+    backdrop-filter: blur(var(--blur-glass));
+    color: var(--color-text-inverse);
+    opacity: var(--stack-open);
+    visibility: hidden;
+    transform: var(--stack-card-move);
+    transition:
+      opacity var(--duration-base) var(--ease-out),
+      transform var(--duration-slow) var(--ease-out),
+      visibility 0s linear var(--duration-base),
+      border-color var(--duration-base) var(--ease-standard),
+      background-color var(--duration-base) var(--ease-standard);
+  }
+
+  .stack[data-open='true'] .stack__card {
+    visibility: visible;
+    pointer-events: auto;
+    transition-delay: var(--stack-card-delay), var(--stack-card-delay), 0s, 0s, 0s;
+  }
+
+  .stack__card:hover,
+  .stack__card:focus-visible,
+  .stack__card.is-lit {
+    --stack-card-border: var(--color-accent-soft);
+    --stack-card-bg: var(--color-surface-inverse-glass-hover);
+  }
+
+  .stack__card:focus-visible {
+    outline: var(--focus-ring);
+    outline-offset: var(--focus-ring-offset);
+  }
+
+  .stack__card-number {
+    font-family: var(--font-mono);
+    font-size: 0.8em;
+    font-weight: var(--font-weight-medium);
+    font-variant-numeric: tabular-nums;
+    color: var(--color-text-inverse-muted);
+  }
+
+  .stack__card-title {
+    font-size: 1.05em;
+    font-weight: var(--font-weight-medium);
+    line-height: var(--line-height-snug);
+    letter-spacing: var(--letter-spacing-heading);
+    white-space: nowrap;
+  }
+
+  .stack__card :global(.stack__card-icon) {
+    width: 1.2em;
+    height: 1.2em;
+    color: var(--color-accent-soft);
+  }
+
+  .stack__card-text {
+    font-size: 0.88em;
+    line-height: var(--line-height-snug);
+    color: var(--color-text-inverse-muted);
+  }
+
+  /* Hint and the button over the core -------------------------------------- */
+  .stack__hint {
+    position: absolute;
+    top: 82%;
+    left: 50%;
+    display: flex;
+    align-items: center;
+    gap: var(--space-2xs);
+    margin: 0;
+    font-size: var(--font-size-small);
+    color: var(--color-text-inverse-muted);
+    white-space: nowrap;
+    opacity: calc(1 - var(--stack-open));
+    translate: -50% 0;
+    transition: opacity var(--duration-fast) var(--ease-out);
+    pointer-events: none;
+  }
+
+  .stack__hint :global(.stack__hint-icon) {
+    width: 1em;
+    height: 1em;
+    color: var(--color-accent-soft);
+  }
+
+  .stack__hint-touch {
+    display: none;
+  }
+
+  @media (hover: none) {
+    .stack__hint-hover {
+      display: none;
+    }
+
+    .stack__hint-touch {
+      display: inline;
+    }
+  }
+
+  /* Covers the object at rest, under the cards. A mouse opens the stack by
+     hovering it; touch and keyboard toggle it */
+  .stack__core {
+    position: absolute;
+    top: 30%;
+    left: 22%;
+    width: 56%;
+    height: 44%;
+    padding: 0;
+    border: 0;
+    border-radius: var(--radius-xl);
+    background: none;
+    cursor: default;
+  }
+
+  .stack__core:focus-visible {
+    outline: var(--focus-ring);
+    outline-offset: var(--focus-ring-offset);
+  }
+
+  @keyframes stack-float {
+    to {
+      translate: 0 var(--stack-float);
+    }
+  }
+
+  @keyframes stack-pulse {
+    from {
+      opacity: 0.75;
+    }
+  }
+
+  @keyframes stack-run {
+    0% {
+      opacity: 0;
+      transform: translateX(0);
+    }
+    30% {
+      opacity: 1;
+    }
+    60%,
+    100% {
+      opacity: 0;
+      transform: translateX(var(--run));
+    }
+  }
+
+  @media (max-width: 1024px) {
+    .stack {
+      --stack-width: min(100%, var(--container-narrow));
+      --stack-bleed-top: -6%;
+      --stack-bleed-bottom: -8%;
+      --stack-shift: auto;
+
+      margin-inline-end: auto;
+    }
+  }
+
+  /* Phones: the object runs past the column (the page clips it), tap opens
+     it, and the cards unfold as a list under it, pushing the page down */
+  @media (max-width: 767px) {
+    .stack {
+      --stack-width: 100%;
+      --stack-shift: 0%;
+      /* Out to the screen's edges, no further (past them the page would
+         scroll sideways) */
+      --stack-stage-width: calc(100% + 2 * var(--container-gutter));
+      --stack-stage-shift: calc(var(--container-gutter) * -1);
+      --stack-bleed-top: -22%;
+      --stack-bleed-bottom: -15%;
+      --stack-open-bleed-top: -12%;
+      --stack-open-bleed-bottom: -28%;
+      --stack-deck-position: relative;
+      --stack-deck-offset: 0%;
+      --stack-deck-ratio: auto;
+      --stack-deck-rows: 0fr;
+      --stack-deck-overflow: clip;
+      --stack-wires: 0;
+      --stack-card-size: var(--font-size-nav);
+    }
+
+    .stack[data-open='true'] {
+      --stack-deck-rows: 1fr;
+    }
+
+    .stack__deck {
+      --stack-layer-position: static;
+      --stack-place-width: auto;
+      --stack-place-shift: none;
+      --stack-lean: 0deg;
+      --stack-float: 0%;
+    }
+
+    /* Room for a card's focus ring inside the fold */
+    .stack__cards {
+      padding: var(--focus-ring-offset);
+    }
+
+    .stack__card {
+      --stack-card-move: translateY(calc((1 - var(--stack-open)) * var(--stack-card-in)));
+      --stack-card-delay: calc(var(--duration-base) + var(--card-index) * var(--duration-fast));
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .stack__float,
+    .stack__pulse,
+    .stack__run {
+      animation: none;
+    }
+
+    .stack__plate,
+    .stack__tilt,
+    .stack__stage,
+    .stack__deck {
+      transition-duration: 0s;
+    }
+  }
+</style>
+
+<script>
+  import { initServiceStacks } from '../../scripts/service-stack';
+  initServiceStacks();
+</script>

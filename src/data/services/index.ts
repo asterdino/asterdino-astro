@@ -124,9 +124,6 @@ export interface StartingPoint {
   services: Service[];
 }
 
-/** "6 services" */
-const serviceCount = (count: number) => `${count} services`;
-
 export const servicesHub = {
   seo: {
     title: 'Web Design, AI, Branding & Marketing Services',
@@ -134,18 +131,23 @@ export const servicesHub = {
       'Websites and apps, AI automation, branding, growth marketing and ongoing care, delivered by one senior team from first strategy call to launch and beyond.',
   } satisfies Seo,
   headline: 'Websites, AI, brand and growth, under one roof',
-  lead: 'One senior team for everything your business needs online: we design and build websites and apps, automate busywork with AI, shape your brand and bring in customers.',
+  lead: 'One senior team to design, build, automate and grow your business online.',
   hero: {
     primary: { label: 'Book a 30-Minute Strategy Call', href: '/contact/' },
     secondary: { label: 'See the work', href: '#work' },
-    /** Names the hero's jump list of practices for screen readers */
-    practices: 'Our practices',
-    count: serviceCount,
+    /** The layer stack beside the title (ServiceStack): one layer per service group */
+    stack: {
+      /** Names the cards for screen readers */
+      label: 'Our services',
+      /** The button over the stack, for keyboard and screen readers */
+      open: 'Show our services',
+      /** Under the stack, until it opens */
+      hint: 'Hover to see how it fits together',
+      hintTouch: 'Tap to see how it fits together',
+    },
   },
   /** Every practice as a chapter, its services as an accordion (ServiceCatalog) */
   practices: {
-    /** Names the section for screen readers */
-    label: 'Our practices',
     /** Over each service's deliverables */
     includes: 'What we deliver',
   },
@@ -198,9 +200,9 @@ export const servicesHub = {
         ),
       },
     ] satisfies StartingPoint[],
-    /** The blue tile after the situations */
+    /** The dark tile after the situations; its title breaks at the \n */
     help: {
-      title: 'Not sure where you fit?',
+      title: 'Not sure\nwhere you fit?',
       text: 'Tell us where you are on a free 30-minute call. You’ll leave with a clear first step, whoever takes it.',
       action: { label: 'Book a free call', href: '/contact/' },
     },
@@ -245,10 +247,6 @@ export const servicesHub = {
     labels: {
       gallery: 'Case studies',
       tabs: 'Choose a case study',
-      previous: 'Previous case study',
-      next: 'Next case study',
-      pause: 'Pause the case study slideshow',
-      play: 'Play the case study slideshow',
       read: 'Read case study',
     },
     all: { label: 'Browse all case studies', href: '/case-studies/' },

@@ -12,3 +12,11 @@ export const initials = (name: string): string =>
     .join('')
     .slice(0, 2)
     .toUpperCase();
+
+/** "We **build** sites" → plain and emphasised parts, in order: the `**word**`
+    markup of the page text in src/data. */
+export const emphasis = (text: string): { text: string; strong: boolean }[] =>
+  text
+    .split('**')
+    .map((part, index) => ({ text: part, strong: index % 2 === 1 }))
+    .filter((part) => part.text !== '');

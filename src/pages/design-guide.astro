@@ -28,6 +28,8 @@ import PostCard from '../components/blog/PostCard.astro';
 import AuthorAvatar from '../components/blog/AuthorAvatar.astro';
 import ShareLinks from '../components/blog/ShareLinks.astro';
 import CaseCard from '../components/case-studies/CaseCard.astro';
+import PhotoStrip from '../components/ui/PhotoStrip.astro';
+import DotGlobe from '../components/ui/DotGlobe.astro';
 import GuideSection from '../components/guide/GuideSection.astro';
 import TokenName from '../components/guide/TokenName.astro';
 import TokenTable from '../components/guide/TokenTable.astro';
@@ -36,11 +38,12 @@ import type { ArtVariant } from '../lib/art';
 import { clients, techStack } from '../data/home';
 import { categoryCard, getCategory, getService, serviceCard, servicesHref } from '../data/services';
 import { site } from '../data/site';
-import { journalHref } from '../data/pages';
+import { aboutHref, journalHref } from '../data/pages';
 import { authors } from '../data/blog';
 import { caseStudiesPage, getCaseStudy } from '../data/case-studies';
 import { getPosts, pickFeatured } from '../lib/blog';
 import { absoluteUrl } from '../lib/schema';
+import { contactPage } from '../data/contact';
 import {
   guideNav,
   paletteGroups,
@@ -58,6 +61,7 @@ import {
   easings,
   durations,
   zIndex,
+  photoStripDemo,
   notchTokens,
   notchCardTokens,
   sectionTones,
@@ -800,6 +804,40 @@ const principles = [
             <CarouselControls count={5} visible={1} tone="inverse" />
           </div>
 
+          <h3 class="guide-subtitle">Photo strip</h3>
+          <p class="guide-note">
+            PhotoStrip (src/components/ui) is not on a page yet: it waits here to be used. A full-width strip
+            of photos hanging from the top edge of the section it sits in, flush with the section above when
+            placed in &lt;Section tone="inverse" padTop="0px"&gt;. Each photo hangs from the same line at its
+            own crop (portrait, landscape, square) and length (--photo-strip-long, -mid, -short), its caption
+            under it in the surrounding text colour, so the bottoms fall at different heights. It drifts left
+            on a loop (two copies; a lap takes --photo-strip-pace per photo). Hover holds it still and the
+            photo under the pointer draws in from the left, right and bottom (clip-path,
+            --photo-strip-shrink-x / -y), its top still hanging, its caption rising with it. Props: items
+            (photo, caption, shape, size), label, folder (default "about"). Reduced motion: still, scrolled by
+            hand.
+          </p>
+          <div class="component-demo component-demo--inverse photo-strip-demo" data-surface="dark">
+            <PhotoStrip items={photoStripDemo} label="Moments from the studio" />
+          </div>
+
+          <h3 class="guide-subtitle">Dot globe</h3>
+          <p class="guide-note">
+            DotGlobe (src/components/ui) is not on a page now (it left the about page's story section); it
+            waits here to be used. A globe of land dots in --color-accent on a soft sphere that turns slowly
+            while on screen and spins when dragged, arcs flying from the studio to the cities, and the
+            studio's pill riding on it (it turns to the left of its dot where the box would cut it). It fills
+            its parent, sitting low with its foot cut off as if rising: give the parent a size. Props: home,
+            cities (contactPage.markets), label (read out in its place). Reduced motion: still until dragged.
+          </p>
+          <div class="component-demo dot-globe-demo">
+            <DotGlobe
+              home={{ name: 'Asterdino HQ', at: contactPage.markets.home.at }}
+              cities={contactPage.markets.regions.flatMap((region) => region.cities)}
+              label="A turning globe with the studio in Dhaka and arcs to the cities we work with."
+            />
+          </div>
+
           <h3 class="guide-subtitle">Service card</h3>
           <p class="guide-note">
             One card per service or category (ServiceCard), on --color-bg-subtle with a hairline and
@@ -1031,9 +1069,11 @@ const principles = [
             eyebrow; the grid is top-aligned so a tall link panel never moves it. The default slot is the
             page’s own row under them (2xl below), for pieces that belong to that page. On the right, an
             optional glass panel links to the pages beside this one and marks the current one (aria-current).
-            Below 1024px the panel moves under the text; on phones the panel and the outline button are hidden
-            so the call to action stays in view. It always uses the standard container, like the homepage
-            hero. See it on{' '}
+            In its place, the aside slot takes art (the services page’s ServiceStack): the grid becomes two
+            equal columns and the art sits on the middle of the title block. Below 1024px the panel or art
+            moves under the text; on phones the panel and the outline button are hidden so the call to action
+            stays in view, while the art stays under the buttons. It always uses the standard container, like
+            the homepage hero. See it on{' '}
             <a class="link-underline guide-text-link" href={servicesHref}>
               the services page
             </a>{' '}
@@ -1047,12 +1087,10 @@ const principles = [
             <strong>HeroFacts</strong> (src/components/ui) is a row of short facts for that slot: a mono label
             over a value, the value an underlined link when it has an href. One row spread across the
             container on desktop, three across on tablet, and on phones a list with each label beside its
-            value. The contact page lists its email, WhatsApp, reply time, calls and location with it; the
-            services page lists its five practices, each label the practice's service count and each value a
-            link down to its chapter. variant="stats" is the record instead: equal columns, each a large
-            number (--font-size-h2, regular, tight, --letter-spacing-h1) over its label, the numbers on one
-            line however long the labels run; two by two on phones. The case studies page shows the studio's
-            track record with it.
+            value. The contact page lists its email, WhatsApp, reply time, calls and location with it.
+            variant="stats" is the record instead: equal columns, each a large number (--font-size-h2,
+            regular, tight, --letter-spacing-h1) over its label, the numbers on one line however long the
+            labels run; two by two on phones. The case studies page shows the studio's track record with it.
           </p>
 
           <h3 class="guide-subtitle">Contact page</h3>
@@ -1089,17 +1127,28 @@ const principles = [
             when rejected.
           </p>
           <p class="guide-note">
-            <strong>MarketsGlobe</strong> closes the contact page (a light, notched Section with a display,
-            wide, centred SectionHeader). The one exception to the wide container: the globe runs the full
-            width of the screen, outside every container. The world bends into a dome, as if rising over the
-            horizon, in a wide, low band: a gentle curve whose far sides run off the screen, drawn a quarter
-            flatter than the projection. Its view spans America to Australia so Dhaka sits a little right of
-            centre: a conic projection drawn when the site builds (src/lib/globe.ts, Natural Earth land
-            through d3-geo, so the page gets plain SVG and no map script). Land is a tint between
-            --color-accent-subtle and --color-accent-muted that fades clear toward the bottom. Accent arcs
-            (about a pixel wide, half opacity) bow up from Dhaka, a larger node with --shadow-focus-halo and a
-            slow --duration-ambient pulse, to each city, a small accent dot ringed in --color-surface; each
-            region has an outline Tag above its cities. On first view the arcs draw out nearest-first,
+            <strong>MarketsGlobe</strong> (variants: tone="dark" for a black surface, the land a dim accent,
+            rings in --color-bg-inverse and the studio's name in the inverse text colours;
+            clocks=&#123;false&#125; and regions=&#123;false&#125; drop the clocks and region Tags;
+            --globe-delay holds the draw-in back; on first view the studio pops in first and the arcs leave it
+            --globe-lead later; --globe-land-visible: 0 hides the land; burn (with tone) burns the land in on
+            first view: scripts/burn-reveal.ts draws it on a WebGL canvas over the map, timed by a CSS
+            animation on the canvas that waits for the draw-in (--globe-burn-time, from --globe-delay); a
+            front that runs ahead in tongues, a flickering hot edge, a cooling glow and embers, in --burn-hot,
+            --burn-warm and --burn-cool, open sea at --burn-sea of the land's fire. On black the fire is light
+            added over the map (white-hot to accent); on white it's laid over the page like paint (accent to
+            the tint). The studio, arcs and cities come in 60% of the way through; the contact page and the
+            about hero both burn; the about hero uses all three) closes the contact page (a light, notched
+            Section with a display, wide, centred SectionHeader). The one exception to the wide container: the
+            globe runs the full width of the screen, outside every container. The world bends into a dome, as
+            if rising over the horizon, in a wide, low band: a gentle curve whose far sides run off the
+            screen, drawn a quarter flatter than the projection. Its view spans America to Australia so Dhaka
+            sits a little right of centre: a conic projection drawn when the site builds (src/lib/globe.ts,
+            Natural Earth land through d3-geo, so the page gets plain SVG and no map script). Land is a tint
+            between --color-accent-subtle and --color-accent-muted that fades clear toward the bottom. Accent
+            arcs (about a pixel wide, half opacity) bow up from Dhaka, a larger node with --shadow-focus-halo
+            and a slow --duration-ambient pulse, to each city, a small accent dot ringed in --color-surface;
+            each region has an outline Tag above its cities. On first view the arcs draw out nearest-first,
             --duration-fast apart over --duration-slower, nodes popping in on --ease-spring as they land;
             after that, while on screen, a soft glint drifts out along a random arc every few seconds and its
             city glows (scripts/markets-globe.ts). A row of live clocks sits at the bottom of the map,
@@ -1138,35 +1187,38 @@ const principles = [
               optional outline Button to the parent page.
             </li>
             <li>
-              <strong>ServiceCatalog</strong> (light, services page only, #practices, no heading of its own:
-              the hero introduces it): every practice as a chapter, a long fading hairline (--rule-fade)
-              between chapters. Its head: the name (h3 size, as the homepage's sub-headings) above the list,
-              the lead above the picture. Under it, two equal columns (--space-2xl apart, and --space-2xl
-              above and below each divider), zigzagging: the picture on the right in the first chapter, on the
-              left in the next (--catalog-flip), and so on. The list: the services as a numbered accordion on
-              native details, one open at a time, using the FAQ's smooth open and close (scripts/faq.ts) and
-              ToggleMark; the first starts open. A row is its mono number, the name (h5 size, as the FAQ's
-              questions) and the mark, no icon; accent on hover and once open, rows between fading hairlines,
-              none under the last. Open, it shows “What we deliver” (eyebrow) over the service's deliverables
-              in two columns (--paragraph-size-sm, --color-text-muted, --space-xs between rows), each after
-              the blue check, then the link to the service in the links' style (RollText and LinkArrow, in
-              accent). The picture (3:2, --radius-lg; the photo from src/assets/services or its icon on the
-              soft blue tile with film grain) has the open service's name under it and cross-fades when
-              another row opens (scripts/service-catalog.ts). Tablet and phones drop the picture column (no
-              zigzag) and show the picture inside the open row; phones list the deliverables in one column,
-              full width (no indent under the number). Each chapter's id is its category's slug, so the hero's
-              jump list links to it. Content: serviceCategories and servicesHub.practices.
+              <strong>ServiceCatalog</strong> (services page only, no heading of its own: the hero introduces
+              it): every practice as its own notched section, tone="light" and tone="soft" in turn (white
+              first), so the grounds alternate white and soft grey. Its head: the name alone (section-title
+              size), always over the list (--catalog-title-column). Under it, two equal columns (--space-2xl
+              apart), zigzagging: the picture on the right in the first chapter, on the left in the next
+              (--catalog-flip), and so on. The list: the services as a numbered accordion on native details,
+              one open at a time, using the FAQ's smooth open and close (scripts/faq.ts) and ToggleMark; the
+              first starts open. A row is its mono number, the name (h5 size, as the FAQ's questions) and the
+              mark, no icon; accent on hover and once open, rows between fading hairlines, none under the
+              last. Open, it shows “What we deliver” (eyebrow) over the service's deliverables in two columns
+              (--paragraph-size-sm, --color-text-muted, --space-xs between rows), each after the blue check,
+              then the service card's outline Button (size sm) to the service. The picture (3:2, the
+              notch-card cut at its bottom left; the photo from src/assets/services or its icon on the soft
+              blue tile with film grain) has the open service's name under it in --color-text (black) and
+              cross-fades when another row opens (scripts/service-catalog.ts). Tablet and phones drop the
+              picture column (no zigzag) and show the picture inside the open row; phones list the
+              deliverables in one column, full width (no indent under the number). Each section's id is its
+              category's slug, so the hero's stack cards link to it. Content: serviceCategories and
+              servicesHub.practices.
             </li>
             <li>
-              <strong>ServiceStarts</strong> (soft, services page only, #start): “Start wherever you are”.
+              <strong>ServiceStarts</strong> (subtle, services page only, #start): “Start wherever you are”.
               Situations as white cards (--color-surface, a hairline, --radius-lg), three across, two on
               tablet, one on phones. Each card: an outline Icon in a 48px hairline ring, the situation (h5
               size, as the homepage's card titles), one line at --paragraph-size-sm in --color-text-muted,
               then, at the card's foot so they line up along a row, “We'd start with” and its services as
               links between fading hairlines, each with RollText and the LinkArrow (accent on hover). The last
-              tile is brand blue (data-surface="brand") under film grain, with a white Button to book a call.
-              The cards run in .container--wide under a standard-width heading. Content: servicesHub.starts,
-              the services named by slug.
+              tile wears the services hero's ground (HeroBackdrop tone="night": near-black, a deep-blue glow,
+              film grain; data-surface="dark"), its title at --font-size-h3 on two lines (a \n in the title,
+              shown by white-space: pre-line), with a white Button to book a call. The cards run in
+              .container--wide under a standard-width heading. Content: servicesHub.starts, the services named
+              by slug.
             </li>
             <li>
               <strong>ServiceProcess</strong> (light, services page only, #process): how a project starts, as
@@ -1183,6 +1235,29 @@ const principles = [
             </li>
           </ul>
           <p class="guide-note">
+            <strong>ServiceStack</strong> (services page only, not a section: PageHero's aside) shows the five
+            service groups (serviceCategories) as the layers of one object, drawn at build time as one SVG
+            from src/lib/service-stack.ts. At rest: dark navy ceramic plates lit from the upper left, a line
+            of blue light under the middle plate, the studio's mark extruded in blue on top, and two faint
+            orbits with blue glass beads (SMIL). Hovering the object, or its button for keyboard and touch,
+            opens it: the plates part (the middle one leads, the rest --stack-stagger behind, --ease-out over
+            --duration-slower), each shows its engraved number, and a glass card per group (as the PageHero
+            panel: --color-surface-inverse-glass, --border-thin-inverse, --radius-md) fades in beside its
+            plate, joined by a hairline that a blue bead runs along. A card is its mono number, name, the
+            group's Icon in --color-accent-soft and its tagline; it links to the group's section, and hovering
+            or focusing it lights the card border, its line and its plate. Card type follows the visual's
+            width (--stack-card-size, in cqw). The art reads the palette (--stack-* at the top of its style);
+            --stack-open (0 or 1) drives every move, set by scripts/service-stack.ts, which also tilts it a
+            little towards the mouse and holds the beads still while open, off screen or with reduced motion.
+            Desktop: the right half of the hero, a little wider than its column; tablet: under the buttons,
+            centred; phones: under the buttons, the object a little wider than the column
+            (--stack-stage-width) with no lines to the cards. A tap opens it: the stage's crop eases to make
+            room for the parted plates (--stack-open-bleed-*), the cards unfold under it as a list (the deck's
+            grid rows go from 0fr to 1fr, the cards rising in one after another), and once unfolded the page
+            scrolls to show it whole, moving the hero's text up. Content: serviceCategories and
+            servicesHub.hero.stack.
+          </p>
+          <p class="guide-note">
             A service page runs PageHero → ServiceIncludes → ServiceOutcomes → ServiceSteps → ServiceCards
             (related) → Contact (its category pre-ticked) → Faq (its own questions). A category page swaps the
             first two for a ServiceCards grid of its services and ends its cards with the other categories.
@@ -1191,10 +1266,10 @@ const principles = [
             <a class="link-underline guide-text-link" href={servicesHref}>
               The services page
             </a>{' '}
-            runs PageHero (no link panel; HeroFacts lists the practices) → ServiceCatalog → ServiceStarts →
-            ServiceProcess → CaseGallery (soft, #work) → Contact → Faq (its own questions, servicesHub.faq).
-            Its sections never repeat a homepage section. The research behind it is in
-            docs/services-page-notes.md.
+            runs PageHero (no link panel; ServiceStack in its aside) → ServiceCatalog (five sections, light
+            and soft in turn) → ServiceStarts → ServiceProcess → CaseGallery (soft, #work) → Contact → Faq
+            (its own questions, servicesHub.faq). Its sections never repeat a homepage section. The research
+            behind it is in docs/services-page-notes.md.
           </p>
 
           <h3 class="guide-subtitle">Journal</h3>
@@ -1284,20 +1359,21 @@ const principles = [
               wide container. Every card is a white card (a hairline, --radius-lg, --shadow-md) stacked in one
               grid cell and moved out to its spot in a ring (--offset, --distance): the middle one sharp and
               in front, each step out smaller (0.12), turned inward (16°), blurred (0.15rem) and fogged with
-              --color-bg-soft (0.3), two each side; the ring loops. The stage cuts the cards at the content's
-              edge and fades them over --space-3xl. Card: the project image (16:10) with the industry on a
-              glass Tag, client and kind of work as an eyebrow, the headline (h5), the result in accent, the
-              services as Tags and “Read case study” with the LinkArrow over a fading hairline. Under it the
-              middle project's quote (h4 size, regular, centred; the quotes share one cell so the controls
-              never move), then a round play / pause button and a dot per project: the current dot a 40px pill
-              that fills in accent over --gallery-interval (6s) while autoplay runs, then the next project
-              comes in. Round white arrows with the StretchArrow sit just outside the middle card; a card
-              beside it, a dot, a swipe or a mouse drag (the cards follow the pointer) bring a project in and
-              stop autoplay; hover, focus or an off-screen gallery pause it. Then an outline Button to every
-              case study. Built on tabs (the dots are tabs, the quotes their panels) with tabs-autoplay
-              (scripts/case-gallery.ts); only the middle card can be reached by keyboard or screen reader.
-              Phones: a 74vw card, its neighbours peeking in at the screen's edges, no arrows. Reduced motion:
-              the cards jump, and nothing plays by itself.
+              --color-bg-soft (0.3), the section's ground (tone="soft"), two each side; the ring loops. The
+              stage cuts the cards at the content's edge and fades them over --space-3xl. Card: the project
+              image (16:10) with the industry on a glass Tag, client and kind of work as an eyebrow, the
+              headline (h5), the result in accent, the services as Tags and “Read case study” with the
+              LinkArrow over a fading hairline. Under it the middle project's quote (h4 size, regular,
+              centred; the quotes share one cell so they never jump). No arrows, dots or play button show:
+              autoplay brings the next project in every --gallery-interval (6s); a card beside the middle one,
+              a swipe or a mouse drag (the cards follow the pointer) bring a project in and stop autoplay;
+              hover, focus or an off-screen gallery pause it. The dots stay in the page visually hidden, as
+              the tabs screen readers choose a project with and the timer for autoplay (the current dot's
+              fill), and show centred under the quote only while keyboard focus is in them. Then an outline
+              Button to every case study. Built on tabs (the dots are tabs, the quotes their panels) with
+              tabs-autoplay (scripts/case-gallery.ts); only the middle card can be reached by keyboard or
+              screen reader. Phones: a 74vw card, its neighbours peeking in at the screen's edges. Reduced
+              motion: the cards jump, and nothing plays by itself.
             </li>
             <li>
               <strong>CaseVoices</strong>: two rows of quote cards gliding in opposite directions in the wide
@@ -1312,6 +1388,84 @@ const principles = [
             src/data/case-studies.ts, each with its industry, service categories and headline result for the
             filter and cards. The page adds a CollectionPage of them, BreadcrumbList and FAQPage structured
             data; each project has its own page at /case-studies/&lt;slug&gt;/.
+          </p>
+
+          <h3 class="guide-subtitle">About page</h3>
+          <p class="guide-note">
+            <a class="link-underline guide-text-link" href={aboutHref}>
+              The about page
+            </a>
+            is only about the studio: no Contact or FAQ. It runs AboutHero (inverse, notch bottom) →
+            AboutStory (inverse) → AboutFounder (soft) → AboutGallery, every section after the hero notched on
+            both edges. Its sections live in src/components/about, its text in src/data/about.ts (bold words
+            in the text are marked **like this** and split by emphasis() in src/lib/text.ts).
+          </p>
+          <ul class="guide-list" role="list">
+            <li>
+              <strong>AboutHero</strong>: black, notch at its foot, as tall as it takes to show the whole map:
+              under the horizon it keeps the map's height (--about-hero-map-height, from the map's own ratio),
+              less --about-hero-map-drop, which runs the map's foot through the bottom space to the section's
+              edge (on phones it stops --space-xl short). On desktop and tablet it is also at least a screen
+              tall (--about-hero-below-least; 0 on phones). The sky (planet, map, beams, sparkles) is the
+              Section's surface slot, so the notch cuts it. Low in the screen (--about-hero-horizon, a share
+              of the screen's height, pushed down by --about-hero-push) the curved rim of a dark planet wider
+              than the screen, lit along its crest in --color-accent-muted with an accent halo and light
+              pooled under it, the two beams lying on the crest, and twinkling sparkles (scripts/sparkles.ts)
+              filling the sky above, thickest over the crest. On the planet lies MarketsGlobe (tone="dark", no
+              clocks, no region Tags): the planet is the map's own rim (drawGlobe's rim), so the land follows
+              its curve; the map is as wide as the screen but no wider than twice its height, so Dhaka stays
+              above the fold. Centred between the header and the horizon: the white dino mark (Logo
+              variant="mark"), then the statement as the h1 at section-title size, its key phrases on the
+              accent marker. On load, in CSS only: the mark rises in, the words come in one by one out of a
+              blur, each marker sweeps in as its phrase's last word lands, then the planet fades up, the beams
+              open out and the sparkles fade in; then the land burns into being from the top down, slowly
+              (MarketsGlobe burn, --globe-burn-time), like paper burning in reverse : a front that runs ahead
+              in tongues and joins up, a flickering white-hot line, a glow cooling behind it and embers
+              winking out, in --burn-hot, --burn-warm and --burn-cool; land burns brighter than sea, and the
+              planet's round edge clips it. The SVG land waits behind it (--globe-land-visible: 0) and takes
+              over when it ends. As it settles Dhaka pops in, its name fades in and the arcs draw out to the
+              cities (--globe-delay, --globe-lead). Reduced motion: everything at once, the sparkles still.
+            </li>
+            <li>
+              <strong>AboutStory</strong>: black (tone="inverse"), right under the hero. Left (7fr): “Our
+              story” as a small h2, the statement at h2 size, its colour running from --color-accent-muted to
+              white (--about-story-statement-fill, clipped to the text), a fading hairline, two paragraphs.
+              Right (5fr): the record card, an accent wash fading to white, three numbers (2018, 75+, 250+)
+              each beside a hairline with a muted label; its bottom right is bitten out in black
+              (--about-story-cut-width, --about-story-cut-depth), rounded where it meets the card on both
+              sides, and the blue Button sits in the bite. Below desktop: one column, the card under the text.
+            </li>
+            <li>
+              <strong>AboutFounder</strong>: under the story, on soft grey (tone="soft"): three cards one
+              height. The founder's photo card (card notch, dark shade at its foot) with name, role and “Read
+              more”, which unfolds the bio over the photo as the shade deepens. The quote card: white
+              (--color-surface), an accent slash eyebrow over a fading hairline, then at its foot an accent
+              quote Icon and the founder's words at h4 size, key phrases in the strong colour. BrandStory: a
+              black card (card notch) whose words turn one by one (Websites. Brands. …) at its left over an
+              accent glow behind them (--story-glow, --story-glow-spread-x and -y), dots under them, a title
+              and “Read the brand story” (outline Button), which opens the story dialog: on desktop an orbit
+              drawn in SVG (a ring that draws itself, four stops, a runner circling the Logo mark, a replay
+              button) beside the chapters, which scroll; a full-screen sheet on phones
+              (scripts/brand-story.ts). Tablet: the photo on its own row, the other two side by side. Phones:
+              one column.
+            </li>
+            <li>
+              <strong>AboutGallery</strong>: the one section that opens without SectionHeader: “Behind the
+              scenes” as one giant line (--gallery-title-size). On desktop with motion the section holds still
+              (a sticky stage on a 220svh track) while five columns of photos rise over the title, the middle
+              one first, until they fill the screen; the title sinks and fades behind them
+              (scripts/about-gallery.ts). Tablet and reduced motion: the columns still, under the title.
+              Phones: a Carousel with captions. Every photo opens the lightbox: a dialog over --color-scrim
+              with the photo, its count and caption, and round hairline buttons (StretchArrow, close); arrow
+              keys step through, focus goes back to the photo.
+            </li>
+          </ul>
+          <p class="guide-note">
+            Dialogs: a native &lt;dialog&gt; opened with showModal(); its ::backdrop is --color-scrim under a
+            glass blur, and the page under it does not scroll (base.css). The pinned sections start the
+            header's height higher, inside the section's top space, so their headings sit where every other
+            section's does and clear the header once pinned. Photos: src/assets/about (see its README); the
+            gallery's are stand-ins until the studio's own are in.
           </p>
 
           <h3 class="guide-subtitle">Content and SEO</h3>
@@ -2188,6 +2342,23 @@ const principles = [
     border: 0;
     background-color: var(--color-bg-inverse);
     color: var(--color-text-inverse);
+  }
+
+  /* The strip hangs from the demo's top edge and runs to both sides */
+  .photo-strip-demo {
+    padding-top: 0;
+    padding-inline: 0;
+    overflow: hidden;
+  }
+
+  /* The globe fills its box, rising from the foot */
+  .dot-globe-demo {
+    --dot-globe-demo-height: 28rem;
+
+    height: var(--dot-globe-demo-height);
+    padding: 0;
+    overflow: hidden;
+    background-color: var(--color-bg-subtle);
   }
 
   .badge-demo {

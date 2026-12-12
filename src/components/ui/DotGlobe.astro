@@ -1,0 +1,158 @@
+---
+/**
+ * A turning globe of dots: the land in accent dots on a soft sphere, arcs
+ * from the studio to the cities we work with, and the studio's marker (a
+ * pulsing accent dot with a dark pill) that rides on it. It turns slowly on
+ * its own while on screen; dragging spins it (and tips it a little). The
+ * globe sits low in its box with its foot cut off, as if rising.
+ *
+ * It fills its parent: give the parent a size. The land is sampled when the
+ * site builds (lib/dot-globe.ts) and sent as a short string; the drawing is
+ * scripts/dot-globe.ts. Reduced motion: still until dragged. Without
+ * JavaScript the box stays empty and the caption is read out.
+ */
+import { landDots } from '../../lib/dot-globe';
+import type { LonLat } from '../../data/contact';
+
+interface Place {
+  name: string;
+  at: LonLat;
+}
+
+interface Props {
+  home: Place;
+  cities: Place[];
+  /** Read out in place of the globe */
+  label: string;
+  class?: string;
+}
+
+const { home, cities, label, class: className } = Astro.props;
+---
+
+<figure
+  class:list={['dot-globe', className]}
+  data-dot-globe
+  data-land={landDots()}
+  data-home={JSON.stringify(home)}
+  data-cities={JSON.stringify(cities)}
+>
+  <canvas class="dot-globe__canvas" aria-hidden="true" data-dot-globe-canvas></canvas>
+  <span class="dot-globe__hq" aria-hidden="true" data-dot-globe-hq>
+    <span class="dot-globe__hq-dot"></span>
+    <span class="dot-globe__hq-label eyebrow">{home.name}</span>
+  </span>
+  <figcaption class="visually-hidden">{label}</figcaption>
+</figure>
+
+<script>
+  import { initDotGlobes } from '../../scripts/dot-globe';
+  initDotGlobes();
+</script>
+
+<style>
+  .dot-globe {
+    /* Read by the script: the land, arcs and city dots, the ring round a
+       city, the sphere's rim and the wash at its top */
+    --dot-globe-land: var(--color-accent);
+    --dot-globe-arc: var(--color-accent);
+    --dot-globe-ring: var(--color-surface);
+    --dot-globe-rim: var(--color-border-strong);
+    --dot-globe-glow: var(--color-accent-faint);
+    /* Radius of a land dot and a city dot, in CSS pixels */
+    --dot-globe-dot: 1.4;
+    --dot-globe-node: 3;
+    /* The studio's marker */
+    --dot-globe-hq-size: 0.875rem;
+    --dot-globe-hq-ring: calc(var(--border-width) * 2);
+    --dot-globe-pulse-scale: 3;
+
+    position: relative;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    overflow: hidden;
+  }
+
+  .dot-globe__canvas {
+    width: 100%;
+    height: 100%;
+    cursor: grab;
+    /* Up and down still scroll the page on touch screens */
+    touch-action: pan-y;
+  }
+
+  .dot-globe[data-dragging] .dot-globe__canvas {
+    cursor: grabbing;
+  }
+
+  /* The studio: placed by the script (transform) at the dot's centre */
+  .dot-globe__hq {
+    position: absolute;
+    top: 0;
+    left: 0;
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .dot-globe__hq-dot {
+    position: absolute;
+    width: var(--dot-globe-hq-size);
+    aspect-ratio: 1;
+    translate: -50% -50%;
+    border: var(--dot-globe-hq-ring) solid var(--color-surface);
+    border-radius: var(--radius-pill);
+    background-color: var(--color-accent);
+    box-shadow: var(--shadow-focus-halo);
+  }
+
+  .dot-globe__hq-dot::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background-color: var(--color-accent);
+    animation: dot-globe-pulse var(--duration-ambient) var(--ease-out) infinite;
+  }
+
+  @keyframes dot-globe-pulse {
+    from {
+      opacity: 0.4;
+      scale: 1;
+    }
+
+    to {
+      opacity: 0;
+      scale: var(--dot-globe-pulse-scale);
+    }
+  }
+
+  /* The label: a dark pill up and to the right of the dot; to its left
+     where the card would cut it off (data-flip, set by the script) */
+  .dot-globe__hq-label {
+    --_label-left: var(--space-s);
+    --_label-right: auto;
+
+    position: absolute;
+    bottom: var(--space-s);
+    left: var(--_label-left);
+    right: var(--_label-right);
+    padding: var(--space-2xs) var(--space-xs);
+    border-radius: var(--radius-pill);
+    background-color: var(--color-bg-inverse);
+    color: var(--color-text-inverse);
+    line-height: var(--line-height-tight);
+    white-space: nowrap;
+  }
+
+  .dot-globe__hq[data-flip] .dot-globe__hq-label {
+    --_label-left: auto;
+    --_label-right: var(--space-s);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .dot-globe__hq-dot::after {
+      animation: none;
+    }
+  }
+</style>

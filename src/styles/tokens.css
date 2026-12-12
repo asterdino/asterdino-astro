@@ -101,6 +101,8 @@
   --color-surface-inverse-glass: var(--palette-white-a10);
   --color-surface-inverse-glass-hover: var(--palette-white-a20);
   --color-surface-ink-glass: color-mix(in srgb, var(--palette-ink-900) 55%, transparent);
+  /* Behind an open dialog: the page dims under a dark veil */
+  --color-scrim: color-mix(in srgb, var(--palette-ink-950) 72%, transparent);
 
   --color-text: var(--palette-black);
   --color-text-strong: var(--palette-ink-900);

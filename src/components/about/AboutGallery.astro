@@ -1,0 +1,490 @@
+---
+/**
+ * Behind the scenes: a white, notched section whose header is one giant
+ * title ("Behind the scenes" across the full width, display weight and
+ * tracking), the one section on the site that opens without SectionHeader.
+ *
+ * Desktop: the section holds still for a while (a sticky stage, one screen
+ * tall) as the photos rise up over the title in five columns. The middle
+ * column comes first and from nearest; the outer ones follow from further
+ * down, each drifting a little outward, growing to full size and opacity,
+ * until the photos fill the screen; the title sinks back and fades behind
+ * them (scripts/about-gallery.ts). Photos are cut portrait 3:4, landscape
+ * 4:3 or square, with hairline gaps and no rounding, so the wall reads as
+ * one. Hovering a photo zooms it a touch under a dark foot.
+ *
+ * Tablet, and desktop with reduced motion: the title over the five
+ * columns, still. Phones: the title, then the photos one by one in a
+ * Carousel, each with its caption.
+ *
+ * Every photo opens the lightbox: a dark dialog with the photo large, its
+ * caption and count, round buttons to step through and to close (arrow keys
+ * too). Without JavaScript a photo links to its large file.
+ *
+ * Photos: src/assets/about/<photo>.<ext> (see the README there). Content:
+ * aboutContent.gallery in src/data/about.ts.
+ */
+import { Image, getImage } from 'astro:assets';
+import Section from '../layout/Section.astro';
+import Carousel from '../ui/Carousel.astro';
+import Icon from '../ui/Icon.astro';
+import StretchArrow from '../ui/StretchArrow.astro';
+import { aboutContent } from '../../data/about';
+import { findImage } from '../../lib/images';
+
+const { gallery } = aboutContent;
+
+/** Columns from the middle out: how far back each sits, and which way it drifts */
+const middle = (gallery.columns.length - 1) / 2;
+const columns = await Promise.all(
+  gallery.columns.map(async (column, columnIndex) => ({
+    plane: Math.abs(columnIndex - middle),
+    bias: Math.sign(columnIndex - middle),
+    photos: (
+      await Promise.all(
+        column.map(async (item) => {
+          const src = findImage('about', item.photo);
+          if (!src) return undefined;
+          const large = await getImage({ src, width: Math.min(src.width, 1800), format: 'webp' });
+          return { ...item, src, large: large.src };
+        }),
+      )
+    ).filter((photo) => photo !== undefined),
+  })),
+);
+
+/* Numbered in reading order, column by column, for the lightbox */
+let count = 0;
+const placed = columns.map((column) => ({
+  ...column,
+  photos: column.photos.map((photo) => ({ ...photo, index: count++ })),
+}));
+const photos = placed.flatMap((column) => column.photos);
+---
+
+<Section notch="both" class="about-gallery" aria-labelledby="about-gallery-title">
+  <div class="about-gallery__track" data-gallery>
+    <div class="about-gallery__sticky">
+      <h2 class="about-gallery__title" id="about-gallery-title">
+        {gallery.title}
+      </h2>
+
+      <ul class="about-gallery__stage" role="list" aria-label={gallery.label}>
+        {placed.map((column) => (
+          <li
+            class="about-gallery__column"
+            style={`--bias: ${column.bias};`}
+            data-plane={column.plane}
+            data-gallery-column
+          >
+            <ul class="about-gallery__photos" role="list">
+              {column.photos.map((photo) => (
+                <li>
+                  <a
+                    class:list={['about-gallery__tile', `about-gallery__tile--${photo.shape}`]}
+                    href={photo.large}
+                    data-gallery-tile={photo.index}
+                    data-caption={photo.caption}
+                  >
+                    <Image
+                      src={photo.src}
+                      alt=""
+                      widths={[400, 640, 960]}
+                      sizes="(max-width: 1024px) 20vw, 20rem"
+                      loading="lazy"
+                      class="about-gallery__photo"
+                    />
+                    <span class="visually-hidden">
+                      {gallery.open}: {photo.caption}
+                    </span>
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </div>
+
+  <div class="container about-gallery__phone">
+    <Carousel label={gallery.label} count={photos.length}>
+      {photos.map((photo) => (
+        <figure class="about-gallery__slide">
+          <a
+            class="about-gallery__slide-link"
+            href={photo.large}
+            data-gallery-tile={photo.index}
+            data-caption={photo.caption}
+          >
+            <Image
+              src={photo.src}
+              alt=""
+              widths={[480, 800]}
+              sizes="80vw"
+              loading="lazy"
+              class="about-gallery__photo"
+            />
+            <span class="visually-hidden">{gallery.open}:</span>
+          </a>
+          <figcaption class="about-gallery__caption">{photo.caption}</figcaption>
+        </figure>
+      ))}
+    </Carousel>
+  </div>
+
+  <dialog class="gallery-dialog" aria-label={gallery.label} data-surface="dark" data-gallery-dialog>
+    <div class="gallery-dialog__frame">
+      <img class="gallery-dialog__photo" alt="" data-gallery-photo />
+    </div>
+    <div class="gallery-dialog__bar">
+      <p class="gallery-dialog__caption" aria-live="polite">
+        <span class="gallery-dialog__count eyebrow" data-gallery-count></span>
+        <span data-gallery-caption></span>
+      </p>
+      <div class="gallery-dialog__controls">
+        <button
+          class="gallery-dialog__button gallery-dialog__button--previous"
+          type="button"
+          aria-label={gallery.dialog.previous}
+          data-gallery-previous
+        >
+          <StretchArrow />
+        </button>
+        <button
+          class="gallery-dialog__button"
+          type="button"
+          aria-label={gallery.dialog.next}
+          autofocus
+          data-gallery-next
+        >
+          <StretchArrow />
+        </button>
+        <button
+          class="gallery-dialog__button"
+          type="button"
+          aria-label={gallery.dialog.close}
+          data-gallery-close
+        >
+          <Icon name="close" size={18} />
+        </button>
+      </div>
+    </div>
+  </dialog>
+</Section>
+
+<script>
+  import { initAboutGallery } from '../../scripts/about-gallery';
+  initAboutGallery();
+</script>
+
+<style>
+  .about-gallery {
+    /* The title: as wide as the screen allows, on one line */
+    --gallery-title-size: clamp(2.5rem, 0.6rem + 9.4vw, 10rem);
+    /* Desktop scroll: how long the stage holds (the track's height) */
+    --gallery-track: 220svh;
+    /* Where each column starts below its place, by how far back it sits
+       (plane 0 the middle; 1 its neighbours; 2 the outer pair) */
+    --gallery-start-near: 54svh;
+    --gallery-start-mid: 70svh;
+    --gallery-start-far: 86svh;
+    /* At the start a column is this small and faint; it drifts outward by
+       up to this much */
+    --gallery-from-scale: 0.9;
+    --gallery-from-opacity: 0.12;
+    --gallery-drift: 1.6vw;
+    /* The title sinks and shrinks as the photos come */
+    --gallery-title-sink: 3.4svh;
+    --gallery-title-shrink: 0.06;
+    --gallery-title-fade: 0.6;
+    /* Hairline gaps between photos; a photo's zoom on hover */
+    --gallery-gap: var(--space-2xs);
+    --gallery-hover-zoom: 1.04;
+    --gallery-hover-shade: 0.45;
+    /* Phones: each photo in the carousel */
+    --gallery-slide-ratio: 4 / 5;
+    /* Desktop with motion: sticky, else still and at natural height */
+    --gallery-sticky-position: relative;
+    --gallery-sticky-height: auto;
+    --gallery-sticky-pad: 0px;
+    --gallery-track-height: auto;
+    --gallery-stage-display: grid;
+    --gallery-phone-display: none;
+  }
+
+  /* With JavaScript and motion, on desktop: the stage holds still on screen.
+     It starts the header's height higher, inside the section's top space,
+     so the title sits where every other heading does and clears the header
+     once pinned. */
+  @media (min-width: 1025px) and (prefers-reduced-motion: no-preference) {
+    :global(html.js) .about-gallery {
+      --gallery-sticky-position: sticky;
+      --gallery-sticky-height: 100svh;
+      --gallery-sticky-pad: var(--header-offset);
+      --gallery-track-height: var(--gallery-track);
+    }
+  }
+
+  .about-gallery__track {
+    /* Set by the script: 0 at the start of the hold, 1 at its end (still,
+       it stays 0: the title at full strength, the columns in place) */
+    --gallery-progress: 0;
+
+    height: var(--gallery-track-height);
+  }
+
+  .about-gallery__sticky {
+    position: var(--gallery-sticky-position);
+    top: 0;
+    display: flex;
+    flex-direction: column;
+    height: var(--gallery-sticky-height);
+    margin-top: calc(var(--gallery-sticky-pad) * -1);
+    padding-top: var(--gallery-sticky-pad);
+    overflow: hidden;
+  }
+
+  .about-gallery__title {
+    position: relative;
+    z-index: var(--z-base);
+    padding-bottom: var(--space-l);
+    font-size: var(--gallery-title-size);
+    font-weight: var(--font-weight-medium);
+    line-height: var(--line-height-tight);
+    letter-spacing: var(--letter-spacing-display);
+    text-align: center;
+    white-space: nowrap;
+    color: var(--color-text-strong);
+    opacity: calc(1 - var(--gallery-progress) * var(--gallery-title-fade));
+    transform: translateY(calc(var(--gallery-progress) * var(--gallery-title-sink) * -1))
+      scale(calc(1 - var(--gallery-progress) * var(--gallery-title-shrink)));
+    transform-origin: 50% 0;
+    user-select: none;
+  }
+
+  /* Five columns along the foot of the stage; a tall column runs up behind
+     the title and out of the top */
+  .about-gallery__stage {
+    position: relative;
+    z-index: var(--z-raised);
+    display: var(--gallery-stage-display);
+    flex: 1;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    /* One row, the stage's height: a column taller than it runs out of the top */
+    grid-template-rows: minmax(0, 1fr);
+    align-items: end;
+    gap: var(--gallery-gap);
+    min-height: 0;
+    padding-inline: var(--gallery-gap);
+  }
+
+  .about-gallery__column {
+    /* Set by the script: 0 waiting below, 1 in place */
+    --rise: 1;
+    --_start: var(--gallery-start-near);
+
+    transform: translate3d(
+        calc(var(--bias) * var(--gallery-progress) * var(--gallery-drift)),
+        calc((1 - var(--rise)) * var(--_start)),
+        0
+      )
+      scale(calc(var(--gallery-from-scale) + var(--rise) * (1 - var(--gallery-from-scale))));
+    transform-origin: 50% 100%;
+    opacity: calc(var(--gallery-from-opacity) + var(--rise) * (1 - var(--gallery-from-opacity)));
+    will-change: transform, opacity;
+  }
+
+  .about-gallery__column[data-plane='1'] {
+    --_start: var(--gallery-start-mid);
+  }
+
+  .about-gallery__column[data-plane='2'] {
+    --_start: var(--gallery-start-far);
+  }
+
+  .about-gallery__photos {
+    display: grid;
+    gap: var(--gallery-gap);
+  }
+
+  .about-gallery__tile {
+    --_ratio: 3 / 4;
+    --_zoom: 1;
+    --_foot: 0;
+
+    position: relative;
+    display: block;
+    aspect-ratio: var(--_ratio);
+    overflow: hidden;
+    background-color: var(--color-bg-subtle);
+  }
+
+  .about-gallery__tile--landscape {
+    --_ratio: 4 / 3;
+  }
+
+  .about-gallery__tile--square {
+    --_ratio: 1;
+  }
+
+  .about-gallery__tile:hover,
+  .about-gallery__tile:focus-visible {
+    --_zoom: var(--gallery-hover-zoom);
+    --_foot: 1;
+  }
+
+  .about-gallery__tile::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background-image: var(--gradient-photo-shade);
+    opacity: calc(var(--_foot) * var(--gallery-hover-shade));
+    transition: opacity var(--duration-base) var(--ease-out);
+  }
+
+  .about-gallery__tile :global(.about-gallery__photo) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    scale: var(--_zoom);
+    transition: scale var(--duration-slow) var(--ease-out);
+  }
+
+  /* Phones: the carousel ------------------------------------------------ */
+  .about-gallery__phone {
+    display: var(--gallery-phone-display);
+  }
+
+  .about-gallery__slide {
+    display: grid;
+    gap: var(--space-xs);
+  }
+
+  /* Positioned, so its hidden label stays inside the carousel's scroller */
+  .about-gallery__slide-link {
+    position: relative;
+    display: block;
+    aspect-ratio: var(--gallery-slide-ratio);
+    overflow: hidden;
+    border-radius: var(--radius-lg);
+    background-color: var(--color-bg-subtle);
+  }
+
+  .about-gallery__slide :global(.about-gallery__photo) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .about-gallery__caption {
+    font-size: var(--paragraph-size-sm);
+    color: var(--color-text-muted);
+  }
+
+  /* The lightbox ----------------------------------------------------------- */
+  .gallery-dialog {
+    --gallery-dialog-pad: var(--space-l);
+
+    width: 100%;
+    max-width: none;
+    height: 100%;
+    max-height: none;
+    margin: 0;
+    padding: var(--gallery-dialog-pad);
+    border: 0;
+    background-color: transparent;
+    color: var(--color-text-inverse);
+  }
+
+  .gallery-dialog[open] {
+    display: grid;
+    grid-template-rows: minmax(0, 1fr) auto;
+    gap: var(--space-m);
+    animation: gallery-fade-in var(--duration-slow) var(--ease-out);
+  }
+
+  .gallery-dialog::backdrop {
+    background-color: var(--color-scrim);
+    backdrop-filter: blur(var(--blur-glass-strong));
+  }
+
+  @keyframes gallery-fade-in {
+    from {
+      opacity: 0;
+    }
+  }
+
+  .gallery-dialog__frame {
+    display: grid;
+    place-items: center;
+    min-height: 0;
+  }
+
+  .gallery-dialog__photo {
+    max-width: 100%;
+    max-height: 100%;
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow-lg);
+  }
+
+  .gallery-dialog__bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-m);
+  }
+
+  .gallery-dialog__caption {
+    display: flex;
+    align-items: baseline;
+    gap: var(--space-s);
+    font-size: var(--paragraph-size);
+  }
+
+  .gallery-dialog__count {
+    color: var(--color-text-inverse-muted);
+  }
+
+  .gallery-dialog__controls {
+    display: flex;
+    gap: var(--space-2xs);
+  }
+
+  .gallery-dialog__button {
+    --stretch-arrow-shift: 0px;
+
+    display: grid;
+    place-items: center;
+    width: var(--icon-button-size);
+    height: var(--icon-button-size);
+    border: var(--border-thin-inverse);
+    border-radius: var(--radius-pill);
+    color: var(--color-text-inverse);
+    transition:
+      background-color var(--duration-base) var(--ease-standard),
+      color var(--duration-base) var(--ease-standard);
+  }
+
+  .gallery-dialog__button:hover {
+    --stretch-arrow-shift: var(--space-3xs);
+
+    background-color: var(--color-contrast);
+    color: var(--color-on-contrast);
+  }
+
+  .gallery-dialog__button--previous :global(.stretch-arrow) {
+    scale: -1 1;
+  }
+
+  @media (max-width: 767px) {
+    .about-gallery {
+      --gallery-stage-display: none;
+      --gallery-phone-display: block;
+    }
+
+    .gallery-dialog {
+      --gallery-dialog-pad: var(--container-gutter);
+    }
+  }
+</style>

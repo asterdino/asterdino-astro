@@ -1,0 +1,209 @@
+---
+/**
+ * The about page's story, right under the hero: a black, notched section.
+ *
+ * Left: "Our story" as a small heading, then the statement in large type,
+ * its colour running from light accent at the top to white at the foot; a
+ * fading hairline; two paragraphs.
+ *
+ * Right: the record card, light (accent wash fading to white), its three
+ * numbers each beside a hairline, and a bite out of its bottom right: a
+ * black block with rounded corners where the button sits, curving into the
+ * card on both sides.
+ *
+ * Desktop: 7 parts to 5, the card centred top to bottom. Tablet and phones:
+ * one column, the card under the text.
+ *
+ * Content: aboutContent.story in src/data/about.ts.
+ */
+import Section from '../layout/Section.astro';
+import Button from '../ui/Button.astro';
+import { aboutContent } from '../../data/about';
+
+const { story } = aboutContent;
+---
+
+<Section tone="inverse" notch="both" class="about-story" aria-labelledby="about-story-title">
+  <div class="container">
+    <div class="about-story__grid">
+      <div class="about-story__text">
+        <h2 class="about-story__title" id="about-story-title">
+          {story.eyebrow}
+        </h2>
+        <p class="about-story__statement">{story.statement}</p>
+        <div class="about-story__paragraphs">
+          {story.paragraphs.map((paragraph) => (
+            <p>{paragraph}</p>
+          ))}
+        </div>
+      </div>
+
+      <div class="about-story__record">
+        <div class="about-story__card" data-surface="light">
+          <ul class="about-story__numbers" role="list">
+            {story.record.map((item) => (
+              <li class="about-story__number">
+                <span class="about-story__value">{item.value}</span>
+                <span class="about-story__label">{item.label}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+        <div class="about-story__bite">
+          <Button href={story.cta.href}>{story.cta.label}</Button>
+        </div>
+      </div>
+    </div>
+  </div>
+</Section>
+
+<style>
+  .about-story {
+    --about-story-columns: minmax(0, 7fr) minmax(0, 5fr);
+    --about-story-statement-size: var(--font-size-h2);
+    /* The statement's colour, top to foot */
+    --about-story-statement-fill: linear-gradient(
+      180deg,
+      var(--color-accent-muted),
+      var(--color-text-inverse)
+    );
+    --about-story-measure: 40rem;
+    /* The record card: its wash, its width, and the cut the button sits in */
+    --about-story-card-fill: linear-gradient(180deg, var(--color-accent-subtle), var(--color-surface));
+    --about-story-card-width: 27rem;
+    --about-story-cut-width: 12.5rem;
+    --about-story-cut-depth: 4.5rem;
+    --about-story-number-size: var(--font-size-h1);
+  }
+
+  .about-story__grid {
+    display: grid;
+    grid-template-columns: var(--about-story-columns);
+    gap: var(--space-3xl) var(--grid-gap);
+    align-items: center;
+  }
+
+  /* The words --------------------------------------------------------------- */
+  .about-story__title {
+    font-size: var(--font-size-h4);
+    font-weight: var(--font-weight-medium);
+    line-height: var(--line-height-heading);
+  }
+
+  .about-story__statement {
+    max-width: var(--about-story-measure);
+    margin-top: var(--space-l);
+    padding-bottom: var(--space-xl);
+    border-bottom: var(--border-thin-inverse);
+    border-image: var(--rule-fade-inverse) 1;
+    font-size: var(--about-story-statement-size);
+    font-weight: var(--font-weight-medium);
+    line-height: var(--line-height-heading);
+    letter-spacing: var(--letter-spacing-h1);
+    background: var(--about-story-statement-fill);
+    background-clip: text;
+    color: transparent;
+  }
+
+  .about-story__paragraphs {
+    display: grid;
+    gap: var(--space-s);
+    max-width: var(--about-story-measure);
+    margin-top: var(--space-xl);
+    line-height: var(--paragraph-line-height-relaxed);
+    color: var(--color-text-inverse-soft);
+  }
+
+  /* The record ------------------------------------------------------------- */
+  .about-story__record {
+    position: relative;
+    justify-self: end;
+    width: min(100%, var(--about-story-card-width));
+  }
+
+  .about-story__card {
+    padding: var(--space-2xl) var(--card-pad) calc(var(--about-story-cut-depth) + var(--space-xl));
+    border-radius: var(--radius-lg);
+    background: var(--about-story-card-fill);
+    color: var(--color-text-strong);
+  }
+
+  .about-story__numbers {
+    display: grid;
+    gap: var(--space-l);
+  }
+
+  .about-story__number {
+    display: grid;
+    gap: var(--space-3xs);
+    padding-left: var(--space-l);
+    border-left: var(--border-width) solid var(--color-border-strong);
+  }
+
+  .about-story__value {
+    font-size: var(--about-story-number-size);
+    font-weight: var(--font-weight-regular);
+    line-height: var(--line-height-tight);
+    letter-spacing: var(--letter-spacing-h1);
+  }
+
+  .about-story__label {
+    font-size: var(--font-size-small);
+    color: var(--color-text-muted);
+  }
+
+  /* The bite: the section's black over the card's corner, rounded where it
+     meets the card; the two curves outside it are black squares with a
+     quarter circle of card left in them */
+  .about-story__bite {
+    --_curve: var(--radius-lg);
+    --_curve-fill: radial-gradient(
+      circle at 0 0,
+      transparent calc(var(--_curve) - 0.5px),
+      var(--color-bg-inverse) var(--_curve)
+    );
+
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    display: grid;
+    justify-items: end;
+    align-items: end;
+    width: var(--about-story-cut-width);
+    height: var(--about-story-cut-depth);
+    padding: var(--space-2xs) 0 0 var(--space-2xs);
+    border-top-left-radius: var(--_curve);
+    background-color: var(--color-bg-inverse);
+  }
+
+  .about-story__bite::before,
+  .about-story__bite::after {
+    content: '';
+    position: absolute;
+    width: var(--_curve);
+    height: var(--_curve);
+    background-image: var(--_curve-fill);
+  }
+
+  /* Above it, where the card's right edge turns into the bite */
+  .about-story__bite::before {
+    right: 0;
+    bottom: 100%;
+  }
+
+  /* Left of it, where the card's foot turns up into the bite */
+  .about-story__bite::after {
+    right: 100%;
+    bottom: 0;
+  }
+
+  @media (max-width: 1024px) {
+    .about-story {
+      --about-story-columns: minmax(0, 1fr);
+    }
+
+    .about-story__record {
+      justify-self: start;
+    }
+  }
+</style>

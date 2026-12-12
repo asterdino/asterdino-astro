@@ -9,17 +9,16 @@
  * CSS turns that into position, size, turn, blur and fog. Only the middle
  * card can be reached by keyboard or screen reader.
  *
- * The arrows, a click on a card beside the middle one, and a swipe or a
- * mouse drag bring in a project. They all go through its tab, so each one
+ * A click on a card beside the middle one, and a swipe or a mouse drag,
+ * bring in a project. They all go through its tab, so each one
  * counts as the visitor's choice and stops autoplay. While a pointer drags,
  * the cards follow it (--gallery-drag) with their transitions off
  * ([data-dragging]). A drag never opens the card it started on.
  *
  * Markup: a [data-gallery] root (also [data-tabs]) holding
- * [data-gallery-stage] > [data-gallery-track] > [data-gallery-slide] cards,
- * [data-gallery-previous] / [data-gallery-next] arrows, a
- * [data-gallery-controls] row and a [data-gallery-toggle] button. The
- * arrows, the controls and the toggle are rendered `hidden` and shown here.
+ * [data-gallery-stage] > [data-gallery-track] > [data-gallery-slide] cards
+ * and a [data-gallery-controls] row of dots, rendered `hidden` and shown
+ * here (the CSS keeps it visually hidden until keyboard focus is in it).
  */
 import { setupTabs, TABS_CHANGE, type TabsChangeDetail } from './tabs';
 import { setupTabsAutoplay } from './tabs-autoplay';
@@ -72,12 +71,6 @@ export function initCaseGalleries(): void {
 
     /** Bring in a project as the visitor's choice (through its tab) */
     const go = (index: number) => tabButtons[((index % count) + count) % count]?.click();
-
-    /* Arrows ---------------------------------------------------------------- */
-    const previous = root.querySelector<HTMLButtonElement>('[data-gallery-previous]');
-    const next = root.querySelector<HTMLButtonElement>('[data-gallery-next]');
-    previous?.addEventListener('click', () => go(tabs.index - 1));
-    next?.addEventListener('click', () => go(tabs.index + 1));
 
     /* A card beside the middle one comes in, rather than opening ------------- */
     let dragged = false;
@@ -159,14 +152,10 @@ export function initCaseGalleries(): void {
     // Links and images would start the browser's own drag instead
     stage.addEventListener('dragstart', (event) => event.preventDefault());
 
-    /* Controls and autoplay ------------------------------------------------- */
-    [previous, next, root.querySelector<HTMLElement>('[data-gallery-controls]')].forEach((element) => {
-      if (element) element.hidden = false;
-    });
+    /* The dots and autoplay ------------------------------------------------- */
+    const controls = root.querySelector<HTMLElement>('[data-gallery-controls]');
+    if (controls) controls.hidden = false;
 
-    setupTabsAutoplay(root, tabs, {
-      progress: '[data-gallery-progress]',
-      toggle: root.querySelector<HTMLButtonElement>('[data-gallery-toggle]'),
-    });
+    setupTabsAutoplay(root, tabs, { progress: '[data-gallery-progress]' });
   });
 }

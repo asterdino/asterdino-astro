@@ -1,11 +1,12 @@
 ---
 /**
  * /services/: everything we offer, and a way in for anyone unsure.
- *  1. PageHero, its row a jump list of the five practices with their
- *     service counts (HeroFacts).
- *  2. ServiceCatalog (light, #practices): each practice as a chapter, its
+ *  1. PageHero, with ServiceStack beside the title: the five practices as
+ *     the layers of one object, each card linking down to its chapter.
+ *  2. ServiceCatalog: each practice its own section (#<slug>), white and
+ *     soft in turn, its
  *     services as an accordion of what we deliver beside a sticky picture.
- *  3. ServiceStarts (soft, #start): situations, each with the services
+ *  3. ServiceStarts (subtle, #start): situations, each with the services
  *     we'd start with, and a blue tile to book a call.
  *  4. ServiceProcess (light, #process): how a project starts, as a
  *     staircase of four steps.
@@ -19,7 +20,7 @@
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import JsonLd from '../../components/seo/JsonLd.astro';
 import PageHero from '../../components/sections/PageHero.astro';
-import HeroFacts from '../../components/ui/HeroFacts.astro';
+import ServiceStack from '../../components/services/ServiceStack.astro';
 import ServiceCatalog from '../../components/services/ServiceCatalog.astro';
 import ServiceStarts from '../../components/services/ServiceStarts.astro';
 import ServiceProcess from '../../components/services/ServiceProcess.astro';
@@ -35,11 +36,6 @@ const crumbs = [
   { label: servicePageText.breadcrumb.home, href: '/' },
   { label: servicePageText.breadcrumb.services, href: servicesHref },
 ];
-const jumpList = serviceCategories.map((category) => ({
-  label: hero.count(category.services.length),
-  value: category.label,
-  href: `#${category.slug}`,
-}));
 ---
 
 <BaseLayout title={servicesHub.seo.title} description={servicesHub.seo.description}>
@@ -52,9 +48,9 @@ const jumpList = serviceCategories.map((category) => ({
     primary={hero.primary}
     secondary={hero.secondary}
   >
-    <HeroFacts items={jumpList} label={hero.practices} />
+    <ServiceStack slot="aside" categories={serviceCategories} copy={hero.stack} />
   </PageHero>
-  <ServiceCatalog label={practices.label} categories={serviceCategories} includes={practices.includes} />
+  <ServiceCatalog categories={serviceCategories} includes={practices.includes} />
   <ServiceStarts
     eyebrow={starts.eyebrow}
     title={starts.title}

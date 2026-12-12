@@ -1,8 +1,9 @@
 /**
- * The inner pages linked from the navigation: About Us, Testimonials, Case
- * Studies and Industries (overviews and one page per item). Each opens with
- * a PageHero; its text lives here. The Journal's text is in ./blog.ts, the
- * case studies' in ./case-studies.ts.
+ * The inner pages linked from the navigation: Testimonials, Case Studies
+ * and Industries (overviews and one page per item). Each opens with a
+ * PageHero; its text lives here. About Us has its own page and text
+ * (./about.ts), the Journal's text is in ./blog.ts, the case studies' in
+ * ./case-studies.ts.
  *
  * NOTE: these pages are placeholders. The heroes are short on purpose, and
  * the sections under them are the homepage's own, until each page gets its
@@ -24,15 +25,6 @@ export const companyPages = {
     { label: 'Testimonials', href: testimonialsHref },
     { label: 'Journal', href: journalHref },
   ],
-};
-
-export const aboutPage = {
-  seo: {
-    title: 'About Us',
-    description: 'Who we are: a web design, AI automation and branding studio working from Dhaka and London.',
-  },
-  title: 'About Us',
-  lead: 'A small studio of designers, developers and marketers who stay with you long after launch.',
 };
 
 export const testimonialsPage = {

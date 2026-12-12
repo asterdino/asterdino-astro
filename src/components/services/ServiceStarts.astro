@@ -6,9 +6,10 @@
  * Each card is a situation: an outline icon in a hairline ring, a title,
  * one line, then "We'd start with" over the services we would begin with,
  * each a link with the links' diagonal arrow (LinkArrow) between fading
- * hairlines. The last
- * tile stays brand blue with a white Button to book a call, for anyone who
- * still isn't sure.
+ * hairlines. The last tile, for anyone who still isn't sure, wears the
+ * services hero's ground (HeroBackdrop in its night tone: near-black, a
+ * deep-blue glow, film grain), its title larger and on two lines, with a
+ * white Button to book a call.
  *
  * The heading sits in the standard container; the cards run in the wide
  * one. Two across on tablet, one on phones.
@@ -18,6 +19,7 @@ import SectionHeader from '../ui/SectionHeader.astro';
 import Button from '../ui/Button.astro';
 import Icon from '../ui/Icon.astro';
 import LinkArrow from '../ui/LinkArrow.astro';
+import HeroBackdrop from '../art/HeroBackdrop.astro';
 import RollText from '../ui/RollText.astro';
 import type { StartingPoint } from '../../data/services';
 
@@ -34,7 +36,7 @@ interface Props {
 const { eyebrow, title, description, label, items, help } = Astro.props;
 ---
 
-<Section id="start" tone="soft" notch="both" aria-labelledby="start-title">
+<Section id="start" tone="subtle" notch="both" aria-labelledby="start-title">
   <div class="container">
     <SectionHeader id="start-title" eyebrow={eyebrow} title={title} description={description} display wide />
   </div>
@@ -65,7 +67,8 @@ const { eyebrow, title, description, label, items, help } = Astro.props;
         </li>
       ))}
 
-      <li class="start start--help" data-surface="brand" data-reveal>
+      <li class="start start--help" data-surface="dark" data-reveal>
+        <HeroBackdrop tone="night" />
         <span class="start__icon" aria-hidden="true">
           <Icon name="phone-call" size={22} strokeWidth={1.5} />
         </span>
@@ -100,6 +103,7 @@ const { eyebrow, title, description, label, items, help } = Astro.props;
     --start-ink: var(--color-text-strong);
     --start-text: var(--color-text-muted);
     --start-ring: var(--border-thin);
+    --start-title-size: var(--font-size-h5);
 
     display: flex;
     flex-direction: column;
@@ -111,30 +115,19 @@ const { eyebrow, title, description, label, items, help } = Astro.props;
     color: var(--start-ink);
   }
 
-  /* The way out for anyone still unsure: brand blue, under film grain */
+  /* The way out for anyone still unsure: the services hero's ground
+     (HeroBackdrop, night tone) under white text */
   .start--help {
-    --start-bg: var(--color-accent);
+    --start-bg: transparent;
     --start-edge: transparent;
     --start-ink: var(--color-text-inverse);
     --start-text: var(--color-text-inverse-soft);
     --start-ring: var(--border-thin-inverse);
-    --start-grain: 0.35;
+    --start-title-size: var(--font-size-h3);
 
     position: relative;
     isolation: isolate;
     overflow: hidden;
-  }
-
-  .start--help::before {
-    content: '';
-    position: absolute;
-    inset: 0;
-    z-index: var(--z-below);
-    background-image: var(--texture-noise);
-    background-size: var(--texture-noise-size);
-    mix-blend-mode: overlay;
-    opacity: var(--start-grain);
-    pointer-events: none;
   }
 
   .start__icon {
@@ -147,11 +140,13 @@ const { eyebrow, title, description, label, items, help } = Astro.props;
     border-radius: var(--radius-pill);
   }
 
+  /* A \n in a title breaks the line there (the help tile's two lines) */
   .start__title {
-    font-size: var(--font-size-h5);
+    font-size: var(--start-title-size);
     font-weight: var(--font-weight-medium);
     line-height: var(--line-height-heading);
     letter-spacing: var(--letter-spacing-heading);
+    white-space: pre-line;
   }
 
   .start__text {

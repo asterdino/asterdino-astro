@@ -1,0 +1,215 @@
+---
+/**
+ * PhotoStrip: a full-width strip of photos hanging from the top edge of the
+ * section it sits in, drifting slowly to the left on a loop. Not on a page
+ * yet; it is in the design guide, ready to use.
+ *
+ * Each photo hangs from the same top line at its own crop (portrait 3:4,
+ * landscape 4:3, square 1:1) and length (long, mid or short), its caption
+ * under it, so the bottoms fall at different heights. The strip is two
+ * copies of the photos side by side and slides one copy's width before
+ * starting again. Hovering it holds it still, and the photo under the
+ * pointer draws in from the left, right and bottom, its top still hanging,
+ * its caption rising with it. Captions take the surrounding text colour.
+ *
+ * Use it flush under a black section: put it in <Section tone="inverse"
+ * padTop="0px"> so the photos hang straight from the edge above.
+ * `photo` is a file name in src/assets/<folder> (default "about").
+ * Reduced motion: it holds still and scrolls sideways by hand.
+ */
+import { Image } from 'astro:assets';
+import { findImage } from '../../lib/images';
+
+export interface PhotoStripItem {
+  photo: string;
+  caption: string;
+  shape: 'portrait' | 'landscape' | 'square';
+  size: 'long' | 'mid' | 'short';
+}
+
+interface Props {
+  items: PhotoStripItem[];
+  /** What the strip is, for screen readers */
+  label: string;
+  folder?: string;
+}
+
+const { items, label, folder = 'about' } = Astro.props;
+
+const photos = items
+  .map((item) => ({ ...item, src: findImage(folder, item.photo) }))
+  .filter((item) => item.src !== undefined);
+const copies = [false, true];
+---
+
+<div class="photo-strip" role="region" aria-label={label} style={`--photo-strip-count: ${photos.length};`}>
+  <div class="photo-strip__track">
+    {copies.map((copy) => (
+      <ul class="photo-strip__set" role="list" aria-hidden={copy ? 'true' : undefined}>
+        {photos.map((item) => (
+          <li
+            class:list={[
+              'photo-strip__item',
+              `photo-strip__item--${item.shape}`,
+              `photo-strip__item--${item.size}`,
+            ]}
+          >
+            <figure class="photo-strip__figure">
+              <div class="photo-strip__photo">
+                {item.src && (
+                  <Image
+                    src={item.src}
+                    alt={copy ? '' : item.caption}
+                    width={Math.min(item.src.width, 1000)}
+                    loading="lazy"
+                  />
+                )}
+              </div>
+              <figcaption class="photo-strip__caption">{item.caption}</figcaption>
+            </figure>
+          </li>
+        ))}
+      </ul>
+    ))}
+  </div>
+</div>
+
+<style>
+  .photo-strip {
+    /* How far each photo hangs, by length */
+    --photo-strip-long: 26rem;
+    --photo-strip-mid: 20rem;
+    --photo-strip-short: 15rem;
+    /* Room between photos, and under each photo for its caption */
+    --photo-strip-gap: var(--space-m);
+    --photo-strip-caption-gap: var(--space-s);
+    /* One lap: this long for each photo, so the pace holds whatever the count */
+    --photo-strip-pace: 6s;
+    /* On hover the photo draws in this far from the sides and the bottom */
+    --photo-strip-shrink-x: var(--space-m);
+    --photo-strip-shrink-y: var(--space-l);
+
+    overflow: hidden;
+  }
+
+  .photo-strip__track {
+    display: flex;
+    width: max-content;
+    animation: photo-strip-slide calc(var(--photo-strip-count) * var(--photo-strip-pace)) linear infinite;
+  }
+
+  /* Hovering holds the strip still */
+  .photo-strip:hover .photo-strip__track {
+    animation-play-state: paused;
+  }
+
+  /* The gap lives on each item (not the list), so one copy is exactly half
+     the track and the -50% loop lands seamlessly */
+  .photo-strip__set {
+    display: flex;
+    align-items: flex-start;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .photo-strip__item {
+    --_length: var(--photo-strip-mid);
+    --_ratio: 1;
+
+    flex: none;
+    padding-right: var(--photo-strip-gap);
+  }
+
+  .photo-strip__item--long {
+    --_length: var(--photo-strip-long);
+  }
+
+  .photo-strip__item--short {
+    --_length: var(--photo-strip-short);
+  }
+
+  .photo-strip__item--portrait {
+    --_ratio: 3 / 4;
+  }
+
+  .photo-strip__item--landscape {
+    --_ratio: 4 / 3;
+  }
+
+  .photo-strip__figure {
+    margin: 0;
+  }
+
+  /* The photo hangs from the top: on hover its frame draws in from the
+     left, right and bottom, the top edge staying put */
+  .photo-strip__photo {
+    height: var(--_length);
+    aspect-ratio: var(--_ratio);
+    overflow: hidden;
+    background-color: var(--color-surface-inverse-glass);
+    clip-path: inset(0);
+    transition: clip-path var(--duration-slow) var(--ease-out);
+  }
+
+  .photo-strip__photo :global(img) {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .photo-strip__caption {
+    margin-top: var(--photo-strip-caption-gap);
+    font-size: var(--font-size-body);
+    font-weight: var(--font-weight-medium);
+    line-height: var(--line-height-snug);
+    color: inherit;
+    transition: translate var(--duration-slow) var(--ease-out);
+  }
+
+  .photo-strip__item:hover .photo-strip__photo {
+    clip-path: inset(0 var(--photo-strip-shrink-x) var(--photo-strip-shrink-y));
+  }
+
+  /* The caption rises with the photo's new bottom */
+  .photo-strip__item:hover .photo-strip__caption {
+    translate: 0 calc(var(--photo-strip-shrink-y) * -1);
+  }
+
+  @keyframes photo-strip-slide {
+    to {
+      translate: -50% 0;
+    }
+  }
+
+  @media (max-width: 767px) {
+    .photo-strip {
+      --photo-strip-long: 15rem;
+      --photo-strip-mid: 11.5rem;
+      --photo-strip-short: 8.5rem;
+      --photo-strip-gap: var(--space-s);
+      --photo-strip-pace: 4s;
+    }
+
+    .photo-strip__caption {
+      font-size: var(--font-size-small);
+    }
+  }
+
+  /* Without motion the strip holds still and can be scrolled by hand */
+  @media (prefers-reduced-motion: reduce) {
+    .photo-strip {
+      overflow-x: auto;
+    }
+
+    .photo-strip__track {
+      animation: none;
+    }
+
+    .photo-strip__photo,
+    .photo-strip__caption {
+      transition: none;
+    }
+  }
+</style>

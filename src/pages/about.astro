@@ -1,36 +1,32 @@
 ---
 /**
- * /about/: a placeholder until the page gets its own content. The PageHero,
- * with the Company pages beside it, then the homepage's why-us, process and
- * contact sections. Text: `aboutPage` in src/data/pages.ts.
+ * /about/: who we are, in four parts. The black hero (the logo over
+ * sparkles, the statement, the map on the planet's rim), then notched
+ * sections: the story (brand story card beside a team photo), the founder
+ * beside the studio's own story, and a behind-the-scenes gallery. No
+ * contact form or FAQ: this page is only about us.
+ * Text: src/data/about.ts.
  */
 import BaseLayout from '../layouts/BaseLayout.astro';
 import JsonLd from '../components/seo/JsonLd.astro';
-import PageHero from '../components/sections/PageHero.astro';
-import WhyUs from '../components/sections/WhyUs.astro';
-import ProcessDial from '../components/sections/ProcessDial.astro';
-import Contact from '../components/sections/Contact.astro';
-import { aboutHref, aboutPage, companyPages, crumbsText } from '../data/pages';
+import AboutHero from '../components/about/AboutHero.astro';
+import AboutStory from '../components/about/AboutStory.astro';
+import AboutFounder from '../components/about/AboutFounder.astro';
+import AboutGallery from '../components/about/AboutGallery.astro';
+import { aboutContent } from '../data/about';
+import { aboutHref, crumbsText } from '../data/pages';
 import { breadcrumbs } from '../lib/schema';
 
 const crumbs = [
   { label: crumbsText.home, href: '/' },
-  { label: aboutPage.title, href: aboutHref },
+  { label: aboutContent.seo.title, href: aboutHref },
 ];
 ---
 
-<BaseLayout title={aboutPage.seo.title} description={aboutPage.seo.description}>
+<BaseLayout title={aboutContent.seo.title} description={aboutContent.seo.description}>
   <JsonLd slot="head" nodes={[breadcrumbs(crumbs)]} />
-  <PageHero
-    crumbs={crumbs}
-    title={aboutPage.title}
-    lead={aboutPage.lead}
-    links={{
-      heading: companyPages.heading,
-      items: companyPages.links.map((link) => ({ ...link, current: link.href === aboutHref })),
-    }}
-  />
-  <WhyUs />
-  <ProcessDial />
-  <Contact />
+  <AboutHero />
+  <AboutStory />
+  <AboutFounder />
+  <AboutGallery />
 </BaseLayout>

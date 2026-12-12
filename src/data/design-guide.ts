@@ -6,6 +6,8 @@
  * can never drift from src/styles/tokens.css.
  */
 
+import type { PhotoStripItem } from '../components/ui/PhotoStrip.astro';
+
 export interface TokenGroup {
   title: string;
   note?: string;
@@ -111,6 +113,7 @@ export const semanticGroups: TokenGroup[] = [
       { name: '--color-surface-glass-soft' },
       { name: '--color-surface-glass-strong' },
       { name: '--color-surface-ink-glass' },
+      { name: '--color-scrim' },
       { name: '--color-surface-inverse-glass' },
       { name: '--color-surface-inverse-glass-hover' },
       { name: '--color-media-ground' },
@@ -387,9 +390,13 @@ export const sectionTones = [
   {
     tone: 'soft',
     token: '--color-bg-soft',
-    use: 'A quiet off-white break (Video reviews, service outcomes)',
+    use: 'A quiet off-white break (Video reviews, service outcomes, every second practice on the services page)',
   },
-  { tone: 'subtle', token: '--color-bg-subtle', use: 'Forms and utility areas (Contact)' },
+  {
+    tone: 'subtle',
+    token: '--color-bg-subtle',
+    use: 'Cool blue-white bands: forms and utility areas (Contact), the services page’s Where to begin and Selected work',
+  },
   { tone: 'muted', token: '--color-bg-muted', use: 'Cooler grey panels (Solutions)' },
   {
     tone: 'inverse',
@@ -425,4 +432,18 @@ export const componentTokens = [
   { name: '--icon-tile-size', use: 'Square icon tiles (service index, contact form)' },
   { name: '--card-pad', use: 'Inner padding of cards' },
   { name: '--texture-noise-size', use: 'Tile size of the film-grain texture' },
+];
+
+/* The PhotoStrip demo: stand-in studio photos from src/assets/about */
+export const photoStripDemo: PhotoStripItem[] = [
+  { photo: 'gallery-04', caption: 'Kick-off call with a new client', shape: 'landscape', size: 'mid' },
+  { photo: 'gallery-08', caption: 'Sketching the first screens', shape: 'portrait', size: 'long' },
+  { photo: 'gallery-09', caption: 'Screens in progress', shape: 'landscape', size: 'short' },
+  { photo: 'gallery-11', caption: 'A clinic dashboard', shape: 'portrait', size: 'long' },
+  { photo: 'gallery-03', caption: 'A brand system, laid out', shape: 'square', size: 'mid' },
+  { photo: 'gallery-15', caption: 'Product pages for a fashion store', shape: 'portrait', size: 'mid' },
+  { photo: 'gallery-14', caption: 'Launch day', shape: 'landscape', size: 'long' },
+  { photo: 'gallery-05', caption: 'An AI tool, mid-build', shape: 'square', size: 'short' },
+  { photo: 'gallery-13', caption: 'Wallet app, numbers checked', shape: 'portrait', size: 'long' },
+  { photo: 'gallery-16', caption: 'An automation dashboard', shape: 'landscape', size: 'mid' },
 ];
